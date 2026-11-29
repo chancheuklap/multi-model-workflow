@@ -12,6 +12,8 @@ The [engine](../scripts/check.mjs), [schema](../scripts/checks.schema.json), and
 
 A manual `scripts/check` uses the current Check Config and combines committed changes since the merge base with staged, unstaged, and untracked files. `--base <ref>` overrides the base and avoids a fetch. `--all` runs whole checks. `--only <ids>` restricts selection and needs `--all` to force a check.
 
+When a local branch sets `git config branch.<name>.mmw-base`, both `scripts/check` and `scripts/check --push` diff that branch against `origin/<mmw-base>` instead of `origin/<integration>`. If `mmw-base` is unset, invalid, equal to `<name>` or `<integration>`, missing on `origin`, or behind `origin/<integration>`, the engine falls back to `origin/<integration>`. `--base <ref>` overrides both `mmw-base` and `origin/<integration>` without fetching.
+
 ### CI placement
 
 GitHub retains PR source and title policies, release and operations jobs needing secrets or servers, builds needing Windows or x64, and deploy gates. Other feedback checks run locally.
