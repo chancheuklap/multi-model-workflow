@@ -411,3 +411,95 @@ test('invalid run configuration exits 2 before executing a check or protected la
     assert.ok(facts.events.some(x => x.type === 'ERROR'));
   }
 });
+
+function setupStacked(t) {
+  const { f, c } = setup(t);
+  f.git('switch', '-c', 'project/foo', 'origin/main');
+  c.inert.push('docs/**');
+  f.config(c);
+  f.write('src/build/b.js', 'project parent change\n');
+  f.commit('Parent project branch change');
+  f.git('push', '-u', 'origin', 'project/foo');
+  f.git('switch', '-c', 'feat/child', 'project/foo');
+  f.git('config', 'branch.feat/child.mmw-base', 'project/foo');
+  f.write('src/unit/a.js', 'child change\n');
+  f.commit('Child stacked change');
+  return { f, c };
+}
+
+test('stacked branch with mmw-base diffs against origin/<mmw-base> without widening on parent changes', t => {
+  const { f } = setupStacked(t);
+  const facts = runJson(f);
+  assert.equal(facts.base.ref, 'refs/remotes/origin/project/foo');
+  assert.equal(facts.base.commit, f.git('rev-parse', 'origin/project/foo'));
+  assert.deepEqual(facts.changed_paths, ['src/unit/a.js']);
+  assert.equal(facts.events.some(x => x.type === 'WIDEN'), false);
+  assert.deepEqual(facts.selection.map(x => x.check.id), ['unit']);
+});
+
+test('stacked branch falls back to origin/main when origin/<mmw-base> is deleted from origin', t => {
+  const { f } = setupStacked(t);
+  f.git('push', 'origin', ':project/foo');
+  const afterLocalDelete = runJson(f);
+  assert.equal(afterLocalDelete.base.ref, 'refs/remotes/origin/main');
+  assert.equal(afterLocalDelete.base.commit, f.git('rev-parse', 'origin/main'));
+  assert.ok(afterLocalDelete.changed_paths.includes('.agents/checks.json'));
+  assert.deepEqual(afterLocalDelete.selection.map(x => x.check.id), ['unit', 'build']);
+
+  const { f: fServerDeleted } = setupStacked(t);
+  fServerDeleted.git('--git-dir', join(fServerDeleted.root, 'origin.git'), 'branch', '-D', 'project/foo');
+  const afterServerDelete = runJson(fServerDeleted);
+  assert.equal(afterServerDelete.base.ref, 'refs/remotes/origin/main');
+  assert.equal(afterServerDelete.base.commit, fServerDeleted.git('rev-parse', 'origin/main'));
+  assert.equal(afterServerDelete.events.some(x => x.type === 'BASE'), false);
+});
+
+test('stacked branch falls back to origin/main when rebased ahead of origin/<mmw-base>', t => {
+  const { f } = setupStacked(t);
+  f.git('switch', 'main');
+  f.write('README.md', 'main moved forward\n');
+  f.commit('Advance main');
+  f.git('push', 'origin', 'main');
+  f.git('switch', 'feat/child');
+  f.git('reset', '--hard', 'origin/main');
+  f.write('src/unit/a.js', 'rebased child change\n');
+  f.commit('Rebased child');
+  const facts = runJson(f);
+  assert.equal(facts.base.ref, 'refs/remotes/origin/main');
+  assert.equal(facts.base.commit, f.git('rev-parse', 'origin/main'));
+  assert.deepEqual(facts.changed_paths, ['src/unit/a.js']);
+  assert.deepEqual(facts.selection.map(x => x.check.id), ['unit']);
+});
+
+test('explicit --base overrides mmw-base without fetching and invalid mmw-base falls back to origin/main', t => {
+  const { f } = setupStacked(t);
+  const marker = join(f.home, 'fetch-ran');
+  const uploadpack = join(f.home, 'uploadpack');
+  f.write('../home/uploadpack', `#!/bin/sh\ntouch ${quote(marker)}\nexit 1\n`);
+  chmodSync(uploadpack, 0o755);
+  f.git('config', 'remote.origin.uploadpack', uploadpack);
+  const override = runJson(f, ['--base', 'origin/main']);
+  assert.equal(override.base.ref, 'origin/main');
+  assert.equal(override.base.commit, f.git('rev-parse', 'origin/main'));
+  assert.equal(existsSync(marker), false);
+  assert.deepEqual(override.selection.map(x => x.check.id), ['unit', 'build']);
+
+  f.git('config', '--unset', 'remote.origin.uploadpack');
+  for (const bad of ['HEAD', '../bad', 'missing/branch', 'feat/child', '   ']) {
+    f.git('config', 'branch.feat/child.mmw-base', bad);
+    const fallback = runJson(f);
+    assert.equal(fallback.base.ref, 'refs/remotes/origin/main', `bad mmw-base: ${JSON.stringify(bad)}`);
+    assert.equal(fallback.base.commit, f.git('rev-parse', 'origin/main'));
+  }
+});
+
+test('unreachable remote emits BASE fallback for existing local stacked branch ref', t => {
+  const { f } = setupStacked(t);
+  f.git('remote', 'set-url', 'origin', join(f.root, 'absent.git'));
+  const fallback = runJson(f);
+  assert.equal(fallback.base.ref, 'refs/remotes/origin/project/foo');
+  assert.equal(fallback.base.commit, f.git('rev-parse', 'origin/project/foo'));
+  assert.ok(fallback.events.some(x => x.type === 'BASE' && x.fallback === true && x.ref === 'refs/remotes/origin/project/foo'));
+  assert.deepEqual(fallback.changed_paths, ['src/unit/a.js']);
+  assert.deepEqual(fallback.selection.map(x => x.check.id), ['unit']);
+});
