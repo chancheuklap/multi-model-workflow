@@ -600,3 +600,153 @@ for (const signal of ['SIGINT', 'SIGTERM']) for (const hook of [false, true]) {
     assert.equal(readFileSync(attempts, 'utf8'), 'attempt\n');
   });
 }
+
+function setupStackedPush(t) {
+  const { f, c } = setup(t);
+  f.git('switch', '-c', 'project/foo', 'origin/main');
+  c.inert.push('docs/**');
+  f.config(c);
+  f.write('src/build/b.js', 'project parent change\n');
+  f.commit('Parent project branch change');
+  f.git('push', '-u', 'origin', 'project/foo');
+  f.git('switch', '-c', 'feat/child', 'project/foo');
+  f.git('config', 'branch.feat/child.mmw-base', 'project/foo');
+  f.write('src/unit/a.js', 'child change\n');
+  f.commit('Child stacked change');
+  return { f, c };
+}
+
+test('stacked branch push diffs against origin/<mmw-base>, avoids widening, and reuses manual pass', t => {
+  const { f } = setupStackedPush(t);
+  const manual = f.cli('--json');
+  assert.equal(manual.status, 0, output(manual));
+  const manualFacts = JSON.parse(manual.stdout);
+  assert.deepEqual(manualFacts.selection.map(x => x.check.id), ['unit']);
+
+  const facts = push(f, line(f, 'feat/child'));
+  assert.equal(facts.push.ranges[0].base, f.git('rev-parse', 'origin/project/foo'));
+  assert.equal(facts.push.ranges[0].base_ref, 'refs/remotes/origin/project/foo');
+  assert.deepEqual(facts.changed_paths, ['src/unit/a.js']);
+  assert.equal(facts.events.some(x => x.type === 'WIDEN'), false);
+  assert.deepEqual(facts.selection.map(x => x.check.id), ['unit']);
+  assert.equal(facts.results[0].reused, true);
+
+  const headRefFacts = push(f, `HEAD ${f.git('rev-parse', 'HEAD')} refs/heads/feat/child ${zero}\n`);
+  assert.equal(headRefFacts.push.ranges[0].base_ref, 'refs/remotes/origin/project/foo');
+  assert.deepEqual(headRefFacts.selection.map(x => x.check.id), ['unit']);
+
+  enableHooks(f);
+  const realPush = realGit(f, 'push', 'origin', 'feat/child');
+  assert.equal(realPush.status, 0, output(realPush));
+  assert.match(output(realPush), /PASS unit [\d.]+s \(reused\)/);
+  assert.doesNotMatch(output(realPush), /WIDEN|SELECT build/);
+
+  f.git('switch', 'project/foo');
+  const nextConfig = JSON.parse(readFileSync(join(f.repo, '.agents/checks.json'), 'utf8'));
+  nextConfig.checks[0] = {
+    ...nextConfig.checks[0],
+    inputs: [],
+    sources: ['src/unit/**'],
+    tests: ['test/unit/**'],
+    select: command('console.log(JSON.stringify(["test/unit/a.test.mjs"]))'),
+    run: `${command('console.log(JSON.stringify(process.argv.slice(1)))')} -- {tests}`,
+    run_all: command('console.log("whole")'),
+  };
+  f.config(nextConfig);
+  f.write('test/unit/a.test.mjs', 'test fixture\n');
+  f.commit('Configure narrowed check on project branch');
+  f.git('push', 'origin', 'project/foo');
+  f.git('switch', '-c', 'feat/narrowed', 'project/foo');
+  f.git('config', 'branch.feat/narrowed.mmw-base', 'project/foo');
+  f.write('src/unit/narrow.js', 'narrowed stacked change\n');
+  f.commit('Narrowed stacked change');
+  const narrowedManual = JSON.parse(f.cli('--json').stdout);
+  assert.deepEqual(narrowedManual.selection.map(x => [x.check.id, x.scope]), [
+    ['unit', { kind: 'narrowed', files: ['src/unit/narrow.js'], tests: ['test/unit/a.test.mjs'] }],
+  ]);
+  const narrowedPush = push(f, line(f, 'feat/narrowed'));
+  assert.deepEqual(narrowedPush.selection.map(x => [x.check.id, x.scope]), narrowedManual.selection.map(x => [x.check.id, x.scope]));
+  assert.equal(narrowedPush.results[0].reused, true);
+});
+
+test('pushing project/foo itself diffs against origin/main even if mmw-base equals self', t => {
+  const { f } = setupStackedPush(t);
+  f.git('switch', 'project/foo');
+  for (const selfBase of [null, 'project/foo']) {
+    if (selfBase) f.git('config', 'branch.project/foo.mmw-base', selfBase);
+    const facts = push(f, line(f, 'project/foo'));
+    assert.equal(facts.push.ranges[0].base, f.git('rev-parse', 'origin/main'));
+    assert.equal(Object.hasOwn(facts.push.ranges[0], 'base_ref'), false);
+    assert.ok(facts.changed_paths.includes('.agents/checks.json'));
+    assert.ok(facts.events.some(x => x.type === 'WIDEN'));
+    assert.deepEqual(facts.selection.map(x => x.check.id), ['unit', 'build']);
+  }
+});
+
+test('stacked branch push falls back to origin/main when origin/<mmw-base> is deleted or rebased past', t => {
+  const { f } = setupStackedPush(t);
+  f.git('push', 'origin', ':project/foo');
+  const deletedFacts = push(f, line(f, 'feat/child'));
+  assert.equal(deletedFacts.push.ranges[0].base, f.git('rev-parse', 'origin/main'));
+  assert.equal(Object.hasOwn(deletedFacts.push.ranges[0], 'base_ref'), false);
+  assert.ok(deletedFacts.changed_paths.includes('.agents/checks.json'));
+  assert.deepEqual(deletedFacts.selection.map(x => x.check.id), ['unit', 'build']);
+
+  const { f: fRebased } = setupStackedPush(t);
+  fRebased.git('switch', 'main');
+  fRebased.write('README.md', 'main advanced\n');
+  fRebased.commit('Advance main');
+  fRebased.git('push', 'origin', 'main');
+  fRebased.git('switch', 'feat/child');
+  fRebased.git('reset', '--hard', 'origin/main');
+  fRebased.write('src/unit/a.js', 'rebased change\n');
+  fRebased.commit('Rebased child');
+  const rebasedFacts = push(fRebased, line(fRebased, 'feat/child'));
+  assert.equal(rebasedFacts.push.ranges[0].base, fRebased.git('rev-parse', 'origin/main'));
+  assert.equal(Object.hasOwn(rebasedFacts.push.ranges[0], 'base_ref'), false);
+  assert.deepEqual(rebasedFacts.changed_paths, ['src/unit/a.js']);
+  assert.deepEqual(rebasedFacts.selection.map(x => x.check.id), ['unit']);
+});
+
+test('multi-branch push resolves each branch base independently and deduplicates remote fetches', t => {
+  const { f } = setupStackedPush(t);
+  const childA = f.git('rev-parse', 'HEAD');
+  f.git('switch', '-c', 'feat/child-b', 'project/foo');
+  f.git('config', 'branch.feat/child-b.mmw-base', 'project/foo');
+  f.write('src/unit/b.js', 'second stacked branch\n');
+  f.commit('Second stacked branch');
+  const childB = f.git('rev-parse', 'HEAD');
+  f.git('switch', '-c', 'feat/independent', 'origin/main');
+  f.write('src/build/other.js', 'independent branch\n');
+  f.commit('Independent branch');
+  const independent = f.git('rev-parse', 'HEAD');
+  f.git('config', 'branch.feat/bad.mmw-base', '../bad');
+  f.git('branch', 'feat/bad', independent);
+
+  const fetchLog = join(f.home, 'fetch.log');
+  const realUploadPack = spawnSync('which', ['git-upload-pack'], { encoding: 'utf8' }).stdout.trim();
+  const wrapper = join(f.home, 'uploadpack-log');
+  f.write('../home/uploadpack-log', `#!/bin/sh\necho "$@" >> ${quote(fetchLog)}\nexec ${quote(realUploadPack)} "$@"\n`);
+  chmodSync(wrapper, 0o755);
+  f.git('config', 'remote.origin.uploadpack', wrapper);
+
+  const stdin = line(f, 'feat/child', childA) + line(f, 'feat/child-b', childB) + line(f, 'feat/independent', independent);
+  const facts = push(f, stdin);
+  assert.equal(facts.push.ranges.length, 3);
+  assert.equal(facts.push.ranges[0].base, f.git('rev-parse', 'origin/project/foo'));
+  assert.equal(facts.push.ranges[0].base_ref, 'refs/remotes/origin/project/foo');
+  assert.equal(facts.push.ranges[1].base, f.git('rev-parse', 'origin/project/foo'));
+  assert.equal(facts.push.ranges[1].base_ref, 'refs/remotes/origin/project/foo');
+  assert.equal(facts.push.ranges[2].base, f.git('rev-parse', 'origin/main'));
+  assert.equal(Object.hasOwn(facts.push.ranges[2], 'base_ref'), false);
+  assert.deepEqual(facts.changed_paths, ['src/build/other.js', 'src/unit/a.js', 'src/unit/b.js']);
+  assert.equal(facts.events.some(x => x.type === 'WIDEN'), false);
+  assert.equal(readFileSync(fetchLog, 'utf8').trimEnd().split('\n').length, 2);
+
+  for (const bad of ['HEAD', '../bad', 'missing/branch']) {
+    f.git('config', 'branch.feat/bad.mmw-base', bad);
+    const badFacts = push(f, line(f, 'feat/bad', independent));
+    assert.equal(badFacts.push.ranges[0].base, f.git('rev-parse', 'origin/main'));
+    assert.equal(Object.hasOwn(badFacts.push.ranges[0], 'base_ref'), false);
+  }
+});

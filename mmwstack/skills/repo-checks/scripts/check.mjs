@@ -207,14 +207,19 @@ function protectedFindings(config) {
   return findings;
 }
 
+function hasRemoteBranch(branch) {
+  if (branch === 'HEAD') return false;
+  const ref = `refs/remotes/origin/${branch}`;
+  const refs = git('for-each-ref', '--format=%(refname)%00%(objecttype)%00%(symref)', 'refs/remotes/origin/');
+  return refs.trimEnd().split('\n').some(line => {
+    const [name, type, symbolic] = line.split('\0');
+    return name === ref && type === 'commit' && symbolic === '';
+  });
+}
+
 function integrationFindings(config) {
   const ref = `refs/remotes/origin/${config.integration}`;
-  const refs = execFileSync('git', ['for-each-ref', '--format=%(refname)%00%(objecttype)%00%(symref)', 'refs/remotes/origin/'], { encoding: 'utf8' });
-  const branch = refs.trimEnd().split('\n').some(line => {
-    const [name, type, symbolic] = line.split('\0');
-    return name === ref && type === 'commit' && symbolic === '' && config.integration !== 'HEAD';
-  });
-  return branch ? [] : [{
+  return hasRemoteBranch(config.integration) ? [] : [{
     rule: 'integration', field: 'integration',
     message: `integration: ${JSON.stringify(config.integration)} is not a remote branch at ${ref}`,
   }];
@@ -539,22 +544,123 @@ function fetchIntegration(integration) {
   });
 }
 
+function gitProbe(...args) {
+  const result = spawnSync('git', args, { encoding: 'utf8' });
+  if (result.error) throw result.error;
+  return result;
+}
+
+function currentBranchName() {
+  const result = gitProbe('symbolic-ref', '--quiet', '--short', 'HEAD');
+  return result.status === 0 ? result.stdout.trim() || null : null;
+}
+
+function rangeBranchName(ref) {
+  if (ref.startsWith('refs/heads/')) return ref.slice('refs/heads/'.length);
+  if (ref === 'HEAD') return currentBranchName();
+  return null;
+}
+
+function readBranchBase(branchName) {
+  const result = gitProbe('config', '--get', `branch.${branchName}.mmw-base`);
+  return result.status === 0 ? result.stdout : null;
+}
+
+function normalizeStackedCandidate(rawCandidate, branchName, integrationBranch) {
+  if (typeof rawCandidate !== 'string' || !branchName || branchName === integrationBranch) return null;
+  const candidate = rawCandidate.trim();
+  if (!candidate || candidate === 'HEAD' || candidate === integrationBranch || candidate === branchName) return null;
+  return candidate;
+}
+
+function isValidBranchRef(candidate) {
+  return gitProbe('check-ref-format', `refs/heads/${candidate}`).status === 0;
+}
+
+function requireMergeBase(head, ref) {
+  try { return git('merge-base', head, ref).trim(); }
+  catch (error) {
+    if (!error.status) throw error;
+    throw new RequestError(`Cannot find merge base with ${ref}: ${error.stderr?.toString().trim()}`);
+  }
+}
+
+function tryMergeBase(head, ref) {
+  const result = gitProbe('merge-base', head, ref);
+  return result.status === 0 ? result.stdout.trim() : null;
+}
+
+function isAncestor(ancestor, descendant) {
+  return gitProbe('merge-base', '--is-ancestor', ancestor, descendant).status === 0;
+}
+
+function chooseBranchBase({ integrationRef, integrationBase, stackedRef, stackedBase, ancestorOk }) {
+  if (stackedRef && stackedBase && ancestorOk) return { ref: stackedRef, commit: stackedBase, stacked: true };
+  return { ref: integrationRef, commit: integrationBase, stacked: false };
+}
+
+const unavailableStackedRemotes = new WeakMap();
+
+function unavailableSet(fetchedRemotes) {
+  let set = unavailableStackedRemotes.get(fetchedRemotes);
+  if (!set) {
+    set = new Set();
+    unavailableStackedRemotes.set(fetchedRemotes, set);
+  }
+  return set;
+}
+
+async function resolveBranchBase(branchName, head, config, fetchedRemotes, facts, integrationFetched = false) {
+  const integrationRef = `refs/remotes/origin/${config.integration}`;
+  const integrationBase = requireMergeBase(head, integrationRef);
+  const fallback = { ref: integrationRef, commit: integrationBase, stacked: false };
+  if (!branchName || branchName === config.integration) return fallback;
+  const candidate = normalizeStackedCandidate(readBranchBase(branchName), branchName, config.integration);
+  if (!candidate || !isValidBranchRef(candidate)) return fallback;
+  const stackedRef = `refs/remotes/origin/${candidate}`;
+  const unavailable = unavailableSet(fetchedRemotes);
+  if (!fetchedRemotes.has(candidate)) {
+    fetchedRemotes.add(candidate);
+    const fetchStart = performance.now();
+    const fetched = await fetchIntegration(candidate);
+    facts.timing.fetch_ms += performance.now() - fetchStart;
+    if (!fetched && (integrationFetched || !hasRemoteBranch(candidate))) {
+      unavailable.add(candidate);
+      return fallback;
+    }
+    if (!fetched) facts.events.push({
+      type: 'BASE', ref: stackedRef, fallback: true,
+      reason: `fetch failed; using local ${stackedRef}`,
+    });
+  } else if (unavailable.has(candidate) || !hasRemoteBranch(candidate)) return fallback;
+  const stackedBase = tryMergeBase(head, stackedRef);
+  if (!stackedBase) return fallback;
+  return chooseBranchBase({
+    integrationRef,
+    integrationBase,
+    stackedRef,
+    stackedBase,
+    ancestorOk: isAncestor(integrationBase, stackedBase),
+  });
+}
+
 async function collectChanges(config, facts, configHash) {
   const remote = `refs/remotes/origin/${config.integration}`;
-  const validRef = spawnSync('git', ['check-ref-format', `refs/heads/${config.integration}`], { stdio: 'ignore' });
-  if (validRef.error) throw validRef.error;
-  if (validRef.status !== 0 || config.integration === 'HEAD') throw new RequestError(`Invalid integration branch ${JSON.stringify(config.integration)}`);
+  if (!isValidBranchRef(config.integration) || config.integration === 'HEAD') throw new RequestError(`Invalid integration branch ${JSON.stringify(config.integration)}`);
   facts.timing.fetch_ms = 0;
+  const fetchedRemotes = new Set([config.integration]);
+  let integrationFetched = false;
   if (!facts.request.base) {
     const fetchStart = performance.now();
-    const fetched = await fetchIntegration(config.integration);
-    facts.timing.fetch_ms = performance.now() - fetchStart;
-    if (!fetched) facts.events.push({
+    integrationFetched = await fetchIntegration(config.integration);
+    facts.timing.fetch_ms += performance.now() - fetchStart;
+    if (!integrationFetched) facts.events.push({
       type: 'BASE', ref: remote, fallback: true,
       reason: `fetch failed; using local ${remote}`,
     });
   }
   const start = performance.now();
+  const fetchBefore = facts.timing.fetch_ms;
   const invalidIntegration = facts.request.base ? [] : integrationFindings(config);
   if (invalidIntegration.length) throw new RequestError(invalidIntegration[0].message);
   facts.identity = {
@@ -568,7 +674,9 @@ async function collectChanges(config, facts, configHash) {
   if (facts.mode === 'push') {
     const paths = [];
     for (const range of facts.push.ranges) {
-      range.base = git('merge-base', range.head, remote).trim();
+      const resolved = await resolveBranchBase(rangeBranchName(range.ref), range.head, config, fetchedRemotes, facts, integrationFetched);
+      range.base = resolved.commit;
+      if (resolved.stacked) range.base_ref = resolved.ref;
       paths.push(...diffNames(range.base, range.head));
     }
     facts.changed_paths = [...new Set(paths)].sort();
@@ -578,15 +686,18 @@ async function collectChanges(config, facts, configHash) {
       facts.reuse_eligible = false;
       facts.events.push({ type: 'DIRTY' });
     }
-    facts.timing.select_ms += performance.now() - start;
+    facts.timing.select_ms += performance.now() - start - (facts.timing.fetch_ms - fetchBefore);
     return;
   }
-  const ref = facts.request.base ?? remote;
+  let ref;
   let base;
-  try { base = git('merge-base', 'HEAD', ref).trim(); }
-  catch (error) {
-    if (!error.status) throw error;
-    throw new RequestError(`Cannot find merge base with ${ref}: ${error.stderr?.toString().trim()}`);
+  if (facts.request.base) {
+    ref = facts.request.base;
+    base = requireMergeBase('HEAD', ref);
+  } else {
+    const resolved = await resolveBranchBase(currentBranchName(), 'HEAD', config, fetchedRemotes, facts, integrationFetched);
+    ref = resolved.ref;
+    base = resolved.commit;
   }
   facts.base = { ref, commit: base };
   const committed = diffNames(base, 'HEAD');
@@ -595,7 +706,7 @@ async function collectChanges(config, facts, configHash) {
   const untracked = git('ls-files', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean);
   facts.changed_paths = [...new Set([...committed, ...staged, ...unstaged, ...untracked])].sort();
   facts.identity.dirty = staged.length + unstaged.length + untracked.length > 0;
-  facts.timing.select_ms += performance.now() - start;
+  facts.timing.select_ms += performance.now() - start - (facts.timing.fetch_ms - fetchBefore);
 }
 
 function pushRun() {
