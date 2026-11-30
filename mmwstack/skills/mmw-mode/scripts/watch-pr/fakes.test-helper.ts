@@ -21,6 +21,7 @@ export interface FakeReaderOptions {
   readonly threads?: readonly ReviewThread[];
   readonly threadPages?: readonly ReviewThreadPage[];
   readonly commitRollups?: readonly CommitRollup[] | Error;
+  readonly activePrWorkflows?: boolean;
   readonly observe?: (context: PrContext, read: number) => FakeReaderOptions;
   readonly openPullRequests?: readonly OpenPullRequest[];
   readonly origin?: Repository | null;
@@ -151,8 +152,18 @@ export function fakeReader(
         current.fastPath.checks.length === 0 &&
         !current.rollupPages?.some((page) => page.checks.length > 0)
       )
-        return [{ oid: current.facts?.headRefOid ?? "head", state: null }];
-      return [{ oid: "head", state: "SUCCESS" }];
+        return [
+          {
+            oid: current.facts?.headRefOid ?? "head",
+            state: null,
+            committedAt: null,
+          },
+        ];
+      return [{ oid: "head", state: "SUCCESS", committedAt: null }];
+    },
+    async hasActivePrWorkflows() {
+      calls.push("hasActivePrWorkflows");
+      return options.activePrWorkflows ?? false;
     },
   };
 }

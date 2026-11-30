@@ -4,7 +4,7 @@ import { nonEmpty, parsePrNumber } from "./types.ts";
 export const REVIEW_THREADS_QUERY =
   "\nquery ReviewThreads($owner: String!, $repo: String!, $pr: Int!, $after: String) {\n  repository(owner: $owner, name: $repo) {\n    pullRequest(number: $pr) {\n      reviewThreads(first: 100, after: $after) {\n        pageInfo {\n          hasNextPage\n          endCursor\n        }\n        nodes {\n          id\n          isResolved\n          comments(first: 10) {\n            nodes {\n              body\n              createdAt\n              path\n              line\n              author { login }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n";
 export const PR_COMMIT_STATUS_QUERY =
-  "\nquery PrCommitStatuses($owner: String!, $repo: String!, $pr: Int!) {\n  repository(owner: $owner, name: $repo) {\n    pullRequest(number: $pr) {\n      commits(last: 50) {\n        nodes {\n          commit {\n            oid\n            statusCheckRollup {\n              state\n            }\n          }\n        }\n      }\n    }\n  }\n}\n";
+  "\nquery PrCommitStatuses($owner: String!, $repo: String!, $pr: Int!) {\n  repository(owner: $owner, name: $repo) {\n    pullRequest(number: $pr) {\n      commits(last: 50) {\n        nodes {\n          commit {\n            oid\n            committedDate\n            statusCheckRollup {\n              state\n            }\n          }\n        }\n      }\n    }\n  }\n}\n";
 export const PR_CHECK_ROLLUP_QUERY =
   "\nquery PrCheckRollup($owner: String!, $repo: String!, $pr: Int!, $after: String) {\n  repository(owner: $owner, name: $repo) {\n    pullRequest(number: $pr) {\n      commits(last: 1) {\n        nodes {\n          commit {\n            statusCheckRollup {\n              contexts(first: 100, after: $after) {\n                pageInfo {\n                  hasNextPage\n                  endCursor\n                }\n                nodes {\n                  __typename\n                  ... on CheckRun {\n                    name\n                    status\n                    conclusion\n                    detailsUrl\n                  }\n                  ... on StatusContext {\n                    context\n                    state\n                    targetUrl\n                  }\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n";
 
@@ -395,6 +395,7 @@ function graphqlArgs(
 }
 
 export class GhGitHubReader implements T.GitHubReader {
+  readonly #activeWorkflows = new Map<string, boolean>();
   async originRepo(): Promise<T.Repository | null> {
     const result = await run(["git", "remote", "get-url", "origin"]);
     return result.code === 0 ? parseRemote(result.stdout) : null;
@@ -545,6 +546,13 @@ export class GhGitHubReader implements T.GitHubReader {
       const rollup = commit.statusCheckRollup;
       return {
         oid: string(commit.oid, `commits[${index}].oid`),
+        committedAt:
+          commit.committedDate === undefined
+            ? null
+            : optionalString(
+                commit.committedDate,
+                `commits[${index}].committedDate`
+              ),
         state:
           rollup === null
             ? null
@@ -555,6 +563,30 @@ export class GhGitHubReader implements T.GitHubReader {
               ),
       };
     });
+  }
+  async hasActivePrWorkflows(repository: T.Repository): Promise<boolean> {
+    const key = `${repository.owner}/${repository.repo}`;
+    const cached = this.#activeWorkflows.get(key);
+    if (cached !== undefined) return cached;
+    const result = await run([
+      "gh",
+      "api",
+      `repos/${repository.owner}/${repository.repo}/actions/workflows`,
+    ]);
+    let active = false;
+    if (result.code === 0) {
+      try {
+        const parsed = JSON.parse(result.stdout);
+        if (isRecord(parsed) && Array.isArray(parsed.workflows))
+          active = parsed.workflows.some(
+            (workflow) => isRecord(workflow) && workflow.state === "active"
+          );
+      } catch {
+        active = false;
+      }
+    }
+    this.#activeWorkflows.set(key, active);
+    return active;
   }
 }
 

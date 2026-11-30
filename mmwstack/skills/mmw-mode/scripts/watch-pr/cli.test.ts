@@ -178,7 +178,7 @@ describe("main", () => {
     const reader = fakeReader({
       facts: { mergeStateStatus: "BLOCKED" },
       fastPath: { kind: "checks", checks: [passingCheck()] },
-      commitRollups: [{ oid: "head", state: "FAILURE" }],
+      commitRollups: [{ oid: "head", state: "FAILURE", committedAt: null }],
     });
     const harness = testRuntime(reader);
     const code = await main(

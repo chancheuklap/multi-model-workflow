@@ -64,7 +64,7 @@ describe("readiness truth table", () => {
     const reader = fakeReader({
       facts: { mergeStateStatus: "BLOCKED" },
       fastPath: { kind: "checks", checks: [passingCheck()] },
-      commitRollups: [{ oid: "head", state: "FAILURE" }],
+      commitRollups: [{ oid: "head", state: "FAILURE", committedAt: null }],
     });
     const snapshot = await readSnapshot({
       reader,
@@ -147,7 +147,7 @@ it("scans stacks tier-major so an upstack conflict outranks frontier CI", async 
   const frontier = await readSnapshot({
     reader: fakeReader({
       fastPath: { kind: "checks", checks: [failedCheck()] },
-      commitRollups: [{ oid: "head", state: "FAILURE" }],
+      commitRollups: [{ oid: "head", state: "FAILURE", committedAt: null }],
     }),
     context: context(10),
     pendingHistory: "omit",

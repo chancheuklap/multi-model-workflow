@@ -62,7 +62,23 @@ const ready = {
   scope: { kind: "single", pr: readyPr },
 } satisfies ReadyVerdict;
 
+const noChecksBehind = {
+  kind: "ci-clean",
+  source: "no-checks",
+  all: [],
+  failed: [],
+  pending: [],
+  hadPreviousPassingCi: false,
+  github: {
+    kind: "allowed",
+    basis: "merge-state",
+    mergeStateStatus: "BEHIND",
+    headRollupState: null,
+  },
+} satisfies CiClean;
+
 void ready;
+void noChecksBehind;
 
 // PR 179929's shape. Each assertion below stays a single short statement so a
 // reformat cannot drift the directive away from the line that actually errors.

@@ -93,6 +93,7 @@ export type CheckObservation = CheckRead | EmptyCheckRead;
 export interface CommitRollup {
   readonly oid: string;
   readonly state: RollupState;
+  readonly committedAt: string | null;
 }
 export interface GitHubMergeRefusal {
   readonly kind: "refused";
@@ -124,12 +125,23 @@ export type CiFailing = CiBase & {
   readonly pending: readonly PendingCheck[];
   readonly github: GitHubMergeAssessment;
 };
-export type CiGithubRejected = CiBase & {
+type CiChecksGithubRejected = CiBase & {
   readonly kind: "ci-github-rejected";
   readonly failed: readonly [];
   readonly pending: readonly PendingCheck[];
   readonly github: GitHubMergeRefusal;
 };
+export type CiGithubRejected =
+  | CiChecksGithubRejected
+  | {
+      readonly kind: "ci-github-rejected";
+      readonly source: "no-checks";
+      readonly all: readonly [];
+      readonly failed: readonly [];
+      readonly pending: readonly [];
+      readonly hadPreviousPassingCi: boolean;
+      readonly github: GitHubMergeRefusal;
+    };
 export type CiPending = CiBase & {
   readonly kind: "ci-pending";
   readonly failed: readonly [];
@@ -150,14 +162,8 @@ export type CiClean =
       readonly failed: readonly [];
       readonly pending: readonly [];
       readonly hadPreviousPassingCi: boolean;
-      readonly github: Extract<
-        GitHubMergeAllowed,
-        { readonly basis: "merge-state" }
-      > & {
-        readonly mergeStateStatus: "CLEAN";
-        readonly headRollupState: null;
-      };
-  };
+      readonly github: GitHubMergeAllowed;
+    };
 export type CiState = CiFailing | CiGithubRejected | CiPending | CiClean;
 export type PrSnapshot =
   | {
@@ -390,6 +396,7 @@ export interface GitHubReader {
     after: string | null
   ): Promise<ReviewThreadPage>;
   commitRollups(context: PrContext): Promise<readonly CommitRollup[]>;
+  hasActivePrWorkflows(repository: Repository): Promise<boolean>;
 }
 export interface PollingOptions {
   readonly interval: number;

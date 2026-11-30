@@ -1,5 +1,4 @@
 import {
-  ChecksUnavailable,
   WatcherQueryError,
   resolveChecks,
   resolveReviewThreads,
@@ -36,13 +35,13 @@ async function mergeAssessment(
   facts: T.PullRequestFacts
 ) {
   const commits = await reader.commitRollups(facts.context);
-  const headRollupState =
+  const headCommit =
     facts.headRefOid === null
-      ? null
-      : (commits.find((commit) => commit.oid === facts.headRefOid)?.state ??
-        null);
+      ? undefined
+      : commits.find((commit) => commit.oid === facts.headRefOid);
+  const headRollupState = headCommit?.state ?? null;
   return {
-    newestCommitOid: commits.at(-1)?.oid ?? null,
+    headCommittedAt: headCommit?.committedAt ?? null,
     hadPreviousPassingCi: commits.some(
       (commit) => commit.oid !== facts.headRefOid && commit.state === "SUCCESS"
     ),
@@ -52,68 +51,123 @@ async function mergeAssessment(
     }),
   };
 }
+const EMPTY_CHECK_GRACE_WAIT_SECONDS = 15;
+const FRESH_COMMIT_WINDOW_MS = 30_000;
+function isFreshCommit(committedAt: string | null, observedAt: string): boolean {
+  if (committedAt === null) return false;
+  const committedMs = Date.parse(committedAt);
+  const observedMs = Date.parse(observedAt);
+  return (
+    Number.isFinite(committedMs) &&
+    Number.isFinite(observedMs) &&
+    observedMs - committedMs < FRESH_COMMIT_WINDOW_MS
+  );
+}
+interface EmptyCheckGrace {
+  readonly clock: WatchClock;
+  readonly observedHeads: Map<string, string>;
+  readonly activeWorkflows: Map<string, boolean>;
+}
+async function hasActiveWorkflowsCached(
+  reader: T.GitHubReader,
+  repository: T.Repository,
+  cache: Map<string, boolean>
+): Promise<boolean> {
+  const key = `${repository.owner}/${repository.repo}`;
+  const cached = cache.get(key);
+  if (cached !== undefined) return cached;
+  const active = await reader.hasActivePrWorkflows(repository);
+  cache.set(key, active);
+  return active;
+}
 interface SnapshotArgs {
   readonly reader: T.GitHubReader;
   readonly context: T.PrContext;
   readonly pendingHistory: "include" | "omit";
   readonly allowDraft: boolean;
 }
-type NoChecksCandidates = Map<string, string>;
-class NoChecksUnconfirmed extends ChecksUnavailable {}
+type SnapshotOutcome =
+  | { readonly kind: "snapshot"; readonly snapshot: T.PrSnapshot }
+  | { readonly kind: "grace-wait" };
 export async function readSnapshot(args: SnapshotArgs): Promise<T.PrSnapshot> {
-  return readSnapshotWithState(args, new Map());
+  const outcome = await readSnapshotWithGrace(args, null);
+  if (outcome.kind !== "snapshot")
+    throw new Error("one-shot snapshot cannot request a grace wait");
+  return outcome.snapshot;
 }
-async function readSnapshotWithState(
+async function readSnapshotWithGrace(
   args: SnapshotArgs,
-  candidates: NoChecksCandidates
-): Promise<T.PrSnapshot> {
+  grace: EmptyCheckGrace | null
+): Promise<SnapshotOutcome> {
   const identity = JSON.stringify([
     args.context.owner,
     args.context.repo,
     args.context.number,
   ]);
-  const previousHead = candidates.get(identity);
-  candidates.delete(identity);
   const facts = await args.reader.pullRequest(args.context);
   if (facts.state === "MERGED" || facts.mergedAt !== null)
-    return { kind: "merged", context: args.context, facts };
+    return {
+      kind: "snapshot",
+      snapshot: { kind: "merged", context: args.context, facts },
+    };
   if (facts.state === "CLOSED")
-    return { kind: "closed", context: args.context, facts };
+    return {
+      kind: "snapshot",
+      snapshot: { kind: "closed", context: args.context, facts },
+    };
   const threads = await resolveReviewThreads(args.reader, args.context);
   const checks = await resolveChecks(args.reader, args.context);
   if (checks.source === "empty") {
     const merge = await mergeAssessment(args.reader, facts);
+    if (merge.github.kind === "refused")
+      return {
+        kind: "snapshot",
+        snapshot: {
+          kind: "open",
+          context: args.context,
+          facts,
+          threads,
+          ci: {
+            kind: "ci-github-rejected",
+            source: "no-checks",
+            all: [],
+            failed: [],
+            pending: [],
+            hadPreviousPassingCi: merge.hadPreviousPassingCi,
+            github: merge.github,
+          },
+        },
+      };
     if (
-      facts.mergeStateStatus !== "CLEAN" ||
-      !facts.headRefOid ||
-      merge.newestCommitOid !== facts.headRefOid ||
-      merge.github.headRollupState !== null
-    )
-      throw new ChecksUnavailable(
-        "empty checks require a CLEAN merge state, the same latest head OID, and a null head rollup"
-      );
-    candidates.set(identity, facts.headRefOid);
-    if (previousHead !== facts.headRefOid)
-      throw new NoChecksUnconfirmed(
-        "empty checks require a second CLEAN observation of the same head"
-      );
+      grace !== null &&
+      facts.headRefOid !== null &&
+      facts.headRefOid !== "" &&
+      grace.observedHeads.get(identity) !== facts.headRefOid &&
+      isFreshCommit(merge.headCommittedAt, grace.clock.observedAt()) &&
+      (await hasActiveWorkflowsCached(
+        args.reader,
+        args.context,
+        grace.activeWorkflows
+      ))
+    ) {
+      grace.observedHeads.set(identity, facts.headRefOid);
+      return { kind: "grace-wait" };
+    }
     return {
-      kind: "open",
-      context: args.context,
-      facts,
-      threads,
-      ci: {
-        kind: "ci-clean",
-        source: "no-checks",
-        all: [],
-        failed: [],
-        pending: [],
-        hadPreviousPassingCi: merge.hadPreviousPassingCi,
-        github: {
-          kind: "allowed",
-          basis: "merge-state",
-          mergeStateStatus: facts.mergeStateStatus,
-          headRollupState: null,
+      kind: "snapshot",
+      snapshot: {
+        kind: "open",
+        context: args.context,
+        facts,
+        threads,
+        ci: {
+          kind: "ci-clean",
+          source: "no-checks",
+          all: [],
+          failed: [],
+          pending: [],
+          hadPreviousPassingCi: merge.hadPreviousPassingCi,
+          github: merge.github,
         },
       },
     };
@@ -173,11 +227,14 @@ async function readSnapshotWithState(
       };
   }
   return {
-    kind: "open",
-    context: args.context,
-    facts,
-    threads,
-    ci,
+    kind: "snapshot",
+    snapshot: {
+      kind: "open",
+      context: args.context,
+      facts,
+      threads,
+      ci,
+    },
   };
 }
 const conflictBlocker = (row: T.PrSnapshot): T.MergeBlocker | null =>
@@ -469,29 +526,31 @@ export async function runSimple(args: {
   readonly options: T.PollingOptions;
 }): Promise<T.TerminalVerdict> {
   const stamp = verdictFactory(args.dependencies.clock, args.mode);
-  const candidates: NoChecksCandidates = new Map();
+  const grace: EmptyCheckGrace | null = args.statusOnly
+    ? null
+    : {
+        clock: args.dependencies.clock,
+        observedHeads: new Map(),
+        activeWorkflows: new Map(),
+      };
   const step = async (): Promise<StepResult<T.TerminalVerdict>> => {
     const rows: T.PrSnapshot[] = [];
-    let unconfirmed: NoChecksUnconfirmed | null = null;
+    let needsGraceWait = false;
     for (const context of args.contexts) {
-      try {
-        rows.push(
-          await readSnapshotWithState(
-            {
-              reader: args.dependencies.reader,
-              context,
-              pendingHistory: "include",
-              allowDraft: args.options.allowDraft,
-            },
-            candidates
-          )
-        );
-      } catch (error) {
-        if (!(error instanceof NoChecksUnconfirmed)) throw error;
-        unconfirmed ??= error;
-      }
+      const outcome = await readSnapshotWithGrace(
+        {
+          reader: args.dependencies.reader,
+          context,
+          pendingHistory: "include",
+          allowDraft: args.options.allowDraft,
+        },
+        grace
+      );
+      if (outcome.kind === "grace-wait") needsGraceWait = true;
+      else rows.push(outcome.snapshot);
     }
-    if (unconfirmed !== null) throw unconfirmed;
+    if (needsGraceWait)
+      return { kind: "sleep", seconds: EMPTY_CHECK_GRACE_WAIT_SECONDS };
     const complete = nonEmpty(rows);
     if (complete === null) throw new Error("watch context cannot be empty");
     if (args.statusOnly)
