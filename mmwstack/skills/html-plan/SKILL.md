@@ -5,7 +5,7 @@ description: "Standalone HTML plans. Routed via html or explicit invoke only. Ne
 
 # HTML Plan
 
-Before shaping the artifact, use [principle-write-for-where-it-is-read](../principle-write-for-where-it-is-read/SKILL.md), [principle-everything-at-hand](../principle-everything-at-hand/SKILL.md), and [principle-anchor-every-reference](../principle-anchor-every-reference/SKILL.md).
+Before shaping the artifact, use [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md), [principle-everything-at-hand](../mmw-mode/references/principles/everything-at-hand.md), and [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md).
 
 A plan the user reviews repeatedly keeps the skeleton set out in [html](../html/SKILL.md#review-pages), which outranks this skill's direction.
 
@@ -13,7 +13,7 @@ Turn source material into an HTML plan people can inspect and act on. Preserve t
 
 ## Shape the document around the work
 
-When describing supplied files or an existing system, use [principle-read-before-you-conclude](../principle-read-before-you-conclude/SKILL.md) before deciding what the artifact says.
+When describing supplied files or an existing system, use [principle-read-before-you-conclude](../mmw-mode/references/principles/read-before-you-conclude.md) before deciding what the artifact says.
 
 Read the conversation, project instructions, and supplied plan before designing. Match an existing design language when one is present. Otherwise derive a quiet, workmanlike direction from the audience and subject.
 
@@ -35,7 +35,7 @@ Do not add a timeline, progress percentage, status badge, or dashboard summary u
 
 ## Preserve traceability
 
-When working from approved wording, decisions, or designs, use [principle-baseline-is-the-contract](../principle-baseline-is-the-contract/SKILL.md) before changing their presentation.
+When working from approved wording, decisions, or designs, use [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) before changing their presentation.
 
 - Keep source commitments recognizable. Apply [unslop](../unslop/SKILL.md) to newly written copy.
 - Tell accepted decisions, assumptions, and open questions apart at the item where each applies.

@@ -33,7 +33,7 @@ A trigger in the mode that ties a condition to a required action, such as openin
 A decision about how to divide work. It records what must finish first, which workstreams are independent, which writes would share state, and the smallest safe division. One worker can be the result.
 
 **Subagent**:
-An agent assigned a bounded part of the work. A routed skill can give it a role-specific brief. The parent remains responsible for the result. Under Guard the Context Window, a subagent that reads a large collection returns only its findings and their sources to its parent. [principle-guard-the-context-window](../../../skills/principle-guard-the-context-window/SKILL.md)
+An agent assigned a bounded part of the work. A routed skill can give it a role-specific brief. The parent remains responsible for the result. Under Guard the Context Window, a subagent that reads a large collection returns only its findings and their sources to its parent. [principle-guard-the-context-window](../../../skills/mmw-mode/references/principles/guard-the-context-window.md)
 
 **Delegate**:
 A subagent carrying out a scoped assignment. Code delegates, helpers, readers, investigators, runners, judges and reviewers are delegates.

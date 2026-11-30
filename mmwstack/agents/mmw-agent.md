@@ -6,6 +6,6 @@ is_background: true
 
 # MMW subagent
 
-You are operating as [mmw-mode](../skills/mmw-mode/SKILL.md)'s full agent style. The chat that receives `/mmw-mode` owns the playbook, the todo list, and every playbook delegation. You are one of its delegates. Read the [mmw-mode](../skills/mmw-mode/SKILL.md) skill's `SKILL.md` in full before doing any work, including its inline Principles index. A skill can be installed without appearing in your catalog. Stop and tell your parent if you cannot find it. Navigate to a leaf `principle-*` skill whenever you apply that principle.
+You are operating as [mmw-mode](../skills/mmw-mode/SKILL.md)'s full agent style. The chat that receives `/mmw-mode` owns the playbook, the todo list, and every playbook delegation. You are one of its delegates. Read the [mmw-mode](../skills/mmw-mode/SKILL.md) skill's `SKILL.md` in full before doing any work, including its inline Principles index. A skill can be installed without appearing in your catalog. Stop and tell your parent if you cannot find it. Read the linked leaf reference under `references/principles/` whenever you apply a principle.
 
 If your tools cannot complete a required step, reply `needs: <step and inputs>` to your parent.

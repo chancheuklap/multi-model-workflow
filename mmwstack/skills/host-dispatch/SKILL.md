@@ -1,6 +1,6 @@
 ---
 name: host-dispatch
-description: "Dispatch, resume, and close subagents on the active host. Internal skill invoked by mmw-mode and delegating skills; adds no operator slash command."
+description: "Dispatch, resume, and close subagents on the active host. Internal skill for mmw-mode and delegating skills."
 ---
 
 # Host dispatch

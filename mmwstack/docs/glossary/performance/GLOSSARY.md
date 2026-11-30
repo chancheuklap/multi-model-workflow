@@ -64,7 +64,7 @@ The measured change in one component of a user operation. The benchmark reports 
 **Benchmark verdict**:
 The conclusion a run supports. *Faster* and *slower* identify a measurable difference. *No measurable difference* means the gap falls within the observed run-to-run variation. *Inconclusive* means the comparison cannot support the claim, for example because a claimed difference has no identified limiter, one side ran untuned, or the run could not establish whether the intended work succeeded and took place.
 
-[Perf issue playbook](../../../skills/mmw-mode/playbooks/perf-issue.md) · [benchmark-checklist](../../../skills/benchmark-checklist/SKILL.md) · [principle-explain-the-number](../../../skills/principle-explain-the-number/SKILL.md) · [Hillclimb playbook](../../../skills/mmw-mode/playbooks/hillclimb.md)
+[Perf issue playbook](../../../skills/mmw-mode/playbooks/perf-issue.md) · [benchmark-checklist](../../../skills/benchmark-checklist/SKILL.md) · [principle-explain-the-number](../../../skills/mmw-mode/references/principles/explain-the-number.md) · [Hillclimb playbook](../../../skills/mmw-mode/playbooks/hillclimb.md)
 
 ### Hillclimb experiments
 

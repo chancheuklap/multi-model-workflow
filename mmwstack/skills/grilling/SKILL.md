@@ -31,7 +31,7 @@ Finding _facts_ is your job, never the user's. When a frontier question needs a 
 
 If a decision you need in this round depends on the operator trying the options, run the [Prototype playbook](../mmw-mode/playbooks/prototype.md) in this chat. Resume the interview with their answer.
 
-Use [principle-first-principles-thinking](../principle-first-principles-thinking/SKILL.md) and think through it when forming each recommended answer. It adds no rounds and does not change the question format.
+Use [principle-first-principles-thinking](../mmw-mode/references/principles/first-principles-thinking.md) and think through it when forming each recommended answer. It adds no rounds and does not change the question format.
 
 When working in a repository, load and use [domain-modeling](../domain-modeling/SKILL.md) throughout the interview. Update the project's glossary inline as terms settle and offer an ADR when a trade-off meets its criteria. It adds no rounds and does not change the question format. Skip it when no repository is in scope or the caller asks for a stateless interview.
 

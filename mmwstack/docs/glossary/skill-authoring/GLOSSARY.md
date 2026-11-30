@@ -16,7 +16,7 @@ A skill in the operator's own skills directory, available across their projects.
 A skill in a repository's skills directory, shared with people and agents working in that project. A project can share a personal mode if its author stores the mode there.
 
 **Skill frontmatter**:
-The metadata at the start of a skill. The name identifies the skill. The description says what it does and who calls it or when to select it. Under Write for Where It Is Read, the description must make sense to an agent that can see only the skill listing. The same principle applies to a delegate reading a brief without the main chat. [principle-write-for-where-it-is-read](../../../skills/principle-write-for-where-it-is-read/SKILL.md)
+The metadata at the start of a skill. The name identifies the skill. The description says what it does and who calls it or when to select it. Under Write for Where It Is Read, the description must make sense to an agent that can see only the skill listing. The same principle applies to a delegate reading a brief without the main chat. [principle-write-for-where-it-is-read](../../../skills/mmw-mode/references/principles/write-for-where-it-is-read.md)
 
 **Trigger scenario**:
 A situation in which the skill should apply. The agent selects a skill from its description, so the description gives the agent enough information to recognize that situation. For a skill that should run only on the user's request, the description identifies the caller.
@@ -96,7 +96,7 @@ A proposed skill edit from a session review, giving its problem, proposed change
 **Rejected finding**:
 A session skill proposal the agent drops with a reason, such as guidance the target skill already gives, a drifting detail (SHA, version, count), or a one-off that would not change a future decision. Enforceable code or environment lessons route as improvement candidates rather than skill prose.
 
-[automate-me](../../../skills/automate-me/SKILL.md) · [correct](../../../skills/correct/SKILL.md) · [principle-encode-lessons-in-structure](../../../skills/principle-encode-lessons-in-structure/SKILL.md) · [Make it yours](../../guide/09-make-it-yours.md)
+[automate-me](../../../skills/automate-me/SKILL.md) · [correct](../../../skills/correct/SKILL.md) · [principle-encode-lessons-in-structure](../../../skills/mmw-mode/references/principles/encode-lessons-in-structure.md) · [Make it yours](../../guide/09-make-it-yours.md)
 
 ### Blind evaluation
 
@@ -161,10 +161,10 @@ A learning document in which the reader builds something by following a sequence
 A procedure for a reader who already knows the subject and needs to accomplish a specific task. It can include choices that depend on the reader's situation.
 
 **Reference**:
-Facts organized for lookup while working, such as a skill's accepted inputs or the meaning of an outcome. Under Files Describe the Present, working documents describe their subject as it is now. A decision record can explain a change and why it was made. [principle-files-describe-the-present](../../../skills/principle-files-describe-the-present/SKILL.md)
+Facts organized for lookup while working, such as a skill's accepted inputs or the meaning of an outcome. Under Files Describe the Present, working documents describe their subject as it is now. A decision record can explain a change and why it was made. [principle-files-describe-the-present](../../../skills/mmw-mode/references/principles/files-describe-the-present.md)
 
 **Anchored reference**:
-A reference that names its subject where the reader encounters it, using the name from the source or glossary. Under Anchor Every Reference, a path or section heading locates the evidence and the surrounding words explain what it establishes. [principle-anchor-every-reference](../../../skills/principle-anchor-every-reference/SKILL.md)
+A reference that names its subject where the reader encounters it, using the name from the source or glossary. Under Anchor Every Reference, a path or section heading locates the evidence and the surrounding words explain what it establishes. [principle-anchor-every-reference](../../../skills/mmw-mode/references/principles/anchor-every-reference.md)
 
 **Explanation**:
 A document about one subject that answers a why question through context, history, constraints, or tradeoffs.
