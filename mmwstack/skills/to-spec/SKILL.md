@@ -23,7 +23,7 @@ For a spec alone, stop after showing it. If the operator requests a plan, or the
 
 ## Publish
 
-Run [ambiguity-scan](../ambiguity-scan/SKILL.md) at the **Spec** stage with the complete draft and the discussion it came from, including any source decisions and approved prototypes. Use the report when settling the draft. If the scope came from an approved plan, reuse the agreed scope and link its plan issue when available. For a draft-only request, return the reviewed draft.
+Run `node ../mmw-mode/scripts/check-output.mjs --kind spec <spec.md>` (resolved relative to this skill directory) and fix every reported line before review. Then run [ambiguity-scan](../ambiguity-scan/SKILL.md) at the **Spec** stage with the complete draft and the discussion it came from, including any source decisions and approved prototypes. Use the report when settling the draft. If the scope came from an approved plan, reuse the agreed scope and link its plan issue when available. For a draft-only request, return the reviewed draft.
 
 Use Update in [to-tickets](../to-tickets/SKILL.md#update) to publish the spec on the work issue returned by Open. Set its type to `mmw:spec`. Preserve the original report and its evidence. Read the work issue back to confirm the spec text and the issue labels. When the source is a Wayfinder map, link it from the spec issue and add the published spec link to the map's `Destination`. Close the map if the published spec fulfills its destination. Return the issue URL to the calling step.
 

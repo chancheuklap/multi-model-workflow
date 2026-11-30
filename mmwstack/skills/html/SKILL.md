@@ -79,7 +79,7 @@ Requests can span forms. Read every reference that materially applies, then give
 
 ## Finish the work
 
-Write the file to the requested location, or to the OS temp directory when unsaved, and open it in the host's built-in browser when available so the operator can inspect and annotate it directly. Inspect a wide and narrow viewport. Exercise its controls, check the console, and fix clipping, overlap, illegible text, broken states, and accidental overflow.
+Write the file to the requested location, or to the OS temp directory when unsaved, run `node ../mmw-mode/scripts/check-output.mjs --kind html <file.html>` (resolved relative to this skill directory) and fix every reported line, and open it in the host's built-in browser when available so the operator can inspect and annotate it directly. Inspect a wide and narrow viewport. Exercise its controls, check the console, and fix clipping, overlap, illegible text, broken states, and accidental overflow.
 
 Unless the page is a review page, run one originality check before delivery: if the subject were swapped for a neighboring topic, would the same visual concept still make just as much sense? If yes, the direction is too generic; revise the composition, type, color, imagery, or interaction so it belongs to this subject.
 
