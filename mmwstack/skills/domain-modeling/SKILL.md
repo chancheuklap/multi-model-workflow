@@ -5,7 +5,7 @@ description: "Build and refine a project's domain model, codebase terminology, G
 
 # Domain Modeling
 
-Actively build and sharpen the project's domain model as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (For using established vocabulary, use [principle-anchor-every-reference](../principle-anchor-every-reference/SKILL.md). This skill is for when you're changing the model, not just consuming it.)
+Actively build and sharpen the project's domain model as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (For using established vocabulary, use [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md). This skill is for when you're changing the model, not just consuming it.)
 
 ## File structure
 

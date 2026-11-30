@@ -39,7 +39,7 @@ An instruction such as "keep going" that tells the agent to continue through the
 The operator's permission to make decisions and carry out the agreed work without waiting between steps. An Autopilot grant covers the named queue. For a preference left open, the agent explains its default and how the operator can change it. Reserved gates and Always pause actions, such as a deploy or a customer message, still require the operator.
 
 **Operator gate**:
-A decision or action the operator reserves, such as landing a particular PR. The operator's **go** authorizes execution of the stated program. Under Never Block on the Human, independent, reversible work continues while a required decision waits. [principle-never-block-on-the-human](../../../skills/principle-never-block-on-the-human/SKILL.md)
+A decision or action the operator reserves, such as landing a particular PR. The operator's **go** authorizes execution of the stated program. Under Never Block on the Human, independent, reversible work continues while a required decision waits. [principle-never-block-on-the-human](../../../skills/mmw-mode/references/principles/never-block-on-the-human.md)
 
 **Root coordinator**:
 The chat responsible for the whole program. In Autopilot it owns the verification verdicts and supervises the queue. Each PR owner writes its branch. [Pull request delivery](../pull-request-delivery/GLOSSARY.md)

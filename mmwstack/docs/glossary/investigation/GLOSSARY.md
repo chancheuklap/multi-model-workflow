@@ -13,7 +13,7 @@ A task whose result is a cited explanation or, for a choice between alternatives
 A dated answer to a specific question with each claim tied to a primary source. It identifies what remains unverified and gives the caller access to its supporting attachments. A research ticket links the report so a later session can use the evidence. [research](../../../skills/research/SKILL.md) · [Wayfinder decisions](../planning-and-tickets/GLOSSARY.md#wayfinder-decisions)
 
 **Mechanics**:
-What the code does now, including the trigger, the path through the code, the data passed between components, and the outcome. Under *Read Before You Conclude*, the investigator reads the relevant passage and its callers before describing the behavior. When a rule spans agents, that path includes their handoffs. If the conclusion depends on an unread part, the account identifies what the investigator observed and what they inferred. [principle-read-before-you-conclude](../../../skills/principle-read-before-you-conclude/SKILL.md)
+What the code does now, including the trigger, the path through the code, the data passed between components, and the outcome. Under *Read Before You Conclude*, the investigator reads the relevant passage and its callers before describing the behavior. When a rule spans agents, that path includes their handoffs. If the conclusion depends on an unread part, the account identifies what the investigator observed and what they inferred. [principle-read-before-you-conclude](../../../skills/mmw-mode/references/principles/read-before-you-conclude.md)
 
 **Motivation**:
 The reason a person or team chose a particular behavior. A contemporaneous statement can establish intent. The behavior of the code alone leaves that intent open.
@@ -77,7 +77,7 @@ A possible cause of the reproduced failure with a prediction that distinguishes 
 **Root cause**:
 The first place the system makes the wrong decision or fails to handle a legitimate state. The symptom is where the resulting fault becomes visible. Under *Fix Root Causes*, the bug diagnosis confirms the surviving mechanism in a running reproduction before a fix is planned.
 
-[Bug fix playbook](../../../skills/mmw-mode/playbooks/bug-fix.md) · [Diagnosis loop](../../../skills/mmw-mode/references/bug-fix/diagnosis-loop.md) · [principle-fix-root-causes](../../../skills/principle-fix-root-causes/SKILL.md)
+[Bug fix playbook](../../../skills/mmw-mode/playbooks/bug-fix.md) · [Diagnosis loop](../../../skills/mmw-mode/references/bug-fix/diagnosis-loop.md) · [principle-fix-root-causes](../../../skills/mmw-mode/references/principles/fix-root-causes.md)
 
 ### Reconstructing recent work
 

@@ -30,7 +30,7 @@ A record another person can inspect after a check, such as a recording of the us
 **Pass predicate**:
 The observable condition that decides whether a verification scenario passes. For a download, the saved artifact might be the file and the predicate might be that it contains exactly the selected records. The spec supplies the expected result. [Planning and tickets](../planning-and-tickets/GLOSSARY.md).
 
-Sources include [to-spec](../../../skills/to-spec/SKILL.md), [principle-prove-it-works](../../../skills/principle-prove-it-works/SKILL.md), the [Multi-phase plan playbook](../../../skills/mmw-mode/playbooks/multi-phase-plan.md), and the [verification guide](../../guide/06-verify-and-ship.md).
+Sources include [to-spec](../../../skills/to-spec/SKILL.md), [principle-prove-it-works](../../../skills/mmw-mode/references/principles/prove-it-works.md), the [Multi-phase plan playbook](../../../skills/mmw-mode/playbooks/multi-phase-plan.md), and the [verification guide](../../guide/06-verify-and-ship.md).
 
 ### Claims and verdicts
 

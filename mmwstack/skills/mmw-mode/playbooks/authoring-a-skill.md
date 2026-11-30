@@ -7,6 +7,6 @@
 3. Test cases if structural. Skip if subjective.
 4. Run **Opening a PR**.
 
-Tell it to do the thing and skip the reason. Explain only when the rule is confusing without one. Match tone to scope. Point at structural sources (types, READMEs, config) per the [principle-encode-lessons-in-structure](../../principle-encode-lessons-in-structure/SKILL.md) principle skill. A workflow you keep hitting but isn't captured → propose a new skill.
+Tell it to do the thing and skip the reason. Explain only when the rule is confusing without one. Match tone to scope. Point at structural sources (types, READMEs, config) per the [principle-encode-lessons-in-structure](../references/principles/encode-lessons-in-structure.md) principle skill. A workflow you keep hitting but isn't captured → propose a new skill.
 
 **Reply:** summary of the skill, key design decisions, validation notes.
