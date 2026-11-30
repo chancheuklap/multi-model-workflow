@@ -1,6 +1,6 @@
 ---
 name: mmw-mode
-description: "MMW agent style for concise, verified work, deliberate subagents, unslopped prose, and simple code. Use for /mmw-mode or style requests."
+description: "Default workflow router for goals, problems, and repository tasks. Matches playbooks and skills for concise, verified work."
 icon: crown
 color: yellow
 ---
@@ -17,7 +17,7 @@ In your reply, name each principle that shaped a decision and the specific choic
 - Open plan, design, recommendation, or stalled decision → apply [principle-first-principles-thinking](../principle-first-principles-thinking/SKILL.md) before refining the approach. Skip it for clear, bounded execution tasks.
 - Writing or changing tests → invoke [write-tests](../write-tests/SKILL.md) before editing them. When delegating that work, put "Invoke `write-tests`" and the expected behavior in the writer's brief.
 - Starting any agent → follow [Subagents](#subagents).
-- New repository task, including a read-only investigation or a directly named skill → the main chat uses Open in [to-tickets](../to-tickets/SKILL.md#open) before starting.
+- New or follow-up repository task, including a read-only investigation or a directly named skill → the main chat uses Open in [to-tickets](../to-tickets/SKILL.md#open) before starting and reuses the existing work issue on follow-ups. When implementation is requested from a checked plan, use Split in [to-tickets](../to-tickets/SKILL.md#split) before coding.
 - A fork an experiment can settle → run `playbooks/prototype.md` instead of asking. For a read-only Investigation, answer from evidence. Ask the operator about product or preference calls, and use Prototype when they need to see or try the options.
 - Full-autonomy grant → act and report on covered calls. Wait on Wayfinder operator decisions, named gates, and Always-pause. For other operator calls, apply a default and explain your choice and how to change it in plain words.
 - Code → name the data shape first and choose its structure per [principle-model-the-domain](../principle-model-the-domain/SKILL.md). Across a function boundary → [architect](../architect/SKILL.md), except for throwaway Prototype code. Candidate bakeoff with base selection and grafting → [arena](../arena/SKILL.md).
@@ -30,6 +30,7 @@ In your reply, name each principle that shaped a decision and the specific choic
 - Verifying app behavior → use the target project's `verify-<app>` for the affected surface ([verify-this](../verify-this/SKILL.md) only when none matches). When `covered code` or guarded state is touched, run every matching project `formal verification skill` (`formal-verify-<area>` or a differently named skill covering that area) alongside `verify-<app>` per [maintain-formal-verification-skill](../maintain-formal-verification-skill/SKILL.md#delivery-and-pr-verification-checklist).
 - A benchmark or performance number you measured → [benchmark-checklist](../benchmark-checklist/SKILL.md) before you report or act on it.
 - PR-status request → the **Babysit** playbook. Landing a green stack → the **Shipping** playbook.
+- Merging branches or PRs → never squash.
 - Review comments (human or automated) → triage each on its merits per `playbooks/babysit.md`.
 - Long, autonomous, multi-phase, or unattended work → [show-me-your-work](../show-me-your-work/SKILL.md). Wayfinder records its decision trail in the decision tickets and map index instead.
 
@@ -104,7 +105,7 @@ Read the linked leaf skill in full for any principle you apply. Each entry names
 
 **Session root and target worktrees.** Keep every delegate's session root in the parent session's workspace, which is the Home Repo checkout in a Home Repo workflow, so owner instructions, hooks, skills, and role definitions remain active. Pass target repository worktrees as absolute paths in the brief, and mount them through [host-dispatch](../host-dispatch/SKILL.md) where supported.
 
-Start each brief with `Read <path>/worker.md before anything else.`. Use the absolute path to the [worker.md](worker.md) directory in the receiving workspace. Give the execution environment, goal, scope, completion condition and operator authorization. For nested dispatch, include the host, a readable path to this section, and the model rule file or relevant role lines.
+Start each brief with `Read <path>/worker.md before anything else.`. Use the absolute path to the [worker.md](worker.md) directory in the receiving workspace. Give the execution environment, assigned work issue URL, goal, scope, completion condition, and operator authorization. Use the execution ticket URL as the work issue URL for code writers. For nested dispatch, include the host, a readable path to this section, and the model rule file or relevant role lines.
 
 You own every subagent's work. Review the diff and write your own summary. For a second opinion, give the same question to a fresh agent. Compare its evidence with yours.
 
