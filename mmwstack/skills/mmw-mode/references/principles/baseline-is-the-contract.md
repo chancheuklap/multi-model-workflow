@@ -10,4 +10,4 @@ A settled baseline records a decision someone already paid for: the operator's a
 - Settle open details as the active playbook directs. If a change would overturn a settled decision, raise the conflict with whoever owns it. Quote what conflicts and say which decisions still hold.
 - Never quietly change a baseline, never quietly add around one.
 
-Distinct from [principle-redesign-from-first-principles](redesign-from-first-principles.md), which redesigns around a new requirement. A baseline belongs to whoever decided it: when it looks wrong, take it back to them instead of redesigning it yourself.
+Distinct from [principle-first-principles-thinking](first-principles-thinking.md), which redesigns cleanly around a new requirement. A baseline belongs to whoever decided it. When it looks wrong, take it back to them instead of redesigning it yourself.

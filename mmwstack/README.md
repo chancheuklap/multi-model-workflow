@@ -138,7 +138,7 @@ to keep [mmw-mode](./skills/mmw-mode/SKILL.md) active across turns, use the sess
 | [write-tests](./skills/write-tests/SKILL.md) | you are landing code and want its tests written well. failing test first for a specified behavior or a cheap bug regression, and a green run before and after a behavior-preserving move. |
 | [benchmark-checklist](./skills/benchmark-checklist/SKILL.md) | you ran a benchmark or measured a speedup or regression. vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report or act on it. |
 | [no-comments](./skills/no-comments/SKILL.md) | strip comments before review; spawns Comment Sicko, fixes accepted findings, offers encodings for claimed constraints. |
-| [typescript-best-practices](./skills/typescript-best-practices/SKILL.md) | you're reading or editing typescript. grounds the type-system-discipline principle in syntax. |
+| [typescript-best-practices](./skills/typescript-best-practices/SKILL.md) | you're reading or editing typescript. grounds the model-the-domain and boundary-discipline principles in syntax. |
 | [figure-it-out](./skills/figure-it-out/SKILL.md) | no bundled playbook fits. designs a rigorous, auditable playbook for the task. |
 | [show-me-your-work](./skills/show-me-your-work/SKILL.md) | you want a reviewable decision trail. logs decisions to a tsv you can commit. |
 | [create-verification-skill](./skills/create-verification-skill/SKILL.md) | your project has no scripted way to prove app behavior. generates a project-local verify skill with a feature map, for any language or platform. |
@@ -214,39 +214,33 @@ mmwstack also ships [Comment Sicko](./agents/comment-sicko.md), a comment review
 
 ## principles
 
-thirty-two short skills, one principle each. [mmw-mode](skills/mmw-mode/SKILL.md) indexes them inline and reads that index at task start. the standalone files are there so other skills can reference a principle by name, and so the index can point at the full rule for each.
+twenty-six short leaf references under [mmw-mode](skills/mmw-mode/SKILL.md), one principle each. [mmw-mode](skills/mmw-mode/SKILL.md) indexes them inline and reads that index at task start. the standalone files are there so other skills can reference a principle by name, and so the index can point at the full rule for each.
 
 <details>
-<summary>all thirty-two principles</summary>
+<summary>all twenty-six principles</summary>
 
 | principle | group | rule |
 |---|---|---|
-| [principle-laziness-protocol](./skills/mmw-mode/references/principles/laziness-protocol.md) | core | Bias toward deletion and the smallest change that solves the problem. |
-| [principle-foundational-thinking](./skills/mmw-mode/references/principles/foundational-thinking.md) | core | Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right so downstream code becomes obvious. |
-| [principle-first-principles-thinking](./skills/mmw-mode/references/principles/first-principles-thinking.md) | core | Hold the goal fixed while testing the assumptions, implicit constants, and decidability behind an open approach before refining it. |
-| [principle-redesign-from-first-principles](./skills/mmw-mode/references/principles/redesign-from-first-principles.md) | core | Redesign as if the requirement had been a foundational assumption from day one, instead of bolting it on. |
+| [principle-first-principles-thinking](./skills/mmw-mode/references/principles/first-principles-thinking.md) | core | Hold the goal fixed while testing assumptions, implicit constants, and decidability, and integrate new requirements cleanly instead of bolting them on. |
 | [principle-baseline-is-the-contract](./skills/mmw-mode/references/principles/baseline-is-the-contract.md) | core | Build from the values, wording, and behavior the decision fixed. A prototype binds the question it settled. |
 | [principle-attack-the-premise](./skills/mmw-mode/references/principles/attack-the-premise.md) | core | Test the shared premise after repeated failed fixes, and step up the escalation ladder when patches or rules stop converging. |
-| [principle-subtract-before-you-add](./skills/mmw-mode/references/principles/subtract-before-you-add.md) | core | Remove dead weight first. Name the observed failure or requirement that calls for a new guard. |
+| [principle-subtract-before-you-add](./skills/mmw-mode/references/principles/subtract-before-you-add.md) | core | Remove dead weight first, ship the smallest change with one source of truth, avoid throwaway compatibility shims during planned migrations, and justify every new guard. |
 | [principle-minimize-reader-load](./skills/mmw-mode/references/principles/minimize-reader-load.md) | core | Collapse layers that cost more than they save and shrink mutable scope. A helper should earn its place in the caller. |
-| [principle-outcome-oriented-execution](./skills/mmw-mode/references/principles/outcome-oriented-execution.md) | core | Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code. |
-| [principle-experience-first](./skills/mmw-mode/references/principles/experience-first.md) | core | Choose user delight over implementation convenience; ship fewer polished features over more rough ones. |
 | [principle-start-from-what-exists](./skills/mmw-mode/references/principles/start-from-what-exists.md) | core | Look for working implementations before choosing whether to reuse, extend, or build. |
-| [principle-exhaust-the-design-space](./skills/mmw-mode/references/principles/exhaust-the-design-space.md) | core | Build 2-3 competing prototypes and compare side by side before committing. |
 | [principle-build-the-lever](./skills/mmw-mode/references/principles/build-the-lever.md) | core | Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun. |
-| [principle-model-the-domain](./skills/mmw-mode/references/principles/model-the-domain.md) | architecture | Encode the domain in a structure instead of scattered conditionals. |
-| [principle-boundary-discipline](./skills/mmw-mode/references/principles/boundary-discipline.md) | architecture | Validate at the boundary and trust internal types. Catch errors where the code can recover or translate them. |
-| [principle-type-system-discipline](./skills/mmw-mode/references/principles/type-system-discipline.md) | architecture | Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas. |
+| [principle-model-the-domain](./skills/mmw-mode/references/principles/model-the-domain.md) | architecture | Encode the domain in one structure (state machine, branded primitives, exhausted unions, schema-derived types, table or registry) instead of scattered conditionals. |
+| [principle-boundary-discipline](./skills/mmw-mode/references/principles/boundary-discipline.md) | architecture | Parse and validate untyped external data at the boundary, trust internal domain types, and catch errors where the code can recover or translate them. |
 | [principle-make-operations-idempotent](./skills/mmw-mode/references/principles/make-operations-idempotent.md) | architecture | Converge to the same end state regardless of partial prior runs. |
-| [principle-migrate-callers-then-delete-legacy-apis](./skills/mmw-mode/references/principles/migrate-callers-then-delete-legacy-apis.md) | architecture | Migrate callers and delete the old API in the same wave instead of preserving compatibility layers. |
 | [principle-separate-before-serializing-shared-state](./skills/mmw-mode/references/principles/separate-before-serializing-shared-state.md) | architecture | Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant. |
 | [principle-read-before-you-conclude](./skills/mmw-mode/references/principles/read-before-you-conclude.md) | verification | Read the source and callers a claim or edit depends on, and label what you inferred. |
-| [principle-prove-it-works](./skills/mmw-mode/references/principles/prove-it-works.md) | verification | Before acting on a finding or declaring work done, check the claim against the current artifact and the path or state it depends on. |
+| [principle-prove-it-works](./skills/mmw-mode/references/principles/prove-it-works.md) | verification | Check the claim against the current artifact, read back saved external records from the system of record, and verify the path or state it depends on. |
+| [principle-name-the-silent-failure](./skills/mmw-mode/references/principles/name-the-silent-failure.md) | verification | Name how getting a workflow wrong looks indistinguishable from success (money, crash recovery, installed-base contracts, security defaults, formal checks) and specify the observation that separates them. |
 | [principle-fix-root-causes](./skills/mmw-mode/references/principles/fix-root-causes.md) | verification | Test competing causes against the reproduction. Trace a failing check to the implementation or the check itself. |
-| [principle-sequence-verifiable-units](./skills/mmw-mode/references/principles/sequence-verifiable-units.md) | verification | Check each unit before the next. A repro commit proves the expected failure and the fix proves the pass. |
+| [principle-sequence-verifiable-units](./skills/mmw-mode/references/principles/sequence-verifiable-units.md) | verification | Cut narrow verifiable vertical slices, check each unit before the next, and land the repro before the fix. |
 | [principle-test-behavior-not-implementation](./skills/mmw-mode/references/principles/test-behavior-not-implementation.md) | verification | Apply when you write, change, or keep a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change. |
 | [principle-explain-the-number](./skills/mmw-mode/references/principles/explain-the-number.md) | verification | Find the limiter for a performance number. For an eval, check what each trial did and how far the claim holds. |
 | [principle-guard-the-context-window](./skills/mmw-mode/references/principles/guard-the-context-window.md) | delegation | Read the excerpt you need or delegate the bulk reading. A subagent returns only its findings and their sources to its parent agent. |
+| [principle-fresh-eyes-beat-self-review](./skills/mmw-mode/references/principles/fresh-eyes-beat-self-review.md) | delegation | Isolate review, verification, eval grading, and retry or fix rounds in a fresh context to eliminate self-review bias and anchoring. |
 | [principle-never-block-on-the-human](./skills/mmw-mode/references/principles/never-block-on-the-human.md) | delegation | Make reversible engineering decisions and continue independent work while a required decision waits. |
 | [principle-encode-lessons-in-structure](./skills/mmw-mode/references/principles/encode-lessons-in-structure.md) | meta | Remove the opportunity for a recurring mistake, or enforce the rule where it occurs. |
 | [principle-write-for-where-it-is-read](./skills/mmw-mode/references/principles/write-for-where-it-is-read.md) | meta | Write for the recipient, the task, and the context they will have when the work reaches them. |

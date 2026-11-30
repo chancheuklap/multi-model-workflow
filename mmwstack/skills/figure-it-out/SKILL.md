@@ -23,10 +23,10 @@ Present the framing and tradeoffs before committing to a long run. Reversible wo
 
 ## Phase B: Design the workflow
 
-Decompose into atomic, independently-landable units. Sequence riskiest-unknown-first. Scaffold and verification come before features (the [principle-foundational-thinking](../mmw-mode/references/principles/foundational-thinking.md) principle skill).
+Decompose into atomic, independently-landable units. Sequence riskiest-unknown-first. Scaffold and verification come before features (the [principle-sequence-verifiable-units](../mmw-mode/references/principles/sequence-verifiable-units.md) principle skill).
 
 - Build the verification harness before the work, with the baseline captured from the pre-change state, so the check reads as "old value vs new value".
-- For one-way-door design decisions, run the [architect](../architect/SKILL.md) skill (it runs [arena](../arena/SKILL.md) for large or contested designs). Skip it for mechanical work whose shape is already concrete. A second [arena](../arena/SKILL.md) over a settled design is over-engineering (the [principle-laziness-protocol](../mmw-mode/references/principles/laziness-protocol.md) principle skill).
+- For one-way-door design decisions, run the [architect](../architect/SKILL.md) skill (it runs [arena](../arena/SKILL.md) for large or contested designs). Skip it for mechanical work whose shape is already concrete. A second [arena](../arena/SKILL.md) over a settled design is over-engineering (the [principle-subtract-before-you-add](../mmw-mode/references/principles/subtract-before-you-add.md) principle skill).
 - Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the [principle-separate-before-serializing-shared-state](../mmw-mode/references/principles/separate-before-serializing-shared-state.md) principle skill). Don't over-fan.
 - Write the designed phase list down. That list is what the human reviews.
 

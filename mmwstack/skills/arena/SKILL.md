@@ -24,17 +24,17 @@ If a candidate produces no output, continue with the remaining candidate and not
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one fresh read-only judge that produced none of the candidates, following [Subagents](../mmw-mode/SKILL.md#subagents) and [host-dispatch](../host-dispatch/SKILL.md). Use the first available entry in pool order (including an explicitly inherited model) from the current host's `arena cross-judge pool` line in `~/.agents/mmwstack-models.md` (or the supplied rule file). If none runs, pick the base yourself in Phase D and say the judge did not run. While you read in Phase D, the judge scores each candidate by path label on each rubric criterion and recommends a base with rationale. Never spawn the judge while candidates are still writing.
+After all Phase B candidates complete, spawn one fresh read-only judge that produced none of the candidates, following [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md), [Subagents](../mmw-mode/SKILL.md#subagents), and [host-dispatch](../host-dispatch/SKILL.md). Use the first available entry in pool order (including an explicitly inherited model) from the current host's `arena cross-judge pool` line in `~/.agents/mmwstack-models.md` (or the supplied rule file). If none runs, pick the base yourself in Phase D and say the judge did not run. While you read in Phase D, the judge scores each candidate by path label on each rubric criterion and recommends a base with rationale. Never spawn the judge while candidates are still writing.
 
 ## Phase D: Pick a base
 
 Read every candidate end to end before picking. Score each against the rubric criterion by criterion, not on holistic feel, and compare with the cross-judge when Phase C ran one. Agreement on the base confirms the pick. Disagreement means one of you is biased or the rubric was ambiguous. Read both rationales before deciding.
 
-Pick the base a future maintainer can extend most easily without breaking invariants. When two feel tied, prefer the cleaner boundary or smaller API, per [principle-laziness-protocol](../mmw-mode/references/principles/laziness-protocol.md).
+Pick the base a future maintainer can extend most easily without breaking invariants. When two feel tied, prefer the cleaner boundary or smaller API, per [principle-subtract-before-you-add](../mmw-mode/references/principles/subtract-before-you-add.md).
 
 ## Phase E: Graft
 
-Walk each losing candidate once more for what is worth porting into the base, usually one or two things per candidate, not most of it. Fold each graft in by hand, per the [principle-redesign-from-first-principles](../mmw-mode/references/principles/redesign-from-first-principles.md) principle skill, so the result stays coherent under one mental model. Don't paste mechanically.
+Walk each losing candidate once more for what is worth porting into the base, usually one or two things per candidate, not most of it. Fold each graft in by hand, per the [principle-first-principles-thinking](../mmw-mode/references/principles/first-principles-thinking.md) principle skill, so the result stays coherent under one mental model. Don't paste mechanically.
 
 If the candidates converge on one shape, that is strong agreement. Note it and ship the consensus shape. No graft is needed. If they wildly diverge without assigned directions, Phase A was under-specified. Reframe and re-run rather than averaging the divergence.
 
