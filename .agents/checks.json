@@ -10,6 +10,7 @@
     "mmwstack/tests/exe-release/*.ps1"
   ],
   "inert": [
+    ".gitignore",
     ".agents/plugins/marketplace.json",
     ".cursor-plugin/marketplace.json",
     "AGENTS.md",
@@ -40,14 +41,7 @@
   "affects_all": [
     ".agents/checks.json",
     "scripts/check",
-    ".githooks/**",
-    ".gitignore",
-    "mmwstack/skills/mmw-mode/scripts/package.json",
-    "mmwstack/skills/mmw-mode/scripts/bun.lock",
-    "mmwstack/skills/mmw-mode/scripts/watch-pr/tsconfig.json",
-    "mmwstack/skills/repo-checks/scripts/package.json",
-    "mmwstack/skills/statechart/scripts/package.json",
-    "mmwstack/skills/statechart/scripts/tsconfig.json"
+    ".githooks/**"
   ],
   "marker_exempt": [
     "archive/**",
@@ -133,11 +127,18 @@
     },
     {
       "id": "repo-checks",
-      "run": "npm --prefix mmwstack/skills/repo-checks/scripts test",
+      "run": "node --test {tests}",
+      "run_all": "npm --prefix mmwstack/skills/repo-checks/scripts test",
       "inputs": [
-        "mmwstack/skills/repo-checks/scripts/**",
+        "mmwstack/skills/repo-checks/scripts/check.mjs",
+        "mmwstack/skills/repo-checks/scripts/checks.schema.json",
+        "mmwstack/skills/repo-checks/scripts/package.json",
         "mmwstack/skills/repo-checks/templates/**"
       ],
+      "sources": [
+        "mmwstack/skills/repo-checks/scripts/**"
+      ],
+      "select": "node \"$MMW_REPO_CHECKS_DIR/selectors/node-test.mjs\" --scan-dir mmwstack/skills/repo-checks/scripts --test-glob 'mmwstack/skills/repo-checks/scripts/test/*.test.mjs' -- {files}",
       "tests": [
         "mmwstack/skills/repo-checks/scripts/test/*.test.mjs"
       ],

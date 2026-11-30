@@ -84,6 +84,15 @@ The target repository holds `.agents/checks.json`. Paths and globs are repositor
 
 An unclassified changed path prints `UNCLASSIFIED` and widens selection to every check. `lint` reports unclassified tracked paths and unclaimed tracked tests. It also checks integration, gate command text, protected lane commands, canonical entry bytes, and legacy markers outside exemptions. It does not prove local and gate command equivalence.
 
+When `.agents/checks.json` changes in a non-`--all` run that has a base commit (manual, `--push`, or `replay --range`), the engine compares the base and current configs before generic `affects_all` widening. Changes to `integration`, `prepare`, `slots`, or `affects_all`, missing or invalid base configs, or PR replays without a base commit emit `WIDEN` (`affects_all .agents/checks.json`). Otherwise, only added or modified entries in `checks` run at `whole` scope (reason `config .agents/checks.json`), while changes limited to `inert`, `lanes`, `excluded`, `marker_exempt`, `test_files`, or `ci_workflow` widen zero checks.
+
+### Built-in selectors
+
+Selector commands receive `MMW_REPO_CHECKS_DIR` pointing to the engine's `scripts/` directory. Two reusable selectors live under `$MMW_REPO_CHECKS_DIR/selectors/`:
+
+- `node-test.mjs`: static reverse ESM and `new URL('...', import.meta.url)` selector for Node's test runner (`--root`, `--test-glob`, `--scan-dir`, `--ignore-glob`, `--map`, `-- <files...>`). Falls back to all `--test-glob` files when any non-ignored, non-test file resolves to zero tests.
+- `vitest.mjs`: dependency selector resolving the target repository's own `vitest/node` (`--root`, `--config`, `--include`, `--exclude`, `--ignore-glob`, `--map`, `-- <files...>`). Falls back to all matching tests only when `vitest/node` is missing or throws.
+
 ## JSON results
 
 `lint --json`, `ensure --check --json`, `report --json`, and `selftest --json` emit one object on stdout. These fields come from the engine's test assertions. Optional finding fields appear only when relevant.
@@ -123,6 +132,7 @@ The full field set is `mode`, `ok`, `exit_code`, `check`, `pending`, `changed`, 
 | `slow` | Checks above half their effective timeout, each with `id`, `samples`, `p90_s`, and `timeout_s`. Uses nearest-rank p90 of the last 20 actual executions, or fewer when fewer exist. |
 | `flaky` | Checks with at least two recoveries in 14 days, each with `id` and `recoveries`. Retry 0 produces no recovery evidence. |
 | `passed_push_commits` | Deduplicated commit SHAs from successful, clean, matching-HEAD push records. |
+| `selection_health` | Last 14 days of non-`--all` runs: `non_all_runs`, `widened_runs`, `widen_rate`, top 5 `top_widen_paths` (`{path, count}`), `whole_degraded_checks` (`select` checks with at least 4 runs and whole ratio at least 0.5), and `heavy_whole_only_checks` (`tests`-claiming checks without `select` whose last-20-run p90 exceeds 30s). |
 
 The shared fields also appear. `report` reads retained history without fetching or running checks. A healthy report exits 0, invalid usage exits 2, and an internal error exits 70.
 
