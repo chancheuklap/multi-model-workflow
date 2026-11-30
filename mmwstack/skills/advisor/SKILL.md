@@ -1,6 +1,6 @@
 ---
 name: advisor
-description: "Consult an independent advisor on major decisions or when stuck. Use only on /advisor, \"ask the advisor\", a second opinion from a stronger model, or advisor mode. Never start on your own."
+description: "Independent read-only advisor. Use only on /advisor, \"ask the advisor\", advisor mode, or stronger-model second opinion. Never start on your own."
 ---
 
 # Advisor

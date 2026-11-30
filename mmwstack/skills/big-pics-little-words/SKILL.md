@@ -1,6 +1,6 @@
 ---
 name: big-pics-little-words
-description: "Default entry for standalone HTML artifacts and visual explanations (diagrams, plans, reports, explainers, wireframes, mockups, prototypes). Sole implicit HTML router; delegates to html and its specialists. Not for app code or specialized skill HTML."
+description: "Sole implicit entry for standalone HTML artifacts and visual explanations (diagrams, plans, reports, wireframes, mockups, prototypes). Not for app code or specialized skill HTML."
 ---
 
 Before shaping the artifact, use [principle-write-for-where-it-is-read](../principle-write-for-where-it-is-read/SKILL.md), [principle-everything-at-hand](../principle-everything-at-hand/SKILL.md), and [principle-anchor-every-reference](../principle-anchor-every-reference/SKILL.md).

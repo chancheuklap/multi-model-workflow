@@ -1,6 +1,6 @@
 ---
 name: control-ui
-description: "Build or adapt a local browser/CDP harness inside a verification skill to drive and inspect web, IDE, or Electron UIs (screenshots, a11y, perf, diffs, repros)."
+description: "Local browser/CDP harness guide for verification skills driving web, IDE, or Electron UIs."
 ---
 
 # Control UI

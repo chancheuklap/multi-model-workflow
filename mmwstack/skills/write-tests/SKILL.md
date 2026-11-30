@@ -1,6 +1,6 @@
 ---
 name: write-tests
-description: "Write tests while landing code for specified behavior, regressions, or refactors through a test seam."
+description: "Write tests through a test seam while landing behavior, regressions, or refactors."
 ---
 
 # Write tests

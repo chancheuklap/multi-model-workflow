@@ -1,6 +1,6 @@
 ---
 name: teach
-description: "Explain a change or subsystem plainly by combining how and why. Use for 'teach me this', 'help me understand X', or 'explain this subsystem'."
+description: "Explain a change or subsystem plainly using how and why. Use for 'teach me this' or 'explain this subsystem'."
 ---
 
 # Teach

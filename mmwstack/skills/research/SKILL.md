@@ -1,6 +1,6 @@
 ---
 name: research
-description: "Investigate a question via primary sources with parallel reader subagents and save a research report in the repo. Use for topic research, broad surveys, multi-angle investigations, docs/API lookup, or delegated reading legwork."
+description: "Investigate a question via primary sources and save a repo research report. Use for surveys, docs/API lookup, or reading legwork."
 ---
 
 # Research

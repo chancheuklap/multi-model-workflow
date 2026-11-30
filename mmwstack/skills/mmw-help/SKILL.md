@@ -1,6 +1,6 @@
 ---
 name: mmw-help
-description: "Guide mmwstack setup, /mmw-mode, and choosing a skill, playbook, or principle. Use for /mmw-help."
+description: "Guide mmwstack setup, /mmw-mode, and skill or playbook choice. Use for /mmw-help."
 ---
 
 # MMW help

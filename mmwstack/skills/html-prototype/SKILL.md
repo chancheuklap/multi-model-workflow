@@ -1,6 +1,6 @@
 ---
 name: html-prototype
-description: "Polished, responsive standalone HTML mockups (noninteractive fidelity mode) and interactive prototypes. Explicit invoke or html-routed only. Never auto-trigger."
+description: "Polished HTML mockups and interactive prototypes. Routed via html or explicit invoke only. Never auto-trigger."
 ---
 
 # HTML Prototype
