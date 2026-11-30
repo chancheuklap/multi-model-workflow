@@ -5,7 +5,7 @@ description: "Guide for writing agent docs (skills, AGENTS.md, CLAUDE.md)."
 
 Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
 
-Apply [unslop](../unslop/SKILL.md) to new prose. Preserve literal commands, template fields and trigger phrases.
+Apply [unslop](../unslop/SKILL.md) and [principle-files-describe-the-present](../mmw-mode/references/principles/files-describe-the-present.md) to new prose. Preserve literal commands, template fields and trigger phrases.
 
 When the document you're writing is a skill, read [`skill-mechanics.md`](references/skill-mechanics.md) for who uses it, then for how it is invoked.
 

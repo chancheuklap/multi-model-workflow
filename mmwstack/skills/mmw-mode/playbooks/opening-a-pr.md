@@ -4,7 +4,7 @@ Invoked at the end of every other playbook.
 
 Work from a git worktree off trunk, and keep unrelated work out of it. Trunk is the integration branch for a standalone ticket and `project/<slug>` for a multi-PR spec or plan (or the project branch the operator names). Give each delegate its own worktree off the assigned base. Rebase into small, landable commits. Run [deslop](../../deslop/SKILL.md) over the diff before commit and [no-comments](../../no-comments/SKILL.md) before review on every PR touching source code (cleaning both new and stale legacy comments, bad suppressions, and workarounds in touched files; skip only when zero source-code files changed).
 
-Title: `type(scope): subject`, naming a real symbol when one carries the change. The body is a one-minute briefing under 40 lines. Use the project's glossary and these `##` headings in order, dropping empty sections:
+Title: `type(scope): subject`, naming a real symbol when one carries the change. The PR description is a **Human-only** one-minute briefing under 40 lines written through [technical-writing](../../technical-writing/SKILL.md), [unslop](../../unslop/SKILL.md), [principle-write-for-where-it-is-read](../references/principles/write-for-where-it-is-read.md), [principle-anchor-every-reference](../references/principles/anchor-every-reference.md), and [principle-explain-the-number](../references/principles/explain-the-number.md) for any metrics. Use the project's glossary and these `##` headings in order, dropping empty sections:
 
 - `## Why`: state the problem and approach, and link the execution ticket.
 - `## What changed`: summarize the change in one bullet, or use the smallest [PR visual](../references/opening-a-pr/visuals.md) when visual structure makes the change clearer.

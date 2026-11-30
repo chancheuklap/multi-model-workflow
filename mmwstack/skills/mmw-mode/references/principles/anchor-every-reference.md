@@ -1,6 +1,6 @@
 # Anchor Every Reference
 
-Every reference in a reply or a document is anchored. The reader shares none of your working memory.
+Every reference in a reply, page, spec, plan, ticket, or report is anchored across all three audience tiers. Neither a human scanning a screen nor a fresh agent starting with empty context shares your working memory.
 
 **Pattern:**
 - Name each thing, place, action or event so the reader can identify it in the current sentence or paragraph without looking elsewhere. Keep the same source name throughout.

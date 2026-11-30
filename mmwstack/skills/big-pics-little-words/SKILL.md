@@ -3,7 +3,7 @@ name: big-pics-little-words
 description: "Sole implicit entry for standalone HTML artifacts and visual explanations (diagrams, plans, reports, wireframes, mockups, prototypes). Not for app code or specialized skill HTML."
 ---
 
-Before shaping the artifact, use [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md), [principle-everything-at-hand](../mmw-mode/references/principles/everything-at-hand.md), and [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md).
+Standalone HTML artifacts are **Human-only** outputs: apply [unslop](../unslop/SKILL.md) directly to all visible copy and skip `technical-writing` and `writing-for-agents`. Before shaping the artifact, use [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md), [principle-everything-at-hand](../mmw-mode/references/principles/everything-at-hand.md), and [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md).
 
 When describing supplied files or an existing system, use [principle-read-before-you-conclude](../mmw-mode/references/principles/read-before-you-conclude.md) before deciding what the artifact says.
 
