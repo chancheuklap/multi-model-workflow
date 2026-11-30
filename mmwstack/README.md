@@ -67,16 +67,16 @@ morning.
 | [authoring a skill](./skills/mmw-mode/playbooks/authoring-a-skill.md) | writing or editing a SKILL.md. |
 | [eval](./skills/mmw-mode/playbooks/eval.md) | test how a skill or prompt change affects agent behavior, blinded. |
 | [babysit](./skills/mmw-mode/playbooks/babysit.md) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
-| [shipping](./skills/mmw-mode/playbooks/shipping.md) | independently verify a green stack, then land the contiguous verified run bottom-up through github by default or origin when available. |
+| [shipping](./skills/mmw-mode/playbooks/shipping.md) | independently verify a green stack (reusing valid verdicts), then land the contiguous verified run bottom-up on github with `gh pr merge --merge`. |
 | [release an install package](./skills/mmw-mode/playbooks/release-an-install-package.md) | build a windows install package from the current branch for each product the change touched, then hand the operator an install test. |
-| [code review](./skills/mmw-mode/playbooks/code-review.md) | one review of a finished project branch on three axes, then one fix pass. |
+| [code review](./skills/mmw-mode/playbooks/code-review.md) | one review of a finished project branch on three axes, one fix pass, and pre-merge verification and glossary upkeep. |
 | [autonomous run](./skills/mmw-mode/playbooks/autonomous-run.md) | drive a long task to completion without stopping. |
 | [autopilot-full](./skills/mmw-mode/playbooks/autopilot-full.md) | run independent prs to merged with one owner per pr. an independent verifier checks each code-ready head, and every later change to the patch gets a fresh check. |
 | [autopilot-stack](./skills/mmw-mode/playbooks/autopilot-stack.md) | autopilot-full without the merge. build and verify prs for the operator to review and land, stacking a pr only on a pr it builds on. |
 | [session pickup](./skills/mmw-mode/playbooks/session-pickup.md) | resume or take over a prior agent's in-flight work. |
 | [pause safely](./skills/mmw-mode/playbooks/pause-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
 | [multi-phase plan](./skills/mmw-mode/playbooks/multi-phase-plan.md) | plan outcomes, dependencies, and verification across phases. |
-| [worktree cleanup](./skills/mmw-mode/playbooks/worktree-cleanup.md) | reclaim disk by pruning merged or abandoned worktrees and stale ios simulators, safety-gated. |
+| [worktree cleanup](./skills/mmw-mode/playbooks/worktree-cleanup.md) | reclaim disk by pruning merged or abandoned worktrees, safety-gated. |
 | [opening a pr](./skills/mmw-mode/playbooks/opening-a-pr.md) | open a ready pr from small ordered commits with a conventional commits title and a briefing-style body. invoked at the end of every other playbook. |
 
 </details>

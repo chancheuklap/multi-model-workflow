@@ -143,7 +143,7 @@ An open PR starts collecting blockers immediately. Checks fail, reviewers commen
 /mmw-mode babysit this pr. get it green.
 ```
 
-Babysit watches the PR, with a bundled watcher on GitHub or the Origin CLI when it's available, and takes blockers in order: conflicts, then review threads, then CI. It never rebases or force-pushes. A conflict or a stale base comes back to you with the branch that needs the rebase. The comment triage is skeptical, because humans and bots file real catches and noise in the same list. A real finding gets a fix, and noise gets dismissed with the disproof posted on the thread. When all you want is status, ask smaller and Babysit answers without starting the loop:
+Babysit watches the PR on GitHub with `gh` and the bundled watcher, and takes blockers in order: conflicts, review threads, then CI. On a standalone PR branch with no stacked children above, it can perform a clean, conflict-free rebase onto `origin/<base>`; on merge conflicts, stacked parents, or shared branches it reports the branch that needs the rebase and stops. The comment triage is skeptical, because humans and bots file real catches and noise in the same list. A real finding gets a fix, noise gets dismissed with concrete disproof on the thread, and security, privacy, auth, billing, data, or ambiguous concerns escalate to you. When all you want is status, ask smaller and Babysit answers instantly without polling:
 
 ```text
 /mmw-mode check on pr 123. anything outstanding?
@@ -159,7 +159,7 @@ Green is not the same as safe. When you're ready to land, say so:
 /mmw-mode land the stack.
 ```
 
-The [Shipping playbook](../../skills/mmw-mode/playbooks/shipping.md) verifies each PR independently before it arms anything. One fresh agent per PR proves the behavior live and runs every matching project formal verification skill when `covered code` or guarded state changed, and the agent that judges a change is never the one that wrote it. Then Shipping lands only the contiguous verified run from the bottom, one PR at a time through GitHub by default or Origin when its CLI is available, and reports the first PR that breaks the chain. A verified PR sitting above an unverified one waits, because merging it would pull the gap in underneath.
+The [Shipping playbook](../../skills/mmw-mode/playbooks/shipping.md) reuses a valid independent verdict on the current head (or unchanged `git patch-id`), or dispatches one fresh read-only verifier per unverified PR before it lands. For runtime or product code and `covered code`/guarded state, the verifier runs `verify-<app>` alongside every matching project formal verification skill at equal weight; for docs, skills, or config changes without a runtime surface, it runs independent `scripts/check` plus a diff and acceptance-criteria audit. Then Shipping lands only the contiguous verified run from the bottom, one PR at a time with `gh pr merge --merge`, checks child PRs for `Closes #` after parent merges, cleans up merged local worktrees with `scripts/worktree finish`, and reports the first PR that breaks the chain. A verified PR sitting above an unverified one waits, because merging it would pull the gap in underneath.
 
 ## Build an install package with Release an install package
 
