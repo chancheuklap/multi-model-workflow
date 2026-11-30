@@ -2,11 +2,12 @@
 import { accessSync, appendFileSync, chmodSync, closeSync, constants, existsSync, globSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync, fork, spawn, spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { delimiter, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { cpus, homedir, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const configPath = '.agents/checks.json';
+const engineDir = dirname(fileURLToPath(import.meta.url));
 
 const schemaKeywords = new Set([
   '$schema', '$defs', '$ref', 'type', 'properties', 'required', 'additionalProperties',
@@ -753,13 +754,26 @@ function newReport() {
     runs: { total: 0, passed: 0, failed: 0, blocked: 0, internal_error: 0 },
     bypasses: { count: 0, latest_reason: null, records: [] },
     engine_failures: { count: 0, records: [] },
-    retry_recoveries: 0, slow: [], flaky: [], passed_push_commits: [], findings: [],
+    retry_recoveries: 0, slow: [], flaky: [], passed_push_commits: [],
+    selection_health: {
+      non_all_runs: 0, widened_runs: 0, widen_rate: 0,
+      top_widen_paths: [], whole_degraded_checks: [], heavy_whole_only_checks: [],
+    },
+    findings: [],
   };
 }
 
 function report(facts) {
   const root = resolve(git('rev-parse', '--git-common-dir').trim(), 'repo-checks');
   if (!existsSync(root)) return facts;
+  let currentConfig = null;
+  try { currentConfig = JSON.parse(readFileSync(configPath, 'utf8')); }
+  catch {}
+  const currentChecksById = new Map(
+    (Array.isArray(currentConfig?.checks) ? currentConfig.checks : [])
+      .filter(check => check && typeof check.id === 'string')
+      .map(check => [check.id, check]),
+  );
   const runs = [];
   const audits = [];
   for (const folder of readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory())) {
@@ -783,10 +797,32 @@ function report(facts) {
   const samples = new Map();
   const recoveries = new Map();
   const commits = new Set();
+  let nonAllRuns = 0;
+  let widenedRuns = 0;
+  const widenPathCounts = new Map();
+  const selectionTallies = new Map();
   for (const { record, time } of runs) {
     facts.runs.total++;
     const category = { 0: 'passed', 1: 'failed', 2: 'blocked', 70: 'internal_error' }[record.exit_code];
     if (category) facts.runs[category]++;
+    if (time >= cutoff && (record.request?.scope ?? 'changed') !== 'all') {
+      nonAllRuns++;
+      const widenEvents = (record.events ?? []).filter(event => event?.type === 'WIDEN');
+      if (widenEvents.length) {
+        widenedRuns++;
+        for (const path of new Set(widenEvents.map(event => event.path).filter(Boolean))) {
+          widenPathCounts.set(path, (widenPathCounts.get(path) ?? 0) + 1);
+        }
+      }
+      for (const item of record.selection ?? []) {
+        const id = item?.check?.id ?? item?.id;
+        const kind = item?.scope?.kind;
+        if (!id || (kind !== 'whole' && kind !== 'narrowed')) continue;
+        const tally = selectionTallies.get(id) ?? { whole: 0, narrowed: 0 };
+        tally[kind]++;
+        selectionTallies.set(id, tally);
+      }
+    }
     for (const result of record.results) {
       if (result.reused || !result.attempts.length) continue;
       if (!samples.has(result.id)) samples.set(result.id, []);
@@ -803,17 +839,45 @@ function report(facts) {
       for (const range of record.push.ranges) commits.add(range.head);
     }
   }
+  const heavyWholeOnlyChecks = [];
   for (const [id, history] of samples) {
     const last = history.slice(-20);
     const seconds = last.map(sample => sample.seconds).sort((a, b) => a - b);
     const p90_s = seconds[Math.ceil(seconds.length * 0.9) - 1];
     const timeout_s = last.at(-1).timeout_s;
     if (p90_s > timeout_s / 2) facts.slow.push({ id, samples: last.length, p90_s, timeout_s });
+    const currentCheck = currentChecksById.get(id);
+    if (currentCheck && Array.isArray(currentCheck.tests) && currentCheck.tests.length > 0 && !currentCheck.select && p90_s > 30) {
+      heavyWholeOnlyChecks.push({ id, p90_s, samples: last.length });
+    }
   }
   facts.slow.sort((a, b) => a.id.localeCompare(b.id));
   facts.flaky = [...recoveries].filter(([, count]) => count >= 2)
     .map(([id, count]) => ({ id, recoveries: count })).sort((a, b) => a.id.localeCompare(b.id));
   facts.passed_push_commits = [...commits].sort();
+  const wholeDegradedChecks = [];
+  for (const [id, check] of currentChecksById) {
+    if (!check?.select) continue;
+    const tally = selectionTallies.get(id);
+    if (!tally) continue;
+    const total = tally.whole + tally.narrowed;
+    if (total >= 4 && tally.whole / total >= 0.5) {
+      wholeDegradedChecks.push({ id, whole: tally.whole, narrowed: tally.narrowed, ratio: Number((tally.whole / total).toFixed(3)) });
+    }
+  }
+  wholeDegradedChecks.sort((a, b) => a.id.localeCompare(b.id));
+  heavyWholeOnlyChecks.sort((a, b) => a.id.localeCompare(b.id));
+  facts.selection_health = {
+    non_all_runs: nonAllRuns,
+    widened_runs: widenedRuns,
+    widen_rate: nonAllRuns ? Number((widenedRuns / nonAllRuns).toFixed(3)) : 0,
+    top_widen_paths: [...widenPathCounts.entries()]
+      .map(([path, count]) => ({ path, count }))
+      .sort((a, b) => b.count - a.count || a.path.localeCompare(b.path))
+      .slice(0, 5),
+    whole_degraded_checks: wholeDegradedChecks,
+    heavy_whole_only_checks: heavyWholeOnlyChecks,
+  };
   return facts;
 }
 
@@ -953,6 +1017,7 @@ async function selectorTests(check, files, facts) {
   try {
     const supervised = await supervisor({
       id: check.id, command, timeout: check.timeout_s ?? 600, retry: 0, log: null,
+      env: { MMW_REPO_CHECKS_DIR: engineDir },
     }, executionSlots(1), event => addEvent(facts, event));
     result = supervised.attempts[0];
   } finally {
@@ -979,6 +1044,54 @@ async function selectorTests(check, files, facts) {
   return [...new Set(tests)];
 }
 
+const globalConfigFields = ['integration', 'prepare', 'slots', 'affects_all'];
+
+function canonicalJson(value) {
+  if (Array.isArray(value)) return `[${value.map(item => canonicalJson(item === undefined ? null : item)).join(',')}]`;
+  if (value !== null && typeof value === 'object') {
+    const keys = Object.keys(value).filter(key => value[key] !== undefined).sort();
+    return `{${keys.map(key => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+function diffCheckConfig(baseConfig, currentConfig) {
+  if (!baseConfig || typeof baseConfig !== 'object' || Array.isArray(baseConfig) || !Array.isArray(baseConfig.checks)) {
+    return { widenAll: true, changedCheckIds: new Set() };
+  }
+  for (const field of globalConfigFields) {
+    if (canonicalJson(baseConfig[field]) !== canonicalJson(currentConfig[field])) {
+      return { widenAll: true, changedCheckIds: new Set() };
+    }
+  }
+  const baseById = new Map(baseConfig.checks.map(check => [check.id, check]));
+  const changedCheckIds = new Set();
+  for (const check of currentConfig.checks) {
+    if (!baseById.has(check.id) || canonicalJson(baseById.get(check.id)) !== canonicalJson(check)) {
+      changedCheckIds.add(check.id);
+    }
+  }
+  return { widenAll: false, changedCheckIds };
+}
+
+function selectionBaseCommits(facts) {
+  if (facts.mode === 'push') return [...new Set((facts.push?.ranges ?? []).map(r => r.base).filter(Boolean))];
+  const base = facts.base?.commit ?? facts.range?.base;
+  return base ? [base] : [];
+}
+
+function readBaseConfig(baseCommits) {
+  if (!baseCommits.length) return null;
+  const configs = [];
+  for (const base of baseCommits) {
+    const shown = gitProbe('show', `${base}:${configPath}`);
+    if (shown.status !== 0) return null;
+    try { configs.push(JSON.parse(shown.stdout)); }
+    catch { return null; }
+  }
+  return configs;
+}
+
 async function selectChecks(config, facts) {
   const start = performance.now();
   facts.timing.selector_ms = 0;
@@ -988,11 +1101,26 @@ async function selectChecks(config, facts) {
       ...config.inert, ...config.affects_all,
       ...config.checks.flatMap(check => [...check.inputs, ...(check.sources ?? [])]),
     ]);
+    let configDiff = null;
+    if (facts.request.scope !== 'all' && facts.changed_paths.includes(configPath)) {
+      const baseConfigs = readBaseConfig(selectionBaseCommits(facts));
+      if (!baseConfigs) configDiff = { widenAll: true, changedCheckIds: new Set() };
+      else {
+        configDiff = { widenAll: false, changedCheckIds: new Set() };
+        for (const baseConfig of baseConfigs) {
+          const diff = diffCheckConfig(baseConfig, config);
+          if (diff.widenAll) { configDiff = { widenAll: true, changedCheckIds: new Set() }; break; }
+          for (const id of diff.changedCheckIds) configDiff.changedCheckIds.add(id);
+        }
+      }
+    }
     let widened;
     if (facts.request.scope !== 'all') {
       for (const path of facts.changed_paths) {
         let reason;
-        if (affects(path)) reason = `affects_all ${path}`;
+        if (path === configPath && configDiff) {
+          if (configDiff.widenAll) reason = `affects_all ${path}`;
+        } else if (affects(path)) reason = `affects_all ${path}`;
         else if (!classified(path)) {
           facts.events.push({ type: 'UNCLASSIFIED', path });
           reason = `UNCLASSIFIED ${path}`;
@@ -1008,6 +1136,10 @@ async function selectChecks(config, facts) {
       if (facts.request.only && !facts.request.only.includes(check.id)) continue;
       if (facts.request.scope === 'all' || widened) {
         facts.selection.push({ check, reason: facts.request.scope === 'all' ? '--all' : widened, scope: { kind: 'whole' } });
+        continue;
+      }
+      if (configDiff?.changedCheckIds.has(check.id)) {
+        facts.selection.push({ check, reason: `config ${configPath}`, scope: { kind: 'whole' } });
         continue;
       }
       const match = patternsMatch(check.inputs);
@@ -1410,7 +1542,7 @@ async function worker(task) {
       type: 'event', event: { type: 'RUNNING', id: task.id, seconds: (performance.now() - start) / 1000 },
     }), 19000);
     const attempts = [];
-    const taskEnv = {};
+    const taskEnv = { ...(task.env ?? {}) };
     if (task.manifest) taskEnv.MMW_REPO_CHECKS_SELECTION_MANIFEST = task.manifest;
     if (task.deferred_marker) taskEnv.MMW_REPO_CHECKS_DEFERRED_MARKER = task.deferred_marker;
     for (let i = 0; i <= task.retry && !cancelled; i++) {
@@ -1812,6 +1944,11 @@ function emit(facts, json) {
     console.log('FLAKY_THRESHOLD at least 2 retry recoveries in 14 days');
     for (const check of facts.slow) console.log(`SLOW ${check.id} p90=${check.p90_s}s over last ${check.samples} executions > half timeout ${check.timeout_s}s`);
     for (const check of facts.flaky) console.log(`FLAKY ${check.id} ${check.recoveries} recoveries in 14 days (threshold 2)`);
+    const sh = facts.selection_health;
+    console.log(`SELECTION_HEALTH non_all=${sh.non_all_runs} widened=${sh.widened_runs} widen_rate=${sh.widen_rate}`);
+    for (const item of sh.top_widen_paths) console.log(`WIDEN_PATH ${item.path} (${item.count})`);
+    for (const check of sh.whole_degraded_checks) console.log(`WHOLE_DEGRADED ${check.id} whole=${check.whole} narrowed=${check.narrowed} ratio=${check.ratio}`);
+    for (const check of sh.heavy_whole_only_checks) console.log(`HEAVY_WHOLE_ONLY ${check.id} p90=${check.p90_s}s over last ${check.samples} executions`);
     for (const commit of facts.passed_push_commits) console.log(`PASSED_PUSH ${commit}`);
     for (const finding of facts.findings) console.log(`REPORT ${finding.rule} ${finding.message}`);
   } else if (facts.mode === 'selftest') {
