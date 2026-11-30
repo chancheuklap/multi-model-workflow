@@ -22,5 +22,5 @@ You are reviewing a standalone execution ticket or a complete ticket batch draft
 
 ## 3. Document clarity
 
-- **Fresh-session readability.** An implementing agent starting with zero prior chat context can execute each ticket from its body and links alone, with no open product choices left to guess and no unanchored references ("as discussed", "the above").
+- **Fresh-session readability and agent-only focus.** An implementing agent starting with zero prior chat context can execute each ticket from its body and links alone, with no open product choices left to guess, no unanchored references ("as discussed", "the above"), and no decorative human-facing Mermaid diagrams.
 - **Terminology and unslopped prose.** Titles and descriptions use canonical English issue and ticket names plus project glossary terms, concrete observable acceptance verbs, and direct sentences free of em dashes, mid-sentence colons, and AI filler.
