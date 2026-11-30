@@ -237,37 +237,17 @@ export function parseFastCheck(value: unknown): T.Check {
   const details = checkDetails(object, "name");
   const state = string(object.state, "check.state").toUpperCase();
   const bucket = string(object.bucket, "check.bucket");
-  if (state === "ACTION_REQUIRED") return gateOr("failed", details, state);
+  if (state === "ACTION_REQUIRED")
+    return { ...details, kind: "failed", reportedState: state };
   if (bucket === "fail" || ["FAILURE", "ERROR"].includes(state))
     return { ...details, kind: "failed", reportedState: state };
-  if (bucket === "pending") return gateOr("pending", details, state);
+  if (bucket === "pending")
+    return { ...details, kind: "pending", reportedState: state };
   if (bucket === "pass")
     return { ...details, kind: "passed", reportedState: state };
   if (bucket === "skipping")
     return { ...details, kind: "skipped", reportedState: state };
   return { ...details, kind: "failed", reportedState: state };
-}
-// Every read path classifies the owner-approval gate here, so the rule has one
-// home. A gate that is pending or waits on an owner approval must not count as
-// pending or failed, or the watcher waits on a human.
-function gateOr(
-  kind: "pending" | "failed",
-  details: {
-    readonly name: string;
-    readonly description: string;
-    readonly link: string;
-    readonly workflow: string;
-  },
-  reportedState: string
-): T.Check {
-  return details.name === "Code Review Gate"
-    ? {
-        ...details,
-        kind: "code-review-gate",
-        name: "Code Review Gate",
-        reportedState,
-      }
-    : { ...details, kind, reportedState };
 }
 export function mapRollupNode(value: unknown): T.Check | null {
   const object = record(value, "rollup node");
@@ -287,19 +267,19 @@ export function mapRollupNode(value: unknown): T.Check | null {
         ? object.conclusion.toUpperCase()
         : "";
     if (status !== "COMPLETED")
-      return gateOr("pending", { ...details, link }, "PENDING");
+      return { ...details, link, kind: "pending", reportedState: "PENDING" };
     if (conclusion === "SUCCESS")
       return { ...details, link, kind: "passed", reportedState: "SUCCESS" };
     if (conclusion === "NEUTRAL" || conclusion === "SKIPPED")
       return { ...details, link, kind: "skipped", reportedState: conclusion };
     if (conclusion === "ACTION_REQUIRED")
-      return gateOr("failed", { ...details, link }, conclusion);
+      return { ...details, link, kind: "failed", reportedState: conclusion };
     return { ...details, link, kind: "failed", reportedState: "FAILURE" };
   }
   const state =
     typeof object.state === "string" ? object.state.toUpperCase() : "";
   if (state === "PENDING" || state === "EXPECTED")
-    return gateOr("pending", { ...details, link }, "PENDING");
+    return { ...details, link, kind: "pending", reportedState: "PENDING" };
   return state === "SUCCESS"
     ? { ...details, link, kind: "passed", reportedState: state }
     : { ...details, link, kind: "failed", reportedState: state || "FAILURE" };
@@ -325,33 +305,6 @@ function parseComment(value: unknown): T.ReviewComment {
           : missing("review comment.line", object.line),
     createdAt: string(object.createdAt, "review comment.createdAt"),
   };
-}
-function isBugbot(comment: T.ReviewComment | null): boolean {
-  if (comment === null) return false;
-  const author = (comment.authorLogin ?? "").toLowerCase();
-  const body = comment.body.toLowerCase();
-  return (
-    author.includes("bugbot") ||
-    (author === "cursor" &&
-      [
-        "bugbot",
-        "cursor_automation_id",
-        "agentic security review",
-        "description start",
-        "severity",
-      ].some((token) => body.includes(token)))
-  );
-}
-function passKey(comment: T.ReviewComment | null): string | null {
-  if (comment === null) return null;
-  for (const pattern of [
-    /RUN_ID:\s*([a-zA-Z0-9_.:-]+)/,
-    /CURSOR_AUTOMATION_ID:\s*([a-zA-Z0-9_.:-]+)/,
-  ]) {
-    const match = pattern.exec(comment.body);
-    if (match?.[1]) return match[1];
-  }
-  return null;
 }
 export function parseReviewThreadPage(value: unknown): T.ReviewThreadPage {
   const reviewThreads = record(
@@ -386,23 +339,9 @@ export function parseReviewThreadPage(value: unknown): T.ReviewThreadPage {
 export function buildReviewThreads(
   threads: readonly T.RawReviewThread[]
 ): readonly T.ReviewThread[] {
-  const keys = new Set<string>();
-  let keyless = false;
-  for (const thread of threads) {
-    if (!isBugbot(thread.firstComment)) continue;
-    const key = passKey(thread.firstComment);
-    if (key === null) keyless = true;
-    else keys.add(key);
-  }
-  const passes = keys.size > 0 ? keys.size : keyless ? 1 : 0;
   return threads
     .filter((thread) => !thread.resolved)
-    .map(({ id, firstComment }) => ({
-      id,
-      firstComment,
-      isBugbot: isBugbot(firstComment),
-      bugbotReviewPasses: passes,
-    }));
+    .map(({ id, firstComment }) => ({ id, firstComment }));
 }
 export function parsePullRequest(
   value: unknown,

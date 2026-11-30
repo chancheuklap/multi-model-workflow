@@ -66,8 +66,6 @@ export interface ReviewComment {
 export interface ReviewThread {
   readonly id: string;
   readonly firstComment: ReviewComment | null;
-  readonly isBugbot: boolean;
-  readonly bugbotReviewPasses: number;
 }
 interface CheckDetails {
   readonly name: string;
@@ -80,11 +78,7 @@ export type Check =
   | (CheckDetails & { readonly kind: "passed" })
   | (CheckDetails & { readonly kind: "skipped" })
   | (CheckDetails & { readonly kind: "failed" })
-  | (CheckDetails & { readonly kind: "pending" })
-  | (CheckDetails & {
-      readonly kind: "code-review-gate";
-      readonly name: "Code Review Gate";
-    });
+  | (CheckDetails & { readonly kind: "pending" });
 export type FailedCheck = Extract<Check, { readonly kind: "failed" }>;
 export type PendingCheck = Extract<Check, { readonly kind: "pending" }>;
 export interface CheckRead {
@@ -177,7 +171,6 @@ export type PrSnapshot =
       readonly facts: PullRequestFacts;
       readonly threads: readonly ReviewThread[];
       readonly ci: CiState;
-      readonly reviewAutomationRunning: boolean;
     };
 export interface ReadyPr {
   readonly kind: "ready-pr";
@@ -256,12 +249,6 @@ export type QueryFailure =
  * `frontier` names the lowest unmerged PR that is actually waiting, and
  * `pending` is that PR's checks only. Pooling every row's pending under the
  * bottom PR's number misattributed upstack waits to the frontier.
- *
- * This decision serves single and `--stack` mode. Queued mode deliberately
- * reports its own merge frontier instead: when that PR is blocker-free it
- * emits a merge-queue wait that ignores upstack pending, because upstack
- * checks do not block the frontier's merge. That is the Python watcher's
- * contract, not an attribution bug.
  */
 export interface WaitingDecision {
   readonly kind: "waiting";
@@ -277,7 +264,7 @@ export type StackDecision =
   | { readonly kind: "blocker"; readonly blocker: MergeBlocker }
   | WaitingDecision
   | { readonly kind: "clear"; readonly prs: NonEmpty<ReadyPr | MergedPr> };
-export type WatchMode = "single" | "stack" | "queued-stack";
+export type WatchMode = "single" | "stack";
 interface EventBase<K extends string, M extends WatchMode = WatchMode> {
   readonly schemaVersion: 1;
   readonly sequence: number;
@@ -298,26 +285,16 @@ interface Terminal<
   readonly exitCode: C;
 }
 export type ProgressVerdict =
-  | (Progress<"QUEUE", "queued-stack"> & {
-      readonly queue: NonEmpty<PrContext>;
-    })
-  | (Progress<"STATUS", "stack" | "queued-stack"> & {
-      readonly reason: "poll" | "whole-stack-sweep";
+  | (Progress<"STATUS", "stack"> & {
+      readonly reason: "poll";
       readonly rows: NonEmpty<PrSnapshot>;
     })
   | (Progress<"WAITING"> & {
       readonly frontier: PrContext;
-      readonly reason:
-        | {
-            readonly kind: "pending-checks";
-            readonly pending: NonEmpty<PendingCheck>;
-          }
-        | { readonly kind: "merge-queue"; readonly unmergedCount: number };
-    })
-  | (Progress<"ADVANCE", "queued-stack"> & {
-      readonly merged: PrContext;
-      readonly frontier: PrContext;
-      readonly remaining: number;
+      readonly reason: {
+        readonly kind: "pending-checks";
+        readonly pending: NonEmpty<PendingCheck>;
+      };
     })
   | (Progress<"RETRY"> & {
       readonly failure: QueryFailure;
@@ -359,19 +336,14 @@ export type TimeoutVerdict = Terminal<"TIMEOUT", 5> & {
         readonly kind: "pending-checks";
         readonly pending: NonEmpty<PendingCheck>;
       }
-    | { readonly kind: "status-unavailable"; readonly failure: QueryFailure }
-    | {
-        readonly kind: "queued-stack";
-        readonly frontier: PrContext;
-        readonly unmergedCount: number;
-      };
+    | { readonly kind: "status-unavailable"; readonly failure: QueryFailure };
 };
 export type TerminalVerdict =
   | (Terminal<"STATUS", 0> & {
       readonly reason: "status-only";
       readonly rows: NonEmpty<PrSnapshot>;
     })
-  | (Terminal<"READY", 0, "single" | "stack"> & {
+  | (Terminal<"READY", 0> & {
       readonly scope:
         | { readonly kind: "single"; readonly pr: ReadyPr | MergedPr }
         | {
@@ -379,18 +351,10 @@ export type TerminalVerdict =
             readonly prs: NonEmpty<ReadyPr | MergedPr>;
           };
     })
-  | (Terminal<"COMPLETE", 0, "queued-stack"> & {
-      readonly queue: NonEmpty<PrContext>;
-      readonly merged: NonEmpty<MergedPr>;
-    })
   | BlockerVerdict
   | TimeoutVerdict;
 export type WatcherVerdict = ProgressVerdict | TerminalVerdict;
 export type ExitCode = TerminalVerdict["exitCode"];
-export type QueueTerminalVerdict =
-  | Extract<TerminalVerdict, { readonly kind: "COMPLETE" }>
-  | BlockerVerdict
-  | TimeoutVerdict;
 export type ChecksFastPath =
   | { readonly kind: "checks"; readonly checks: readonly Check[] }
   | {
@@ -429,7 +393,6 @@ export interface GitHubReader {
 }
 export interface PollingOptions {
   readonly interval: number;
-  readonly sweepInterval: number;
   readonly timeout: number;
   readonly maxQueryErrors: number;
   readonly allowDraft: boolean;

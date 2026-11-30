@@ -26,7 +26,7 @@ import { renderPretty } from "./render.ts";
 import { parsePrNumber } from "./types.ts";
 import type * as T from "./types.ts";
 import type { FakeReaderOptions } from "./fakes.test-helper.ts";
-import { readSnapshot, runQueued, runSimple } from "./policy.ts";
+import { readSnapshot, runSimple } from "./policy.ts";
 
 const context = {
   owner: "owner",
@@ -37,7 +37,6 @@ const context = {
 const emptyChecks = { kind: "checks", checks: [] } satisfies T.ChecksFastPath;
 const noChecksOptions = {
   interval: 1,
-  sweepInterval: 2,
   timeout: 1000,
   maxQueryErrors: 5,
   allowDraft: false,
@@ -68,9 +67,6 @@ function noChecksRun(reader: T.GitHubReader, options = noChecksOptions) {
       statusOnly = false
     ) {
       return runSimple({ dependencies, contexts, mode, statusOnly, options });
-    },
-    queued(contexts: T.NonEmpty<T.PrContext> = [context]) {
-      return runQueued({ dependencies, contexts, options });
     },
   };
 }
@@ -189,21 +185,6 @@ describe("no-checks confirmation", () => {
       expect(reader.calls.filter((call) => call === "pullRequest")).toHaveLength(4);
     });
 
-  it("resets confirmed evidence after nonempty passing checks in queued mode", async () => {
-    const reader = fakeReader({
-      fastPath: emptyChecks,
-      observe: (_context, read) => {
-        if (read === 3) return { fastPath: { kind: "checks", checks: [passingCheck()] } };
-        if (read >= 6) return { facts: { state: "MERGED", mergedAt: "merged" } };
-        return {};
-      },
-    });
-    const run = noChecksRun(reader);
-    expect(await run.queued()).toMatchObject({ kind: "COMPLETE" });
-    expect(run.events.filter((event) => event.kind === "RETRY")).toHaveLength(2);
-    expect(reader.calls.filter((call) => call === "pullRequest")).toHaveLength(6);
-  });
-
   it("keeps confirmation private to sequential and concurrent runs sharing a reader", async () => {
     const reader = fakeReader({ fastPath: emptyChecks });
     for (const run of [noChecksRun(reader), noChecksRun(reader)]) {
@@ -217,7 +198,7 @@ describe("no-checks confirmation", () => {
       .toEqual([1, 1]);
   });
 
-  for (const mode of ["single", "stack", "queued-stack"] satisfies T.WatchMode[])
+  for (const mode of ["single", "stack"] satisfies T.WatchMode[])
     it(`confirms status-only ${mode} using full PR identity`, async () => {
       const contexts: T.NonEmpty<T.PrContext> = mode === "single" ? [context] : [
         context, { ...context, repo: "another" }, { ...context, owner: "another" },
@@ -249,33 +230,6 @@ describe("no-checks confirmation", () => {
     expect(run.events.map((event) => event.kind)).toEqual(["RETRY", "STATUS"]);
     expect(reader.calls.filter((call) => call === "pullRequest")).toHaveLength(12);
     expect(run.sleeps).toEqual([60]);
-  });
-
-  it("preserves queued sweep retries and waits for each actual merge", async () => {
-    const second = { ...context, number: parsePrNumber(43) };
-    const reads: number[] = [];
-    const run = noChecksRun(fakeReader({
-      fastPath: emptyChecks,
-      observe: (requested, read) => {
-        reads.push(requested.number);
-        return read >= 4 ? { facts: { state: "MERGED", mergedAt: "merged" } } : {};
-      },
-    }));
-    expect(await run.queued([context, second])).toMatchObject({ kind: "COMPLETE" });
-    expect(reads.slice(0, 4)).toEqual([42, 42, 43, 43]);
-    expect(run.events.filter((event) => event.kind === "RETRY")).toHaveLength(2);
-    expect(run.events).toContainEqual(expect.objectContaining({
-      kind: "WAITING", reason: { kind: "merge-queue", unmergedCount: 2 },
-    }));
-    expect(run.events.some((event) => event.kind === "ADVANCE")).toBe(true);
-    expect(run.events.filter((event) => event.kind === "STATUS").length).toBeGreaterThan(1);
-    const status = run.events.find((event) => event.kind === "STATUS");
-    expect(status).toMatchObject({
-      rows: [
-        { kind: "open", ci: { kind: "ci-clean", source: "no-checks", all: [] } },
-        { kind: "open", ci: { kind: "ci-clean", source: "no-checks", all: [] } },
-      ],
-    });
   });
 });
 
@@ -391,24 +345,6 @@ describe("empty-checks same-poll evidence", () => {
     });
     expect(run.events.map((event) => event.kind)).toEqual(["RETRY"]);
     expect(reader.calls.filter((call) => call === "pullRequest")).toHaveLength(2);
-  });
-
-  it("independently retries queued repositories sharing PR number and head", async () => {
-    const first = { owner: "o", repo: "a", number: context.number };
-    const second = { ...first, repo: "b" };
-    const reads: string[] = [];
-    const run = noChecksRun(fakeReader({
-      fastPath: emptyChecks,
-      commitRollups: [{ oid: "head", state: null }],
-      observe: (requested) => {
-        reads.push(`${requested.owner}/${requested.repo}#${requested.number}`);
-        return {};
-      },
-    }), { ...noChecksOptions, timeout: 120 });
-    expect(await run.queued([first, second])).toMatchObject({ kind: "TIMEOUT" });
-    expect(reads).toEqual(["o/a#42", "o/a#42", "o/b#42", "o/b#42"]);
-    expect(run.events.filter((event) => event.kind === "RETRY")).toHaveLength(2);
-    expect(run.sleeps).toEqual([60, 60]);
   });
 });
 
@@ -584,50 +520,7 @@ describe("rollup node mapping", () => {
     }
   });
 
-  it("classifies an in-progress Code Review Gate from the rollup as the gate", () => {
-    expect(
-      mapRollupNode({
-        __typename: "CheckRun",
-        name: "Code Review Gate",
-        status: "IN_PROGRESS",
-        conclusion: null,
-      })
-    ).toMatchObject({ kind: "code-review-gate" });
-    expect(
-      mapRollupNode({
-        __typename: "StatusContext",
-        context: "Code Review Gate",
-        state: "PENDING",
-      })
-    ).toMatchObject({ kind: "code-review-gate" });
-  });
-
-  it("classifies a Code Review Gate waiting on an owner approval as the gate", () => {
-    expect(
-      mapRollupNode({
-        __typename: "CheckRun",
-        name: "Code Review Gate",
-        status: "COMPLETED",
-        conclusion: "ACTION_REQUIRED",
-        description: "1 of 2 policies",
-      })
-    ).toMatchObject({
-      kind: "code-review-gate",
-      reportedState: "ACTION_REQUIRED",
-    });
-  });
-
-  it("classifies a fast-path Code Review Gate waiting on an owner approval as the gate", () => {
-    expect(
-      parseFastCheck({
-        name: "Code Review Gate",
-        state: "ACTION_REQUIRED",
-        bucket: "fail",
-      })
-    ).toMatchObject({
-      kind: "code-review-gate",
-      reportedState: "ACTION_REQUIRED",
-    });
+  it("classifies ACTION_REQUIRED fast-path checks as failed", () => {
     expect(
       parseFastCheck({ name: "ci", state: "ACTION_REQUIRED", bucket: "fail" })
     ).toMatchObject({ kind: "failed", reportedState: "ACTION_REQUIRED" });
@@ -706,7 +599,7 @@ describe("closed enum parsing", () => {
   });
 });
 
-it("annotates Bugbot threads with distinct review-pass counts", () => {
+it("keeps only unresolved review threads", () => {
   const response = {
     data: {
       repository: {
@@ -720,26 +613,11 @@ it("annotates Bugbot threads with distinct review-pass counts", () => {
                 comments: {
                   nodes: [
                     {
-                      body: "RUN_ID: run-1",
+                      body: "please fix",
                       createdAt: "now",
                       path: "a.ts",
                       line: 1,
-                      author: { login: "bugbot" },
-                    },
-                  ],
-                },
-              },
-              {
-                id: "two",
-                isResolved: false,
-                comments: {
-                  nodes: [
-                    {
-                      body: "CURSOR_AUTOMATION_ID: run-2 severity high",
-                      createdAt: "now",
-                      path: null,
-                      line: null,
-                      author: { login: "cursor" },
+                      author: { login: "reviewer" },
                     },
                   ],
                 },
@@ -750,11 +628,11 @@ it("annotates Bugbot threads with distinct review-pass counts", () => {
                 comments: {
                   nodes: [
                     {
-                      body: "RUN_ID: run-3",
+                      body: "already fixed",
                       createdAt: "now",
                       path: null,
                       line: null,
-                      author: { login: "bugbot" },
+                      author: { login: "reviewer" },
                     },
                   ],
                 },
@@ -766,9 +644,7 @@ it("annotates Bugbot threads with distinct review-pass counts", () => {
     },
   };
   const threads = buildReviewThreads(parseReviewThreadPage(response).threads);
-  expect(threads).toHaveLength(2);
-  expect(threads.map((thread) => thread.isBugbot)).toEqual([true, true]);
-  expect(threads.map((thread) => thread.bugbotReviewPasses)).toEqual([3, 3]);
+  expect(threads.map((thread) => thread.id)).toEqual(["one"]);
 });
 
 describe("review thread pagination", () => {
@@ -818,28 +694,6 @@ describe("review thread pagination", () => {
     });
     expect((await resolveReviewThreads(reader, context)).length).toBe(1);
     expect(reader.calls).toEqual(["reviewThreadPage:null"]);
-  });
-
-  it("counts Bugbot review passes across every page", async () => {
-    const bugbot = (id: string, runId: string) => ({
-      id,
-      firstComment: {
-        authorLogin: "bugbot",
-        body: `RUN_ID: ${runId}`,
-        path: "a.ts",
-        line: 1,
-        createdAt: "now",
-      },
-      resolved: false,
-    });
-    const reader = fakeReader({
-      threadPages: [
-        { threads: [bugbot("one", "run-1")], endCursor: "next" },
-        { threads: [bugbot("two", "run-2")], endCursor: null },
-      ],
-    });
-    const threads = await resolveReviewThreads(reader, context);
-    expect(threads.map((item) => item.bugbotReviewPasses)).toEqual([2, 2]);
   });
 
   it("drops resolved threads from later pages too", async () => {
