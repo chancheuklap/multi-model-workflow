@@ -503,3 +503,60 @@ test('unreachable remote emits BASE fallback for existing local stacked branch r
   assert.deepEqual(fallback.changed_paths, ['src/unit/a.js']);
   assert.deepEqual(fallback.selection.map(x => x.check.id), ['unit']);
 });
+
+test('semantic checks.json diff selects only changed checks and ignores inert-only edits', t => {
+  const { f, c } = setup(t);
+  f.write('docs/guide.md', 'initial\n');
+  f.commit('Add base docs');
+  f.git('push', 'origin', 'main');
+
+  c.inert.push('docs/**');
+  f.config(c);
+  f.write('docs/guide.md', 'updated inert doc\n');
+  let facts = runJson(f);
+  assert.deepEqual(facts.selection, []);
+  assert.equal(facts.events.some(x => x.type === 'WIDEN'), false);
+
+  c.checks.push({
+    id: 'lint', run: command('console.log("lint output")'),
+    inputs: ['lint/**'], tests: [], ci: false, ci_reason: 'Local lint.',
+  });
+  f.config(c);
+  facts = runJson(f);
+  assert.deepEqual(facts.selection.map(x => [x.check.id, x.scope.kind, x.reason]), [
+    ['lint', 'whole', 'config .agents/checks.json'],
+  ]);
+  assert.equal(facts.events.some(x => x.type === 'WIDEN'), false);
+
+  f.commit('Add lint check');
+  const lintBase = f.git('rev-parse', 'HEAD');
+  c.checks[0].timeout_s = 123;
+  f.config(c);
+  facts = runJson(f, ['--base', lintBase]);
+  assert.deepEqual(facts.selection.map(x => [x.check.id, x.scope.kind, x.reason]), [
+    ['unit', 'whole', 'config .agents/checks.json'],
+  ]);
+  assert.equal(facts.events.some(x => x.type === 'WIDEN'), false);
+
+  c.affects_all.push('package-lock.json');
+  f.config(c);
+  facts = runJson(f, ['--base', lintBase]);
+  assert.deepEqual(facts.selection.map(x => x.check.id), ['unit', 'build', 'lint']);
+  assert.ok(facts.events.some(x => x.type === 'WIDEN' && x.reason === 'affects_all .agents/checks.json'));
+
+  const reset = JSON.parse(f.git('show', `${lintBase}:.agents/checks.json`));
+  reset.prepare = { run: 'true', stamps: ['.agents/checks.json'] };
+  f.config(reset);
+  facts = runJson(f, ['--base', lintBase]);
+  assert.deepEqual(facts.selection.map(x => x.check.id), ['unit', 'build', 'lint']);
+  assert.ok(facts.events.some(x => x.type === 'WIDEN' && x.reason === 'affects_all .agents/checks.json'));
+
+  f.git('rm', '-f', '.agents/checks.json');
+  f.commit('Base without checks.json');
+  const missingBase = f.git('rev-parse', 'HEAD');
+  f.config(reset);
+  f.commit('Restore checks.json');
+  facts = runJson(f, ['--base', missingBase]);
+  assert.deepEqual(facts.selection.map(x => x.check.id), ['unit', 'build', 'lint']);
+  assert.ok(facts.events.some(x => x.type === 'WIDEN' && x.reason === 'affects_all .agents/checks.json'));
+});

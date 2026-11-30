@@ -64,7 +64,12 @@ test('report on empty history returns stable zero facts without a Check Config',
     runs: { total: 0, passed: 0, failed: 0, blocked: 0, internal_error: 0 },
     bypasses: { count: 0, latest_reason: null, records: [] },
     engine_failures: { count: 0, records: [] },
-    retry_recoveries: 0, slow: [], flaky: [], passed_push_commits: [], findings: [],
+    retry_recoveries: 0, slow: [], flaky: [], passed_push_commits: [],
+    selection_health: {
+      non_all_runs: 0, widened_runs: 0, widen_rate: 0,
+      top_widen_paths: [], whole_degraded_checks: [], heavy_whole_only_checks: [],
+    },
+    findings: [],
   });
   const text = f.cli('report');
   assert.equal(text.status, 0, text.stderr);
@@ -413,4 +418,105 @@ test('new modes reject extra options as mode-specific JSON facts, and report err
   const outside = json(f, ['report'], 70, { cwd: f.home });
   assert.equal(outside.mode, 'report');
   assert.equal(outside.findings[0].rule, 'engine');
+});
+
+test('report computes selection_health over 14-day non-all runs and current config', t => {
+  const f = fixture(t);
+  const c = cleanConfig();
+  c.checks = [
+    {
+      id: 'narrowed', run: command('console.log("narrow")'), run_all: command('console.log("whole")'),
+      inputs: ['cfg/**'], sources: ['src/n/**'], tests: ['test/n/*.test.mjs'],
+      select: command('console.log("[]")'), ci: false, ci_reason: 'Local check.',
+    },
+    {
+      id: 'healthy', run: command('console.log("healthy")'), run_all: command('console.log("whole")'),
+      inputs: ['cfg/**'], sources: ['src/h/**'], tests: ['test/h/*.test.mjs'],
+      select: command('console.log("[]")'), ci: false, ci_reason: 'Local check.',
+    },
+    {
+      id: 'heavy', run: command('console.log("heavy")'),
+      inputs: ['src/heavy/**'], tests: ['test/heavy/*.test.mjs'],
+      ci: false, ci_reason: 'Local check.',
+    },
+    {
+      id: 'no-tests-heavy', run: command('console.log("notests")'),
+      inputs: ['src/notests/**'], tests: [],
+      ci: false, ci_reason: 'Local check.',
+    },
+  ];
+  f.config(c);
+
+  const widen = path => ({ type: 'WIDEN', reason: `affects_all ${path}`, path });
+  const sel = (id, kind) => ({ check: { id }, reason: 'test', scope: { kind } });
+
+  records(f, 'main', [
+    runRecord({
+      request: { scope: 'all', only: null, base: null },
+      events: [widen('.agents/checks.json')],
+      selection: [sel('narrowed', 'whole')],
+    }),
+    runRecord({
+      time: daysAgo(15),
+      request: { scope: 'changed', only: null, base: null },
+      events: [widen('.agents/checks.json')],
+      selection: [sel('narrowed', 'whole')],
+    }),
+    runRecord({
+      request: { scope: 'changed', only: null, base: null },
+      events: [widen('a.lock'), widen('a.lock'), widen('b.lock'), widen('c.lock')],
+      selection: [sel('narrowed', 'whole'), sel('healthy', 'whole')],
+      results: [execution('heavy', 35), execution('no-tests-heavy', 45)],
+    }),
+    runRecord({
+      request: { scope: 'changed', only: null, base: null },
+      events: [widen('a.lock'), widen('d.lock'), widen('e.lock'), widen('f.lock')],
+      selection: [sel('narrowed', 'whole'), sel('healthy', 'narrowed')],
+      results: [execution('heavy', 31), execution('no-tests-heavy', 41)],
+    }),
+    runRecord({
+      request: { scope: 'changed', only: null, base: null },
+      events: [],
+      selection: [sel('narrowed', 'whole'), sel('healthy', 'narrowed')],
+      results: [execution('heavy', 10)],
+    }),
+    runRecord({
+      events: [],
+      selection: [sel('narrowed', 'narrowed'), sel('healthy', 'narrowed')],
+    }),
+  ]);
+
+  const facts = json(f, ['report']);
+  assert.deepEqual(facts.selection_health, {
+    non_all_runs: 4,
+    widened_runs: 2,
+    widen_rate: 0.5,
+    top_widen_paths: [
+      { path: 'a.lock', count: 2 },
+      { path: 'b.lock', count: 1 },
+      { path: 'c.lock', count: 1 },
+      { path: 'd.lock', count: 1 },
+      { path: 'e.lock', count: 1 },
+    ],
+    whole_degraded_checks: [
+      { id: 'narrowed', whole: 3, narrowed: 1, ratio: 0.75 },
+    ],
+    heavy_whole_only_checks: [
+      { id: 'heavy', p90_s: 35, samples: 3 },
+    ],
+  });
+
+  const text = f.cli('report');
+  assert.equal(text.status, 0, text.stderr);
+  assert.match(text.stdout, /^SELECTION_HEALTH non_all=4 widened=2 widen_rate=0\.5$/m);
+  assert.match(text.stdout, /^WIDEN_PATH a\.lock \(2\)$/m);
+  assert.match(text.stdout, /^WHOLE_DEGRADED narrowed whole=3 narrowed=1 ratio=0\.75$/m);
+  assert.match(text.stdout, /^HEAVY_WHOLE_ONLY heavy p90=35s over last 3 executions$/m);
+
+  f.write('.agents/checks.json', 'broken json');
+  const degraded = json(f, ['report']);
+  assert.equal(degraded.selection_health.non_all_runs, 4);
+  assert.equal(degraded.selection_health.widened_runs, 2);
+  assert.deepEqual(degraded.selection_health.whole_degraded_checks, []);
+  assert.deepEqual(degraded.selection_health.heavy_whole_only_checks, []);
 });

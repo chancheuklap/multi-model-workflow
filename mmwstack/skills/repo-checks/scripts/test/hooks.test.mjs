@@ -166,7 +166,7 @@ for (const staged of [false, true]) test(`push uses committed config while manua
   f.config(c);
   if (staged) f.git('add', '.agents/checks.json');
   const manual = JSON.parse(f.cli('--json').stdout);
-  assert.deepEqual(manual.selection.map(item => item.check.id), ['build']);
+  assert.deepEqual(manual.selection.map(item => item.check.id), []);
   const dirty = push(f);
   assert.deepEqual(dirty.changed_paths, clean.changed_paths);
   assert.deepEqual(dirty.selection.map(item => item.check.id), ['unit']);
@@ -604,7 +604,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) for (const hook of [false, true]) {
 function setupStackedPush(t) {
   const { f, c } = setup(t);
   f.git('switch', '-c', 'project/foo', 'origin/main');
-  c.inert.push('docs/**');
+  c.affects_all.push('global.lock');
   f.config(c);
   f.write('src/build/b.js', 'project parent change\n');
   f.commit('Parent project branch change');
@@ -749,4 +749,32 @@ test('multi-branch push resolves each branch base independently and deduplicates
     assert.equal(badFacts.push.ranges[0].base, f.git('rev-parse', 'origin/main'));
     assert.equal(Object.hasOwn(badFacts.push.ranges[0], 'base_ref'), false);
   }
+});
+
+test('push uses semantic checks.json diff across each range base commit', t => {
+  const { f, c } = setup(t);
+  c.inert.push('docs/**');
+  f.config(c);
+  f.commit('Inert-only config change');
+  const inertFacts = push(f);
+  assert.deepEqual(inertFacts.selection, []);
+  assert.equal(inertFacts.events.some(x => x.type === 'WIDEN'), false);
+
+  f.git('switch', '-c', 'branch-a', 'origin/main');
+  f.write('src/build/a.js', 'build branch\n');
+  f.commit('Branch A touches build');
+  const tipA = f.git('rev-parse', 'HEAD');
+
+  f.git('switch', '-c', 'branch-b', 'origin/main');
+  c.checks[0].timeout_s = 321;
+  f.config(c);
+  f.commit('Branch B modifies unit check');
+  const tipB = f.git('rev-parse', 'HEAD');
+
+  const multi = push(f, line(f, 'branch-a', tipA) + line(f, 'branch-b', tipB));
+  assert.equal(multi.events.some(x => x.type === 'WIDEN'), false);
+  assert.deepEqual(multi.selection.map(x => [x.check.id, x.reason]), [
+    ['unit', 'config .agents/checks.json'],
+    ['build', 'inputs src/build/a.js'],
+  ]);
 });
