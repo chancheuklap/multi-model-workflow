@@ -23,7 +23,7 @@ Update the issue for that outcome whenever the work materially changes. Keep the
 
 When a standalone problem becomes one independently verifiable deliverable, draft the execution ticket on that issue using the template below. Keep the original report and evidence. Once its scope is approved, publish the reviewed draft on the same issue as `mmw:ticket`. Use the same drafting step when its execution scope changes. For several deliverables, use [Split](#split) with their spec or plan.
 
-Change only labels that describe this workflow. Create a missing label on first use. Read back the changed body, comment or labels. Return a `ready-for-agent` ticket to the execution playbook when its direct blockers clear. The main chat is the single writer for issue `Handoff`, `Result`, and closure. Record the PR URL in `Handoff` as soon as the PR opens. Close at the outcome the issue calls for: once a verified PR merges into its assigned trunk (including `project/<slug>`), write `Result` and close the ticket whenever GitHub did not auto-close it. For a requested merge, record a verified stack handed to the operator as awaiting merge. Close a parent when its requested outcome and the required child outcomes are complete.
+Change only labels that describe this workflow. Create a missing label on first use. Read back the changed body, comment or labels per [principle-prove-it-works](../mmw-mode/references/principles/prove-it-works.md). Return a `ready-for-agent` ticket to the execution playbook when its direct blockers clear. The main chat is the single writer for issue `Handoff`, `Result`, and closure. Record the PR URL in `Handoff` as soon as the PR opens. Close at the outcome the issue calls for: once a verified PR merges into its assigned trunk (including `project/<slug>`), write `Result` and close the ticket whenever GitHub did not auto-close it. For a requested merge, record a verified stack handed to the operator as awaiting merge. Close a parent when its requested outcome and the required child outcomes are complete.
 
 ## Draft an execution ticket
 
@@ -79,7 +79,7 @@ When the ticket names a feature file and copies an expected-result sentence, it 
 
 A ticket that touches `covered code` or guarded state names the matching project `formal verification skill` (`formal-verify-<area>` or a differently named skill covering that area) and each affected `property` or `formal check`. It instructs the agent writing the code to sync the `model`, `formal verification harness`, and `coverage record` in the PR (leaving `sync commit` under [maintain-formal-verification-skill](../maintain-formal-verification-skill/SKILL.md) rules), change a `property` only for an `intended change to a promise` backed by cited evidence, prove `broken variant` failure when updating a model, and rerun the `formal check`.
 
-When getting it wrong is wrong **silently** (money that has to reach a terminal state, recovery after a crash, a contract an installed base already reads, a security default), name the observation that distinguishes success from that failure.
+Apply [principle-name-the-silent-failure](../mmw-mode/references/principles/name-the-silent-failure.md) whenever getting it wrong is wrong **silently** (money that has to reach a terminal state, recovery after a crash, a contract an installed base already reads, a security default), and name the observation that distinguishes success from that failure.
 
 ## Parent
 

@@ -87,9 +87,10 @@ Exception: if a prototype produced a snippet that encodes a decision more precis
 
 ## Testing Decisions
 
-A list of testing decisions that were made. Include:
+A list of testing decisions that were made. Apply [principle-name-the-silent-failure](../mmw-mode/references/principles/name-the-silent-failure.md) whenever getting a workflow wrong looks indistinguishable from success. Include:
 
 - The conditions and expected result for each behavior under test
+- The named silent failure mode and distinguishing observation for money, crash recovery, installed-base contracts, or security defaults
 - Which modules will be tested
 - Prior art for the tests (i.e. similar types of tests in the codebase)
 - Any `intended change to a promise` on `covered code`, naming the matching `formal verification skill` (`formal-verify-<area>` or a differently named skill covering that area), the prior promise, and the new promise

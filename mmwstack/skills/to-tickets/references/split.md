@@ -20,7 +20,7 @@ If you have not already explored the codebase, use [how](../../how/SKILL.md) for
 
 Look for opportunities to prefactor the code to make the implementation easier. "Make the change easy, then make the easy change."
 
-Break implementation work into **vertical slices**. Reuse existing tickets whose outcomes already match.
+Break implementation work into **vertical slices** per [principle-sequence-verifiable-units](../../mmw-mode/references/principles/sequence-verifiable-units.md). Reuse existing tickets whose outcomes already match.
 
 ### Vertical slices
 

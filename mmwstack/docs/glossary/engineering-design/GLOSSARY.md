@@ -209,7 +209,7 @@ A documented-standard breach, a spec finding, or a test finding that the main ch
 
 ## Sources
 
-The [principles guide](../../guide/08-principles.md) explains how a named principle changes a decision. The different decisions about binding constraints, shared foundations, and new requirements appear in [principle-first-principles-thinking](../../../skills/mmw-mode/references/principles/first-principles-thinking.md), [principle-foundational-thinking](../../../skills/mmw-mode/references/principles/foundational-thinking.md), and [principle-redesign-from-first-principles](../../../skills/mmw-mode/references/principles/redesign-from-first-principles.md).
+The [principles guide](../../guide/08-principles.md) explains how a named principle changes a decision. Decisions about binding constraints, new requirements, and core domain structures appear in [principle-first-principles-thinking](../../../skills/mmw-mode/references/principles/first-principles-thinking.md) and [principle-model-the-domain](../../../skills/mmw-mode/references/principles/model-the-domain.md).
 
 The settled decision, shared-premise test, and rerunnable tool come from [principle-baseline-is-the-contract](../../../skills/mmw-mode/references/principles/baseline-is-the-contract.md), [principle-attack-the-premise](../../../skills/mmw-mode/references/principles/attack-the-premise.md), and [principle-build-the-lever](../../../skills/mmw-mode/references/principles/build-the-lever.md).
 
