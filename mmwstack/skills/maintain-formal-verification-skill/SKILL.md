@@ -55,3 +55,19 @@ Tell the user, for each check:
 Say outright which failures were drift in the verification and which were bugs in the code. For a check that passed before you updated it and fails after, say that the old pass was on a stale description.
 
 Put the verification updates in a change of their own, separate from any product fix.
+
+## Delivery and PR verification checklist
+
+Playbooks touching `covered code` or guarded state run every matching project `formal verification skill` (`formal-verify-<area>`, or any differently named skill covering that area) alongside `verify-<app>` at equal weight.
+
+**PR owner.**
+
+- Update the `model`, `formal verification harness`, and `coverage record` in the PR for moved, split, renamed, or newly guarded code. Leave `sync commit` under Step 6 rules rather than inventing a self-referential pre-merge SHA.
+- Change a `property` only for an `intended change to a promise` backed by cited evidence (doc comment, tests, changelog, or commit message).
+- Prove `broken variant` failure after any `model` or `formal verification harness` update, then rerun and self-prove the `formal check` before reporting the `code-ready head`.
+- Record each `formal check` command, result, `bound` and `assumption` values, `broken variant` check, `intended change to a promise` evidence, and [statechart](../statechart/SKILL.md) output for TLA+ models in PR `## Verification`.
+
+**PR verifier.**
+
+- Run every matching project `formal verification skill` at the PR head SHA and inspect the PR diff against the `model`, `formal verification harness`, and `coverage record`.
+- Issue `FAIL` on any `property` violation, unmodeled `verification drift` (such as a new writer or a split `indivisible step`), or unauthorized weakening of a `property`, `bound`, or `assumption`.
