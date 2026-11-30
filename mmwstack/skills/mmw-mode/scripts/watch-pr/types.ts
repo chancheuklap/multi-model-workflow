@@ -251,11 +251,6 @@ export type QueryFailure =
       readonly detail: string;
       readonly rawValue: string;
     };
-/**
- * `frontier` names the lowest unmerged PR that is actually waiting, and
- * `pending` is that PR's checks only. Pooling every row's pending under the
- * bottom PR's number misattributed upstack waits to the frontier.
- */
 export interface WaitingDecision {
   readonly kind: "waiting";
   readonly frontier: PrContext;
