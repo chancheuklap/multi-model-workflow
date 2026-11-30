@@ -43,41 +43,35 @@ Read the linked leaf reference in full for any principle you apply. Each entry n
 
 **Core**
 
-- [principle-laziness-protocol](references/principles/laziness-protocol.md). Refactoring, sizing a diff, or tempted to add abstractions, layers, or signal threading. Bias to deletion and the smallest change that solves the problem.
-- [principle-foundational-thinking](references/principles/foundational-thinking.md). Before writing logic: core types and data structures, scaffold-vs-feature sequencing, what concurrent actors share.
-- [principle-first-principles-thinking](references/principles/first-principles-thinking.md). An open plan, design, recommendation, or stalled decision. Hold the goal fixed, test assumptions and decidability, and subtract before adding.
-- [principle-redesign-from-first-principles](references/principles/redesign-from-first-principles.md). Integrating a new requirement into an existing design. Redesign as if it had been foundational from day one.
+- [principle-first-principles-thinking](references/principles/first-principles-thinking.md). An open plan, design, recommendation, stalled decision, or new requirement on an existing design. Hold the goal fixed, test assumptions and decidability, and integrate new requirements cleanly instead of bolting them on.
 - [principle-baseline-is-the-contract](references/principles/baseline-is-the-contract.md). Implementing or documenting a settled decision. Preserve what the spec, prototype, or operator actually fixed.
 - [principle-attack-the-premise](references/principles/attack-the-premise.md). Two or more fixes fail the same gate, or patches and rules pile up without improving quality. Test the shared premise and step up the escalation ladder before patching again.
-- [principle-subtract-before-you-add](references/principles/subtract-before-you-add.md). Sequencing an addition, refactor, or rewrite. Remove dead weight first. A new guard needs an observed failure or a requirement to enforce.
+- [principle-subtract-before-you-add](references/principles/subtract-before-you-add.md). Sequencing an addition, refactor, rewrite, or diff-sizing call. Remove dead weight first, ship the smallest change with one source of truth, avoid throwaway compatibility shims during planned migrations, and justify every new guard with an observed failure or requirement.
 - [principle-minimize-reader-load](references/principles/minimize-reader-load.md). Reviewing code that's hard to trace or deciding whether to extract a helper. Collapse layers that cost more than they save and shrink the state the reader must hold.
-- [principle-outcome-oriented-execution](references/principles/outcome-oriented-execution.md). Planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture, don't preserve throwaway compatibility states.
-- [principle-experience-first](references/principles/experience-first.md). Product, UX, or feature-scope tradeoffs. Choose user delight over implementation convenience.
 - [principle-start-from-what-exists](references/principles/start-from-what-exists.md). A nontrivial change with no settled approach. Look for a working implementation in the repo, then look outside it if a gap remains.
-- [principle-exhaust-the-design-space](references/principles/exhaust-the-design-space.md). A novel interaction or architectural decision with no precedent. Build 2-3 competing prototypes and compare before committing.
 - [principle-build-the-lever](references/principles/build-the-lever.md). Any non-trivial work. Build the tool that does or proves it (codemod, script, generator), not by hand. The tool is the artifact a reviewer reruns.
 
 **Architecture**
 
-- [principle-model-the-domain](references/principles/model-the-domain.md). Writing stateful logic, or code that branches a lot or repeats a shape assumption across files. Encode the domain in a structure (state machine, typed model, table or registry, reducer, boundary, the right collection) instead of scattered conditionals.
-- [principle-boundary-discipline](references/principles/boundary-discipline.md). Wiring validation, error handling, or framework adapters. Validate at the boundary, trust internal types, and keep business logic pure. Catch errors where you can recover or translate them.
-- [principle-type-system-discipline](references/principles/type-system-discipline.md). Designing types or a signature in any typed language. Make illegal states unrepresentable, brand primitives, parse external data at boundaries.
+- [principle-model-the-domain](references/principles/model-the-domain.md). Writing stateful logic, designing types, or seeing scattered conditionals or repeated shape assumptions. Encode the domain in one structure (state machine, typed model, branded primitives, exhausted unions, schema-derived types, table or registry, reducer) instead of scattered branches.
+- [principle-boundary-discipline](references/principles/boundary-discipline.md). Wiring validation, parsing external data, error handling, or framework adapters. Parse and validate untyped external data at the boundary, trust internal domain types, keep business logic pure, and catch errors where you can recover or translate them.
 - [principle-make-operations-idempotent](references/principles/make-operations-idempotent.md). Designing commands, lifecycle steps, or loops that run amid crashes and retries. Converge to the same end state.
-- [principle-migrate-callers-then-delete-legacy-apis](references/principles/migrate-callers-then-delete-legacy-apis.md). Introducing a new internal API while old callers exist. Migrate and delete in one wave.
 - [principle-separate-before-serializing-shared-state](references/principles/separate-before-serializing-shared-state.md). Concurrent actors might write the same file, branch, key, or object. Eliminate the sharing first.
 
 **Verification**
 
 - [principle-read-before-you-conclude](references/principles/read-before-you-conclude.md). About to change a file or make a claim about it. Read the source and callers the claim depends on. Label what you inferred.
-- [principle-prove-it-works](references/principles/prove-it-works.md). Before acting on a finding or declaring a task done. Check the exact claim against the current artifact and the path or state it depends on.
+- [principle-prove-it-works](references/principles/prove-it-works.md). Before acting on a finding or declaring a task done. Check the exact claim against the current artifact, read back saved external records, and verify the path or state it depends on.
+- [principle-name-the-silent-failure](references/principles/name-the-silent-failure.md). Designing checks or tests for money, crash recovery, installed-base contracts, security defaults, or formal models. Name how getting it wrong looks like success and specify the observation that separates them.
 - [principle-fix-root-causes](references/principles/fix-root-causes.md). Debugging a symptom or a failing check. Test competing causes against the repro. A guard is a fix only when the state it handles is legitimate.
-- [principle-sequence-verifiable-units](references/principles/sequence-verifiable-units.md). Multi-step work and the order of commits and PRs. Check each unit before the next. A repro commit proves the failure before the fix makes it pass.
+- [principle-sequence-verifiable-units](references/principles/sequence-verifiable-units.md). Multi-step work, ticket slicing, and commit order. Cut narrow verifiable vertical slices, check each unit before the next, and land the repro before the fix.
 - [principle-test-behavior-not-implementation](references/principles/test-behavior-not-implementation.md). Writing, changing, or keeping a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change.
 - [principle-explain-the-number](references/principles/explain-the-number.md). Measuring, reporting, or acting on a performance number or an eval result. Find the performance limiter. For an eval, check what each trial did and what the results support.
 
 **Delegation**
 
 - [principle-guard-the-context-window](references/principles/guard-the-context-window.md). Large outputs, long files, repeated reads, or fan-out planning. Read the excerpt you need or delegate the bulk reading. The subagent returns only its findings and their sources to the parent agent.
+- [principle-fresh-eyes-beat-self-review](references/principles/fresh-eyes-beat-self-review.md). Running review, verification, eval grading, or fix and retry rounds. Isolate the work in a fresh context with only the artifact, upstream sources, and criteria to remove self-review bias and anchoring.
 - [principle-never-block-on-the-human](references/principles/never-block-on-the-human.md). Tempted to ask "should I do X?" on reversible work. Proceed and present the result. If one step must wait, keep independent work moving.
 
 **Meta**
@@ -112,7 +106,7 @@ Start each brief with `Read <path>/worker.md before anything else.`. Use the abs
 
 You own every subagent's work. Review the diff and write your own summary. For a second opinion, give the same question to a fresh agent. Compare its evidence with yours.
 
-**Fresh subagents by default.** Give new work, including fix rounds, follow-ups, retries and the next queue item, to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state costly to move, such as its uncommitted changes or a process it still runs. A stop or hold order to a running agent is not reuse.
+**Fresh subagents by default.** Apply [principle-fresh-eyes-beat-self-review](references/principles/fresh-eyes-beat-self-review.md). Give new work, including fix rounds, follow-ups, retries and the next queue item, to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state costly to move, such as its uncommitted changes or a process it still runs. A stop or hold order to a running agent is not reuse.
 
 **Mission-scoped lifecycle.** One-shot `ephemeral` delegates close automatically on completion. Retained `gated` delegates, such as `advisor` and scoped implementation or fix workers, stay live for parent review or a bounded follow-up. They reuse their live session on authorized resume and close when their checkpoint settles. Long-lived `session` delegates, such as a `PR owner` or multi-phase `Feature` single owner, stay live across parent turns and close explicitly at mission end through [host-dispatch](../host-dispatch/SKILL.md). Nested `ephemeral` and `gated` children under a `session`-tier parent close under their own lifecycle rules without waiting for the `session`-tier parent to close. Never force-close a `working`, human-blocked, or pinned delegate outside `Pause safely` or stuck-agent replacement.
 

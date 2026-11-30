@@ -22,11 +22,11 @@ Choose the exploration path before sketching:
 Each **design package** contains:
 
 - A caller **usage sketch** written first.
-- A **type sketch** derived from that usage, giving the types, type signatures, and module boundaries that realize the interface, including invariants, ordering constraints, and error modes.
+- A **type sketch** derived from that usage, giving the types, type signatures, and module boundaries that realize the interface, including invariants, ordering constraints, and error modes per [principle-model-the-domain](../mmw-mode/references/principles/model-the-domain.md) and [principle-boundary-discipline](../mmw-mode/references/principles/boundary-discipline.md).
 - A short **design rationale** covering trade-offs and rejected alternatives.
 - A module map for larger changes.
 
-Screen every shape against these **design red flags**: shallow module, information leakage, temporal decomposition, pass-through method, split ownership, two ways to do one task, importable internals, and hand-synced list. Pick the shape where each piece of state has one owner, each task has one way to do it, and callers need to know least.
+Screen every shape against these **design red flags** and [principle-minimize-reader-load](../mmw-mode/references/principles/minimize-reader-load.md): shallow module, information leakage, temporal decomposition, pass-through method, split ownership, two ways to do one task, importable internals, and hand-synced list. Pick the shape where each piece of state has one owner, each task has one way to do it, and callers need to know least.
 
 When [arena](../arena/SKILL.md) runs before code, verify the synthesized design package in Phase F against the real call sites, invariants, dependencies, and settled constraints.
 

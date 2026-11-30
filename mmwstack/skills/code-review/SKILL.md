@@ -5,7 +5,7 @@ description: "One-shot project branch review on Standards, Spec, and Tests. Use 
 
 # Code review
 
-Three fresh reviewers check a finished project branch, each on one axis. The review runs once. This skill returns the checked findings to its invoker and changes nothing.
+Three fresh reviewers check a finished project branch, each on one axis, per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md). The review runs once. This skill returns the checked findings to its invoker and changes nothing.
 
 ## Frame
 

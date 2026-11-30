@@ -11,7 +11,7 @@ Assume every contributor is an agent that sees only the files it opened, copies 
 
 ## Core rule
 
-Enforce every lesson at the highest **level of enforcement** that works. Eliminate the mistake with architecture first, then types or a lint or CI check whose error names the fix, then a behavioral test, and written rules or skill prose last for genuine **judgment calls**. What a check can enforce belongs in the repository, not in prose.
+Enforce every lesson at the highest **level of enforcement** that works per [principle-encode-lessons-in-structure](../mmw-mode/references/principles/encode-lessons-in-structure.md). Eliminate the mistake with architecture first, then types or a lint or CI check whose error names the fix, then a behavioral test, and written rules or skill prose last for genuine **judgment calls**. What a check can enforce belongs in the repository, not in prose.
 
 Use [writing-for-agents](../writing-for-agents/SKILL.md) before editing any **agent instruction file**, coding standards doc, or skill.
 

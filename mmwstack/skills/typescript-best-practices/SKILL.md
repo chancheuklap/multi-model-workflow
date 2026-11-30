@@ -6,7 +6,7 @@ paths: ["**/*.ts", "**/*.tsx"]
 
 # TypeScript best practices
 
-Apply the [principle-type-system-discipline](../mmw-mode/references/principles/type-system-discipline.md) principle skill first.
+Apply [principle-model-the-domain](../mmw-mode/references/principles/model-the-domain.md) and [principle-boundary-discipline](../mmw-mode/references/principles/boundary-discipline.md) first.
 
 | Rule | Summary |
 |------|---------|
