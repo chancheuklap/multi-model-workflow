@@ -39,12 +39,10 @@ describe("parseArgs", () => {
       repo: null,
       pr: null,
       mode: "single",
-      stackPrs: [],
       statusOnly: false,
       pretty: false,
       polling: {
         interval: 60,
-        sweepInterval: 300,
         timeout: 0,
         maxQueryErrors: 5,
         allowDraft: false,
@@ -52,16 +50,12 @@ describe("parseArgs", () => {
     });
   });
 
-  it("parses a frozen queued stack bottom-to-top", () => {
+  it("parses stack mode and polling flags", () => {
     const parsed = parseArgs(
       [
-        "--queued-stack",
-        "--stack-prs",
-        "#10, 11,#12",
+        "--stack",
         "--interval",
         "2.5",
-        "--sweep-interval",
-        "30",
         "--timeout",
         "0",
         "--max-query-errors",
@@ -71,11 +65,9 @@ describe("parseArgs", () => {
       ],
       silentIo
     );
-    expect(parsed.mode).toBe("queued-stack");
-    expect(parsed.stackPrs.map(Number)).toEqual([10, 11, 12]);
+    expect(parsed.mode).toBe("stack");
     expect(parsed.polling).toEqual({
       interval: 2.5,
-      sweepInterval: 30,
       timeout: 0,
       maxQueryErrors: 3,
       allowDraft: true,
@@ -86,13 +78,12 @@ describe("parseArgs", () => {
   it("rejects every invalid mode and numeric shape as usage", async () => {
     const invalid = [
       ["--unknown"],
+      ["--queued-stack"],
+      ["--stack-prs", "1,2"],
+      ["--sweep-interval", "30"],
       ["--interval", "0"],
-      ["--sweep-interval", "-1"],
       ["--timeout", "-1"],
       ["--max-query-errors", "1.5"],
-      ["--stack", "--queued-stack"],
-      ["--stack-prs", "1,2"],
-      ["--queued-stack", "--stack-prs", "1,1"],
     ];
     for (const argv of invalid) {
       const harness = testRuntime(fakeReader());
@@ -151,6 +142,26 @@ describe("rendering", () => {
       "| [#1](https://github.com/owner/repo/pull/1) | \u2014 | \u2014 | ✅ merged |"
     );
   });
+  it("renders merge-gate blocker actions without merge-queue wording", () => {
+    const draftVerdict = {
+      schemaVersion: 1,
+      sequence: 1,
+      observedAt: "2026-07-26T00:00:00.000Z",
+      mode: "single",
+      kind: "BLOCKER",
+      terminal: true,
+      exitCode: 6,
+      blocker: { kind: "merge-gate", pr: context, reason: "draft-pr" },
+    } satisfies WatcherVerdict;
+    const changesVerdict = {
+      ...draftVerdict,
+      blocker: { kind: "merge-gate", pr: context, reason: "changes-requested" },
+    } satisfies WatcherVerdict;
+    expect(renderPretty(draftVerdict)).toContain("before merging");
+    expect(renderPretty(draftVerdict)).not.toContain("merge queue");
+    expect(renderPretty(changesVerdict)).toContain("before merging");
+    expect(renderPretty(changesVerdict)).not.toContain("merge queue");
+  });
 });
 
 describe("main", () => {
@@ -163,39 +174,11 @@ describe("main", () => {
     );
   });
 
-  it("bypasses the queue machine for queued-stack status-only", async () => {
-    const reader = fakeReader();
-    const harness = testRuntime(reader);
-    const code = await main(
-      [
-        "--owner",
-        "owner",
-        "--repo",
-        "repo",
-        "--queued-stack",
-        "--stack-prs",
-        "1",
-        "--status-only",
-      ],
-      harness.runtime
-    );
-    expect(code).toBe(0);
-    expect(harness.stdout).toHaveLength(1);
-    const verdict: unknown = JSON.parse(harness.stdout[0]);
-    expect(verdict).toMatchObject({
-      kind: "STATUS",
-      terminal: true,
-      exitCode: 0,
-      mode: "queued-stack",
-    });
-    expect(harness.stdout[0]).not.toContain('"kind":"QUEUE"');
-  });
-
   it("returns exit 4 for a hidden GitHub-side CI refusal", async () => {
     const reader = fakeReader({
       facts: { mergeStateStatus: "BLOCKED" },
       fastPath: { kind: "checks", checks: [passingCheck()] },
-      commitRollups: [{ oid: "head", state: "FAILURE" }],
+      commitRollups: [{ oid: "head", state: "FAILURE", committedAt: null }],
     });
     const harness = testRuntime(reader);
     const code = await main(

@@ -1,5 +1,4 @@
 import {
-  ChecksUnavailable,
   WatcherQueryError,
   resolveChecks,
   resolveReviewThreads,
@@ -36,13 +35,13 @@ async function mergeAssessment(
   facts: T.PullRequestFacts
 ) {
   const commits = await reader.commitRollups(facts.context);
-  const headRollupState =
+  const headCommit =
     facts.headRefOid === null
-      ? null
-      : (commits.find((commit) => commit.oid === facts.headRefOid)?.state ??
-        null);
+      ? undefined
+      : commits.find((commit) => commit.oid === facts.headRefOid);
+  const headRollupState = headCommit?.state ?? null;
   return {
-    newestCommitOid: commits.at(-1)?.oid ?? null,
+    headCommittedAt: headCommit?.committedAt ?? null,
     hadPreviousPassingCi: commits.some(
       (commit) => commit.oid !== facts.headRefOid && commit.state === "SUCCESS"
     ),
@@ -52,77 +51,125 @@ async function mergeAssessment(
     }),
   };
 }
-const AUTOMATION_TOKENS = [
-  "bugbot",
-  "security review",
-  "pr review automation",
-  "review automation",
-] as const;
+const EMPTY_CHECK_GRACE_WAIT_SECONDS = 15;
+const FRESH_COMMIT_WINDOW_MS = 30_000;
+function isFreshCommit(committedAt: string | null, observedAt: string): boolean {
+  if (committedAt === null) return false;
+  const committedMs = Date.parse(committedAt);
+  const observedMs = Date.parse(observedAt);
+  return (
+    Number.isFinite(committedMs) &&
+    Number.isFinite(observedMs) &&
+    observedMs - committedMs < FRESH_COMMIT_WINDOW_MS
+  );
+}
+interface EmptyCheckGrace {
+  readonly clock: WatchClock;
+  readonly observedHeads: Map<string, string>;
+  readonly activeWorkflows: Map<string, boolean>;
+}
+async function hasActiveWorkflowsCached(
+  reader: T.GitHubReader,
+  repository: T.Repository,
+  cache: Map<string, boolean>
+): Promise<boolean> {
+  const key = `${repository.owner}/${repository.repo}`;
+  const cached = cache.get(key);
+  if (cached !== undefined) return cached;
+  const active = await reader.hasActivePrWorkflows(repository);
+  cache.set(key, active);
+  return active;
+}
 interface SnapshotArgs {
   readonly reader: T.GitHubReader;
   readonly context: T.PrContext;
   readonly pendingHistory: "include" | "omit";
   readonly allowDraft: boolean;
 }
-type NoChecksCandidates = Map<string, string>;
-class NoChecksUnconfirmed extends ChecksUnavailable {}
+type SnapshotOutcome =
+  | { readonly kind: "snapshot"; readonly snapshot: T.PrSnapshot }
+  | { readonly kind: "grace-wait" };
 export async function readSnapshot(args: SnapshotArgs): Promise<T.PrSnapshot> {
-  return readSnapshotWithState(args, new Map());
+  const outcome = await readSnapshotWithGrace(args, null);
+  if (outcome.kind !== "snapshot")
+    throw new Error("one-shot snapshot cannot request a grace wait");
+  return outcome.snapshot;
 }
-async function readSnapshotWithState(
+async function readSnapshotWithGrace(
   args: SnapshotArgs,
-  candidates: NoChecksCandidates
-): Promise<T.PrSnapshot> {
+  grace: EmptyCheckGrace | null
+): Promise<SnapshotOutcome> {
   const identity = JSON.stringify([
     args.context.owner,
     args.context.repo,
     args.context.number,
   ]);
-  const previousHead = candidates.get(identity);
-  candidates.delete(identity);
   const facts = await args.reader.pullRequest(args.context);
   if (facts.state === "MERGED" || facts.mergedAt !== null)
-    return { kind: "merged", context: args.context, facts };
+    return {
+      kind: "snapshot",
+      snapshot: { kind: "merged", context: args.context, facts },
+    };
   if (facts.state === "CLOSED")
-    return { kind: "closed", context: args.context, facts };
+    return {
+      kind: "snapshot",
+      snapshot: { kind: "closed", context: args.context, facts },
+    };
   const threads = await resolveReviewThreads(args.reader, args.context);
   const checks = await resolveChecks(args.reader, args.context);
   if (checks.source === "empty") {
     const merge = await mergeAssessment(args.reader, facts);
+    if (merge.github.kind === "refused")
+      return {
+        kind: "snapshot",
+        snapshot: {
+          kind: "open",
+          context: args.context,
+          facts,
+          threads,
+          ci: {
+            kind: "ci-github-rejected",
+            source: "no-checks",
+            all: [],
+            failed: [],
+            pending: [],
+            hadPreviousPassingCi: merge.hadPreviousPassingCi,
+            github: merge.github,
+          },
+        },
+      };
     if (
-      facts.mergeStateStatus !== "CLEAN" ||
-      !facts.headRefOid ||
-      merge.newestCommitOid !== facts.headRefOid ||
-      merge.github.headRollupState !== null
-    )
-      throw new ChecksUnavailable(
-        "empty checks require a CLEAN merge state, the same latest head OID, and a null head rollup"
-      );
-    candidates.set(identity, facts.headRefOid);
-    if (previousHead !== facts.headRefOid)
-      throw new NoChecksUnconfirmed(
-        "empty checks require a second CLEAN observation of the same head"
-      );
+      grace !== null &&
+      facts.headRefOid !== null &&
+      facts.headRefOid !== "" &&
+      grace.observedHeads.get(identity) !== facts.headRefOid &&
+      isFreshCommit(merge.headCommittedAt, grace.clock.observedAt()) &&
+      (await hasActiveWorkflowsCached(
+        args.reader,
+        args.context,
+        grace.activeWorkflows
+      ))
+    ) {
+      grace.observedHeads.set(identity, facts.headRefOid);
+      return { kind: "grace-wait" };
+    }
     return {
-      kind: "open",
-      context: args.context,
-      facts,
-      threads,
-      ci: {
-        kind: "ci-clean",
-        source: "no-checks",
-        all: [],
-        failed: [],
-        pending: [],
-        hadPreviousPassingCi: merge.hadPreviousPassingCi,
-        github: {
-          kind: "allowed",
-          basis: "merge-state",
-          mergeStateStatus: facts.mergeStateStatus,
-          headRollupState: null,
+      kind: "snapshot",
+      snapshot: {
+        kind: "open",
+        context: args.context,
+        facts,
+        threads,
+        ci: {
+          kind: "ci-clean",
+          source: "no-checks",
+          all: [],
+          failed: [],
+          pending: [],
+          hadPreviousPassingCi: merge.hadPreviousPassingCi,
+          github: merge.github,
         },
       },
-      reviewAutomationRunning: false,
     };
   }
   const failed = nonEmpty(
@@ -180,18 +227,14 @@ async function readSnapshotWithState(
       };
   }
   return {
-    kind: "open",
-    context: args.context,
-    facts,
-    threads,
-    ci,
-    reviewAutomationRunning: checks.checks.some(
-      (check) =>
-        check.kind === "pending" &&
-        AUTOMATION_TOKENS.some((token) =>
-          check.name.toLowerCase().includes(token)
-        )
-    ),
+    kind: "snapshot",
+    snapshot: {
+      kind: "open",
+      context: args.context,
+      facts,
+      threads,
+      ci,
+    },
   };
 }
 const conflictBlocker = (row: T.PrSnapshot): T.MergeBlocker | null =>
@@ -416,8 +459,7 @@ type StepResult<V> =
       readonly kind: "sleep";
       readonly seconds: number;
       readonly onDeadline?: () => V;
-    }
-  | { readonly kind: "continue" };
+    };
 async function pollUntilTerminal<V>(args: {
   readonly dependencies: RunDependencies;
   readonly options: T.PollingOptions;
@@ -484,29 +526,31 @@ export async function runSimple(args: {
   readonly options: T.PollingOptions;
 }): Promise<T.TerminalVerdict> {
   const stamp = verdictFactory(args.dependencies.clock, args.mode);
-  const candidates: NoChecksCandidates = new Map();
+  const grace: EmptyCheckGrace | null = args.statusOnly
+    ? null
+    : {
+        clock: args.dependencies.clock,
+        observedHeads: new Map(),
+        activeWorkflows: new Map(),
+      };
   const step = async (): Promise<StepResult<T.TerminalVerdict>> => {
     const rows: T.PrSnapshot[] = [];
-    let unconfirmed: NoChecksUnconfirmed | null = null;
+    let needsGraceWait = false;
     for (const context of args.contexts) {
-      try {
-        rows.push(
-          await readSnapshotWithState(
-            {
-              reader: args.dependencies.reader,
-              context,
-              pendingHistory: "include",
-              allowDraft: args.options.allowDraft,
-            },
-            candidates
-          )
-        );
-      } catch (error) {
-        if (!(error instanceof NoChecksUnconfirmed)) throw error;
-        unconfirmed ??= error;
-      }
+      const outcome = await readSnapshotWithGrace(
+        {
+          reader: args.dependencies.reader,
+          context,
+          pendingHistory: "include",
+          allowDraft: args.options.allowDraft,
+        },
+        grace
+      );
+      if (outcome.kind === "grace-wait") needsGraceWait = true;
+      else rows.push(outcome.snapshot);
     }
-    if (unconfirmed !== null) throw unconfirmed;
+    if (needsGraceWait)
+      return { kind: "sleep", seconds: EMPTY_CHECK_GRACE_WAIT_SECONDS };
     const complete = nonEmpty(rows);
     if (complete === null) throw new Error("watch context cannot be empty");
     if (args.statusOnly)
@@ -520,8 +564,6 @@ export async function runSimple(args: {
           rows: complete,
         }),
       };
-    if (args.mode === "queued-stack")
-      throw new Error("queued-stack requires status-only in the simple runner");
     if (args.mode === "stack")
       args.dependencies.emit(
         stamp(
@@ -583,327 +625,6 @@ export async function runSimple(args: {
           reason: { kind: "pending-checks", pending: decision.pending },
         }),
     };
-  };
-  return pollUntilTerminal({
-    dependencies: args.dependencies,
-    options: args.options,
-    stamp,
-    step,
-  });
-}
-export type QueueWork =
-  | {
-      readonly kind: "whole-stack-sweep";
-      readonly remaining: T.NonEmpty<T.PrContext>;
-    }
-  | { readonly kind: "frontier-poll"; readonly frontier: T.PrContext };
-export interface QueueState {
-  readonly queue: T.NonEmpty<T.PrContext>;
-  readonly snapshots: ReadonlyMap<T.PrNumber, T.PrSnapshot>;
-  readonly work: QueueWork | null;
-  readonly nextSweepAt: number;
-  readonly frontier: T.PrContext | null;
-  readonly lastWaitKey: string | null;
-  readonly startedAt: number;
-}
-export const createQueueState = (
-  queue: T.NonEmpty<T.PrContext>,
-  now: number
-): QueueState => ({
-  queue,
-  snapshots: new Map(),
-  work: { kind: "whole-stack-sweep", remaining: queue },
-  nextSweepAt: now,
-  frontier: null,
-  lastWaitKey: null,
-  startedAt: now,
-});
-const orderedRows = (state: QueueState): T.PrSnapshot[] =>
-  state.queue.flatMap((context) => {
-    const row = state.snapshots.get(context.number);
-    return row === undefined ? [] : [row];
-  });
-const activeRows = (state: QueueState): T.PrSnapshot[] =>
-  orderedRows(state).filter((row) => row.kind !== "merged");
-export function planQueue(state: QueueState, now: number): QueueState {
-  if (state.work !== null) return state;
-  if (state.snapshots.size === 0 || now >= state.nextSweepAt) {
-    const remaining = nonEmpty(
-      state.queue.filter(
-        (context) => state.snapshots.get(context.number)?.kind !== "merged"
-      )
-    );
-    if (remaining !== null)
-      return { ...state, work: { kind: "whole-stack-sweep", remaining } };
-  }
-  const frontier = activeRows(state)[0]?.context;
-  return frontier === undefined
-    ? state
-    : { ...state, work: { kind: "frontier-poll", frontier } };
-}
-export interface QueueSnapshotResult {
-  readonly state: QueueState;
-  readonly completedSweepRows: T.NonEmpty<T.PrSnapshot> | null;
-}
-export function applyQueueSnapshot(
-  state: QueueState,
-  snapshot: T.PrSnapshot,
-  now: number,
-  options: T.PollingOptions
-): QueueSnapshotResult {
-  if (state.work === null) throw new Error("queue has no read in flight");
-  const snapshots = new Map(state.snapshots);
-  snapshots.set(snapshot.context.number, snapshot);
-  const base = { ...state, snapshots };
-  if (state.work.kind === "frontier-poll")
-    return { state: { ...base, work: null }, completedSweepRows: null };
-  const [head, ...tail] = state.work.remaining;
-  if (head.number !== snapshot.context.number)
-    throw new Error("snapshot does not match sweep head");
-  const remaining = nonEmpty(tail);
-  if (remaining !== null)
-    return {
-      state: { ...base, work: { kind: "whole-stack-sweep", remaining } },
-      completedSweepRows: null,
-    };
-  const rows = nonEmpty(
-    state.queue.flatMap((context) => {
-      const row = snapshots.get(context.number);
-      return row === undefined ? [] : [row];
-    })
-  );
-  if (rows === null || rows.length !== state.queue.length)
-    throw new Error("sweep completed without every snapshot");
-  return {
-    state: { ...base, work: null, nextSweepAt: now + options.sweepInterval },
-    completedSweepRows: rows,
-  };
-}
-export type QueueEvaluation =
-  | {
-      readonly kind: "complete";
-      readonly state: QueueState;
-      readonly merged: T.NonEmpty<T.MergedPr>;
-    }
-  | {
-      readonly kind: "blocker";
-      readonly state: QueueState;
-      readonly blocker: T.MergeBlocker;
-    }
-  | {
-      readonly kind: "advance";
-      readonly state: QueueState;
-      readonly merged: T.PrContext;
-      readonly frontier: T.PrContext;
-      readonly remaining: number;
-    }
-  | {
-      readonly kind: "timeout";
-      readonly state: QueueState;
-      readonly frontier: T.PrContext;
-      readonly unmergedCount: number;
-    }
-  | {
-      readonly kind: "waiting";
-      readonly state: QueueState;
-      readonly frontier: T.PrContext;
-      readonly reason:
-        | {
-            readonly kind: "pending-checks";
-            readonly pending: T.NonEmpty<T.PendingCheck>;
-          }
-        | { readonly kind: "merge-queue"; readonly unmergedCount: number };
-      readonly emit: boolean;
-    };
-export function evaluateQueue(
-  state: QueueState,
-  now: number,
-  options: T.PollingOptions
-): QueueEvaluation {
-  const active = activeRows(state);
-  if (active.length === 0) {
-    const merged = nonEmpty(
-      orderedRows(state).flatMap((row) =>
-        row.kind === "merged"
-          ? [
-              {
-                kind: "merged-pr" as const,
-                context: row.context,
-                mergedAt: row.facts.mergedAt,
-              },
-            ]
-          : []
-      )
-    );
-    if (merged === null) throw new Error("empty queue cannot complete");
-    return { kind: "complete", state, merged };
-  }
-  const rows = nonEmpty(active);
-  if (rows === null) throw new Error("active queue cannot be empty");
-  const decision = selectTierMajorStackDecision(rows, options.allowDraft);
-  if (decision.kind === "blocker")
-    return { kind: "blocker", state, blocker: decision.blocker };
-  const frontier = rows[0].context;
-  if (state.frontier !== null && state.frontier.number !== frontier.number)
-    return {
-      kind: "advance",
-      state: { ...state, frontier, lastWaitKey: null },
-      merged: state.frontier,
-      frontier,
-      remaining: active.length,
-    };
-  if (deadlinePassed(state.startedAt, options, now))
-    return {
-      kind: "timeout",
-      state: { ...state, frontier },
-      frontier,
-      unmergedCount: active.length,
-    };
-  const row = rows[0];
-  const pending =
-    row.kind === "open" && row.ci.kind === "ci-pending" ? row.ci.pending : null;
-  const reason =
-    pending === null
-      ? ({ kind: "merge-queue", unmergedCount: active.length } as const)
-      : ({ kind: "pending-checks", pending } as const);
-  const key =
-    reason.kind === "pending-checks"
-      ? `pending:${frontier.number}:${reason.pending.length}`
-      : `queue:${frontier.number}:${reason.unmergedCount}`;
-  return {
-    kind: "waiting",
-    state: { ...state, frontier, lastWaitKey: key },
-    frontier,
-    reason,
-    emit: state.lastWaitKey !== key,
-  };
-}
-export async function runQueued(args: {
-  readonly dependencies: RunDependencies;
-  readonly contexts: T.NonEmpty<T.PrContext>;
-  readonly options: T.PollingOptions;
-}): Promise<T.QueueTerminalVerdict> {
-  let state = createQueueState(args.contexts, args.dependencies.clock.now());
-  const candidates: NoChecksCandidates = new Map();
-  const stamp = verdictFactory(args.dependencies.clock, "queued-stack");
-  args.dependencies.emit(
-    stamp({ kind: "QUEUE", terminal: false, queue: args.contexts })
-  );
-  const step = async (): Promise<StepResult<T.QueueTerminalVerdict>> => {
-    state = planQueue(state, args.dependencies.clock.now());
-    if (state.work === null) {
-      const complete = evaluateQueue(
-        state,
-        args.dependencies.clock.now(),
-        args.options
-      );
-      if (complete.kind !== "complete")
-        throw new Error("queue has no work while active");
-      return {
-        kind: "terminal",
-        verdict: stamp({
-          kind: "COMPLETE",
-          terminal: true,
-          exitCode: 0,
-          queue: state.queue,
-          merged: complete.merged,
-        }),
-      };
-    }
-    const context =
-      state.work.kind === "whole-stack-sweep"
-        ? state.work.remaining[0]
-        : state.work.frontier;
-    const snapshot = await readSnapshotWithState(
-      {
-        reader: args.dependencies.reader,
-        context,
-        pendingHistory: "omit",
-        allowDraft: args.options.allowDraft,
-      },
-      candidates
-    );
-    const applied = applyQueueSnapshot(
-      state,
-      snapshot,
-      args.dependencies.clock.now(),
-      args.options
-    );
-    state = applied.state;
-    if (applied.completedSweepRows !== null)
-      args.dependencies.emit(
-        stamp({
-          kind: "STATUS",
-          terminal: false,
-          reason: "whole-stack-sweep",
-          rows: applied.completedSweepRows,
-        })
-      );
-    if (state.work !== null) return { kind: "continue" };
-    const evaluation = evaluateQueue(
-      state,
-      args.dependencies.clock.now(),
-      args.options
-    );
-    state = evaluation.state;
-    switch (evaluation.kind) {
-      case "complete":
-        return {
-          kind: "terminal",
-          verdict: stamp({
-            kind: "COMPLETE",
-            terminal: true,
-            exitCode: 0,
-            queue: state.queue,
-            merged: evaluation.merged,
-          }),
-        };
-      case "blocker":
-        return {
-          kind: "terminal",
-          verdict: blockerVerdict(stamp, evaluation.blocker),
-        };
-      case "advance":
-        args.dependencies.emit(
-          stamp({
-            kind: "ADVANCE",
-            terminal: false,
-            merged: evaluation.merged,
-            frontier: evaluation.frontier,
-            remaining: evaluation.remaining,
-          })
-        );
-        return { kind: "continue" };
-      case "timeout":
-        return {
-          kind: "terminal",
-          verdict: stamp({
-            kind: "TIMEOUT",
-            terminal: true,
-            exitCode: 5,
-            reason: {
-              kind: "queued-stack",
-              frontier: evaluation.frontier,
-              unmergedCount: evaluation.unmergedCount,
-            },
-          }),
-        };
-      case "waiting":
-        if (evaluation.emit)
-          args.dependencies.emit(
-            stamp({
-              kind: "WAITING",
-              terminal: false,
-              frontier: evaluation.frontier,
-              reason: evaluation.reason,
-            })
-          );
-        return { kind: "sleep", seconds: args.options.interval };
-      default: {
-        const exhaustive: never = evaluation;
-        return exhaustive;
-      }
-    }
   };
   return pollUntilTerminal({
     dependencies: args.dependencies,

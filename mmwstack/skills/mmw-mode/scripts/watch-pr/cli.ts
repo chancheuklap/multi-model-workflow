@@ -1,10 +1,5 @@
 import { setTimeout as delay } from "node:timers/promises";
-import {
-  Command,
-  CommanderError,
-  InvalidArgumentError,
-  Option,
-} from "commander";
+import { Command, CommanderError, InvalidArgumentError } from "commander";
 import {
   GhGitHubReader,
   WatcherQueryError,
@@ -12,7 +7,6 @@ import {
   resolveContext,
 } from "./github.ts";
 import {
-  runQueued,
   runSimple,
   statusQueryVerdict,
   verdictFactory,
@@ -20,13 +14,12 @@ import {
 } from "./policy.ts";
 import { renderJson, renderPretty } from "./render.ts";
 import type * as T from "./types.ts";
-import { nonEmpty, parsePrNumber } from "./types.ts";
+import { parsePrNumber } from "./types.ts";
 export interface CliOptions {
   readonly owner: string | null;
   readonly repo: string | null;
   readonly pr: T.PrNumber | null;
   readonly mode: T.WatchMode;
-  readonly stackPrs: readonly T.PrNumber[];
   readonly statusOnly: boolean;
   readonly pretty: boolean;
   readonly polling: T.PollingOptions;
@@ -56,23 +49,12 @@ function prNumber(value: string): T.PrNumber {
     throw new InvalidArgumentError("must be a positive integer");
   }
 }
-function stackPrList(value: string): T.NonEmpty<T.PrNumber> {
-  const numbers = value.split(",").map((part) => prNumber(part.trim()));
-  if (new Set(numbers).size !== numbers.length)
-    throw new InvalidArgumentError("contains a duplicate PR");
-  const parsed = nonEmpty(numbers);
-  if (parsed === null) throw new InvalidArgumentError("cannot be empty");
-  return parsed;
-}
 interface RawOptions {
   readonly owner?: string;
   readonly repo?: string;
   readonly pr?: T.PrNumber;
   readonly stack: boolean;
-  readonly queuedStack: boolean;
-  readonly stackPrs?: T.NonEmpty<T.PrNumber>;
   readonly interval: number;
-  readonly sweepInterval: number;
   readonly timeout: number;
   readonly maxQueryErrors: number;
   readonly statusOnly: boolean;
@@ -85,35 +67,15 @@ export function parseArgs(
 ): CliOptions {
   const program = new Command("watch-pr")
     .description(
-      "Watch one pull request, a connected stack, or an immutable queued stack.\nJSON (NDJSON while polling) is the default; --pretty renders human text."
+      "Watch one pull request or a connected stack.\nJSON (NDJSON while polling) is the default; --pretty renders human text."
     )
     .configureOutput({ writeOut: io.stdout, writeErr: io.stderr })
     .exitOverride()
     .option("--owner <owner>", "GitHub repository owner")
     .option("--repo <repo>", "GitHub repository name")
     .option("--pr <number>", "pull request number", prNumber)
-    .addOption(
-      new Option("--stack", "watch the connected open stack")
-        .default(false)
-        .conflicts("queuedStack")
-    )
-    .option(
-      "--queued-stack",
-      "watch the captured stack until all PRs merge",
-      false
-    )
-    .option(
-      "--stack-prs <n,...>",
-      "frozen bottom-to-top queue (queued mode only)",
-      stackPrList
-    )
+    .option("--stack", "watch the connected open stack", false)
     .option("--interval <seconds>", "poll interval", positiveNumber, 60)
-    .option(
-      "--sweep-interval <seconds>",
-      "whole-stack sweep interval",
-      positiveNumber,
-      300
-    )
     .option(
       "--timeout <seconds>",
       "deadline; 0 disables it",
@@ -131,19 +93,15 @@ export function parseArgs(
     .option("--pretty", "render human text instead of JSON", false);
   program.parse(argv, { from: "user" });
   const raw = program.opts<RawOptions>();
-  if (raw.stackPrs !== undefined && !raw.queuedStack)
-    program.error("error: --stack-prs requires --queued-stack");
   return {
     owner: raw.owner ?? null,
     repo: raw.repo ?? null,
     pr: raw.pr ?? null,
-    mode: raw.queuedStack ? "queued-stack" : raw.stack ? "stack" : "single",
-    stackPrs: raw.stackPrs ?? [],
+    mode: raw.stack ? "stack" : "single",
     statusOnly: raw.statusOnly,
     pretty: raw.pretty,
     polling: {
       interval: raw.interval,
-      sweepInterval: raw.sweepInterval,
       timeout: raw.timeout,
       maxQueryErrors: raw.maxQueryErrors,
       allowDraft: raw.allowDraft,
@@ -190,13 +148,12 @@ export async function main(
       reader: runtime.reader,
       owner: options.owner,
       repo: options.repo,
-      pr: options.pr ?? options.stackPrs[0] ?? null,
+      pr: options.pr,
     });
     contexts =
-      nonEmpty(options.stackPrs.map((number) => ({ ...seed, number }))) ??
-      (options.mode === "single"
+      options.mode === "single"
         ? [seed]
-        : await discoverStack(runtime.reader, seed));
+        : await discoverStack(runtime.reader, seed);
   } catch (error) {
     if (!(error instanceof WatcherQueryError)) throw error;
     const verdict = statusQueryVerdict(
@@ -208,16 +165,13 @@ export async function main(
     return verdict.exitCode;
   }
   const dependencies = { reader: runtime.reader, clock: runtime.clock, emit };
-  const verdict =
-    options.mode === "queued-stack" && !options.statusOnly
-      ? await runQueued({ dependencies, contexts, options: options.polling })
-      : await runSimple({
-          dependencies,
-          contexts,
-          mode: options.mode,
-          statusOnly: options.statusOnly,
-          options: options.polling,
-        });
+  const verdict = await runSimple({
+    dependencies,
+    contexts,
+    mode: options.mode,
+    statusOnly: options.statusOnly,
+    options: options.polling,
+  });
   runtime.stdout(render(verdict));
   return verdict.exitCode;
 }
