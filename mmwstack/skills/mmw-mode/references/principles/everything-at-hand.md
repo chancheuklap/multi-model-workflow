@@ -1,6 +1,6 @@
 # Everything at Hand
 
-On any page or diagram for a person, put everything needed to understand a place where the reader's eyes stop at that place. Count each "remember here, look elsewhere, come back" as a defect.
+On any human-only page or diagram, or in the top Owner Decision Brief of a dual-audience `spec`, put everything needed to understand a place where the reader's eyes stop at that place. Count each "remember here, look elsewhere, come back" as a defect. Do not apply this visual layout rule to agent-only execution or research artifacts (`plan`, `execution ticket`, saved `research` reports).
 
 **Why:** Working memory is small, and the reader forgets the first place while looking elsewhere.
 

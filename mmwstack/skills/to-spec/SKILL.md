@@ -17,7 +17,7 @@ A spec is the text the operator checks before agents build from it unattended: w
 
 2. Use [principle-model-the-domain](../mmw-mode/references/principles/model-the-domain.md) for the domain model. State the conditions and observable result for each behavior the spec settles. Name a particular public interface when the promise is about that interface. Otherwise the implementer chooses the test seam that demonstrates the result.
 
-3. Write the spec using the template below. Use [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md) and [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md). Use [technical-writing](../technical-writing/SKILL.md) and write the prose through it. The template is the structure. The User Stories section says how an observable result is written for the project's verification skill. [Review and publish the draft](#publish).
+3. Write the spec as a **Dual-audience** artifact with Two-Layer Separation using the template below. Use [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md), [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md), and [principle-files-describe-the-present](../mmw-mode/references/principles/files-describe-the-present.md). Apply [principle-everything-at-hand](../mmw-mode/references/principles/everything-at-hand.md) to the top Owner Decision Brief above `---` only. Write all prose through [technical-writing](../technical-writing/SKILL.md) and [unslop](../unslop/SKILL.md) (skip `writing-for-agents`). Never thin, summarize, or relax any engineering section below `---` for readability; downstream plans and execution tickets depend on full detail. Never auto-generate a new standalone HTML page to restate the spec; if visual HTML discussion preceded this spec, link that existing HTML artifact in the top brief. The template is the structure. The User Stories section says how an observable result is written for the project's verification skill. [Review and publish the draft](#publish).
 
 For a spec alone, stop after showing it. If the operator requests a plan, or the approach, dependencies or checks across phases still need planning, run [Multi-phase plan](../mmw-mode/playbooks/multi-phase-plan.md) with the work issue and reviewed spec. Pass the reviewed text when the spec is a draft. Tell the playbook if tickets were also requested. For tickets requested directly from the spec, give [to-tickets](../to-tickets/SKILL.md#split) the spec and work issue.
 
@@ -28,6 +28,22 @@ Run [ambiguity-scan](../ambiguity-scan/SKILL.md) at the **Spec** stage with the 
 Use Update in [to-tickets](../to-tickets/SKILL.md#update) to publish the spec on the work issue returned by Open. Set its type to `mmw:spec`. Preserve the original report and its evidence. Read the work issue back to confirm the spec text and the issue labels. When the source is a Wayfinder map, link it from the spec issue and add the published spec link to the map's `Destination`. Close the map if the published spec fulfills its destination. Return the issue URL to the calling step.
 
 <spec-template>
+
+<!-- Layer 1: Owner Decision Brief (strictly <= 25 non-empty lines above the --- divider; omit this comment when publishing) -->
+<One plain sentence stating the business goal and who benefits.>
+
+<One-row inline symbol legend (`🟦 Step · 🟨 Check · 🟥 Failure · 🟩 Ready · ━━ Main path · ┄┄ Failure path`) followed by one compact Mermaid diagram of the end-to-end flow and failure branches.>
+
+| In scope | Out of scope | Hard limits |
+| --- | --- | --- |
+| <Core delivered capabilities> | <Explicit v1 exclusions> | <Caps, thresholds, retries, SLAs> |
+
+<Optional: link any pre-existing discussion HTML artifact here. Do not auto-generate a new HTML page to restate this spec.>
+<Optional: list each unsettled product decision on its own line prefixed with `❓`.>
+
+---
+
+<!-- Layer 2: Agent Implementation & Verification Contract (full unthinned engineering depth; omit this comment when publishing) -->
 
 ## Problem Statement
 
@@ -42,18 +58,20 @@ The solution to the problem, from the user's perspective.
 A LONG, numbered list of user stories. Each user story should be in the format of:
 
 1. As an <actor>, I want a <feature>, so that <benefit>
+   Expected result: <One standalone observable sentence a verification script can copy unchanged.>
 
 <user-story-example>
-1. As a mobile bank customer, I want to see balance on my accounts, so that I can make better informed decisions about my spending
+1. As a mobile bank customer, I want to see balance on my accounts, so that I can make better informed decisions about my spending.
+   Expected result: Opening the accounts dashboard displays the current cleared balance for each active account owned by the signed-in customer.
 </user-story-example>
 
-If the project uses a project-local `verify-<app>` skill, its scripts drive the real app and assert what a person can observe, by copying a sentence from these stories. When a story states such a result, write that result as its own sentence, one a script can copy unchanged. That sentence is the expected result. When the change affects `covered code` of a project `formal verification skill` (`formal-verify-<area>` or a differently named skill covering that area), record any `intended change to a promise` in `Testing Decisions`. This spec does not create `verify-<app>` or a `formal verification skill`, and does not edit `features/` maps, models, or formal verification harnesses.
+If the project uses a project-local `verify-<app>` skill, its scripts drive the real app and assert what a person can observe, by copying a sentence from these stories. When a story states such a result, write that result as its own labeled `Expected result:` sentence, one a script can copy unchanged. That sentence is the expected result. When the change affects `covered code` of a project `formal verification skill` (`formal-verify-<area>` or a differently named skill covering that area), record any `intended change to a promise` in `Testing Decisions`. This spec does not create `verify-<app>` or a `formal verification skill`, and does not edit `features/` maps, models, or formal verification harnesses.
 
-This list of user stories should be extremely extensive and cover all aspects of the feature.
+This list of user stories must stay exhaustive and cover every aspect of the feature without abridgment.
 
 ## Implementation Decisions
 
-A list of implementation decisions that were made. This can include:
+A complete, unthinned list of implementation decisions (use structured tables for API contracts, error codes, state transitions, or data schemas when they make constraints unambiguous). This can include:
 
 - The modules that will be built/modified
 - The interfaces of those modules that will be modified

@@ -27,7 +27,7 @@ Change only labels that describe this workflow. Create a missing label on first 
 
 ## Draft an execution ticket
 
-Use [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md) for ticket titles and descriptions, and respect ADRs in the area you're touching. Use [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md) and [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md). Use [technical-writing](../technical-writing/SKILL.md) and write each ticket's prose through it. The issue template is the structure.
+An execution ticket is an **Agent-only** artifact (exempt from human ADHD visual scaffolding; omit decorative Mermaid diagrams and skip `writing-for-agents`). Use [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md) for ticket titles and descriptions, and respect ADRs in the area you're touching. Use [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md) and [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md). Write each ticket's prose through [technical-writing](../technical-writing/SKILL.md) and [unslop](../unslop/SKILL.md). The issue template is the structure.
 
 Avoid specific implementation file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 

@@ -19,7 +19,7 @@ One call can cover many items, such as each PR in a set awaiting merge. For each
 
 ## Write the reply
 
-Write the update with [unslop](../unslop/SKILL.md).
+Write the update as a **Human-only** reply with [unslop](../unslop/SKILL.md), [principle-everything-at-hand](../mmw-mode/references/principles/everything-at-hand.md), [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md), and [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) when citing metrics or counts.
 
 Spend words on the calls, not on the story. Keep what happened under 100 words, not counting pictures, and shorter when less happened. Leave out work that changed nothing for the user. Give each item about 30 words. The reply grows with the number of items: two items need well under 150 words in all, not counting pictures, and thirty need far more. Never cut items or shrink them to stay under a word count: no count in place of a list, and no link in place of an item. A link can add depth, but the reply alone must be enough to decide.
 

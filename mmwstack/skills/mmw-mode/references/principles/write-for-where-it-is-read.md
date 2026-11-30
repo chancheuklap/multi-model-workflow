@@ -2,8 +2,13 @@
 
 A person may read the result in this conversation or on a web page. A model may start with an empty context. A shell may show one truncated line.
 
-**Pattern:** before you write it, name who will pick it up, what they are trying to do at that moment, and what they can and cannot see from there. Then write for that person, agent or program.
+**Pattern:** before you write, classify the output into its audience tier and write for what that reader can see and must do:
+
+- **Human-only** (chat replies, standalone HTML visuals, catch-ups, explanations, PR descriptions): minimize extraneous cognitive load, use visuals and plain words via [big-pics-little-words](../../../big-pics-little-words/SKILL.md) and [unslop](../../../unslop/SKILL.md) (PR descriptions also use [technical-writing](../../../technical-writing/SKILL.md)).
+- **Dual-audience** (`spec`): separate a `<= 25` non-empty-line human decision brief above `---` from the full, unthinned engineering contract below `---` using [technical-writing](../../../technical-writing/SKILL.md) and [unslop](../../../unslop/SKILL.md); never auto-generate a redundant spec-restating HTML page.
+- **Agent-only execution and research artifacts** (`plan`, `execution ticket`, saved `research` reports, `GLOSSARY.md`, ADRs): optimize for zero-context technical precision using [technical-writing](../../../technical-writing/SKILL.md) and [unslop](../../../unslop/SKILL.md); skip human visual scaffolding and skip [writing-for-agents](../../../writing-for-agents/SKILL.md).
+- **Agent-only persistent instruction carriers** (skills, `AGENTS.md`, `CLAUDE.md`, `principle` leaf references, pointer-reached agent docs): use [writing-for-agents](../../../writing-for-agents/SKILL.md) and [unslop](../../../unslop/SKILL.md).
 
 **The test:** a thing that only makes sense from where you sit has not been built yet.
 
-Distinct from the [technical-writing](../../../technical-writing/SKILL.md) skill, which shapes the sentences. This decides, before any sentence, whom they are for and what that reader can see.
+Distinct from [technical-writing](../../../technical-writing/SKILL.md), which shapes sentences. This decides the reader tier and visibility boundary before any sentence.

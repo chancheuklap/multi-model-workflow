@@ -175,4 +175,7 @@ The four layers mmwstack applies to documentation. Diátaxis determines the docu
 **AI tell**:
 A pattern of generated prose that an editor can remove while preserving the intended meaning and tone. The catalog assigns stable rule numbers to patterns such as synonym cycling, vague attribution, and over-compression.
 
-[technical-writing](../../../skills/technical-writing/SKILL.md) · [unslop](../../../skills/unslop/SKILL.md) · [Make it yours](../../guide/09-make-it-yours.md)
+**Audience tier**:
+The target reader classification for a non-code deliverable. **Human-only** covers chat replies, standalone HTML visuals, catch-ups, explanations, and PR descriptions. **Dual-audience** covers `spec` issues, pairing a `<= 25` non-empty-line Owner Decision Brief above `---` with an unthinned engineering contract below `---`. **Agent-only** separates execution and research artifacts (`plan`, `execution ticket`, saved `research` reports, glossaries, ADRs) from persistent instruction carriers (skills, `AGENTS.md`, `CLAUDE.md`, and `principle` leaf references, which use [writing-for-agents](../../../skills/writing-for-agents/SKILL.md)).
+
+[technical-writing](../../../skills/technical-writing/SKILL.md) · [unslop](../../../skills/unslop/SKILL.md) · [write-for-where-it-is-read](../../../skills/mmw-mode/references/principles/write-for-where-it-is-read.md) · [Make it yours](../../guide/09-make-it-yours.md)

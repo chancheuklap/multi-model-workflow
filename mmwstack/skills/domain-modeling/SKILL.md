@@ -43,7 +43,7 @@ Create files lazily: only when you have something to write. If no `GLOSSARY.md` 
 
 ## During the session
 
-When you write a glossary entry or an ADR, use [technical-writing](../technical-writing/SKILL.md). A glossary entry is reference. An ADR is explanation.
+When you write a glossary entry or an ADR, treat it as an **Agent-only** reference artifact (skip `writing-for-agents`) and use [technical-writing](../technical-writing/SKILL.md), [unslop](../unslop/SKILL.md), and [principle-files-describe-the-present](../mmw-mode/references/principles/files-describe-the-present.md) (ADRs document decisions as their subject). A glossary entry is reference. An ADR is explanation.
 
 ### Challenge against the glossary
 
