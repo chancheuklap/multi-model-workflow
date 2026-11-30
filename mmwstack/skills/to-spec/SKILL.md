@@ -1,6 +1,6 @@
 ---
 name: to-spec
-description: "Synthesize a discussion or settled Wayfinder map into a spec and publish it to the GitHub work issue without interviewing."
+description: "Synthesize a discussion or Wayfinder map into a spec on the work issue."
 ---
 
 # To spec
@@ -9,15 +9,15 @@ Use Open in [to-tickets](../to-tickets/SKILL.md#open) to open or reuse the work 
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-A spec is the text the operator checks before agents build from it unattended: whatever it leaves open, the implementing agent decides alone, and whatever it states is built as written, including what nobody decided. So record decisions rather than make them. An engineering call the sources leave open (a module boundary, a data shape) is yours: make it and mark it "this spec's decision". Use [principle-never-block-on-the-human](../principle-never-block-on-the-human/SKILL.md) for the decisions the sources leave open. Before publishing, raise any decision only the operator can make. Read a supplied issue with its full body and comments. When the source is a Wayfinder map, follow `Decisions so far` to the relevant decision tickets and read `Result` in their bodies. Read the original report, evidence, approved prototypes and scope exclusions before drafting.
+A spec is the text the operator checks before agents build from it unattended: whatever it leaves open, the implementing agent decides alone, and whatever it states is built as written, including what nobody decided. So record decisions rather than make them. An engineering call the sources leave open (a module boundary, a data shape) is yours: make it and mark it "this spec's decision". Use [principle-never-block-on-the-human](../mmw-mode/references/principles/never-block-on-the-human.md) for the decisions the sources leave open. Before publishing, raise any decision only the operator can make. Read a supplied issue with its full body and comments. When the source is a Wayfinder map, follow `Decisions so far` to the relevant decision tickets and read `Result` in their bodies. Read the original report, evidence, approved prototypes and scope exclusions before drafting.
 
 ## Process
 
-1. If you have not already explored the codebase, use [how](../how/SKILL.md) for the area this spec will cover. Use [principle-anchor-every-reference](../principle-anchor-every-reference/SKILL.md) throughout the spec, and respect any ADRs in the area you're touching.
+1. If you have not already explored the codebase, use [how](../how/SKILL.md) for the area this spec will cover. Use [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md) throughout the spec, and respect any ADRs in the area you're touching.
 
-2. Use [principle-model-the-domain](../principle-model-the-domain/SKILL.md) for the domain model. State the conditions and observable result for each behavior the spec settles. Name a particular public interface when the promise is about that interface. Otherwise the implementer chooses the test seam that demonstrates the result.
+2. Use [principle-model-the-domain](../mmw-mode/references/principles/model-the-domain.md) for the domain model. State the conditions and observable result for each behavior the spec settles. Name a particular public interface when the promise is about that interface. Otherwise the implementer chooses the test seam that demonstrates the result.
 
-3. Write the spec using the template below. Use [principle-write-for-where-it-is-read](../principle-write-for-where-it-is-read/SKILL.md) and [principle-baseline-is-the-contract](../principle-baseline-is-the-contract/SKILL.md). Use [technical-writing](../technical-writing/SKILL.md) and write the prose through it. The template is the structure. The User Stories section says how an observable result is written for the project's verification skill. [Review and publish the draft](#publish).
+3. Write the spec using the template below. Use [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md) and [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md). Use [technical-writing](../technical-writing/SKILL.md) and write the prose through it. The template is the structure. The User Stories section says how an observable result is written for the project's verification skill. [Review and publish the draft](#publish).
 
 For a spec alone, stop after showing it. If the operator requests a plan, or the approach, dependencies or checks across phases still need planning, run [Multi-phase plan](../mmw-mode/playbooks/multi-phase-plan.md) with the work issue and reviewed spec. Pass the reviewed text when the spec is a draft. Tell the playbook if tickets were also requested. For tickets requested directly from the spec, give [to-tickets](../to-tickets/SKILL.md#split) the spec and work issue.
 

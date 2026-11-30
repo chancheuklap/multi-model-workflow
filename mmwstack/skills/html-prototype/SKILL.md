@@ -1,11 +1,11 @@
 ---
 name: html-prototype
-description: "Polished, responsive standalone HTML mockups (noninteractive fidelity mode) and interactive prototypes. Explicit invoke or html-routed only. Never auto-trigger."
+description: "Polished HTML mockups and interactive prototypes. Routed via html or explicit invoke only. Never auto-trigger."
 ---
 
 # HTML Prototype
 
-Before shaping the artifact, use [principle-write-for-where-it-is-read](../principle-write-for-where-it-is-read/SKILL.md), [principle-everything-at-hand](../principle-everything-at-hand/SKILL.md), and [principle-anchor-every-reference](../principle-anchor-every-reference/SKILL.md).
+Before shaping the artifact, use [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md), [principle-everything-at-hand](../mmw-mode/references/principles/everything-at-hand.md), and [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md).
 
 Build a credible model of a product decision. Match the artifact to the user's context instead of applying a recurring house style. The goal is not to make every possible screen. The goal is to make the important visual or behavioral question testable.
 
@@ -20,9 +20,9 @@ Do not create a separate `html-mockup` skill. Do not add behavior merely to make
 
 ## Derive the direction from context
 
-When describing supplied files or an existing system, use [principle-read-before-you-conclude](../principle-read-before-you-conclude/SKILL.md) before deciding what the artifact says.
+When describing supplied files or an existing system, use [principle-read-before-you-conclude](../mmw-mode/references/principles/read-before-you-conclude.md) before deciding what the artifact says.
 
-When working from approved wording, decisions, or designs, use [principle-baseline-is-the-contract](../principle-baseline-is-the-contract/SKILL.md) before changing their presentation.
+When working from approved wording, decisions, or designs, use [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) before changing their presentation.
 
 Inspect the conversation, supplied references, and project before designing. Look for design-system documentation, tokens, existing components, product screenshots, and nearby artifacts.
 

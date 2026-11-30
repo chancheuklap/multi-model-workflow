@@ -12,7 +12,7 @@ When working on mmwstack, follow the [mmwstack glossary map](mmwstack/docs/GLOSS
 
 ## Bring upstream changes into mmwstack
 
-**[pstack](upstream/pstack/) updates.** Diff the upstream snapshots first. Compare each changed method with its mmwstack counterpart, accounting for renamed skills and playbooks. Apply the upstream change where it fits; preserve mmwstack's routing, model choices and handoffs.
+**[pstack](upstream/pstack/) updates.** Diff the upstream snapshots first. Compare each changed method with its mmwstack counterpart, accounting for renamed skills and playbooks. Map upstream `skills/principle-<name>/SKILL.md` changes into `mmwstack/skills/mmw-mode/references/principles/<name>.md` (stripping skill frontmatter and keeping the index entry in `mmw-mode/SKILL.md`, per [ADR 0003](docs/adr/0003-fold-principles-into-mmw-mode-references.md)). Apply the upstream change where it fits; preserve mmwstack's routing, model choices and handoffs.
 
 **[Matt Pocock's skills](upstream/mattpocock/skills/).** Read the source method and find the mmwstack step that needs its result. Extend that step if it already owns the decision. Add a separate skill only when a caller needs a distinct method and can judge its result.
 
@@ -43,7 +43,7 @@ Use one set of instructions across hosts. Specify who acts, the trigger and the 
 
 Split a mixed prompt where the method returns its result. Keep a short local action in its step. Before reporting a speedup, the mode requires a measurement check. **Perf issue** applies it to the baseline. **Hillclimb** applies it before freezing a benchmark. The skill checks whether failed requests made the run look faster. [benchmark-checklist](mmwstack/skills/benchmark-checklist/SKILL.md) · [Perf issue](mmwstack/skills/mmw-mode/playbooks/perf-issue.md) · [Hillclimb](mmwstack/skills/mmw-mode/playbooks/hillclimb.md)
 
-Read each principle you change in full. Compare the mode index entries and skill descriptions across mmwstack's principles. Match both styles. Each entry should let an agent recognize when the principle changes a decision, even without an explicit call from another skill. [mmw-mode](mmwstack/skills/mmw-mode/SKILL.md#principles) · [Principles guide](mmwstack/docs/guide/08-principles.md)
+Read each principle you change in full under `mmwstack/skills/mmw-mode/references/principles/`. Keep its trigger entry in [mmw-mode](mmwstack/skills/mmw-mode/SKILL.md#principles) aligned with the leaf reference and [Principles guide](mmwstack/docs/guide/08-principles.md). Each index entry should let an agent recognize when the principle changes a decision without duplicating the leaf body.
 
 ## Write a playbook
 

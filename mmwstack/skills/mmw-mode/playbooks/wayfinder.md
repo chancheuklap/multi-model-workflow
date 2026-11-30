@@ -41,7 +41,7 @@ When nothing remains to decide, deliver the destination. For a spec, give [to-sp
 
 #### Refer by name
 
-Use [principle-anchor-every-reference](../../principle-anchor-every-reference/SKILL.md) for the names.
+Use [principle-anchor-every-reference](../references/principles/anchor-every-reference.md) for the names.
 
 Every map and ticket is an issue, so it has a **name**: its title. The id and URL don't vanish; a name wraps its link, but they ride _inside_ the name, never stand in for it.
 

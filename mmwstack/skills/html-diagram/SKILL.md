@@ -1,19 +1,19 @@
 ---
 name: html-diagram
-description: "Standalone HTML diagrams (relationships, sequence, topology, state, hierarchy, quantitative). Explicit invoke or html-routed only. Never auto-trigger."
+description: "Standalone HTML diagrams. Routed via html or explicit invoke only. Never auto-trigger."
 ---
 
 # HTML Diagram
 
-Before shaping the artifact, use [principle-write-for-where-it-is-read](../principle-write-for-where-it-is-read/SKILL.md), [principle-everything-at-hand](../principle-everything-at-hand/SKILL.md), and [principle-anchor-every-reference](../principle-anchor-every-reference/SKILL.md).
+Before shaping the artifact, use [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md), [principle-everything-at-hand](../mmw-mode/references/principles/everything-at-hand.md), and [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md).
 
 Build the visual model that makes the relationship easier to understand than prose alone. Match the notation and visual language to the user's project and subject. Do not force every topic into the same SVG boxes and arrows.
 
 ## Choose the right model
 
-When describing supplied files or an existing system, use [principle-read-before-you-conclude](../principle-read-before-you-conclude/SKILL.md) before deciding what the artifact says.
+When describing supplied files or an existing system, use [principle-read-before-you-conclude](../mmw-mode/references/principles/read-before-you-conclude.md) before deciding what the artifact says.
 
-When working from approved wording, decisions, or designs, use [principle-baseline-is-the-contract](../principle-baseline-is-the-contract/SKILL.md) before changing their presentation.
+When working from approved wording, decisions, or designs, use [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) before changing their presentation.
 
 Identify the question the reader should answer, then select the form:
 
@@ -26,7 +26,7 @@ Identify the question the reader should answer, then select the form:
 - matrix for repeated relationships;
 - quantitative view when magnitude matters.
 
-Before interpreting or presenting measured results or numerical comparisons, use [principle-explain-the-number](../principle-explain-the-number/SKILL.md) for the numbers.
+Before interpreting or presenting measured results or numerical comparisons, use [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) for the numbers.
 
 Decide what must remain visible together and what can be revealed on demand. Use a simpler form when it carries the same meaning.
 

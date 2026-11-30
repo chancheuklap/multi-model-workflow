@@ -1,15 +1,15 @@
 ---
 name: big-pics-little-words
-description: "Default entry for standalone HTML artifacts and visual explanations (diagrams, plans, reports, explainers, wireframes, mockups, prototypes). Sole implicit HTML router; delegates to html and its specialists. Not for app code or specialized skill HTML."
+description: "Sole implicit entry for standalone HTML artifacts and visual explanations (diagrams, plans, reports, wireframes, mockups, prototypes). Not for app code or specialized skill HTML."
 ---
 
-Before shaping the artifact, use [principle-write-for-where-it-is-read](../principle-write-for-where-it-is-read/SKILL.md), [principle-everything-at-hand](../principle-everything-at-hand/SKILL.md), and [principle-anchor-every-reference](../principle-anchor-every-reference/SKILL.md).
+Before shaping the artifact, use [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md), [principle-everything-at-hand](../mmw-mode/references/principles/everything-at-hand.md), and [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md).
 
-When describing supplied files or an existing system, use [principle-read-before-you-conclude](../principle-read-before-you-conclude/SKILL.md) before deciding what the artifact says.
+When describing supplied files or an existing system, use [principle-read-before-you-conclude](../mmw-mode/references/principles/read-before-you-conclude.md) before deciding what the artifact says.
 
-When working from approved wording, decisions, or designs, use [principle-baseline-is-the-contract](../principle-baseline-is-the-contract/SKILL.md) before changing their presentation.
+When working from approved wording, decisions, or designs, use [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) before changing their presentation.
 
-Before interpreting or presenting measured results or numerical comparisons, use [principle-explain-the-number](../principle-explain-the-number/SKILL.md) for the numbers.
+Before interpreting or presenting measured results or numerical comparisons, use [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) for the numbers.
 
 ## Visual craft
 

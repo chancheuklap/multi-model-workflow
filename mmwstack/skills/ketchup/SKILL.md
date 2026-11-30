@@ -1,6 +1,6 @@
 ---
 name: ketchup
-description: "Catch the user up on chat changes since their last message with plain words, small visuals, and self-contained action items. Use for /ketchup."
+description: "Summarize chat changes since the operator last wrote with visuals and action items. Use for /ketchup."
 ---
 
 # Ketchup

@@ -33,4 +33,4 @@ Third-party services (Stripe, Twilio, etc.) you don't control. The deepened modu
 
 - Once tests at the deepened module's interface cover the same observable behavior, delete the old unit tests they replace.
 - Invoke [write-tests](../../write-tests/SKILL.md) before writing new tests at the deepened module's interface. The **interface is the test surface**.
-- Judge the replacement tests with [principle-test-behavior-not-implementation](../../principle-test-behavior-not-implementation/SKILL.md).
+- Judge the replacement tests with [principle-test-behavior-not-implementation](../../mmw-mode/references/principles/test-behavior-not-implementation.md).

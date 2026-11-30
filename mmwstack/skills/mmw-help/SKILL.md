@@ -1,6 +1,6 @@
 ---
 name: mmw-help
-description: "Guide mmwstack setup, /mmw-mode, and choosing a skill, playbook, or principle. Use for /mmw-help."
+description: "Guide mmwstack setup, /mmw-mode, and skill or playbook choice. Use for /mmw-help."
 ---
 
 # MMW help
@@ -94,7 +94,7 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Build a page whose buttons wake a Grok Bot over a webhook | [make-bot-ui](../make-bot-ui/SKILL.md) |
 | Find their way around mmwstack | [mmw-help](SKILL.md) |
 
-For a task the table does not cover, read the matching skill's frontmatter and route by its description. The `principle-*` directories are covered under principles below.
+For a task the table does not cover, read the matching skill's frontmatter and route by its description. Principles live under [mmw-mode](../mmw-mode/SKILL.md#principles) (`references/principles/`) and are covered below.
 
 Close calls:
 
@@ -131,7 +131,7 @@ The Playbooks section of [mmw-mode](../mmw-mode/SKILL.md) lists every playbook. 
 
 For work across phases, ask [mmw-mode](../mmw-mode/SKILL.md) for a [multi-phase plan](../mmw-mode/playbooks/multi-phase-plan.md). To turn the checked plan into independently assignable tickets, ask for [to-tickets](../to-tickets/SKILL.md#split). On authorized execution, each code ticket gets its own linked PR. For a design question, the Prototype playbook or [architect](../architect/SKILL.md) settles it in code first.
 
-Principles are one-rule skills that [mmw-mode](../mmw-mode/SKILL.md) reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Typing `/principle-<name>` still loads one on demand. [Guide page 8](../../docs/guide/08-principles.md) lists them.
+Principles are one-rule leaf references under [mmw-mode](../mmw-mode/SKILL.md#principles) (`references/principles/`) that `mmw-mode` reads and cites in its replies. The user steers with the names instead of a slash command, as in "apply prove it works. show me the real output." [Guide page 8](../../docs/guide/08-principles.md) lists them.
 
 ## Fix a run that went wrong
 

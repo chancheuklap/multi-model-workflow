@@ -1,6 +1,6 @@
 ---
 name: show-me-your-work
-description: "Keep a reviewable TSV decision trail for long, autonomous, multi-phase, or unattended work a human reviews after stepping away. Use for /show-me-your-work."
+description: "Reviewable TSV decision trail for long or unattended runs. Use for /show-me-your-work."
 ---
 
 # Show me your work
@@ -49,7 +49,7 @@ Commit it only when the work is ambitious enough that a reviewer needs the trail
 ## Rules
 
 - Append-only. A wrong call gets a new row that supersedes it. Never edit or delete history.
-- Prefer evidence produced by committed scripts over hand-made one-offs (the [principle-encode-lessons-in-structure](../principle-encode-lessons-in-structure/SKILL.md) principle skill).
+- Prefer evidence produced by committed scripts over hand-made one-offs (the [principle-encode-lessons-in-structure](../mmw-mode/references/principles/encode-lessons-in-structure.md) principle skill).
 
 ## Audit the log against the transcript
 

@@ -1,6 +1,6 @@
 # Test judgment
 
-Read [principle-test-behavior-not-implementation](../../principle-test-behavior-not-implementation/SKILL.md) in full and apply it to every test you write or keep.
+Read [principle-test-behavior-not-implementation](../../mmw-mode/references/principles/test-behavior-not-implementation.md) in full and apply it to every test you write or keep.
 
 - Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.
 - Reuse existing proof that catches the same regression. Add coverage for a distinct risk.

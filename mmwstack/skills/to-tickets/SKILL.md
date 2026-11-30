@@ -1,6 +1,6 @@
 ---
 name: to-tickets
-description: "Open or update a GitHub work issue through completion. Draft an execution ticket or split a spec or plan into independently verifiable tickets with direct blockers."
+description: "Open, update, draft, or split GitHub work issues and execution tickets with direct blockers."
 ---
 
 # To Tickets
@@ -27,7 +27,7 @@ Change only labels that describe this workflow. Create a missing label on first 
 
 ## Draft an execution ticket
 
-Use [principle-anchor-every-reference](../principle-anchor-every-reference/SKILL.md) for ticket titles and descriptions, and respect ADRs in the area you're touching. Use [principle-write-for-where-it-is-read](../principle-write-for-where-it-is-read/SKILL.md) and [principle-baseline-is-the-contract](../principle-baseline-is-the-contract/SKILL.md). Use [technical-writing](../technical-writing/SKILL.md) and write each ticket's prose through it. The issue template is the structure.
+Use [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md) for ticket titles and descriptions, and respect ADRs in the area you're touching. Use [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md) and [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md). Use [technical-writing](../technical-writing/SKILL.md) and write each ticket's prose through it. The issue template is the structure.
 
 Avoid specific implementation file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 
