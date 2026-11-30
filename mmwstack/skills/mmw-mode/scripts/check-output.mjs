@@ -1,0 +1,251 @@
+#!/usr/bin/env node
+import fs from "node:fs";
+import process from "node:process";
+
+const VALID_KINDS = new Set(["spec", "ticket", "html"]);
+const CJK = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uff00-\uffef]/;
+const LONG_DASH = /[\u2013\u2014]/;
+const AI_VOCAB = /\b(delve|underscore|testament|landscape|pivotal|vibrant|utilize|leverage|seamlessly|serves as|substrate|flywheel|north star|nexus|paradigm)\b/i;
+const UNANCHORED_BACKREF = /(上述|以上|前述|上面提到的|这两个|\bthe above\b|\bas discussed\b|\bthese two\b|\bpoint \d+\b|\bsection \d+\b)/i;
+const MID_COLON_EN = /[a-zA-Z0-9)\]]\s*:\s+[a-z]/;
+const EXTERNAL_CDN = /(fonts\.googleapis\.com|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)/i;
+
+const SPEC_REQUIRED_HEADINGS = [
+	"problem statement",
+	"solution",
+	"user stories",
+	"implementation decisions",
+	"testing decisions",
+	"out of scope",
+];
+
+const TICKET_REQUIRED_HEADINGS = [
+	"problem",
+	"agreed work",
+	"acceptance criteria",
+];
+
+function parseArgs(argv) {
+	let kind = null;
+	let file = null;
+	for (let i = 0; i < argv.length; i++) {
+		if (argv[i] === "--kind") {
+			kind = argv[++i];
+		} else if (!file) {
+			file = argv[i];
+		}
+	}
+	if (!kind || !VALID_KINDS.has(kind) || !file) {
+		console.error("Usage: node check-output.mjs --kind <spec|ticket|html> <file>");
+		process.exit(2);
+	}
+	return { kind, file };
+}
+
+function hasCurlyQuote(text) {
+	if (/[\u2018\u2019]/.test(text)) return true;
+	for (const match of text.matchAll(/[\u201c\u201d]/g)) {
+		const prev = text[match.index - 1] ?? "";
+		const next = text[match.index + 1] ?? "";
+		if (!CJK.test(prev) && !CJK.test(next)) return true;
+	}
+	return false;
+}
+
+function stripInlineCodeAndLinks(line) {
+	return line
+		.replace(/`[^`]*`/g, "`code`")
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+		.replace(/\]\([^)]*\)/g, "]");
+}
+
+function scanProseLine(file, lineNum, prose, problems, { isList = false } = {}) {
+	const fail = (rule, detail) => problems.push(`${file}:${lineNum}: ${rule}: ${detail}`);
+	if (LONG_DASH.test(prose)) fail("unslop:long_dash", "long dash in prose");
+	if (hasCurlyQuote(prose)) fail("unslop:curly_quote", "curly quote in prose");
+	const aiMatch = prose.match(AI_VOCAB);
+	if (aiMatch) fail("unslop:ai_vocab", `AI tell "${aiMatch[0]}"`);
+	const backMatch = prose.match(UNANCHORED_BACKREF);
+	if (backMatch) fail("clarity:unanchored_backref", `unanchored reference "${backMatch[0]}"`);
+	if (!isList) {
+		const cleaned = prose
+			.replace(/https?:\/\/\S+/g, "")
+			.replace(/^\*\*[^*]+\*\*/, "");
+		if (MID_COLON_EN.test(cleaned)) fail("unslop:mid_sentence_colon", "mid-sentence colon in English prose");
+	}
+}
+
+function checkMarkdown(file, kind, rawText, problems) {
+	const raw = rawText.split(/\r?\n/);
+	const fail = (line, rule, detail) => problems.push(`${file}:${line}: ${rule}: ${detail}`);
+
+	let start = 0;
+	if (raw[0] === "---") {
+		const endFm = raw.indexOf("---", 1);
+		if (endFm !== -1) start = endFm + 1;
+	}
+
+	let fence = null;
+	const proseLines = [];
+	const headings = [];
+	let firstDividerIdx = -1;
+	let hasMermaid = false;
+	let mermaidLine = 0;
+
+	for (let i = start; i < raw.length; i++) {
+		const line = raw[i];
+		const lineNum = i + 1;
+		const fenceMatch = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+		if (fence) {
+			if (fenceMatch && fenceMatch[1][0] === fence.char && fenceMatch[1].length >= fence.len && !fenceMatch[2].trim()) {
+				fence = null;
+			}
+			continue;
+		}
+		if (fenceMatch) {
+			const info = fenceMatch[2].trim().toLowerCase();
+			if (info === "mermaid") {
+				hasMermaid = true;
+				if (!mermaidLine) mermaidLine = lineNum;
+			}
+			fence = { char: fenceMatch[1][0], len: fenceMatch[1].length };
+			continue;
+		}
+
+		if (firstDividerIdx === -1 && /^\s*---\s*$/.test(line)) {
+			firstDividerIdx = i;
+		}
+
+		const h2Match = line.match(/^##\s+(.+)$/);
+		if (h2Match) {
+			headings.push({ title: h2Match[1].trim().toLowerCase(), line: lineNum, idx: i });
+		}
+
+		const trimmed = line.trim();
+		const stripped = stripInlineCodeAndLinks(trimmed);
+		proseLines.push({ idx: i, lineNum, raw: trimmed, prose: stripped });
+
+		if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("|") || trimmed.startsWith(">")) {
+			continue;
+		}
+		const isList = /^([-*+]|\d+[.)])\s+/.test(trimmed);
+		scanProseLine(file, lineNum, stripped, problems, { isList });
+	}
+
+	if (kind === "spec") {
+		if (firstDividerIdx === -1) {
+			fail(1, "spec:missing_top_brief", "missing --- divider separating top Owner Decision Brief from engineering contract");
+		} else {
+			const topSlice = raw.slice(start, firstDividerIdx);
+			const nonEmptyTop = topSlice.filter((l) => l.trim() !== "" && !l.trim().startsWith("<!--"));
+			if (nonEmptyTop.length === 0) {
+				fail(1, "spec:missing_top_brief", "top Owner Decision Brief above --- is empty");
+			}
+			if (nonEmptyTop.length > 25) {
+				fail(firstDividerIdx + 1, "spec:top_brief_over_25_lines", `top Owner Decision Brief has ${nonEmptyTop.length} non-empty lines (max 25)`);
+			}
+			const topText = topSlice.join("\n");
+			const hasVisualOrTable = /```mermaid/i.test(topText) || /\|\s*---/.test(topText);
+			if (!hasVisualOrTable) {
+				fail(firstDividerIdx + 1, "spec:top_brief_no_visual_or_table", "top Owner Decision Brief needs a Mermaid diagram or compact summary table");
+			}
+		}
+
+		const bodyHeadings = firstDividerIdx === -1
+			? headings
+			: headings.filter((h) => h.idx > firstDividerIdx);
+		for (const req of SPEC_REQUIRED_HEADINGS) {
+			if (!bodyHeadings.some((h) => h.title.includes(req))) {
+				fail(1, "spec:missing_section", `missing required section "## ${req}" below ---`);
+			}
+		}
+
+		let paraText = "";
+		let paraStart = 0;
+		const flushPara = () => {
+			if (paraText.length > 500) {
+				fail(paraStart, "density:wall_of_text", `single prose paragraph is ${paraText.length} chars (max 500)`);
+			}
+			paraText = "";
+			paraStart = 0;
+		};
+		for (const entry of proseLines) {
+			const t = entry.raw;
+			if (!t || t.startsWith("#") || t.startsWith("|") || t.startsWith(">") || /^([-*+]|\d+[.)])\s+/.test(t) || t === "---") {
+				flushPara();
+				continue;
+			}
+			if (!paraStart) paraStart = entry.lineNum;
+			paraText = paraText ? `${paraText} ${entry.prose}` : entry.prose;
+		}
+		flushPara();
+	}
+
+	if (kind === "ticket") {
+		for (const req of TICKET_REQUIRED_HEADINGS) {
+			if (!headings.some((h) => h.title.includes(req))) {
+				fail(1, "ticket:missing_section", `missing required section "## ${req}"`);
+			}
+		}
+		const hasCheckbox = raw.some((l) => /^\s*- \[[ x]\] /.test(l));
+		if (!hasCheckbox) {
+			fail(1, "ticket:no_checkbox", "missing observable - [ ] acceptance criterion checkbox");
+		}
+		if (hasMermaid) {
+			fail(mermaidLine, "ticket:decorative_mermaid", "omit decorative Mermaid diagrams from agent-only execution tickets");
+		}
+	}
+}
+
+function checkHtml(file, rawText, problems) {
+	const fail = (line, rule, detail) => problems.push(`${file}:${line}: ${rule}: ${detail}`);
+
+	if (!rawText.includes('data-theme="dark"') && !/prefers-color-scheme:\s*dark/i.test(rawText)) {
+		fail(1, "html:missing_dark_theme", "HTML lacks dark-theme token support");
+	}
+	const cdnMatch = rawText.match(EXTERNAL_CDN);
+	if (cdnMatch) {
+		fail(1, "html:external_cdn", `external CDN dependency "${cdnMatch[0]}"`);
+	}
+	if (/<svg[\s>]/i.test(rawText) && !/legend/i.test(rawText)) {
+		fail(1, "html:svg_without_legend", "SVG present without an accompanying legend element");
+	}
+
+	// Preserve line numbers by replacing script/style bodies with equivalent newline counts.
+	const withoutScriptStyle = rawText.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, (m) =>
+		m.replace(/[^\n]/g, " "),
+	);
+	const lines = withoutScriptStyle.split(/\r?\n/);
+	for (let i = 0; i < lines.length; i++) {
+		const visible = lines[i]
+			.replace(/<!--[\s\S]*?-->/g, " ")
+			.replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, " `code` ")
+			.replace(/<[^>]+>/g, " ")
+			.replace(/\s+/g, " ")
+			.trim();
+		if (!visible) continue;
+		const lineNum = i + 1;
+		if (LONG_DASH.test(visible)) fail(lineNum, "unslop:long_dash", "long dash in visible HTML copy");
+		if (hasCurlyQuote(visible)) fail(lineNum, "unslop:curly_quote", "curly quote in visible HTML copy");
+		const aiMatch = visible.match(AI_VOCAB);
+		if (aiMatch) fail(lineNum, "unslop:ai_vocab", `AI tell "${aiMatch[0]}"`);
+		const backMatch = visible.match(UNANCHORED_BACKREF);
+		if (backMatch) fail(lineNum, "clarity:unanchored_backref", `unanchored reference "${backMatch[0]}"`);
+	}
+}
+
+const { kind, file } = parseArgs(process.argv.slice(2));
+const rawText = fs.readFileSync(file, "utf8");
+const problems = [];
+
+if (kind === "html") {
+	checkHtml(file, rawText, problems);
+} else {
+	checkMarkdown(file, kind, rawText, problems);
+}
+
+if (problems.length > 0) {
+	for (const p of problems) console.error(p);
+	process.exit(1);
+}
+console.log(`${kind}: 0 problems (${file})`);

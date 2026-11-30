@@ -31,7 +31,7 @@ An execution ticket is an **Agent-only** artifact (exempt from human ADHD visual
 
 Avoid specific implementation file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 
-When the draft is ready, run [ambiguity-scan](../ambiguity-scan/SKILL.md) at the **Ticket** stage before presenting it. For a batch, finish every draft first and review the set together. Use the scan to resolve open points against the source, repository and approved decisions. An approved scope can be published directly. For new scope, show what will be delivered and get the operator's decision before publishing. Reuse the review when publishing the same draft.
+When the draft is ready, run `node ../mmw-mode/scripts/check-output.mjs --kind ticket <ticket.md>` (resolved relative to this skill directory) and fix every reported line before review. Then run [ambiguity-scan](../ambiguity-scan/SKILL.md) at the **Ticket** stage before presenting it. For a batch, finish every draft first and review the set together. Use the scan to resolve open points against the source, repository and approved decisions. An approved scope can be published directly. For new scope, show what will be delivered and get the operator's decision before publishing. Reuse the review when publishing the same draft.
 
 ## Issue template
 
