@@ -1,6 +1,6 @@
 ---
 name: control-cli
-description: "Build or adapt an offline terminal harness inside a verification skill to drive, inspect, and profile CLIs or TUIs (UX, startup, leaks, hangs, prompts, demos)."
+description: "Offline terminal harness guide for verification skills driving CLIs or TUIs."
 ---
 
 # Control CLI

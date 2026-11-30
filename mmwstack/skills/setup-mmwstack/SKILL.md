@@ -1,6 +1,6 @@
 ---
 name: setup-mmwstack
-description: "Detect available models and configure the mmwstack model rule for model roles and reasoning budgets. Use for /setup-mmwstack."
+description: "Detect models and configure the mmwstack model rule. Use for /setup-mmwstack."
 ---
 
 # Setup mmwstack

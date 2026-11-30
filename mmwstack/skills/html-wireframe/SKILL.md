@@ -1,6 +1,6 @@
 ---
 name: html-wireframe
-description: "Low-fidelity standalone HTML wireframes (hierarchy, navigation, task flow, layout). Explicit invoke or html-routed only. Never auto-trigger. Polished mockups use html-prototype."
+description: "Low-fidelity HTML wireframes. Routed via html or explicit invoke only. Never auto-trigger."
 ---
 
 # HTML Wireframe

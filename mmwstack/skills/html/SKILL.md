@@ -1,6 +1,6 @@
 ---
 name: html
-description: "Build engine and specialist router for standalone single-file HTML artifacts (called via big-pics-little-words or specialized skills). Explicit invoke or routed only. Never auto-trigger. Not for app code."
+description: "Single-file HTML engine and router. Routed via big-pics-little-words or explicit invoke only. Never auto-trigger."
 ---
 
 # HTML

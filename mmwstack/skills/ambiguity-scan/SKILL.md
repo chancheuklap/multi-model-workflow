@@ -1,6 +1,6 @@
 ---
 name: ambiguity-scan
-description: "Review a draft spec, multi-phase plan, or execution ticket batch once with a fresh read-only reviewer before publishing or handoff."
+description: "One-shot fresh read-only review of a draft spec, plan, or execution ticket batch."
 ---
 
 # Ambiguity scan

@@ -1,6 +1,6 @@
 ---
 name: html-plan
-description: "Standalone HTML plans with source fidelity (hierarchy, sequence, ownership, dependencies). Explicit invoke or html-routed only. Never auto-trigger."
+description: "Standalone HTML plans. Routed via html or explicit invoke only. Never auto-trigger."
 ---
 
 # HTML Plan

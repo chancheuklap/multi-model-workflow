@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review a project branch once on the Standards, Spec, and Tests axes after its spec's execution tickets land. Use only when the operator asks for a branch code review."
+description: "One-shot project branch review on Standards, Spec, and Tests. Use only when the operator asks."
 ---
 
 # Code review

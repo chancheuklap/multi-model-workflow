@@ -1,6 +1,6 @@
 ---
 name: maintain-verification-skill
-description: "Audit a project verification skill and feature map against source and live behavior, opening at most one PR of fixes. Use for \"audit the verify skill\" or periodic audits."
+description: "Audit a project verification skill and feature map against source and live behavior. Use for \"audit the verify skill\"."
 ---
 
 # Maintain a verification skill

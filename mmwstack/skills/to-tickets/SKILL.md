@@ -1,6 +1,6 @@
 ---
 name: to-tickets
-description: "Open or update a GitHub work issue through completion. Draft an execution ticket or split a spec or plan into independently verifiable tickets with direct blockers."
+description: "Open, update, draft, or split GitHub work issues and execution tickets with direct blockers."
 ---
 
 # To Tickets

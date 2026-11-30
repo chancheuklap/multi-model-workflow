@@ -1,6 +1,6 @@
 ---
 name: to-spec
-description: "Synthesize a discussion or settled Wayfinder map into a spec and publish it to the GitHub work issue without interviewing."
+description: "Synthesize a discussion or Wayfinder map into a spec on the work issue."
 ---
 
 # To spec
