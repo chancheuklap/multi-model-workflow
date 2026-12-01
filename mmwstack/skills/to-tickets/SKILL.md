@@ -83,7 +83,7 @@ Apply [principle-name-the-silent-failure](../mmw-mode/references/principles/name
 
 ## Parent
 
-**Must have for a child issue. Omit for standalone work.** Set the GitHub parent to the issue tracking the larger outcome this work is part of. The native sub-issue relationship supplies this field.
+**Must have for a child issue. Omit for standalone work.** Set the GitHub parent to the issue tracking the larger outcome this work is part of. The native sub-issue relationship supplies this field. When writing it in the body, write the parent issue's title followed by its reference on the tracker.
 
 ## Blocked by
 
