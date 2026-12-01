@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Single-entry routing protects operator attention
 
 `mmwstack` bundles dozens of specialized skills and playbooks. Expecting the operator to remember skill names, tell close cousins apart (such as `reframe` and `sharpen`, or `ketchup` and `recall`), and choose a workflow before writing a prompt taxes working memory and interrupts the thought itself.
