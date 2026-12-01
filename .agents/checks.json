@@ -26,12 +26,10 @@
     "mmwstack/LICENSE",
     "mmwstack/README.md",
     "mmwstack/plugin.json",
-    "mmwstack/agents/*.md",
     "mmwstack/assets/*.png",
     "mmwstack/automations/**",
     "mmwstack/docs/**",
     "mmwstack/licenses/**",
-    "mmwstack/skills/*/SKILL.md",
     "mmwstack/skills/*/LICENSE",
     "mmwstack/skills/mmw-mode/playbooks/*.md",
     "mmwstack/skills/mmw-mode/worker.md",
@@ -88,6 +86,21 @@
         "scripts/test_syntax_check.py"
       ],
       "needs": ["cmd:python3", "cmd:bash", "cmd:node"],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
+      "id": "frontmatter",
+      "run": "python3 scripts/check-frontmatter.py && python3 -m unittest scripts/test_check_frontmatter.py",
+      "inputs": [
+        "scripts/check-frontmatter.py",
+        "mmwstack/skills/*/SKILL.md",
+        "mmwstack/agents/*.md"
+      ],
+      "tests": [
+        "scripts/test_check_frontmatter.py"
+      ],
+      "needs": ["cmd:python3"],
       "ci": false,
       "ci_reason": "multi-model-workflow has no PR or deployment gate."
     },
