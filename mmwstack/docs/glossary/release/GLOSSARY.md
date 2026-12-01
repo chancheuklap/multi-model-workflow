@@ -17,15 +17,15 @@ The machine that receives `git archive HEAD` and runs the remote build. Nothing 
 _Avoid_: 构建机, and any invented Chinese name.
 
 **delivery record**:
-The record written when a release closes: the product name and the ship commit. It outlives the task worktree.
+The record written when a release closes: the product name and the **ship commit**. It outlives the task worktree.
 _Avoid_: 交付记录, and any invented Chinese name.
 
 **ship commit**:
-The commit stored on a delivery record as the source of that shipment. The field name is `source_commit`. It names the source of an install package. [Shipping](../pull-request-delivery/GLOSSARY.md) lands PRs and builds no package.
+The commit stored on a **delivery record** as the source of that shipment. The field name is `source_commit`. It names the source of an **install package**. [Shipping](../pull-request-delivery/GLOSSARY.md) lands PRs and builds no package.
 _Avoid_: 交付提交, and any invented Chinese name.
 
 **same-commit check**:
-The check that the ship commit matches the packaging inputs for that product.
+The check that the **ship commit** matches the packaging inputs for that product.
 _Avoid_: 同 commit 校验, and any invented Chinese name.
 
 **release fix brief**:

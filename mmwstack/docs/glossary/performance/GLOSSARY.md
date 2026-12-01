@@ -16,7 +16,7 @@ Diagnosis from a capture that already exists. The investigator treats the artifa
 The specific observation extracted from a capture that bears on the symptom. It might be a call path that accounts for most CPU samples, the chain of references keeping a leaked object reachable, or the reason a blocked thread is waiting.
 
 **Source attribution**:
-The link from the reduced finding to a file, symbol, and line in the affected code. A hot frame with unresolved symbols leaves that part of the diagnosis open.
+The link from the **reduced finding** to a file, symbol, and line in the affected code. A hot frame with unresolved symbols leaves that part of the diagnosis open.
 
 **Paired capture**:
 A before-and-after pair of artifacts whose difference can confirm the diagnosis. The report identifies both artifacts and states whether the comparison confirmed the suspected cause.
@@ -62,7 +62,7 @@ The run-to-run variation that a claimed effect must exceed. The standard benchma
 The measured change in one component of a user operation. The benchmark reports that component's share of the whole and measures the path a user actually waits for with realistic data and concurrency.
 
 **Benchmark verdict**:
-The conclusion a run supports. *Faster* and *slower* identify a measurable difference. *No measurable difference* means the gap falls within the observed run-to-run variation. *Inconclusive* means the comparison cannot support the claim, for example because a claimed difference has no identified limiter, one side ran untuned, or the run could not establish whether the intended work succeeded and took place.
+The conclusion a run supports. *Faster* and *slower* identify a measurable difference. *No measurable difference* means the gap falls within the observed run-to-run variation. *Inconclusive* means the comparison cannot support the claim, for example because a claimed difference has no identified **limiter**, one side ran untuned, or the run could not establish whether the intended work succeeded and took place.
 
 [Perf issue playbook](../../../skills/mmw-mode/playbooks/perf-issue.md) · [benchmark-checklist](../../../skills/benchmark-checklist/SKILL.md) · [principle-explain-the-number](../../../skills/mmw-mode/references/principles/explain-the-number.md) · [Hillclimb playbook](../../../skills/mmw-mode/playbooks/hillclimb.md)
 
@@ -75,16 +75,16 @@ A sequence of controlled attempts to improve one metric in a declared direction.
 The realistic combination of data size, history, state, and concurrency that reproduces the reported symptom. Easier comparison cases help establish whether the chosen metric can distinguish that workload.
 
 **Frozen measurement harness**:
-The repeatable measurement used for every attempt after its sensitivity has been demonstrated on contrasting workloads. It reports the metric from repeated samples, the error count, and the count of work done.
+The repeatable measurement used for every attempt after its sensitivity has been demonstrated on contrasting workloads. It reports the metric from repeated samples, the **error count**, and the count of work done.
 
 **Regression gate**:
 The tests that must pass at baseline and after each experimental change. A faster result that breaks required behavior fails the gate.
 
 **Stop predicate**:
-The hillclimb's checkable target together with a minimum number of attempts. Meeting the target on the first attempt cannot satisfy a higher attempt floor. The playbook also permits ending a run when the remaining ideas would cost more than their marginal benefit.
+The **hillclimb**'s checkable target together with a minimum number of attempts. Meeting the target on the first attempt cannot satisfy a higher attempt floor. The playbook also permits ending a run when the remaining ideas would cost more than their marginal benefit.
 
 **Performance mantras**:
-The order in which the playbooks consider ways to improve performance. First eliminate unused work, then avoid repeating it, do less of it, defer it, move it outside the user's wait, run it concurrently, or make it cheaper. Perf issue stops once the target is met. A performance hillclimb uses the same order and its own stop predicate.
+The order in which the playbooks consider ways to improve performance. First eliminate unused work, then avoid repeating it, do less of it, defer it, move it outside the user's wait, run it concurrently, or make it cheaper. **Perf issue** stops once the target is met. A performance **hillclimb** uses the same order and its own **stop predicate**.
 
 **Hillclimb iteration**:
 One hypothesis about a specific mechanism, one change, a before-and-after measurement, a regression-gate result, and a decision to keep or revert the change. A performance win must exceed noise and preserve behavior. A simplification that holds the number can also be kept.
