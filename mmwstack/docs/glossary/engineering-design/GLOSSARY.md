@@ -40,86 +40,86 @@ The rule for a correction that keeps recurring. A single owner can remove the op
 ### The design seen by its callers
 
 **Design package**:
-A candidate or chosen design comprising a usage sketch, a type sketch, and a design rationale, with a module map for larger changes. Under Exhaust the Design Space, an architectural comparison uses at least two structurally distinct candidates. The chosen design package guides implementation. Arena's synthesis returns the synthesized design package. A design package accepted by the operator, whether from a plain-language summary or a design review before implementation, is a settled baseline for the agent that writes the code.
+A candidate or chosen design comprising a **usage sketch**, a **type sketch**, and a **design rationale**, with a module map for larger changes. Under Exhaust the Design Space, an architectural comparison uses at least two structurally distinct candidates. The chosen design package guides implementation. Arena's synthesis returns the synthesized design package. A design package accepted by the operator, whether from a plain-language summary or a **design review before implementation**, is a **settled baseline** for the agent that writes the code.
 
 **Usage sketch**:
-The caller's view of the proposed design, shown by example imports, calls, and results. The type sketch is derived from this usage. Under Experience First, the person importing a library is a user of the design, as is the engineer maintaining it.
+The caller's view of the proposed design, shown by example imports, calls, and results. The **type sketch** is derived from this usage. Under Experience First, the person importing a library is a user of the design, as is the engineer maintaining it.
 
 **Type sketch**:
-The proposed types, type signatures, and module boundaries that realize the interface, including invariants, ordering constraints, and error modes, with the implementation left open. The sketch makes it possible to trace data from input to output before the bodies are written.
+The proposed types, type signatures, and **module boundaries** that realize the **interface**, including invariants, ordering constraints, and error modes, with the implementation left open. The sketch makes it possible to trace data from input to output before the bodies are written.
 
 **Design rationale**:
 The record accompanying a sketch. It explains the choice of shape, its trade-offs, and the alternatives considered. When Arena compares the candidates, its synthesis decision says which candidate supplied the base, what the chosen design took from other candidates, and what it left out.
 
 **Design review before implementation**:
-An operator can explicitly ask [architect](../../../skills/architect/SKILL.md) to show competing shapes or Arena candidates and wait for approval before code. By default, architect proceeds to implementation, or returns the code-level design package when another agent writes the code. It reports the recommended shape, gains in depth, locality, or seam placement, and core trade-offs to the operator in plain language.
+An operator can explicitly ask [architect](../../../skills/architect/SKILL.md) to show competing shapes or Arena candidates and wait for approval before code. By default, architect proceeds to implementation, or returns the code-level **design package** when another agent writes the code. It reports the recommended shape, gains in depth, **locality**, or **seam** placement, and core trade-offs to the operator in plain language.
 
 **Architecture vocabulary**:
-The terms module, interface, implementation, depth, seam, adapter, leverage, and locality as [codebase-dic](../../../skills/codebase-dic/SKILL.md) defines them. They describe the shape of the code and mean the same in every project.
+The terms **module**, **interface**, implementation, depth, **seam**, **adapter**, **leverage**, and **locality** as [codebase-dic](../../../skills/codebase-dic/SKILL.md) defines them. They describe the shape of the code and mean the same in every project.
 
 **Domain vocabulary**:
-The terms the project's own glossary defines for its concepts. They name modules and seams. When a deepened module takes its name from a concept the glossary lacks, [domain-modeling](../../../skills/domain-modeling/SKILL.md) adds the term.
+The terms the project's own glossary defines for its concepts. They name **modules** and **seams**. When a deepened **module** takes its name from a concept the glossary lacks, [domain-modeling](../../../skills/domain-modeling/SKILL.md) adds the term.
 
 **Module**:
-Anything with an interface and an implementation. It can be a function, a class, a package, or a slice across tiers.
+Anything with an **interface** and an implementation. It can be a function, a class, a package, or a slice across tiers.
 _Avoid_: unit, component, service as substitutes for module.
 
 **Interface**:
-Everything a caller must know to use the module correctly, including types, invariants, ordering constraints, error modes, required configuration, and performance characteristics. A TypeScript `interface` declaration covers only its type-level part.
+Everything a caller must know to use the **module** correctly, including types, invariants, ordering constraints, error modes, required configuration, and performance characteristics. A TypeScript `interface` declaration covers only its type-level part.
 _Avoid_: API or signature when referring to this entire contract.
 
 **Implementation (module)**:
-The code inside a module. An adapter has its own implementation. Writing code, as the implementer of an execution ticket does, is a different sense.
+The code inside a **module**. An **adapter** has its own implementation. Writing code, as the implementer of an execution ticket does, is a different sense.
 
 **Module boundary**:
-The boundary around the knowledge and state a module owns. Its public interface is what callers use to reach its behavior. Operations that run at different times can belong to the same module when they depend on the same knowledge.
+The boundary around the knowledge and state a **module** owns. Its public **interface** is what callers use to reach its behavior. Operations that run at different times can belong to the same **module** when they depend on the same knowledge.
 
 **Interface depth**:
-The behavior and policy a module hides relative to what a caller must learn to use it. A deep module can complete an operation through one call. A shallow module makes callers coordinate its internal stages. A long call chain measures a different property. In [codebase-dic](../../../skills/codebase-dic/SKILL.md), *depth* is shorthand for interface depth.
+The behavior and policy a **module** hides relative to what a caller must learn to use it. A deep **module** can complete an operation through one call. A shallow **module** makes callers coordinate its internal stages. A long call chain measures a different property. In [codebase-dic](../../../skills/codebase-dic/SKILL.md), *depth* is shorthand for interface depth.
 
 **Deepening opportunity**:
-A refactoring that moves complexity from callers into a module so its interface can stay small. It answers friction found while exploring, such as a shallow module or a seam that leaks. The recommendation describes the gain in leverage, locality, or testability.
+A refactoring that moves complexity from callers into a **module** so its **interface** can stay small. It answers friction found while exploring, such as a shallow **module** or a **seam** that leaks. The recommendation describes the gain in **leverage**, **locality**, or testability.
 _Avoid_: candidate, which names an Arena runner's design.
 
 **Architecture review**:
-One run of the [Improve codebase architecture playbook](../../../skills/mmw-mode/playbooks/improve-codebase-architecture.md). Its report is a self-contained HTML file with a card for each deepening opportunity, shown before and after.
+One run of the [Improve codebase architecture playbook](../../../skills/mmw-mode/playbooks/improve-codebase-architecture.md). Its report is a self-contained HTML file with a card for each **deepening opportunity**, shown before and after.
 
 **Leverage**:
-What callers get from depth. More capability per unit of interface they learn. One implementation pays back across N call sites and M tests. Leverage is a term of art here and is exempt from [unslop](../../../skills/unslop/SKILL.md)'s plain-word rule.
+What callers get from depth. More capability per unit of **interface** they learn. One implementation pays back across N call sites and M tests. Leverage is a term of art here and is exempt from [unslop](../../../skills/unslop/SKILL.md)'s plain-word rule.
 
 **Locality**:
 What maintainers get from depth. Change, bugs, knowledge, and verification concentrate in one place rather than spreading across callers. Fix once, fixed everywhere.
 
 **Deletion test**:
-A thought experiment about removing a module. If complexity vanishes, the module was a pass-through. If complexity reappears across its callers, the module was earning its keep.
+A thought experiment about removing a **module**. If complexity vanishes, the **module** was a pass-through. If complexity reappears across its callers, the **module** was earning its keep.
 
 **Seam**:
-A place where behavior can change without editing the code at that place. An external seam sits at the module's interface. An internal seam lets its implementation substitute a dependency. A [test seam](../product-verification/GLOSSARY.md#evidence-and-observation) names where a test observes behavior.
+A place where behavior can change without editing the code at that place. An external seam sits at the **module**'s **interface**. An internal seam lets its implementation substitute a dependency. A [test seam](../product-verification/GLOSSARY.md#evidence-and-observation) names where a test observes behavior.
 _Avoid_: boundary as a substitute for seam. A module boundary describes ownership.
 
 **Port**:
-The interface a module uses to reach a replaceable dependency at a seam.
+The **interface** a **module** uses to reach a replaceable dependency at a **seam**.
 
 **Adapter**:
-A concrete implementation that satisfies an interface at a seam. One adapter describes a hypothetical seam. Two justified adapters, such as a production transport and an in-memory test adapter, make the variation concrete.
+A concrete implementation that satisfies an **interface** at a **seam**. One adapter describes a hypothetical **seam**. Two justified adapters, such as a production transport and an in-memory test adapter, make the variation concrete.
 
 **Dependency category**:
-The distinction that determines how a deepened module can be tested. An **in-process** dependency needs no adapter. A **local-substitutable** dependency has a local stand-in. A **remote but owned** service uses a transport adapter. A **true external** service is outside the project's control and uses a mock adapter in tests.
+The distinction that determines how a deepened **module** can be tested. An **in-process** dependency needs no **adapter**. A **local-substitutable** dependency has a local stand-in. A **remote but owned** service uses a transport **adapter**. A **true external** service is outside the project's control and uses a mock **adapter** in tests.
 
 **Design red flag**:
-A property of a candidate design that warrants revision or rejection. The canonical eight flags are shallow module, information leakage, temporal decomposition, pass-through method, split ownership, two ways to do one task, importable internals, and hand-synced list. Importable internals let callers import private implementation details, and a hand-synced list keeps copies that drift when edited separately.
+A property of a candidate design that warrants revision or rejection. The canonical eight flags are shallow module, **information leakage**, **temporal decomposition**, pass-through method, **split ownership**, two ways to do one task, importable internals, and hand-synced list. Importable internals let callers import private implementation details, and a hand-synced list keeps copies that drift when edited separately.
 
 **Information leakage**:
-One implementation decision that several modules must know. Exposing a transport representation to callers, for example, makes a protocol change require edits outside the module that handles the protocol.
+One implementation decision that several **modules** must know. Exposing a transport representation to callers, for example, makes a protocol change require edits outside the **module** that handles the protocol.
 
 **Temporal decomposition**:
-A division of modules by execution order that spreads the same domain knowledge across the steps. Separate load, validate, and save modules exhibit this problem when each must know the same representation and its rules.
+A division of **modules** by execution order that spreads the same domain knowledge across the steps. Separate load, validate, and save **modules** exhibit this problem when each must know the same representation and its rules.
 
 **Reader load**:
 The effort required to understand code. Minimize Reader Load distinguishes the layers a reader must trace from the hidden or mutable state they must hold in mind. A pass-through method adds a layer to trace. Even in one file, shared mutable state can make behavior hard to follow. A focused refactoring earns its place by reducing reader load somewhere. [principle-minimize-reader-load](../../../skills/mmw-mode/references/principles/minimize-reader-load.md)
 
 **Split ownership**:
-Several modules write the same state or maintain copies that must agree. Under Separate Before Serializing Shared State, actors publishing independent facts can own separate write targets and combine the facts when reading. A genuine single shared target requires structural control over concurrent writes.
+Several **modules** write the same state or maintain copies that must agree. Under Separate Before Serializing Shared State, actors publishing independent facts can own separate write targets and combine the facts when reading. A genuine single shared target requires structural control over concurrent writes.
 
 ### Domain rules and types
 
@@ -154,7 +154,7 @@ An operation that converges to the same correct state on repetition, including a
 ### Refactoring and executable checks
 
 **Behavior contract**:
-The results a caller, product user, or external service can observe through its interface. They can include errors, persisted state, or a request sent. Under Test Behavior, Not Implementation, a test catches a violation of that contract and survives a change confined to the internals.
+The results a caller, product user, or external service can observe through its **interface**. They can include errors, persisted state, or a request sent. Under Test Behavior, Not Implementation, a test catches a violation of that contract and survives a change confined to the internals.
 
 **Pin**:
 A characterization test, snapshot, or equivalence harness that captures current behavior before a refactoring changes the structure. The pin supplies the reference for an equivalence check, which compares the old and new behavior under the same conditions.
@@ -166,7 +166,7 @@ A small step with a specific result. Sequence work into verifiable units require
 The rule for a planned rewrite or migration with explicit verification boundaries. It permits a scoped, reversible break within a declared phase while the code moves toward the target design. The completed plan requires static and runtime verification.
 
 **Migrate Callers Then Delete Legacy APIs**:
-The rule for replacing an internal interface when all callers can move together and no external consumer depends on the old contract. Updating the callers and removing the old API belong to one coordinated migration.
+The rule for replacing an internal **interface** when all callers can move together and no external consumer depends on the old contract. Updating the callers and removing the old API belong to one coordinated migration.
 
 **Failing-before evidence**:
 The test or executable check that fails for the intended reason before the change and passes after it. A bug fix needs it. A specified behavior gets it from the red step of its cycle. When a local test would need brittle mocks or unrelated setup, the closest executable check supplies it. [write-tests](../../../skills/write-tests/SKILL.md)
@@ -190,7 +190,7 @@ The fresh reviewer of comments in the assigned files or diff. It can delete comm
 A documented reason a comment can stay, such as a legal header, a public API contract, or an external constraint the code cannot express. A suppression for a style-only rule can qualify. A suppression that hides a correctness error leaves the affected code open for repair.
 
 **MUST KILL**:
-A Comment Sicko finding that identifies an exact in-scope symbol requiring a fix. A surprise caused by the project's own code can produce this flag after the explanatory comment is deleted. A suppression hiding a real correctness issue can also leave a flag.
+A **Comment Sicko** finding that identifies an exact in-scope symbol requiring a fix. A surprise caused by the project's own code can produce this flag after the explanatory comment is deleted. A suppression hiding a real correctness issue can also leave a flag.
 
 **Constraint comment**:
 A comment claiming an obligation, such as preserving specific wording. Where the project owns the constraint, a type, test, or lint rule can enforce it. An obligation left without an approved encoding is reported as unenforced.
@@ -202,10 +202,10 @@ One review of a project branch after the tickets of its spec have landed on it, 
 _Avoid_: review alone for any of these.
 
 **Review axis**:
-One of the three questions a code review asks, each answered by its own fresh reviewer. Standards compares the diff with the repository's documented standards and a fixed smell baseline. Spec compares it with the spec and the landed tickets, and tries to break it. Tests independently judges test quality and the evidence for the changed behavior. A stage belongs to an ambiguity scan, an axis to a code review.
+One of the three questions a **code review** asks, each answered by its own fresh reviewer. Standards compares the diff with the repository's documented standards and a fixed smell baseline. Spec compares it with the spec and the landed tickets, and tries to break it. Tests independently judges test quality and the evidence for the changed behavior. A stage belongs to an ambiguity scan, an axis to a **code review**.
 
 **Hard finding**:
-A documented-standard breach, a spec finding, or a test finding that the main chat kept after checking it against the reviewed commit. The Code review playbook repairs it when it is in scope. A smell from the baseline is a **judgement call**. It is reported under its axis and not repaired.
+A documented-standard breach, a spec finding, or a test finding that the main chat kept after checking it against the reviewed commit. The **Code review** playbook repairs it when it is in scope. A smell from the baseline is a **judgement call**. It is reported under its axis and not repaired.
 
 ## Sources
 

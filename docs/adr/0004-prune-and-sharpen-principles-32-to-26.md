@@ -1,5 +1,4 @@
 ---
-status: accepted
 date: 2026-11-30
 issue: https://github.com/chancheuklap/multi-model-workflow/issues/1760
 ---

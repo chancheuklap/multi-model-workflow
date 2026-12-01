@@ -7,7 +7,7 @@ An investigation can explain how code runs, why a decision was made, what a chan
 ### Questions about behavior
 
 **Read-only investigation**:
-A task whose result is a cited explanation or, for a choice between alternatives, a recommendation with trade-offs. The Investigation playbook uses the current code to explain behavior and adds a historical search when the question concerns motivation.
+A task whose result is a cited explanation or, for a choice between alternatives, a recommendation with trade-offs. The Investigation playbook uses the current code to explain behavior and adds a historical search when the question concerns **motivation**.
 
 **Research report**:
 A dated answer to a specific question with each claim tied to a primary source. It identifies what remains unverified and gives the caller access to its supporting attachments. A research ticket links the report so a later session can use the evidence. [research](../../../skills/research/SKILL.md) · [Wayfinder decisions](../planning-and-tickets/GLOSSARY.md#wayfinder-decisions)
@@ -60,10 +60,10 @@ A suspected failure that the investigation checked and ruled out, with the reaso
 A repeatable trigger that produces the reported symptom on the affected product surface. The original reproduction supplies the before-and-after check for a fix. The report includes its failing output and its output after the fix. *Repro* is the short form. [Product surface](../product-verification/GLOSSARY.md#evidence-and-observation).
 
 **Feedback loop**:
-In bug diagnosis, one command that drives the reported symptom, has already run once, and can go red on this bug and green once it is fixed. It is tight when it is fast, deterministic, sharp enough to assert the exact symptom, and runnable by the agent unattended. For an intermittent bug the target is a high reproduction rate. The Skill authoring pattern of the same name is a different thing. [Skill authoring pattern](../skill-authoring/GLOSSARY.md)
+In bug diagnosis, one command that drives the reported symptom, has already run once, and can go red on this bug and green once it is fixed. It is tight when it is fast, deterministic, sharp enough to assert the exact symptom, and runnable by the agent unattended. For an intermittent bug the target is a high **reproduction** rate. The Skill authoring pattern of the same name is a different thing. [Skill authoring pattern](../skill-authoring/GLOSSARY.md)
 
 **Minimized reproduction**:
-The smallest scenario that still goes red. Every remaining element is load-bearing, so removing any one turns the feedback loop green.
+The smallest scenario that still goes red. Every remaining element is load-bearing, so removing any one turns the **feedback loop** green.
 
 **Debug tag**:
 A unique prefix such as `[DEBUG-a4f2]` on every temporary log. One search for the prefix finds all of them, and an empty search shows the probes are withdrawn.
@@ -75,22 +75,22 @@ A [test seam](../product-verification/GLOSSARY.md) where a regression test exerc
 A possible cause of the reproduced failure with a prediction that distinguishes it from other causes. Three to five are ranked before any is tested. Each diagnostic pass uses runtime evidence to eliminate candidates. A refuted hypothesis also invalidates the change it motivated.
 
 **Root cause**:
-The first place the system makes the wrong decision or fails to handle a legitimate state. The symptom is where the resulting fault becomes visible. Under *Fix Root Causes*, the bug diagnosis confirms the surviving mechanism in a running reproduction before a fix is planned.
+The first place the system makes the wrong decision or fails to handle a legitimate state. The symptom is where the resulting fault becomes visible. Under *Fix Root Causes*, the bug diagnosis confirms the surviving mechanism in a running **reproduction** before a fix is planned.
 
 [Bug fix playbook](../../../skills/mmw-mode/playbooks/bug-fix.md) · [Diagnosis loop](../../../skills/mmw-mode/references/bug-fix/diagnosis-loop.md) · [principle-fix-root-causes](../../../skills/mmw-mode/references/principles/fix-root-causes.md)
 
 ### Reconstructing recent work
 
 **Recall**:
-A reconstruction of the operator's recent work across chats in the named workspace and time window. With a named feature, file, subsystem, area, or bug, it also searches the shared record. A question about activity alone can use chat history and live state. The default window is the past seven days. Resuming one specific chat follows Session pickup. [Session pickup](../unattended-runs/GLOSSARY.md#pausing-and-resuming-work).
+A reconstruction of the operator's recent work across chats in the named workspace and time window. With a named feature, file, subsystem, area, or bug, it also searches the **shared record**. A question about activity alone can use chat history and live state. The default window is the past seven days. Resuming one specific chat follows Session pickup. [Session pickup](../unattended-runs/GLOSSARY.md#pausing-and-resuming-work).
 
 **Shared record**:
-Evidence about the same work outside the operator's own chats, such as recurring reports, a reverted fix, or an error still occurring in production. Recall cites the shared source and checks the current state of the branches, pull requests, and issues it finds.
+Evidence about the same work outside the operator's own chats, such as recurring reports, a reverted fix, or an error still occurring in production. **Recall** cites the shared source and checks the current state of the branches, pull requests, and issues it finds.
 
 **Current-state brief**:
-Recall's account of where the work stands. It opens with a *capsule* of at most five bullets, gives the status of each thread, names up to five recurring problems, and closes with one concrete next move. A full state capsule supplied by the operator can replace the search through past chats.
+**Recall**'s account of where the work stands. It opens with a *capsule* of at most five bullets, gives the status of each thread, names up to five recurring problems, and closes with one concrete next move. A full state capsule supplied by the operator can replace the search through past chats.
 
 **Thread status**:
-The single tag attached to each line of work in a recall brief. The tags are `[merged #N]`, `[open PR #N]`, `[in flight <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, and `[planned, not started]`. Chat findings cite a chat ID.
+The single tag attached to each line of work in a **recall** brief. The tags are `[merged #N]`, `[open PR #N]`, `[in flight <branch>]`, `[verified, uncommitted]`, `[reverted #N]`, and `[planned, not started]`. Chat findings cite a chat ID.
 
 [recall](../../../skills/recall/SKILL.md)
