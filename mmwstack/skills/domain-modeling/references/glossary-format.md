@@ -53,6 +53,8 @@ _Avoid_: Client, buyer, account
 - **Ordering ↔ Billing**: Shared types for `CustomerId` and `Money`
 ```
 
+Keep only `GLOSSARY-MAP.md` as the entry point; do not add a stub `GLOSSARY.md` that redirects to it.
+
 The skill infers which structure applies:
 
 - If `GLOSSARY-MAP.md` exists, read it to find contexts
