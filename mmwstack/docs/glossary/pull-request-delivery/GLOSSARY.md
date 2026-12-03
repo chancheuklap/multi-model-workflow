@@ -10,7 +10,7 @@ The assignee receives a ticket describing the result to deliver. Its PR gives re
 The request to merge the code change for one [execution ticket](../planning-and-tickets/GLOSSARY.md). The **PR owner** links the ticket in `Why`. The main chat records the returned PR URL in the ticket's `Handoff` and writes `Result` (and closes the ticket if GitHub left it open) after merge, so an owner or verifier can find the same change from either record.
 
 **PR owner**:
-The agent role responsible for a code ticket's PR and the sole writer of its branch and PR body in Autopilot (`references/autopilot-owner.md`). It receives the ticket URL and any existing PR URL, drives the branch through `code-ready` and `merge-ready`, reports each pushed head to the coordinator, and leaves PR merges and GitHub issue updates or closure to the coordinator. A replacement agent can take over the role.
+The agent role responsible for a code ticket's PR and the sole writer of its branch and PR body in Autopilot (`references/autopilot-owner.md`). It receives the ticket URL and any existing PR URL, drives the branch through `code-ready` and `merge-ready`, reports each pushed head to the **root coordinator** (or **main chat**), and leaves PR merges and GitHub issue updates or closure to the **root coordinator** (or **main chat**). A replacement agent can take over the role.
 _Avoid_: owner alone when the operator or the author of an individual finding could be meant.
 
 **Forge**:
@@ -23,7 +23,7 @@ An open, non-draft PR opened with `gh pr create` (never `--draft`) once the bran
 Whether merging a PR can be walked back. A **two-way door** can be. A **one-way door**, such as a destructive action or a hard-to-reverse decision, cannot. The PR's `Blast Radius` section opens with it.
 
 **Code-ready head**:
-The exact commit an Autopilot **PR owner** reports after finishing the change, cleaning the diff and comments, syncing any matching `formal-verify-*` checks, checking the affected paths, and rebasing onto its assigned base. The PR opens at this revision so the coordinator can record the PR URL in ticket `Handoff`.
+The exact commit an Autopilot **PR owner** reports after finishing the change, cleaning the diff and comments, syncing any matching `formal-verify-*` checks, checking the affected paths, and rebasing onto its assigned base. The PR opens at this revision so the **root coordinator** can record the PR URL in ticket `Handoff`.
 
 **Self-proof**:
 An implementer's own evidence that a change works on the real artifact in single-agent playbooks. In Autopilot, full live `verify-<app>` verification belongs exclusively to the independent **PR verifier** rather than duplicating it in the **PR owner**.
@@ -60,7 +60,7 @@ The contiguous group starting at the lowest unmerged PR for which every PR has a
 The highest PR in the **verified run**. It sets the limit of one shipping pass.
 
 **Merge prep**:
-The targeted pre-merge check right before merging that the verified patch still works on current trunk. Rebase and re-check only on a conflict, a file both sides changed, a caller or dependency change, or a check-config change.
+The **root coordinator**'s targeted pre-merge check right before merging that the verified patch still works on current `trunk`. Clean non-overlapping PRs merge directly; caller, dependency, or lockfile changes are verified on the merge result (a lockfile changed on both sides needs no rebase when a frozen install passes with matching package resolution); conflicts, non-lockfile overlapping files, check-config changes, or failed merge-result checks go back to the **PR owner** for rebase and re-verification.
 
 **Patch-id rule**:
 Shipping's rule for carrying verification across a rebase or restack. The verdict SHA identifies the commit that was checked, and `git patch-id` identifies the change introduced relative to its base. An unchanged `git patch-id` plus passing `scripts/check` preserves the verdict unless the new base touched `covered code` or guarded state, in which case matching formal verification skills rerun.
@@ -77,7 +77,7 @@ An independent verifier's judgment on a particular PR patch. `PASS` and `PASS+NO
 Autopilot's independent verification of the **merge-ready** head (or an early `code-ready` head in a separate workspace on slow-CI repositories). One independent verifier reruns the required repository checks, exercises the product, and runs matching formal verification skills where relevant. Diff-wide code review stays out of per-PR verification and runs once via Code review after the spec's PRs land on the **project branch**.
 
 **Clean verdict**:
-The root's Autopilot judgment after the required live verification and receipt check of the owner's evidence. A demonstrated user-facing bug, failed gate or formal verification block, or shipped documentation made wrong by the PR can block. A base defect blocks when the PR copies it or newly reaches it.
+The **root coordinator**'s Autopilot judgment after the required live verification and receipt check of the **PR owner**'s evidence. A demonstrated user-facing bug, failed gate or formal verification block, or shipped documentation made wrong by the PR can block. A base defect blocks when the PR copies it or newly reaches it.
 
 ### Babysitting and review
 
