@@ -342,6 +342,8 @@ function parsePullRequest(value) {
 	return { body, baseRefName, headRefName, url, state };
 }
 
+const GH_READ_TIMEOUT_MS = 3000;
+
 // The PR as GitHub holds it, or null when it cannot be read within the hook's budget.
 // For branch selectors, `gh pr view <branch>` finds only open PRs, so a non-timeout miss falls back to `gh pr list --state all`.
 function readPullRequest(selector, target, dir) {
@@ -355,7 +357,7 @@ function readPullRequest(selector, target, dir) {
 			cwd,
 			encoding: "utf8",
 			stdio: ["ignore", "pipe", "ignore"],
-			timeout: 1500,
+			timeout: GH_READ_TIMEOUT_MS,
 		});
 		return parsePullRequest(JSON.parse(output));
 	} catch (error) {
@@ -367,7 +369,7 @@ function readPullRequest(selector, target, dir) {
 			cwd,
 			encoding: "utf8",
 			stdio: ["ignore", "pipe", "ignore"],
-			timeout: 1500,
+			timeout: GH_READ_TIMEOUT_MS,
 		});
 		const entries = JSON.parse(output);
 		return Array.isArray(entries) ? parsePullRequest(entries[0]) : null;
