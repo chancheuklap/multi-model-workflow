@@ -56,15 +56,16 @@ const fakeBin = join(root, "bin");
 mkdirSync(fakeBin);
 writeFileSync(
 	join(fakeBin, "gh"),
-	'#!/bin/sh\necho "$*" >> "$FAKE_GH_DIR/calls"\n[ -f "$FAKE_GH_DIR/delay" ] && sleep "$(cat "$FAKE_GH_DIR/delay")"\n[ -f "$FAKE_GH_DIR/reply.json" ] || exit 1\ncat "$FAKE_GH_DIR/reply.json"\n',
+	'#!/bin/sh\necho "$*" >> "$FAKE_GH_DIR/calls"\n[ -f "$FAKE_GH_DIR/delay" ] && sleep "$(cat "$FAKE_GH_DIR/delay")"\nif [ "$1" = "pr" ] && [ "$2" = "list" ]; then\n  [ -f "$FAKE_GH_DIR/list.json" ] || exit 1\n  cat "$FAKE_GH_DIR/list.json"\n  exit 0\nfi\n[ -f "$FAKE_GH_DIR/reply.json" ] || exit 1\ncat "$FAKE_GH_DIR/reply.json"\n',
 );
 chmodSync(join(fakeBin, "gh"), 0o755);
 
-type PullRequestReply = { body: string; baseRefName: string; headRefName: string };
+type PullRequestReply = { body: string; baseRefName: string; headRefName: string; url?: string; state?: string };
 
-const fakeGh = (reply?: PullRequestReply) => {
+const fakeGh = (reply?: PullRequestReply, listReply?: PullRequestReply[]) => {
 	const dir = mkdtempSync(join(root, "gh-"));
 	if (reply) writeFileSync(join(dir, "reply.json"), JSON.stringify(reply));
+	if (listReply) writeFileSync(join(dir, "list.json"), JSON.stringify(listReply));
 	const calls = () => (existsSync(join(dir, "calls")) ? readFileSync(join(dir, "calls"), "utf8").trim().split("\n") : []);
 	return { dir, calls };
 };
@@ -529,4 +530,49 @@ test("verifies a persisted retry record after its original worktree cwd has been
 	const savedRetry = { kind: "pr", cwd: goneWorktree, repo: "owner/other", selector: "feat/7-x" };
 	expect(decide(JSON.stringify(savedRetry), gh).decision).toBe("allow");
 	expect(gh.calls()).toEqual([`pr view feat/7-x --repo owner/other ${VIEW}`]);
+});
+
+test("resolves a merged or closed branch-selector retry via gh pr list when gh pr view finds no open PR", () => {
+	const mergedRelease = fakeGh(undefined, [
+		{ body: "release #1771", baseRefName: "release", headRefName: "main", url: "https://github.com/owner/other/pull/99", state: "MERGED" },
+	]);
+	const releaseRetry = { kind: "pr", cwd: plainDirectory, repo: "owner/other", selector: "main" };
+	expect(decide(JSON.stringify(releaseRetry), mergedRelease).decision).toBe("allow");
+	expect(mergedRelease.calls()).toEqual([
+		`pr view main --repo owner/other ${VIEW}`,
+		"pr list --head main --state all --limit 1 --repo owner/other --json body,baseRefName,headRefName,url,state",
+	]);
+
+	const closedPr = fakeGh(undefined, [
+		{ body: "no link", baseRefName: "main", headRefName: "feat/7-x", url: "https://github.com/owner/other/pull/100", state: "CLOSED" },
+	]);
+	const closedRetry = { kind: "pr", cwd: plainDirectory, repo: "owner/other", selector: "feat/7-x" };
+	expect(decide(JSON.stringify(closedRetry), closedPr).decision).toBe("allow");
+
+	const unlinkedMerged = fakeGh(undefined, [
+		{ body: "no link", baseRefName: "main", headRefName: "feat/7-x", url: "https://github.com/owner/other/pull/101", state: "MERGED" },
+	]);
+	const mergedRetry = { kind: "pr", cwd: plainDirectory, repo: "owner/other", selector: "feat/7-x" };
+	const denied = decide(JSON.stringify(mergedRetry), unlinkedMerged);
+	expect(denied.decision).toBe("deny");
+	if (denied.decision === "deny") {
+		expect(denied.retry).toMatchObject({ selector: "https://github.com/owner/other/pull/101" });
+	}
+});
+
+test("does not run gh pr list fallback after a timed-out gh pr view or for numeric PR selectors", () => {
+	const timedOut = fakeGh(undefined, [
+		{ body: "Closes #7", baseRefName: "main", headRefName: "feat/7-x", url: "https://github.com/owner/other/pull/102", state: "MERGED" },
+	]);
+	writeFileSync(join(timedOut.dir, "delay"), "4");
+	const branchRetry = { kind: "pr", cwd: plainDirectory, repo: "owner/other", selector: "feat/7-x" };
+	expect(decide(JSON.stringify(branchRetry), timedOut).decision).toBe("deny");
+	expect(timedOut.calls()).toEqual([`pr view feat/7-x --repo owner/other ${VIEW}`]);
+
+	const numeric = fakeGh(undefined, [
+		{ body: "Closes #7", baseRefName: "main", headRefName: "feat/7-x", url: "https://github.com/owner/other/pull/102", state: "MERGED" },
+	]);
+	const numericRetry = { kind: "pr", cwd: plainDirectory, repo: "owner/other", selector: "102" };
+	expect(decide(JSON.stringify(numericRetry), numeric).decision).toBe("deny");
+	expect(numeric.calls()).toEqual([`pr view 102 --repo owner/other ${VIEW}`]);
 });
