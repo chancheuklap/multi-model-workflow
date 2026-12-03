@@ -73,7 +73,7 @@ For a quick status instead of an audit, run [ketchup](../../skills/ketchup/SKILL
 
 The contract above drives one task to one finish condition. Some nights hold more, a queue of independent changes or a whole program. Two playbooks and one skill scale the same trust up.
 
-[Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) runs a queue of independent PRs to merged. Each PR gets one owner agent that carries it from build through merge, and no owner merges on its own verdict. One independent verifier checks the owner's code-ready head. A later rebase or minor fix gets a targeted recheck. New behavior, a redesign or a large new diff gets full verification again. Only a clean verdict on the patch that merges authorizes the merge:
+[Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) drives a queue of execution tickets to merged into `trunk` (`project/<slug>` for a multi-PR spec or plan, or the integration branch for standalone work). Each ticket on the unblocked `ticket frontier` gets one `PR owner` agent that builds, opens the PR, and babysits it to `merge-ready`, and no owner merges its own PR. One independent `PR verifier` proves the `merge-ready` head on the real surface and against matching formal verification skills. Only a clean verdict plus green CI authorizes the root coordinator to merge, and prompt merges advance `trunk` so downstream `Blocked by` tickets can immediately branch off all completed prerequisite code:
 
 ```text
 /mmw-mode full autopilot on this queue. each item is independent. i want them merged by morning.
