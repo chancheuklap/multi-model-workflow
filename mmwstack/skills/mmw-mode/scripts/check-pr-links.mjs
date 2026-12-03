@@ -333,22 +333,44 @@ function denial(judgment, { action, phase, branch, ticket, head, selector }) {
 }
 
 const isValidSelector = (selector) => typeof selector === "string" && selector.length > 0 && !selector.startsWith("-");
+const isBranchSelector = (selector) => isValidSelector(selector) && !/^\d+$/.test(selector) && !PR_URL.test(selector);
+
+function parsePullRequest(value) {
+	if (!value || typeof value !== "object") return null;
+	const { body, baseRefName, headRefName, url, state } = value;
+	if (typeof baseRefName !== "string" || typeof headRefName !== "string" || typeof body !== "string") return null;
+	return { body, baseRefName, headRefName, url, state };
+}
 
 // The PR as GitHub holds it, or null when it cannot be read within the hook's budget.
+// For branch selectors, `gh pr view <branch>` finds only open PRs, so a non-timeout miss falls back to `gh pr list --state all`.
 function readPullRequest(selector, target, dir) {
 	const existingDir = dir && fs.existsSync(dir) ? dir : null;
 	const cwd = existingDir ?? (target.repoDir && fs.existsSync(target.repoDir) ? target.repoDir : undefined);
 	const needsRepoFlag = target.flagged || (existingDir === null && typeof target.slug === "string");
-	const args = ["pr", "view", ...(selector === undefined ? [] : [selector]), ...(needsRepoFlag && target.slug ? ["--repo", target.slug] : [])];
+	const repoArgs = needsRepoFlag && target.slug ? ["--repo", target.slug] : [];
+	const viewArgs = ["pr", "view", ...(selector === undefined ? [] : [selector]), ...repoArgs, "--json", "body,baseRefName,headRefName,url"];
 	try {
-		const output = execFileSync("gh", [...args, "--json", "body,baseRefName,headRefName,url"], {
+		const output = execFileSync("gh", viewArgs, {
 			cwd,
 			encoding: "utf8",
 			stdio: ["ignore", "pipe", "ignore"],
 			timeout: 1500,
 		});
-		const { body, baseRefName, headRefName, url } = JSON.parse(output);
-		return typeof baseRefName === "string" && typeof headRefName === "string" && typeof body === "string" ? { body, baseRefName, headRefName, url } : null;
+		return parsePullRequest(JSON.parse(output));
+	} catch (error) {
+		if (error?.code === "ETIMEDOUT" || error?.killed || !isBranchSelector(selector)) return null;
+	}
+	const listArgs = ["pr", "list", "--head", selector, "--state", "all", "--limit", "1", ...repoArgs, "--json", "body,baseRefName,headRefName,url,state"];
+	try {
+		const output = execFileSync("gh", listArgs, {
+			cwd,
+			encoding: "utf8",
+			stdio: ["ignore", "pipe", "ignore"],
+			timeout: 1500,
+		});
+		const entries = JSON.parse(output);
+		return Array.isArray(entries) ? parsePullRequest(entries[0]) : null;
 	} catch {
 		return null;
 	}
@@ -365,7 +387,7 @@ function checkSavedPr(target, dir, selector) {
 		fix: "Read the PR from the forge and recheck its saved base, head and ticket link before handoff.",
 		...(retry ? { retry } : { retries: [] }),
 	};
-	if (pr.baseRefName !== branch) return ALLOW;
+	if (pr.state === "CLOSED" || pr.baseRefName !== branch) return ALLOW;
 	if (typeof pr.url === "string") retry.selector = pr.url;
 	const ticket = branchTicket(pr.headRefName);
 	const judgment = judgeBody(pr.body, ticket, target);
