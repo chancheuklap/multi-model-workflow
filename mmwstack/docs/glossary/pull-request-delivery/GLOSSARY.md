@@ -10,7 +10,7 @@ The assignee receives a ticket describing the result to deliver. Its PR gives re
 The request to merge the code change for one [execution ticket](../planning-and-tickets/GLOSSARY.md). The **PR owner** links the ticket in `Why`. The main chat records the returned PR URL in the ticket's `Handoff` and writes `Result` (and closes the ticket if GitHub left it open) after merge, so an owner or verifier can find the same change from either record.
 
 **PR owner**:
-The agent role responsible for a code ticket's PR and the sole writer of its branch and PR body in Autopilot. It receives the ticket URL and any existing PR URL, reports the opened PR to the main chat, and leaves issue updates and closure to the main chat. A replacement agent can take over the role. The execution playbook determines whether the owner merges the verified change or hands it to the operator.
+The agent role responsible for a code ticket's PR and the sole writer of its branch and PR body in Autopilot (`references/autopilot-owner.md`). It receives the ticket URL and any existing PR URL, drives the branch through `code-ready` and `merge-ready`, reports each pushed head to the **root coordinator** (or **main chat**), and leaves PR merges and GitHub issue updates or closure to the **root coordinator** (or **main chat**). A replacement agent can take over the role.
 _Avoid_: owner alone when the operator or the author of an individual finding could be meant.
 
 **Forge**:
@@ -23,13 +23,13 @@ An open, non-draft PR opened with `gh pr create` (never `--draft`) once the bran
 Whether merging a PR can be walked back. A **two-way door** can be. A **one-way door**, such as a destructive action or a hard-to-reverse decision, cannot. The PR's `Blast Radius` section opens with it.
 
 **Code-ready head**:
-The exact commit an Autopilot owner reports after finishing the change, cleaning the diff and comments, checking the affected paths, and updating the branch to its intended base. The PR opens at this revision and the independent verifier starts here.
+The exact commit an Autopilot **PR owner** reports after finishing the change, cleaning the diff and comments, syncing any matching `formal-verify-*` checks, checking the affected paths, and rebasing onto its assigned base. The PR opens at this revision so the **root coordinator** can record the PR URL in ticket `Handoff`.
 
 **Self-proof**:
-The **PR owner**'s evidence that the implemented change works on the real artifact. The owner includes it in the **merge-ready** report. An independent **PR verifier** checks the change separately.
+An implementer's own evidence that a change works on the real artifact in single-agent playbooks. In Autopilot, full live `verify-<app>` verification belongs exclusively to the independent **PR verifier** rather than duplicating it in the **PR owner**.
 
 **Merge-ready**:
-The state Babysit reports when the frontier clears checks, review threads, and **merge gates** within its remit. Under Autopilot, the owner's merge-ready report also carries its **self-proof**. Independent verification and the operator's grant govern landing.
+The state reported when checks, review threads, and **merge gates** clear within Babysit's remit. Under Autopilot, the **PR owner** stops editing cleanly at `merge-ready` so the independent **PR verifier** can inspect that worktree and head SHA. Independent verification and the operator's grant govern landing.
 _Avoid_: ready without a qualifier when it could mean ready for review or ready for merge.
 
 **Landed**:
@@ -44,7 +44,7 @@ A branch collecting the PRs of one spec or multi-phase plan before they reach th
 A chain of base branches. The root PR targets trunk. Each child PR targets the branch of the parent PR it builds on. *Upstack* means closer to the tip. A group of sibling tickets or a list of PRs in time order can have no such branch relationship.
 
 **PR queue**:
-The PRs covered by an Autopilot assignment. Autopilot-full runs independent PRs from trunk (a `project/<slug>` branch for a multi-PR spec or plan, or the integration branch for standalone single-ticket work). Autopilot-stack can include dependent PRs in a base-branch chain and leaves the verified changes to the operator.
+The PRs covered by an Autopilot assignment. Autopilot-full schedules unblocked `ticket frontier` PRs in parallel off `trunk` (`project/<slug>` for a multi-PR spec or plan, or the integration branch for standalone work) and merges each verified PR promptly so downstream `Blocked by` tickets start from complete prerequisite code. Autopilot-stack stacks dependent PRs in a base-branch chain and hands the verified queue to the operator.
 
 **Merge frontier**:
 The lowest unmerged PR in a stack. It is the first candidate for landing and the focus of a babysit pass. A lower PR moving to trunk can change the base and head of every PR above it.
@@ -60,7 +60,7 @@ The contiguous group starting at the lowest unmerged PR for which every PR has a
 The highest PR in the **verified run**. It sets the limit of one shipping pass.
 
 **Merge prep**:
-The targeted pre-merge check right before merging that the verified patch still works on current trunk. Rebase and re-check only on a conflict, a file both sides changed, a caller or dependency change, or a check-config change.
+The **root coordinator**'s targeted pre-merge check right before merging that the verified patch still works on current `trunk`. Clean non-overlapping PRs merge directly; caller, dependency, or lockfile changes are verified on the merge result (a lockfile changed on both sides needs no rebase when a frozen install passes with matching package resolution); conflicts, non-lockfile overlapping files, check-config changes, or failed merge-result checks go back to the **PR owner** for rebase and re-verification.
 
 **Patch-id rule**:
 Shipping's rule for carrying verification across a rebase or restack. The verdict SHA identifies the commit that was checked, and `git patch-id` identifies the change introduced relative to its base. An unchanged `git patch-id` plus passing `scripts/check` preserves the verdict unless the new base touched `covered code` or guarded state, in which case matching formal verification skills rerun.
@@ -74,10 +74,10 @@ An agent independent of the PR author, assigned to verify the change at a named 
 An independent verifier's judgment on a particular PR patch. `PASS` and `PASS+NOTES` admit the PR to a **verified run**. `FAIL` stops the run at that PR. A green CI report and an approving bot comment answer different questions.
 
 **PR verification**:
-Autopilot's independent verification of the **code-ready head**. One independent verifier reruns the required repository checks, exercises the product, and runs matching formal verification skills where relevant. Diff-wide code review stays out of per-PR verification and runs once via Code review after the spec's PRs land on the **project branch**.
+Autopilot's independent verification of the **merge-ready** head (or an early `code-ready` head in a separate workspace on slow-CI repositories). One independent verifier reruns the required repository checks, exercises the product, and runs matching formal verification skills where relevant. Diff-wide code review stays out of per-PR verification and runs once via Code review after the spec's PRs land on the **project branch**.
 
 **Clean verdict**:
-The root's Autopilot judgment after the required live verification and receipt check of the owner's evidence. A demonstrated user-facing bug, failed gate or formal verification block, or shipped documentation made wrong by the PR can block. A base defect blocks when the PR copies it or newly reaches it.
+The **root coordinator**'s Autopilot judgment after the required live verification and receipt check of the **PR owner**'s evidence. A demonstrated user-facing bug, failed gate or formal verification block, or shipped documentation made wrong by the PR can block. A base defect blocks when the PR copies it or newly reaches it.
 
 ### Babysitting and review
 

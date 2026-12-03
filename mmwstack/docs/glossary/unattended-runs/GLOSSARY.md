@@ -25,10 +25,10 @@ The checkable predicate that defines completion before an **autonomous run** sta
 A mechanism that wakes the coordinator when a named event occurs, such as a PR merge. A **heartbeat** is the timed check that backs up a watcher or supplies the next check when there is no event to watch. Continued work after disconnection requires a wake-up that survives it. [Autonomous run playbook](../../../skills/mmw-mode/playbooks/autonomous-run.md)
 
 **Autopilot-full**:
-The playbook for a queue of independent PRs built from trunk. The **root coordinator** owns the independent verification. Within the operator's grant, each PR owner carries its change through merge once the required verdict and checks hold. [Autopilot-full playbook](../../../skills/mmw-mode/playbooks/autopilot-full.md)
+The playbook for driving a queue of execution tickets to merged into `trunk` (`project/<slug>` or the integration branch). The **root coordinator** schedules unblocked `ticket frontier` tickets in parallel off `trunk`, owns independent verification, and merges verified PRs promptly so downstream `Blocked by` tickets branch off complete prerequisite code. Each **PR owner** carries its branch to `merge-ready` under `references/autopilot-owner.md` and never merges. [Autopilot-full playbook](../../../skills/mmw-mode/playbooks/autopilot-full.md)
 
 **Autopilot-stack**:
-The playbook that hands verified PRs, green at their current heads, to the operator to land. A PR builds on another branch only when it depends on that PR. After handoff, further pushes need the operator's go. [Autopilot-stack playbook](../../../skills/mmw-mode/playbooks/autopilot-stack.md)
+The playbook that hands verified PRs, green at their current heads, to the operator to land. A PR builds on another branch only when it depends on that PR, and multi-blocker dependencies either serialize into one linear stack or pause for operator merge. After handoff, further pushes need the operator's go, and unmerged worktrees stay intact for `Shipping`. [Autopilot-stack playbook](../../../skills/mmw-mode/playbooks/autopilot-stack.md)
 
 ### Authority and supervision
 
@@ -42,7 +42,7 @@ The operator's permission to make decisions and carry out the agreed work withou
 A decision or action the operator reserves, such as landing a particular PR. The operator's **go** authorizes execution of the stated program. Under Never Block on the Human, independent, reversible work continues while a required decision waits. [principle-never-block-on-the-human](../../../skills/mmw-mode/references/principles/never-block-on-the-human.md)
 
 **Root coordinator**:
-The chat responsible for the whole program. In Autopilot it owns the verification verdicts and supervises the queue. Each PR owner writes its branch. [Pull request delivery](../pull-request-delivery/GLOSSARY.md)
+The chat responsible for the whole program. In Autopilot it schedules the `ticket frontier`, owns independent verification verdicts, merges verified PRs into `trunk` under **Autopilot-full**, updates and closes GitHub issues, and supervises the queue. Each PR owner writes its branch. [Pull request delivery](../pull-request-delivery/GLOSSARY.md)
 
 **Kickoff**:
 The assignment that gives a worker its goal, write boundaries, prohibited actions, and the evidence that proves completion. It includes the upstream reports that the worker needs, even when those reports came from sibling agents.
