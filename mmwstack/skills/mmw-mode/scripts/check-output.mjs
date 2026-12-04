@@ -197,6 +197,39 @@ function checkMarkdown(file, kind, rawText, problems) {
 	}
 }
 
+function isSmallUiIconSvg(openTag, innerHtml) {
+	if (/\baria-hidden\s*=\s*["']true["']/i.test(openTag)) return true;
+	if (/<(text|marker)\b|\bmarker-end\s*=/i.test(innerHtml)) return false;
+
+	const widthMatch = openTag.match(/\bwidth\s*=\s*["']\s*(\d+(?:\.\d+)?)(?:px)?\s*["']/i);
+	const heightMatch = openTag.match(/\bheight\s*=\s*["']\s*(\d+(?:\.\d+)?)(?:px)?\s*["']/i);
+	if (widthMatch && heightMatch && Number(widthMatch[1]) <= 48 && Number(heightMatch[1]) <= 48) {
+		return true;
+	}
+
+	const viewBoxMatch = openTag.match(/\bviewBox\s*=\s*["']\s*[-\d.]+\s+[-\d.]+\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s*["']/i);
+	if (viewBoxMatch && Number(viewBoxMatch[1]) <= 48 && Number(viewBoxMatch[2]) <= 48) {
+		return true;
+	}
+
+	return false;
+}
+
+function hasDiagramSvg(rawText) {
+	const svgBlocks = rawText.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/gi);
+	let matchedBlock = false;
+	for (const match of svgBlocks) {
+		matchedBlock = true;
+		if (!isSmallUiIconSvg(match[1] ?? "", match[2] ?? "")) {
+			return true;
+		}
+	}
+	if (!matchedBlock && /<svg[\s>]/i.test(rawText)) {
+		return true;
+	}
+	return false;
+}
+
 function checkHtml(file, rawText, problems) {
 	const fail = (line, rule, detail) => problems.push(`${file}:${line}: ${rule}: ${detail}`);
 
@@ -207,7 +240,7 @@ function checkHtml(file, rawText, problems) {
 	if (cdnMatch) {
 		fail(1, "html:external_cdn", `external CDN dependency "${cdnMatch[0]}"`);
 	}
-	if (/<svg[\s>]/i.test(rawText) && !/legend/i.test(rawText)) {
+	if (hasDiagramSvg(rawText) && !/legend/i.test(rawText)) {
 		fail(1, "html:svg_without_legend", "SVG present without an accompanying legend element");
 	}
 
