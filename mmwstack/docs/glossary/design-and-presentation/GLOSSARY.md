@@ -7,53 +7,44 @@ These terms distinguish what a design settles, what a running product shows, and
 ### HTML artifacts
 
 **HTML artifact**:
-A self-contained HTML file that a person can open to read or use. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md) is the default entry for standalone HTML artifacts and delegates rendering and specialist routing to [html](../../../skills/html/SKILL.md).
+A self-contained HTML file that a person can open to read or use. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md) owns standalone HTML artifacts, visual grammar, layout, theming, browser verification, and delivery.
 _Avoid_: HTML deliverable as a substitute for HTML artifact.
 
 **HTML artifact form**:
-The way a reader uses an **HTML artifact**. A document supports reading, a presentation paces one idea per screen, and an interface exposes actions and their results. A diagram shows relationships, while a data visualization shows a quantitative comparison. [Documents and presentations](../../../skills/html/references/documents-and-presentations.md) · [Interfaces and tools](../../../skills/html/references/interfaces.md) · [Charts and data](../../../skills/html/references/charts-and-data.md)
+The way a reader uses an **HTML artifact**. A document supports reading, a presentation paces one idea per screen, and an interface exposes actions and their results. A diagram shows relationships, while a data visualization shows a quantitative comparison. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#visual-grammar-and-legends)
 
 **HTML diagram**:
-An **HTML artifact** whose layout answers a question about a relationship. A topology diagram shows what connects. A sequence diagram shows who sends what and in what order. **Everything at Hand** places labels and evidence beside the marks they explain. Views being compared use the same scale and sit side by side when they fit. [html-diagram](../../../skills/html-diagram/SKILL.md) · [Diagram forms](../../../skills/html/references/diagrams.md) · [principle-everything-at-hand](../../../skills/mmw-mode/references/principles/everything-at-hand.md)
+An **HTML artifact** whose layout answers a question about a relationship using a canonical diagram grammar and an authoritative legend. **Everything at Hand** places labels and evidence beside the marks they explain. Views being compared use the same scale and sit side by side when they fit. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#visual-grammar-and-legends) · [principle-everything-at-hand](../../../skills/mmw-mode/references/principles/everything-at-hand.md)
 
 **HTML plan**:
-An HTML presentation of a plan. Its source supplies the scope, commitments, order and dependencies. An HTML plan can present a multi-phase plan that already describes the proposed work and its checks. [html-plan](../../../skills/html-plan/SKILL.md) · [Multi-phase plan playbook](../../../skills/mmw-mode/playbooks/multi-phase-plan.md)
+An HTML presentation of a plan. Its source supplies the scope, commitments, order and dependencies. An HTML plan can present a multi-phase plan that already describes the proposed work and its checks. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#source-fidelity-and-ui-modes) · [Multi-phase plan playbook](../../../skills/mmw-mode/playbooks/multi-phase-plan.md)
 
 **Review page**:
-An **HTML artifact** the operator reviews repeatedly, such as a plan or a visual explanation. It keeps its skeleton from one page to the next: the order of regions, the marks, the legend placement and the meaning of each color. Palette and type can still follow the project or the subject. [html](../../../skills/html/SKILL.md#review-pages)
+An **HTML artifact** the operator reviews repeatedly, such as a plan, audit, or architecture review. It keeps its skeleton from one page to the next: the order of regions, the marks, the legend placement and the meaning of each color. Palette and typography can still follow the project or the subject. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#page-layout-and-craft)
 
 **Source fidelity**:
-How closely an **HTML artifact** preserves the source's wording and structure. The presentation preserves the wording and decisions the operator approved. [html](../../../skills/html/SKILL.md#read-the-room-before-designing)
+How closely an **HTML artifact** preserves the source's wording, facts, and structure. The presentation preserves the wording and decisions the operator approved. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#source-fidelity-and-ui-modes)
 
 ### Visual and interaction design
 
 **Review question**:
-The decision a reviewer can make by inspecting or operating a design. A question about where an action belongs calls for a different artifact from a question about what happens after the action fails. [html](../../../skills/html/SKILL.md#route-the-request-first)
-
-**Visual direction**:
-The choices of color, typography and composition that give an artifact its appearance. Explicit requirements and the project's established design language guide those choices. [Creative direction](../../../skills/html/references/creative-direction.md)
-
-**Visual design plan**:
-The record of the colors, type roles and layout chosen for one artifact before it is built. An **HTML plan** can have its own visual design plan. [design-artifact](../../../skills/design-artifact/SKILL.md#process) · [Creative direction](../../../skills/html/references/creative-direction.md#make-a-visual-design-plan)
-
-**Visual register**:
-The treatment suited to the subject and audience. A workmanlike register uses restrained styling for reading or operating a tool. An editorial register gives the presentation a distinctive composition. An expressive register makes the visual or interactive experience part of the message. [Creative direction](../../../skills/html/references/creative-direction.md#find-the-direction-inside-the-brief)
+The decision a reviewer can make by inspecting or operating a design. A question about where an action belongs calls for a different artifact from a question about what happens after the action fails. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#visual-grammar-and-legends)
 
 **Wireframe**:
-A low-fidelity **HTML artifact** for deciding what belongs on a screen, how a person moves through a task, and how the layout changes with screen size. Working links or tabs can help reviewers test that structure. [html-wireframe](../../../skills/html-wireframe/SKILL.md)
+A low-fidelity **HTML artifact** for deciding what belongs on a screen, how a person moves through a task, and how the layout changes with screen size. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#source-fidelity-and-ui-modes)
 
 **Layout direction**:
-One arrangement of the same content and task. Competing wireframe directions differ in decisions such as navigation, grouping or where the primary action sits. [html-wireframe](../../../skills/html-wireframe/SKILL.md#explore-structure-before-style)
+One arrangement of the same content and task. Competing wireframe directions differ in decisions such as navigation, grouping or where the primary action sits. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#source-fidelity-and-ui-modes)
 
 **Fidelity mode**:
-The choice in an HTML product model between showing appearance in a **mockup** and exercising behavior in an **interactive prototype**. The same content and structure can be shown in both modes. [html-prototype](../../../skills/html-prototype/SKILL.md#choose-the-fidelity-mode)
+The choice in an HTML product model between showing structure in a **wireframe**, appearance in a **mockup**, and behavior in an **interactive prototype**. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#source-fidelity-and-ui-modes)
 
 **Mockup**:
-A polished, mostly static **HTML artifact** for judging appearance, such as layout, type and color. Controls can show how the interface will look before those controls perform any action. [html-prototype](../../../skills/html-prototype/SKILL.md#choose-the-fidelity-mode)
+A polished, mostly static **HTML artifact** for judging appearance, such as layout, type and color. Controls can show how the interface will look before those controls perform any action. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#source-fidelity-and-ui-modes)
 _Avoid_: `html-mockup` as a skill name.
 
 **Interactive prototype**:
-An **HTML artifact** with a working flow for a bounded scenario. A reviewer can enter data, trigger a state change or try recovery. The handoff names the modeled states and where the real product would take over. [html-prototype](../../../skills/html-prototype/SKILL.md)
+An **HTML artifact** with a working flow for a bounded scenario. A reviewer can enter data, trigger a state change or try recovery across reachable states. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#source-fidelity-and-ui-modes)
 _Avoid_: prototype alone when both an HTML fidelity mode and a throwaway experiment are under discussion.
 
 ### Design decisions and evidence
@@ -99,17 +90,3 @@ A silent landscape video of up to ten slides built from the work's screenshots, 
 
 **Slide hold**:
 The time a slide is fully visible in the rendered **catch-up video**, excluding transitions. Its minimum is one second per three words added. The subtitle and new or changed labels count. The first slide counts all its words. Text inside a screenshot is excluded throughout. [ketchup-video](../../../skills/ketchup-video/SKILL.md#render)
-
-### Bot UIs
-
-**Bot UI**:
-A page whose controls ask a Grok Bot to take an action. A click reaches the page's local server, which sends the named action data to the bot's **webhook routine**. The page can be shared with peers on the operator's tailnet. [make-bot-ui](../../../skills/make-bot-ui/SKILL.md)
-
-**Webhook routine**:
-The saved Grok Bot routine whose prompt names the fields it accepts and the action they select. The routine treats submitted values as outside data and sends a message only when it has something to report. [make-bot-ui](../../../skills/make-bot-ui/SKILL.md#create-the-webhook-routine)
-
-**Sender key**:
-The credential that authorizes the **bot UI**'s local server to wake one **webhook routine**. The operator supplies it privately for that routine. The key stays with the sending server. The bot receives the event body. [make-bot-ui](../../../skills/make-bot-ui/SKILL.md#request-the-sender-key)
-
-**Webhook wake**:
-The bot's routine turn triggered by the local server's submission. A successful submission confirms the routine woke. The routine reads the event body to decide what action to take and whether there is anything to report. [make-bot-ui](../../../skills/make-bot-ui/SKILL.md#handle-the-webhook-wake)

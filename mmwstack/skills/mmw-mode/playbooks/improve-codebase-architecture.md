@@ -23,7 +23,7 @@
 
 2. **Present the deepening opportunities as an HTML report.** Produce a single self-contained HTML report and deliver it per the operator's and host's HTML artifact rules. Show the report to the user and link it.
 
-   Render each deepening opportunity as a card with a **before/after visualization** per [HTML report format](../references/improve-codebase-architecture/html-report.md), which governs the scaffold, card structure, diagram patterns, and brevity bounds. Use [big-pics-little-words](../../big-pics-little-words/SKILL.md) and [html](../../html/SKILL.md) for offline HTML and SVG craft while keeping every card within those brevity bounds. For dependency categories, consult [Deepening](../../codebase-dic/references/deepening.md).
+   Render each deepening opportunity as a card with a **before/after visualization** per [HTML report format](../references/improve-codebase-architecture/html-report.md), which governs the scaffold, card structure, diagram patterns, and brevity bounds. Use [big-pics-little-words](../../big-pics-little-words/SKILL.md) for offline HTML and SVG craft while keeping every card within those brevity bounds. For dependency categories, consult [Deepening](../../codebase-dic/references/deepening.md).
 
    Mark the opportunity you'd tackle first with a `Recommended first` badge on its card, with the reason beside the badge.
 

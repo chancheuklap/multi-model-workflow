@@ -191,6 +191,37 @@ test("html fails on em dash in visible text, missing dark theme, external CDN, o
 	assert.match(r4.stderr, /html:svg_without_legend/);
 });
 
+test("html allows small inline UI icon SVGs without a legend while still requiring legends for diagram SVGs", () => {
+	const iconsOnly = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { --bg: #fff; }
+  :root[data-theme="dark"] { --bg: #111; }
+</style>
+</head>
+<body>
+  <button type="button">
+    <svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 12h16" /></svg>
+    <span>导出</span>
+  </button>
+  <svg aria-hidden="true" viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" /></svg>
+</body>
+</html>
+`;
+	const rIcons = runChecker("html", "icons-only.html", iconsOnly);
+	assert.equal(rIcons.status, 0, `icon-only HTML failed unexpectedly:\n${rIcons.stderr}`);
+
+	const diagramNoLegend = iconsOnly.replace(
+		"</body>",
+		'<svg viewBox="0 0 600 240"><rect x="10" y="10" width="120" height="48" /><text x="20" y="36">Step A</text></svg>\n</body>',
+	);
+	const rDiagram = runChecker("html", "diagram-nolegend.html", diagramNoLegend);
+	assert.equal(rDiagram.status, 1);
+	assert.match(rDiagram.stderr, /html:svg_without_legend/);
+});
+
 test("shared prose checks catch unanchored back-references, AI tells, English curly quotes, and mid-sentence colons", () => {
 	const badTicket = `${CLEAN_TICKET}
 Per the above design, we will leverage this paradigm seamlessly.
