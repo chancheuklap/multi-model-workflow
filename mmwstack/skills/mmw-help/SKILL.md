@@ -52,8 +52,6 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Do any non-trivial task with rigor | [mmw-mode](../mmw-mode/SKILL.md) |
 | Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [sharpen](../sharpen/SKILL.md) |
 | Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [reframe](../reframe/SKILL.md) |
-| Know how code works now, or where new code should live | [how](../how/SKILL.md) |
-| Know why code is shaped this way, or where a number came from | [why](../why/SKILL.md) |
 | Understand a change or subsystem, explained plainly | [teach](../teach/SKILL.md) |
 | Catch up on their own recent work on a topic | [recall](../recall/SKILL.md) |
 | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [ketchup](../ketchup/SKILL.md) |
@@ -84,7 +82,7 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Keep a decision log during a run, and review it afterward | [show-me-your-work](../show-me-your-work/SKILL.md) |
 | Walk a design tree in whole-frontier rounds and update the project's glossary and ADRs inline | [grilling](../grilling/SKILL.md) |
 | Settle the project's domain terms and record them in its glossary | [domain-modeling](../domain-modeling/SKILL.md) |
-| Investigate a question against primary sources and return a cited report | [research](../research/SKILL.md) |
+| Investigate code mechanics, git/PR history, or external primary sources and return a cited answer or saved report | [research](../research/SKILL.md) |
 | Turn an existing discussion or a Wayfinder map into a published spec | [to-spec](../to-spec/SKILL.md) |
 | Open or update a GitHub work issue, or draft execution tickets from a spec or plan | [to-tickets](../to-tickets/SKILL.md) |
 | Pick a model for each role and a reasoning budget | [setup-mmwstack](../setup-mmwstack/SKILL.md) or [Pick your models](../../docs/guide/01-setup.md#pick-your-models) |
@@ -96,7 +94,7 @@ For a task the table does not cover, read the matching skill's frontmatter and r
 
 Close calls:
 
-- [how](../how/SKILL.md) explains what the code does. [why](../why/SKILL.md) explains the reasons. [teach](../teach/SKILL.md) runs one or both and explains the result plainly.
+- [Investigation](../mmw-mode/playbooks/investigation.md) and [research](../research/SKILL.md) answer factual, historical, or option-comparison questions from primary sources. [teach](../teach/SKILL.md) explains a change or subsystem plainly at the operator's pace with step-by-step visuals.
 - [arena](../arena/SKILL.md) gives each runner the same brief and merges the best parts. For parallel coverage, assign each agent its scope and collect the results.
 - When a playbook hands the code to another agent, [architect](../architect/SKILL.md) returns the design to that playbook.
 - [blast-radius](../blast-radius/SKILL.md) looks for breakage outside the diff and proves the one fact that makes the change safe. [code-review](../code-review/SKILL.md) checks a finished project branch once, on three axes, and the Code review playbook repairs it once.

@@ -15,6 +15,7 @@ Start a checklist whose first item is to read the Principles section of the [mmw
 
 Ground first, then commit. Don't start the run until you can state:
 
+- Existing implementations and prior art checked via [principle-start-from-what-exists](../mmw-mode/references/principles/start-from-what-exists.md) when the approach is unsettled.
 - The definition of done as a falsifiable predicate (the [principle-prove-it-works](../mmw-mode/references/principles/prove-it-works.md) principle skill).
 - Scope, quantified: rough units and effort, plus the blockers grounding surfaced.
 - The rigor level, biased high. One-way doors and high blast radius get more. Reversible low-stakes steps get less. Rigor is gates and artifacts, not "try harder".

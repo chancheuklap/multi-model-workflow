@@ -16,7 +16,7 @@ Check the breakdown against the plan. Each remaining change belongs to one ticke
 
 Work from the agreed spec and the discussion behind it. If the user passes a reference (a spec path, an issue number or URL) as an argument, fetch it and read its full body and comments. If a plan was requested, or the approach, dependencies or checks across phases still need planning, use the existing plan or run [Multi-phase plan](../../mmw-mode/playbooks/multi-phase-plan.md) for the plan alone. Resume at **From a checked plan**, or draft the agreed ticket directly if the playbook skips the plan for an obvious change. If the operator requests tickets directly from the spec, identify the slices below.
 
-If you have not already explored the codebase, use [how](../../how/SKILL.md) for the area these tickets will change. Use [principle-anchor-every-reference](../../mmw-mode/references/principles/anchor-every-reference.md) for ticket titles and descriptions, and respect ADRs in the area you're touching.
+If you have not already explored the codebase, trace the affected area directly or via [research](../../research/SKILL.md). Use [principle-anchor-every-reference](../../mmw-mode/references/principles/anchor-every-reference.md) for ticket titles and descriptions, and respect ADRs in the area you're touching.
 
 Look for opportunities to prefactor the code to make the implementation easier. "Make the change easy, then make the easy change."
 
