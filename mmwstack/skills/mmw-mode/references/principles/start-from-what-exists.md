@@ -5,7 +5,7 @@ Every design and every implementation starts from what already exists.
 **Why:** A search the reply records is checkable, and the next agent does not repeat it.
 
 **Pattern:**
-- Before you propose an approach or write non-trivial code, search for it. First this repository and the material the task names: a helper, module or pattern that already does it. A local implementation that meets the need can settle the search.
+- Before you propose an approach or write non-trivial code, search for it. First this repository, sibling repositories in the workspace, and the material the task names: a helper, module or pattern that already does it. A local implementation that meets the need can settle the search.
 - If a gap remains, look for prior art in relevant open-source projects and package registries. Look for what covers 80% of the need, not an exact-name match, and read at least one implementation file of each serious candidate, not only its README.
 - Then decide one of three: use it as is, fork or extend it, or build it yourself.
 - Cite the implementations that informed the decision and say why you chose to reuse, extend, or build.
