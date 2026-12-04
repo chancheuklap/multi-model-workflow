@@ -57,8 +57,7 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Understand a change or subsystem, explained plainly | [teach](../teach/SKILL.md) |
 | Catch up on their own recent work on a topic | [recall](../recall/SKILL.md) |
 | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [ketchup](../ketchup/SKILL.md) |
-| Create a standalone HTML visual explanation, diagram, plan, report, wireframe, mockup, or interactive prototype (unified HTML entry) | [big-pics-little-words](../big-pics-little-words/SKILL.md) |
-| Invoke the underlying standalone HTML engine and specialist router directly | [html](../html/SKILL.md) |
+| Create a standalone HTML visual explanation, diagram, plan, report, wireframe, mockup, or interactive prototype | [big-pics-little-words](../big-pics-little-words/SKILL.md) |
 | Catch up like [ketchup](../ketchup/SKILL.md), in a short subtitled video of slides, with the waiting calls as text under it | [ketchup-video](../ketchup-video/SKILL.md) |
 | Know what a small diff could break outside itself | [blast-radius](../blast-radius/SKILL.md) |
 | Settle types and module shape before code that crosses a function boundary | [architect](../architect/SKILL.md) |
@@ -91,7 +90,6 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Pick a model for each role and a reasoning budget | [setup-mmwstack](../setup-mmwstack/SKILL.md) or [Pick your models](../../docs/guide/01-setup.md#pick-your-models) |
 | Turn their own working habits into a personal mode skill | [automate-me](../automate-me/SKILL.md) |
 | Stop agents from repeating mistakes in a repo, run a session retro, or turn session lessons into skill edits | [correct](../correct/SKILL.md) |
-| Build a page whose buttons wake a Grok Bot over a webhook | [make-bot-ui](../make-bot-ui/SKILL.md) |
 | Find their way around mmwstack | [mmw-help](SKILL.md) |
 
 For a task the table does not cover, read the matching skill's frontmatter and route by its description. Principles live under [mmw-mode](../mmw-mode/SKILL.md#principles) (`references/principles/`) and are covered below.
