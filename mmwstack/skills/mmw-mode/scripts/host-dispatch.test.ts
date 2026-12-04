@@ -100,7 +100,6 @@ test("mmw-mode, playbooks, and delegating skills route directly to host-dispatch
 		"mmwstack/skills/recall/SKILL.md",
 		"mmwstack/skills/figure-it-out/SKILL.md",
 		"mmwstack/skills/arena/SKILL.md",
-		"mmwstack/skills/how/SKILL.md",
 		"mmwstack/skills/grilling/SKILL.md",
 		"mmwstack/skills/code-review/SKILL.md",
 		"mmwstack/skills/automate-me/SKILL.md",

@@ -15,6 +15,8 @@ In your reply, name each principle that shaped a decision and the specific choic
 
 - First message → restate the user's goal, the problem they are solving, and the smallest change that meets it, then proceed. If the evidence rules out the requested change, show it and stop. Open each PR's `## Why` and final report with the goal, except the reply to a fully specified one-line edit.
 - Open plan, design, recommendation, or stalled decision → apply [principle-first-principles-thinking](references/principles/first-principles-thinking.md) before refining the approach. Skip it for clear, bounded execution tasks.
+- Unsettled design or new subsystem → apply [principle-start-from-what-exists](references/principles/start-from-what-exists.md) before proposing an architecture.
+- Open-ended system design or loose goal → align via [reframe](../reframe/SKILL.md) and [sharpen](../sharpen/SKILL.md) before design or grilling. Skip when the shape and success bar are settled.
 - Writing or changing tests → invoke [write-tests](../write-tests/SKILL.md) before editing them. When delegating that work, put "Invoke `write-tests`" and the expected behavior in the writer's brief.
 - Starting any agent → follow [Subagents](#subagents).
 - New or follow-up repository task, including a read-only investigation or a directly named skill → the main chat uses Open in [to-tickets](../to-tickets/SKILL.md#open) before starting and reuses the existing work issue on follow-ups. When implementation is requested from a checked plan, use Split in [to-tickets](../to-tickets/SKILL.md#split) before coding.
@@ -48,7 +50,7 @@ Read the linked leaf reference in full for any principle you apply. Each entry n
 - [principle-attack-the-premise](references/principles/attack-the-premise.md). Two or more fixes fail the same gate, or patches and rules pile up without improving quality. Test the shared premise and step up the escalation ladder before patching again.
 - [principle-subtract-before-you-add](references/principles/subtract-before-you-add.md). Sequencing an addition, refactor, rewrite, or diff-sizing call. Remove dead weight first, ship the smallest change with one source of truth, avoid throwaway compatibility shims during planned migrations, and justify every new guard with an observed failure or requirement.
 - [principle-minimize-reader-load](references/principles/minimize-reader-load.md). Reviewing code that's hard to trace or deciding whether to extract a helper. Collapse layers that cost more than they save and shrink the state the reader must hold.
-- [principle-start-from-what-exists](references/principles/start-from-what-exists.md). A nontrivial change with no settled approach. Look for a working implementation in the repo, then look outside it if a gap remains.
+- [principle-start-from-what-exists](references/principles/start-from-what-exists.md). A nontrivial change with no settled approach. Look for a working implementation in this repo or sibling workspace repos, then look outside if a gap remains.
 - [principle-build-the-lever](references/principles/build-the-lever.md). Any non-trivial work. Build the tool that does or proves it (codemod, script, generator), not by hand. The tool is the artifact a reviewer reruns.
 
 **Architecture**

@@ -2,7 +2,7 @@
 
 Editing code you don't understand is how subtle regressions ship, and that's as true for the agent as for you. Agents usually fail in one of two ways. They misread what you want, or they don't have the context to do the work right. [What goes in a prompt](./02-mmw-mode.md#what-goes-in-a-prompt) handles the first. This page handles the second.
 
-mmwstack gives you four ways in. [how](../../skills/how/SKILL.md) explains what the code does now. [why](../../skills/why/SKILL.md) digs up the reasons it's shaped that way. [teach](../../skills/teach/SKILL.md) blends both into one explanation. [recall](../../skills/recall/SKILL.md) rebuilds your own recent context on a topic. Each one also makes the agent explain itself in words you can check. That's how you supervise an agent that may know the code better than you do.
+mmwstack gives you three ways in. The [Investigation playbook](../../skills/mmw-mode/playbooks/investigation.md) (backed by [research](../../skills/research/SKILL.md)) answers read-only questions about current behavior, git and PR history, and option tradeoffs. [teach](../../skills/teach/SKILL.md) explains a change or subsystem plainly at your pace with step-by-step diagrams. [recall](../../skills/recall/SKILL.md) rebuilds your own recent context on a topic. Each one also makes the agent explain itself in words you can check. That's how you supervise an agent that may know the code better than you do.
 
 ![A detective studies a machine blueprint with a magnifying glass while robots fetch case files; the evidence board behind her links clues under /how and /why.](./images/understanding.jpg)
 
@@ -14,25 +14,15 @@ When the cause is unclear, ask for findings, not a fix:
 /mmw-mode investigate why background jobs time out every few hours. give me what we know, what data you used, and your best hypotheses. don't change any code yet.
 ```
 
-"don't change any code yet" routes this to the [Investigation playbook](../../skills/mmw-mode/playbooks/investigation.md). It traces the code, adds [why](../../skills/why/SKILL.md) for questions about motivation, and returns a cited explanation. For a choice between options, it returns a recommendation with a trade-offs table. Asking "what data you used" makes the agent separate its evidence from its guesses. When the findings point at a fix, start the fix as a new task.
+"don't change any code yet" routes this to the [Investigation playbook](../../skills/mmw-mode/playbooks/investigation.md). For mechanics, it traces the code; for motivation or regression history, it reads commits, PR discussions, issues, and ADRs rather than guessing from code; for a choice between options, it returns a recommendation with a tradeoffs table. Broad or multi-angle questions route through [research](../../skills/research/SKILL.md). Asking "what data you used" makes the agent separate its evidence from its guesses. When the findings point at a fix, start the fix as a new task.
 
-## Trace behavior with [how](../../skills/how/SKILL.md)
-
-```text
-/how do we dedupe notifications? is there an n+1 when we look up subscribers?
-```
-
-Ask the question you actually have. [how](../../skills/how/SKILL.md) sends one read-only `reader` subagent to explore and explain in one pass (or reads directly for tiny one- or two-file lookups), answering at the depth your question and audience need with the runtime flow, the key types, and the non-obvious parts.
-
-## Dig up history with [why](../../skills/why/SKILL.md)
+## Trace behavior and history with [research](../../skills/research/SKILL.md)
 
 ```text
-/why was the retry limit set to five? does the reason still hold?
+/research how do we dedupe notifications, and why was the retry limit set to five?
 ```
 
-[why](../../skills/why/SKILL.md) answers from the record, not the code. It reads the commits and PR discussions that introduced the code and each later change, and looks at other sources when that trail is thin. The answer cites what the authors wrote, marks the agent's own inferences as inferences, and says what the record does not answer, because "nobody wrote down why" is itself an answer.
-
-The two compose naturally. `do why first then how` is a good prompt when you suspect the history explains the mess.
+Ask the question you actually have. For narrow one- or two-file lookups, [research](../../skills/research/SKILL.md) answers directly; for broad subsystems, history, or external docs, it fans out read-only `reader` subagents and synthesizes a cited answer (or saves a report under `docs/research/` when you want a durable reference). For history questions, it cites what authors wrote, marks inferences as inferences, and states what the record does not answer.
 
 ## Actually understand it with [teach](../../skills/teach/SKILL.md)
 
@@ -40,7 +30,7 @@ The two compose naturally. `do why first then how` is a good prompt when you sus
 /teach me how this PR changes retries. convince me it fixes the cause and not the symptom.
 ```
 
-[teach](../../skills/teach/SKILL.md) is for when a summary isn't enough. It runs [how](../../skills/how/SKILL.md) and [why](../../skills/why/SKILL.md), for a small change maybe just one of them, and weaves the findings into a plain explanation that builds up diagram by diagram. The "convince me" framing is worth reusing. It turns the explanation into an argument you can test instead of a tour.
+[teach](../../skills/teach/SKILL.md) is for when a summary isn't enough. It traces both code mechanics and git/PR history (delegating broad subsystems to [research](../../skills/research/SKILL.md)) and weaves the findings into a plain explanation that builds up diagram by diagram. The "convince me" framing is worth reusing. It turns the explanation into an argument you can test instead of a tour.
 
 It works on the agent's own choices too:
 
@@ -74,6 +64,6 @@ When another agent (or you, last week) left a branch mid-flight:
 
 The [Session pickup playbook](../../skills/mmw-mode/playbooks/session-pickup.md) treats the prior trail as authoritative. It reconstructs the branch state and decisions, names the resume point, and verifies inherited claims against the original goal instead of re-deriving everything from scratch.
 
-**Pitfall:** don't skip this page's skills because "the agent will read the code anyway." An agent that starts editing without a traced model tends to fix the symptom at the first plausible spot. [how](../../skills/how/SKILL.md) first is cheaper than the second bug.
+**Pitfall:** don't skip this page's tools because "the agent will read the code anyway." An agent that starts editing without a traced model tends to fix the symptom at the first plausible spot. A read-only investigation first is cheaper than the second bug.
 
 Next: [Design the change](./04-design.md).
