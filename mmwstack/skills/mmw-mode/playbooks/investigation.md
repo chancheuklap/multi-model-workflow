@@ -2,13 +2,15 @@
 
 **You own the answer. Plan, route, write.**
 
-Investigation requests are read-only. They produce a cited explanation or a recommendation, not a code change.
+Investigation requests are read-only. They produce a cited answer, a recommendation with tradeoffs, or a saved research report, never a code change.
 
-1. Trace the code the question is about. For motivation questions, also route through the [why](../../why/SKILL.md) skill.
-2. Throughput checkpoint stays one line: `throughput checkpoint: n/a, read-only investigation`.
-3. Produce the output (Overview / Key Concepts / How It Works / Where Things Live / Gotchas), or a recommendation with a tradeoffs table if the request is a decision between alternatives.
-4. Apply the [unslop](../../unslop/SKILL.md) skill to the reply.
+1. Match the read-only question to its source lenses (combine when needed):
+   - **Current mechanics** ("how does X work", "where should this live") → trace the code and callers per [principle-read-before-you-conclude](../references/principles/read-before-you-conclude.md).
+   - **Design rationale and history** ("why was X built this way", regression origin, threshold origin) → check git commits, PR discussions, issues, and ADRs instead of guessing intent from code. Cite what authors wrote, label inferences, and state what the record leaves unanswered.
+   - **Option comparison or feasibility** ("A vs B", "are we sure?") → apply [principle-first-principles-thinking](../references/principles/first-principles-thinking.md) and [principle-start-from-what-exists](../references/principles/start-from-what-exists.md), then present a tradeoffs table and a candid recommendation.
+2. Scale the digging to scope. Answer narrow one- or two-file lookups directly; for broad, multi-angle, cross-repo, or external-source questions, invoke [research](../../research/SKILL.md) (replying directly in chat unless the operator asks for a saved report or a durable reference is needed).
+3. Write the reply as a **Human-only** answer through [unslop](../../unslop/SKILL.md) and [principle-anchor-every-reference](../references/principles/anchor-every-reference.md), using [big-pics-little-words](../../big-pics-little-words/SKILL.md) when a visual comparison or diagram makes the structure clearer.
 
-No PR, no babysit, no [architect](../../architect/SKILL.md) unless the investigation precedes a code change. If it does, hand back to the user and re-route to Bug fix or Feature.
+No code edits, no PR, no babysit, and no [architect](../../architect/SKILL.md) unless the investigation precedes a code change. If findings point to a change, hand back and route to Bug fix, Feature, or [grilling](../../grilling/SKILL.md).
 
-**Reply:** the investigation output. For "are we sure?" answers, include your real judgment with reasons. Push back if the premise is wrong (see Autonomy).
+**Reply:** the cited answer or recommendation with tradeoffs, separating observed evidence from inferences and naming any remaining gaps. Push back if the premise is wrong (see Autonomy).

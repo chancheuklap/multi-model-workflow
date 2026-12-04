@@ -21,7 +21,7 @@ The reason a person or team chose a particular behavior. A contemporaneous state
 **Outside check**:
 An observation independent of the operator's or agent's judgment that would establish whether the requested result is right. The rewritten prompt names that check before the work begins. [Rewritten prompt](../skill-authoring/GLOSSARY.md#requests-replies-and-teaching).
 
-[Investigation playbook](../../../skills/mmw-mode/playbooks/investigation.md) · [how](../../../skills/how/SKILL.md) · [why](../../../skills/why/SKILL.md) · [sharpen](../../../skills/sharpen/SKILL.md)
+[Investigation playbook](../../../skills/mmw-mode/playbooks/investigation.md) · [research](../../../skills/research/SKILL.md) · [sharpen](../../../skills/sharpen/SKILL.md)
 
 ### Gaps in the record
 
@@ -31,7 +31,7 @@ A recorded search of available evidence that returned no match. Its meaning depe
 **Evidence gap**:
 A part of the question that the available records cannot answer. A missing chat permission or unavailable telemetry leaves a gap.
 
-[why](../../../skills/why/SKILL.md) · [recall](../../../skills/recall/SKILL.md)
+[research](../../../skills/research/SKILL.md) · [recall](../../../skills/recall/SKILL.md)
 
 ### Blast radius
 

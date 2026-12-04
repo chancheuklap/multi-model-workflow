@@ -7,7 +7,7 @@ description: "Trace what a change could break beyond the diff and prove the safe
 
 Find what a change breaks somewhere else, before it ships. Use for "blast radius of X", "what could this break", or reviewing a small diff you don't trust yet.
 
-Companion to [how](../how/SKILL.md) and [why](../why/SKILL.md). [how](../how/SKILL.md) tells you what the code does. [why](../why/SKILL.md) reads the record for why it's shaped that way. Blast radius tells you what it breaks somewhere else.
+Use [Investigation](../mmw-mode/playbooks/investigation.md) to trace how code runs or why it is shaped that way. Blast radius tells you what a change breaks somewhere else.
 
 Listing the callers is not the job. The agent can grep those in a second. The job is the breakage grep won't show you.
 
