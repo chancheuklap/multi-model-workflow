@@ -1,6 +1,6 @@
 # Antigravity (AGY) dispatch
 
-Dispatch local delegates through `~/.agents/scripts/agy-delegate --role <role>` on the `1.00x` default agent.
+Dispatch local delegates through `~/.agents/scripts/agy-delegate --role <role>` on the default agent.
 
 ```sh
 ~/.agents/scripts/agy-delegate --role coder --add-dir <worktree> <<'EOF'
@@ -32,10 +32,11 @@ Pass repeatable `--add-dir <worktree>` for managed repos, `--prompt-file <path>`
 - `--model <id>` or `--model-role <role>` overrides model selection (`inherit-parent`, `auto`, or an exact AGY ID with optional `--effort`).
 - `--prompt-role <mmw-agent|advisor|comment-sicko|none>` overrides the injected `agents/*.md` prompt independently of model role.
 
-## Hard 4x quota and isolation rules
+## Isolation rules
 
-- Never pass `--agent` to `agy`, never create or use `.agents/agents/` or `~/.gemini/config/agents/`, never install AGY plugin `agents/`, and never call `define_subagent`.
-- Keep `--cwd` rooted in the Home Repo (never pass a managed repo or worktree), and use `scripts/agy-delegate` instead of `swarm` for isolated conversations.
+- Keep `--cwd` rooted in the Home Repo and pass managed repos or worktrees only through `--add-dir`.
+- Use `scripts/agy-delegate` instead of `swarm` for isolated local conversations.
+- Keep `scripts/agy-delegate` on the default agent without passing `--agent` to `agy`.
 
 ## Cloud or no-CLI fallback
 
