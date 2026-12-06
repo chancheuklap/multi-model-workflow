@@ -38,7 +38,7 @@ test("host-dispatch has 3-layer progressive skill structure and replaces monolit
 	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/host-dispatch.md"))).toBe(false);
 });
 
-test("references/agy.md documents unified --role CLI, dynamic inputs, cloud fallback, and 4x redlines", () => {
+test("references/agy.md documents unified --role CLI, dynamic inputs, isolation rules, and cloud fallback", () => {
 	const agyText = readFileSync(join(hostDispatchDir, "references/agy.md"), "utf8");
 	for (const required of [
 		"--role",
@@ -55,12 +55,13 @@ test("references/agy.md documents unified --role CLI, dynamic inputs, cloud fall
 		"--lifecycle",
 		"--model",
 		"--prompt-role",
+		"--cwd",
+		"Home Repo",
+		"swarm",
+		"--agent",
 		"invoke_subagent",
 		"research",
 		"agents/",
-		"--agent",
-		".agents/agents/",
-		"define_subagent",
 		"agy-lifecycle.md",
 	]) {
 		expect(agyText).toContain(required);
@@ -123,7 +124,25 @@ test("mmw-mode, playbooks, and delegating skills route directly to host-dispatch
 	}
 });
 
-test("setup docs prohibit AGY custom-agent registration and document scripts/agy-delegate --role", () => {
+test("host-dispatch and setup docs omit AGY 4x billing claims and custom-agent prohibitions", () => {
+	const agyDocFiles = [
+		"mmwstack/skills/host-dispatch/references/agy.md",
+		"mmwstack/skills/host-dispatch/references/agy-lifecycle.md",
+		"mmwstack/docs/guide/01-setup.md",
+		"mmwstack/skills/setup-mmwstack/SKILL.md",
+		"mmwstack/skills/mmw-help/SKILL.md",
+		"mmwstack/README.md",
+	];
+	for (const relPath of agyDocFiles) {
+		const text = readFileSync(join(repoRoot, relPath), "utf8");
+		expect(text).not.toMatch(/\b4(?:\.00)?x\b/i);
+		expect(text).not.toContain("1.00x");
+		expect(text).not.toContain(".agents/agents/");
+		expect(text).not.toContain("~/.gemini/config/agents/");
+		expect(text).not.toContain("define_subagent");
+		expect(text).not.toMatch(/plugin\s+`?agents\/`?|AGY plugin exposing `mmwstack\/agents\/`/i);
+	}
+
 	const setupFiles = [
 		"mmwstack/docs/guide/01-setup.md",
 		"mmwstack/skills/setup-mmwstack/SKILL.md",
@@ -133,9 +152,6 @@ test("setup docs prohibit AGY custom-agent registration and document scripts/agy
 	for (const relPath of setupFiles) {
 		const text = readFileSync(join(repoRoot, relPath), "utf8");
 		expect(text).toContain("scripts/agy-delegate --role");
-		expect(text).not.toContain("sync the native registrations for `mmw-agent`");
-		expect(text).not.toContain("native role files in `.agents/agents/<name>.md`");
-		expect(text).not.toContain("`.agents/agents/` is synced");
 	}
 
 	for (const roleFile of ["mmw-agent.md", "advisor.md", "comment-sicko.md"]) {
