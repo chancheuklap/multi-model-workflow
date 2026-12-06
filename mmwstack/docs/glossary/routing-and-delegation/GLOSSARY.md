@@ -49,7 +49,7 @@ _Avoid_: delegate for an owner session, owner alone for the operator.
 The **delegate** role that follows the installed mode for a **playbook**'s code-writing and helper assignments. A **skill** can request it explicitly.
 
 **Brief**:
-The instructions one **delegate** receives. They state the task's **execution environment**, the **operator**'s goal and the **delegate**'s scope. For repository work, the brief identifies the assigned work issue, an existing PR when relevant, and the exact revision for a PR verifier. The brief received by the agent writing the code identifies its execution ticket and assigned change.
+The instructions one **delegate** receives. For a ticket-bound assignment, the brief is a lean routing envelope identifying the **execution environment**, assigned execution ticket URL, existing PR URL or exact revision when relevant, worktree path, base branch, operator authorization, and any ephemeral runtime boundaries or fix-round evidence, while requirements and acceptance criteria stay in the ticket. For a ticketless assignment (ad-hoc research, **advisor** consults, **Arena** runners, or sub-slices inside one playbook), the brief states the **execution environment**, the **operator**'s goal, scope, expected behavior, and completion condition.
 
 **Fresh subagent**:
 A new agent session for an assignment. A replacement gets the original **brief**, later directives, and the previous agent's report and branch. Continuing with the same agent is reserved for work that needs its costly-to-transfer state, such as a running simulator.

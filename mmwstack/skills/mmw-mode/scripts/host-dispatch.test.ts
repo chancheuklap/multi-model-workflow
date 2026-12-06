@@ -158,3 +158,21 @@ test("host-dispatch and setup docs omit AGY 4x billing claims and custom-agent p
 		expect(existsSync(join(mmwstackRoot, "agents", roleFile))).toBe(true);
 	}
 });
+
+test("ticket-bound briefs stay lean routing envelopes and AGY coder model upgrades keep --role coder", () => {
+	const skillText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/SKILL.md"), "utf8");
+	expect(skillText).toContain("Ticket-bound brief");
+	expect(skillText).toContain("Ticketless brief");
+	expect(skillText).not.toContain('When delegating that work, put "Invoke `write-tests`" and the expected behavior in the writer\'s brief.');
+
+	const autopilotText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/autopilot-full.md"), "utf8");
+	expect(autopilotText).toContain("routing envelope");
+	expect(autopilotText).not.toContain("When the ticket calls for writing or changing tests, include the expected behavior and `Invoke write-tests before writing or changing tests.`");
+
+	const codeReviewText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/code-review.md"), "utf8");
+	expect(codeReviewText).toContain("dedicated execution ticket");
+
+	const agyText = readFileSync(join(hostDispatchDir, "references/agy.md"), "utf8");
+	expect(agyText).toContain("agents/mmw-agent.md");
+	expect(agyText).toContain("keep `--role coder`");
+});
