@@ -27,3 +27,12 @@ At the same time, the earlier `mmw-mode` host-dispatch reference packed all five
 - Every host session reads only its own dispatch rules (`~20` lines for the router plus `~40` lines for daily AGY calls) instead of loading 19 KB of cross-host and Herdr internals, aligning with [ADR 0001](0001-single-entry-routing-to-protect-operator-attention.md).
 - Antigravity setups avoid 4x custom-agent and plugin-agent billing while keeping unified `--role` prompt injection, exact model routing, and `PreToolUse` tool boundaries.
 - Changing any host's dispatch rules updates only that host's reference file under `mmwstack/skills/host-dispatch/references/`.
+
+## Addendum (2026-12-06)
+
+On 2026-11-30, Google reverted the 4.00x custom-agent quota multiplier server-side, and on 2026-12-01 updated Antigravity Additional Terms to permit custom agents through the official CLI, ACP, headless mode, and external orchestrators.
+
+Following the operator decision in `chancheuklap/cheuk-home-repo#403` and execution in `chancheuklap/multi-model-workflow#1787`:
+
+- **Retired prohibitions and legacy guard.** `host-dispatch` (`references/agy.md`, `references/agy-lifecycle.md`) and setup documentation (`01-setup.md`, `setup-mmwstack`, `mmw-help`, `mmwstack/README.md`) no longer carry 4x billing claims, prohibitions against `.agents/agents/`, `~/.gemini/config/agents/`, AGY plugin `agents/`, or `define_subagent`, or the legacy 4x `--resume` SQLite fail-fast check.
+- **Retained architecture.** Antigravity continues to use the 3-layer progressive [host-dispatch](../../mmwstack/skills/host-dispatch/SKILL.md) skill and default-agent `scripts/agy-delegate --role <role>` dispatch with `agents/*.md` prompt injection and `PreToolUse` role guards. Keeping this design preserves a single source of truth for role prompts across all hosts, automatic inheritance of default-agent tools and capabilities, zero `--help` flag confusion from split `--agent` and `--model-role` options, and insulation from any future custom-agent pricing changes.

@@ -57,7 +57,7 @@ verifier: <model and settings>
 
 On Factory Droid, sync the project's native registrations in `.factory/droids/` before starting the next session. Bind `mmw-agent-light`, `mmw-agent-medium`, and `mmw-agent-heavy` to their Factory tier models and reasoning settings. Bind `advisor` and `comment-sicko` to the tiers from the `advisor` and `judgment and prose` entries in the rule file for that session. Sync again after a Factory tier binding changes or a model rule, including a supplied rule file, changes the tier of either specialist.
 
-On Antigravity (AGY), install skills only, never create `.agents/agents/*.md` or `~/.gemini/config/agents/*.md`, and never install `mmwstack` as an AGY plugin exposing `mmwstack/agents/`, because custom and plugin agents trigger 4x quota billing. `scripts/agy-delegate --role <role>` runs on the `1.00x` default agent, reads `## agy` and `# fallback:` rules directly, injects the role prompt from `agents/`, and enforces role tool boundaries via `PreToolUse` hooks. Keep `mmwstack/agents/*.md` intact as the canonical role-prompt source across all hosts.
+On Antigravity (AGY), install `skills/` and hooks (`.agents/skills.json` and `.agents/hooks.json`). `scripts/agy-delegate --role <role>` runs on the default agent, reads `## agy` and `# fallback:` rules directly, injects the role prompt from `agents/`, and enforces role tool boundaries through `PreToolUse` hooks. Keep `mmwstack/agents/*.md` intact as the canonical role-prompt source across all hosts.
 
 ### 6. Confirm
 

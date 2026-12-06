@@ -135,7 +135,7 @@ Principles are one-rule leaf references under [mmw-mode](../mmw-mode/SKILL.md#pr
 |---|---|
 | The mode stopped applying after a few turns | Start each task with [mmw-mode](../mmw-mode/SKILL.md), or use a persistent mode when available. |
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
-| A new model choice had no effect | Start a new chat. On Factory Droid, [sync the native registrations](../setup-mmwstack/SKILL.md#5-write-the-rule) before launch if a Factory tier binding or the `advisor` or `judgment and prose` tier changed. On Antigravity (AGY), confirm `## agy` uses exact IDs from `agy models` and dispatch runs via `scripts/agy-delegate --role <role>` (with no `.agents/agents/` files and no AGY plugin exposing `mmwstack/agents/`). |
+| A new model choice had no effect | Start a new chat. On Factory Droid, [sync the native registrations](../setup-mmwstack/SKILL.md#5-write-the-rule) before launch if a Factory tier binding or the `advisor` or `judgment and prose` tier changed. On Antigravity (AGY), confirm `## agy` uses exact IDs from `agy models` and dispatch runs through `scripts/agy-delegate --role <role>` on the default agent. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
 | A skill didn't load on its own | The agent picks a skill from its description. Name the skill, or use a playbook that calls it. |
 | Parallel agents overwrote each other | Give concurrent writers separate worktrees. |

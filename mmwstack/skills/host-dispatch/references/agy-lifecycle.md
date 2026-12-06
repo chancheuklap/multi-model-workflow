@@ -7,7 +7,6 @@ Consult this file only when debugging failures, lock or `Stop` hook sweep behavi
 - Keep the default `--mode auto` with `scripts/agy-delegate`, and reserve `--mode herdr` for active Herdr Core terminals.
 - `scripts/agy-delegate` launches `agy` CLI under `~/.gemini/antigravity-cli/`, separate from AGY App (`~/.gemini/antigravity/`) and AGY IDE (`~/.gemini/antigravity-ide/`).
 - Pass only `agy` CLI or `scripts/agy-delegate` conversation IDs to `--resume`, never a non-CLI session ID from AGY App or AGY IDE.
-- Before `--resume`, `scripts/agy-delegate` inspects `~/.gemini/antigravity-cli/conversations/<id>.db` (`trajectory_metadata_blob`) and fails fast when `.agents/agents/` appears, so legacy 4x custom-agent conversations never resume at 4x billing. Start a fresh `1.00x` session instead.
 - When reporting `agy` CLI delegates inside AGY App, cite the returned `transcript_path` instead of `conversation://<child-id>` links.
 - `agy` CLI stores authentication and settings separately from AGY App. If `scripts/agy-delegate` fails with an authentication error inside a logged-in AGY App session, report that `agy` CLI needs re-authentication instead of retrying as a network error.
 - When searching local Antigravity conversation history, such as in `recall`, inspect both `~/.gemini/antigravity/` and `~/.gemini/antigravity-cli/` when present.
