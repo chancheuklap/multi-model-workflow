@@ -46,7 +46,7 @@ Choose the two seats in your saved `arena runners` list. To compare specific app
 
 ## Research in parallel
 
-Ask [research](../../skills/research/SKILL.md) to investigate a broad or multi-angle topic. It decomposes the question into non-overlapping tracks, dispatches concurrent `reader` subagents with scoped search budgets, and synthesizes the final cited report directly in the main chat.
+Ask [research](../../skills/research/SKILL.md) to investigate a broad or multi-angle topic. It decomposes the question into non-overlapping tracks, dispatches concurrent `reader` subagents with clear source scopes, and synthesizes the final cited report directly in the main chat.
 
 ## Settle decisions across sessions
 
