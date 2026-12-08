@@ -121,6 +121,20 @@
       "ci_reason": "multi-model-workflow has no PR or deployment gate."
     },
     {
+      "id": "check-output",
+      "run": "node --test mmwstack/tests/check-output/check-output.test.mjs",
+      "inputs": [
+        "mmwstack/skills/mmw-mode/scripts/check-output.mjs",
+        "mmwstack/tests/check-output/**"
+      ],
+      "tests": [
+        "mmwstack/tests/check-output/*.test.mjs"
+      ],
+      "needs": ["cmd:node"],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
       "id": "statechart",
       "run": "npm --prefix mmwstack/skills/statechart/scripts test",
       "inputs": [
