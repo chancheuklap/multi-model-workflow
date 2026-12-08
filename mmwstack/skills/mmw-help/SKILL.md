@@ -25,7 +25,7 @@ Check the state that changes the answer, and mention it only when it does:
 
 - When the question depends on which model runs, read the assigned role in the current host's section in the supplied rule file or `~/.agents/mmwstack-models.md`. If the host section or role is missing, say which one.
 - For proof of app behavior, use the project's `verify-<app>` for the target surface, or [verify-this](../verify-this/SKILL.md) if none matches. For a reusable project harness, point to [create-verification-skill](../create-verification-skill/SKILL.md).
-- Whenever a change touches `covered code` or guarded state, instruct the user to invoke every matching project `formal verification skill` (`formal-verify-<area>` or a differently named skill covering that area) alongside `verify-<app>` in daily delivery and independent PR verification. When no formal verification skill exists in the project and the question is about a race, an invariant, or another case tests rarely hit, mention [create-formal-verification-skill](../create-formal-verification-skill/SKILL.md). When one exists and the code it covers changed after its recorded `sync commit`, mention [maintain-formal-verification-skill](../maintain-formal-verification-skill/SKILL.md) if the question touches that code.
+- Whenever a change touches `covered code` or guarded state, follow the [formal verification contract](../mmw-mode/references/formal-verify-contract.md). When no formal verification skill exists in the project and the question is about a race, an invariant, or another case tests rarely hit, mention [create-formal-verification-skill](../create-formal-verification-skill/SKILL.md). When one exists and the code it covers changed after its recorded `sync commit`, mention [maintain-formal-verification-skill](../maintain-formal-verification-skill/SKILL.md) if the question touches that code.
 
 ## Get set up
 
@@ -55,52 +55,52 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Understand a change or subsystem, explained plainly | [teach](../teach/SKILL.md) |
 | Catch up on their own recent work on a topic | [recall](../recall/SKILL.md) |
 | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [ketchup](../ketchup/SKILL.md) |
-| Create a standalone HTML visual explanation, diagram, plan, report, wireframe, mockup, or interactive prototype | [big-pics-little-words](../big-pics-little-words/SKILL.md) |
+| Create a standalone HTML visual, diagram, plan, wireframe, mockup, or prototype | [big-pics-little-words](../big-pics-little-words/SKILL.md) |
 | Catch up like [ketchup](../ketchup/SKILL.md), in a short subtitled video of slides, with the waiting calls as text under it | [ketchup-video](../ketchup-video/SKILL.md) |
 | Know what a small diff could break outside itself | [blast-radius](../blast-radius/SKILL.md) |
 | Settle types and module shape before code that crosses a function boundary | [architect](../architect/SKILL.md) |
 | Look up interface depth, locality, seams, or the deletion test | [codebase-dic](../codebase-dic/SKILL.md) |
 | Get several attempts at one brief, merged into the best one | [arena](../arena/SKILL.md) |
-| Ask the advisor for an independent verdict before a major decision or when stuck | [advisor](../advisor/SKILL.md) |
-| Review a finished project branch once, on three axes | [code-review](../code-review/SKILL.md) |
-| Write the tests for code you are landing, failing-first for a bug | [write-tests](../write-tests/SKILL.md) |
+| Get an independent second opinion before a major decision or when stuck | [advisor](../advisor/SKILL.md) |
+| Review a finished project branch once on three axes | [code-review](../code-review/SKILL.md) |
+| Write tests for landing code, failing-first for bugs | [write-tests](../write-tests/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [typescript-best-practices](../typescript-best-practices/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [no-comments](../no-comments/SKILL.md) |
 | Clean AI tells out of prose | [unslop](../unslop/SKILL.md) |
 | Write docs, an RFC, a README, a PR description, or a commit message to a standard | [technical-writing](../technical-writing/SKILL.md) |
-| Write or edit a document an agent reads: a skill, `AGENTS.md`, `CLAUDE.md`, or a doc reached by a pointer | [writing-for-agents](../writing-for-agents/SKILL.md) |
-| Walk them through steps only they can do (credentials, CI secrets, a third-party dashboard, a one-off cutover) with a generated bash script | [wizard](../wizard/SKILL.md) |
-| Align understanding: have the agent restate their goal, then restate its last message in plain words. They say what they need and it hands off to the matching skill | [bro](../bro/SKILL.md) |
+| Write or edit agent docs (skills, `AGENTS.md`, `CLAUDE.md`, pointers) | [writing-for-agents](../writing-for-agents/SKILL.md) |
+| Generate a bash wizard for human-only steps (credentials, secrets, cutovers) | [wizard](../wizard/SKILL.md) |
+| Align understanding and route to the matching clarity skill | [bro](../bro/SKILL.md) |
 | Give agents a scripted way to drive the app and prove behavior | [create-verification-skill](../create-verification-skill/SKILL.md) |
 | Bring a verification skill and its feature map back in line with the app | [maintain-verification-skill](../maintain-verification-skill/SKILL.md) |
 | Formally verify a race, invariant, or other property that tests rarely reach | [create-formal-verification-skill](../create-formal-verification-skill/SKILL.md) |
 | Bring a formal verification back in line after the code it covers changed, and learn whether a failure is drift or a bug | [maintain-formal-verification-skill](../maintain-formal-verification-skill/SKILL.md) |
-| Build a Windows install package for an Electron and compiled Python product, or bring a new product into that system | [exe-release](../exe-release/SKILL.md) |
+| Build a Windows installer (Electron + Python) or onboard a product | [exe-release](../exe-release/SKILL.md) |
 | Show a PM or designer what the user sees as a chart checked by a TLA+ model, with the shortest path to each state that breaks a rule | [statechart](../statechart/SKILL.md) |
 | Vet a performance number before reporting or acting on it | [benchmark-checklist](../benchmark-checklist/SKILL.md) |
 | Run a large or cross-cutting change, or one to review after stepping away | [figure-it-out](../figure-it-out/SKILL.md) |
 | Keep a decision log during a run, and review it afterward | [show-me-your-work](../show-me-your-work/SKILL.md) |
-| Walk a design tree in whole-frontier rounds and update the project's glossary and ADRs inline | [grilling](../grilling/SKILL.md) |
-| Settle the project's domain terms and record them in its glossary | [domain-modeling](../domain-modeling/SKILL.md) |
-| Investigate code mechanics, git/PR history, or external primary sources and return a cited answer or saved report | [research](../research/SKILL.md) |
-| Turn an existing discussion or a Wayfinder map into a published spec | [to-spec](../to-spec/SKILL.md) |
-| Open or update a GitHub work issue, or draft execution tickets from a spec or plan | [to-tickets](../to-tickets/SKILL.md) |
+| Stress-test a design in whole-frontier rounds and update glossary and ADRs | [grilling](../grilling/SKILL.md) |
+| Settle domain terms in the project glossary | [domain-modeling](../domain-modeling/SKILL.md) |
+| Research code, git history, or external sources for a cited answer or report | [research](../research/SKILL.md) |
+| Turn a discussion or Wayfinder map into a published spec | [to-spec](../to-spec/SKILL.md) |
+| Open or update a work issue, or split a spec or plan into execution tickets | [to-tickets](../to-tickets/SKILL.md) |
 | Pick a model for each role and a reasoning budget | [setup-mmwstack](../setup-mmwstack/SKILL.md) or [Pick your models](../../docs/guide/01-setup.md#pick-your-models) |
 | Turn their own working habits into a personal mode skill | [automate-me](../automate-me/SKILL.md) |
-| Stop agents from repeating mistakes in a repo, run a session retro, or turn session lessons into skill edits | [correct](../correct/SKILL.md) |
+| Harden a repo against repeat mistakes, run a retro, or turn lessons into skill edits | [correct](../correct/SKILL.md) |
 | Find their way around mmwstack | [mmw-help](SKILL.md) |
 
 For a task the table does not cover, read the matching skill's frontmatter and route by its description. Principles live under [mmw-mode](../mmw-mode/SKILL.md#principles) (`references/principles/`) and are covered below.
 
 Close calls:
 
-- [Investigation](../mmw-mode/playbooks/investigation.md) and [research](../research/SKILL.md) answer factual, historical, or option-comparison questions from primary sources. [teach](../teach/SKILL.md) explains a change or subsystem plainly at the operator's pace with step-by-step visuals.
-- [arena](../arena/SKILL.md) gives each runner the same brief and merges the best parts. For parallel coverage, assign each agent its scope and collect the results.
+- [research](../research/SKILL.md) and [Investigation](../mmw-mode/playbooks/investigation.md) answer factual questions from primary sources; [teach](../teach/SKILL.md) walks the operator through an explanation step by step.
+- [arena](../arena/SKILL.md) gives each runner the same brief and merges the best parts. For parallel slices, split scopes across agents instead.
 - When a playbook hands the code to another agent, [architect](../architect/SKILL.md) returns the design to that playbook.
-- [blast-radius](../blast-radius/SKILL.md) looks for breakage outside the diff and proves the one fact that makes the change safe. [code-review](../code-review/SKILL.md) checks a finished project branch once, on three axes, and the Code review playbook repairs it once.
+- [blast-radius](../blast-radius/SKILL.md) looks for breakage outside the diff and proves the one fact that makes the change safe. [code-review](../code-review/SKILL.md) checks a finished project branch once, on three axes.
 - [recall](../recall/SKILL.md) rebuilds context across recent chats. [ketchup](../ketchup/SKILL.md) covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
-- [reframe](../reframe/SKILL.md) teaches the expert words for a vague description and rewrites it with those words. [sharpen](../sharpen/SKILL.md) assumes the problem is named and deepens the prompt with expert raw material, methods, and an outside check. [domain-modeling](../domain-modeling/SKILL.md) records the team's settled vocabulary in the project's glossary.
-- [bro](../bro/SKILL.md) is the one entry for aligning understanding. It hands off to [ketchup](../ketchup/SKILL.md), [ketchup-video](../ketchup-video/SKILL.md), [recall](../recall/SKILL.md), [teach](../teach/SKILL.md), [big-pics-little-words](../big-pics-little-words/SKILL.md), [reframe](../reframe/SKILL.md), or [sharpen](../sharpen/SKILL.md) when the user's words call for one, and each still works on its own.
+- [reframe](../reframe/SKILL.md) introduces expert vocabulary; [sharpen](../sharpen/SKILL.md) deepens an already-named prompt; [domain-modeling](../domain-modeling/SKILL.md) persists settled terms in the glossary.
+- [bro](../bro/SKILL.md) routes to clarity skills ([ketchup](../ketchup/SKILL.md), [ketchup-video](../ketchup-video/SKILL.md), [recall](../recall/SKILL.md), [teach](../teach/SKILL.md), [big-pics-little-words](../big-pics-little-words/SKILL.md), [reframe](../reframe/SKILL.md), [sharpen](../sharpen/SKILL.md)); each also works standalone.
 - [figure-it-out](../figure-it-out/SKILL.md) designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
 
 Other skill providers:
@@ -114,10 +114,10 @@ Playbooks are step lists inside [mmw-mode](../mmw-mode/SKILL.md), not skills, so
 
 - "babysit this pr" or "check on pr 123" runs Babysit. It drives the PR to merge-ready and stops there. It doesn't merge unless the user asks to merge, land, or ship.
 - "use Wayfinder to map the open decisions" or "continue Wayfinder with this decision ticket" runs [Wayfinder](../mmw-mode/playbooks/wayfinder.md).
-- "find modules worth deepening" runs [Improve codebase architecture](../mmw-mode/playbooks/improve-codebase-architecture.md). It compares opportunities in an HTML report and explores the opportunity you pick.
+- "find modules worth deepening" runs [Improve codebase architecture](../mmw-mode/playbooks/improve-codebase-architecture.md).
 - "land the stack" runs Shipping.
-- "build the installer" runs [Release an install package](../mmw-mode/playbooks/release-an-install-package.md). It builds a package for each product the change touched and stops for the user's install test. It builds no PR and lands none.
-- "code review project/billing" runs [Code review](../mmw-mode/playbooks/code-review.md). It reviews a finished project branch once and fixes it once.
+- "build the installer" runs [Release an install package](../mmw-mode/playbooks/release-an-install-package.md) (no PR, stops for install test).
+- "code review project/billing" runs [Code review](../mmw-mode/playbooks/code-review.md) (review once, repair once).
 - "take over this branch" runs Session pickup.
 - "pause safely" runs Pause safely.
 - "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.

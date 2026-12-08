@@ -23,7 +23,7 @@ Name each principle that shaped a decision and the choice it changed; cite only 
 - Review with no objective endpoint (ambiguity scan, code review) → run once per scope, settle findings, and continue; re-run only when asked.
 - Writing any output for another reader → classify its audience tier via [principle-write-for-where-it-is-read](references/principles/write-for-where-it-is-read.md) first (keeps human-only visual rules out of agent-only artifacts and keeps `spec` engineering sections unthinned).
 - Before commit → [deslop](../deslop/SKILL.md). Before review → [no-comments](../no-comments/SKILL.md).
-- App verification → project `verify-<app>` ([verify-this](../verify-this/SKILL.md) only if none matches), plus every matching `formal verification skill` (`formal-verify-<area>` or equivalent) whenever `covered code` or guarded state changes.
+- App verification → project `verify-<app>` ([verify-this](../verify-this/SKILL.md) only if none matches), plus every matching `formal verification skill` per [formal-verify-contract.md](references/formal-verify-contract.md) whenever `covered code` or guarded state changes.
 - PR status → **Babysit**. Landing a green stack → **Shipping**. Merging branches or PRs → never squash. Review comments → triage each on its merits per `playbooks/babysit.md`.
 - Long, autonomous, multi-phase, or unattended work → [show-me-your-work](../show-me-your-work/SKILL.md) (Wayfinder records its decision trail in decision tickets and the map index instead).
 

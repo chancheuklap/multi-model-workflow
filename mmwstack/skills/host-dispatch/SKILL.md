@@ -19,7 +19,7 @@ Verify that the chosen host route runs in the task's `local` or `cloud` executio
 
 ## Host references
 
-Read the active host's section in `~/.agents/mmwstack-models.md` (or the supplied model rule file), then read only your own host reference below and skip the others.
+Look up the named role's model and settings in the active host's section of `~/.agents/mmwstack-models.md` (or the supplied model rule file), then read only your own host reference below and skip the others.
 
 | Host | Reference |
 | --- | --- |

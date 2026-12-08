@@ -13,7 +13,7 @@ Every candidate gets the same prompt, so the prompt is the contract. When the ta
 
 1. State the artifact each candidate is producing. For an implementation, include the execution ticket URL in the task each candidate receives. When the candidates will write or change tests, put the expected behavior and “Invoke [write-tests](../write-tests/SKILL.md) before writing or changing tests” in their shared prompt.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Use the model and settings from the current host’s `arena runners` entry in `~/.agents/mmwstack-models.md` (or the supplied rule file). Use exactly two entries, one per runner, including repeats. If more design directions are proposed, choose the two that best distinguish the alternatives; do not add runners.
+3. Resolve the `arena runners` role via [host-dispatch](../host-dispatch/SKILL.md). Use exactly two entries, one per runner, including repeats. If more design directions are proposed, choose the two that best distinguish the alternatives; do not add runners.
 4. Give each candidate its own output location that the parent and judge can read (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the [principle-separate-before-serializing-shared-state](../mmw-mode/references/principles/separate-before-serializing-shared-state.md) principle skill.
 
 ## Phase B: Fan out
@@ -24,7 +24,7 @@ If a candidate produces no output, continue with the remaining candidate and not
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one fresh read-only judge that produced none of the candidates, following [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md), [Subagents](../mmw-mode/SKILL.md#subagents), and [host-dispatch](../host-dispatch/SKILL.md). Use the first available entry in pool order (including an explicitly inherited model) from the current host's `arena cross-judge pool` line in `~/.agents/mmwstack-models.md` (or the supplied rule file). If none runs, pick the base yourself in Phase D and say the judge did not run. While you read in Phase D, the judge scores each candidate by path label on each rubric criterion and recommends a base with rationale. Never spawn the judge while candidates are still writing.
+After all Phase B candidates complete, spawn one fresh read-only judge that produced none of the candidates per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md). Dispatch via [Subagents](../mmw-mode/SKILL.md#subagents) and [host-dispatch](../host-dispatch/SKILL.md) using the first available entry in pool order (including an explicitly inherited model) from the `arena cross-judge pool` role. If none runs, pick the base yourself in Phase D and say the judge did not run. While you read in Phase D, the judge scores each candidate by path label on each rubric criterion and recommends a base with rationale. Never spawn the judge while candidates are still writing.
 
 ## Phase D: Pick a base
 
