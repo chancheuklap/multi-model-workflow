@@ -4,63 +4,58 @@ Consult this file only when debugging failures, lock or `Stop` hook sweep behavi
 
 ## AGY App and `agy` CLI runtime boundary
 
-- Keep the default `--mode auto` with `scripts/agy-delegate`, and reserve `--mode herdr` for active Herdr Core terminals.
+- Keep default `--mode auto` with `scripts/agy-delegate`; reserve `--mode herdr` for active Herdr Core terminals.
 - `scripts/agy-delegate` launches `agy` CLI under `~/.gemini/antigravity-cli/`, separate from AGY App (`~/.gemini/antigravity/`) and AGY IDE (`~/.gemini/antigravity-ide/`).
-- Pass only `agy` CLI or `scripts/agy-delegate` conversation IDs to `--resume`, never a non-CLI session ID from AGY App or AGY IDE.
-- When reporting `agy` CLI delegates inside AGY App, cite the returned `transcript_path` instead of `conversation://<child-id>` links.
-- `agy` CLI stores authentication and settings separately from AGY App. If `scripts/agy-delegate` fails with an authentication error inside a logged-in AGY App session, report that `agy` CLI needs re-authentication instead of retrying as a network error.
-- When searching local Antigravity conversation history, such as in `recall`, inspect both `~/.gemini/antigravity/` and `~/.gemini/antigravity-cli/` when present.
+- Pass only `agy` CLI or `scripts/agy-delegate` conversation IDs to `--resume`, never AGY App or AGY IDE IDs.
+- When reporting `agy` CLI delegates inside AGY App, cite `transcript_path` instead of `conversation://<child-id>` links.
+- `agy` CLI stores authentication and settings separately from AGY App. If `scripts/agy-delegate` fails with an authentication error inside a logged-in AGY App session, report that `agy` CLI needs re-authentication rather than retrying as a network error.
+- When searching local AGY history (such as in `recall`), inspect both `~/.gemini/antigravity/` and `~/.gemini/antigravity-cli/` when present.
 
-## Four lifecycle classes
+## Lifecycle classes and `--lifecycle auto` routing
 
-AGY child terminals use `ephemeral`, `gated`, or `session` under `scripts/agy-delegate`, while the `Main chat` and `Root coordinator` remain `top-level`.
+Mission-scoped roles follow [host-dispatch](../SKILL.md#mission-scoped-lifecycle). Under `scripts/agy-delegate`, `Main chat` and `Root coordinator` remain `top-level`, while Herdr child terminals run as:
 
-- **`ephemeral`.** Stays visible while running, closes its Herdr terminal and Herdr Core record after returning a settled result, and preserves its on-disk transcript. When the operator views or peeks that terminal, closing defers until focus moves away unless the terminal is pinned.
-- **`gated`.** Stays live after its turn for parent review or a bounded follow-up turn. Closes on an explicit `close` command, with a parent `Stop` hook fallback sweep that closes settled, consumed, unpinned, unfocused `done` or `idle` children.
-- **`session`.** Survives across parent turns, `Hold` pauses, and hourly `Audit tick` runs until an explicit `close` at mission end, stuck replacement, operator `Stop`, `Pause safely`, or parent exit.
-- **Nested delegates.** Nested `ephemeral` and `gated` delegates spawned by a `session` owner close under their own lifecycle classes without waiting for their `session`-tier parent to close.
+| Class | Herdr close behavior (always preserves on-disk transcript and SQLite history) |
+| --- | --- |
+| `ephemeral` | Auto-closes terminal and Herdr Core record after settlement (deferred while focused unless pinned). |
+| `gated` | Stays live for parent review or follow-up; closes via explicit `close` or parent `Stop` hook fallback sweep once settled, consumed, unpinned, unfocused, and `done` or `idle`. |
+| `session` | Survives across parent turns, `Hold`, and `Audit tick` until explicit `close` at mission end, stuck replacement, operator `Stop`, `Pause safely`, or parent exit. |
 
-## Default `--lifecycle auto` routing and overrides
+Nested `ephemeral` and `gated` children under a `session` parent close under their own classes without waiting for the parent.
 
-Pass `--lifecycle auto` by default, or `--lifecycle ephemeral|gated|session` to override the inferred class. Passing an invalid `--lifecycle` value fails fast before launch. In headless mode, `--lifecycle` validates its value and exits on completion. When `--lifecycle` is `auto`, `scripts/agy-delegate` resolves the class in this order:
+Pass `--lifecycle auto` by default or `--lifecycle ephemeral|gated|session` to override (invalid values fail fast before launch; headless mode validates and exits on completion). Resolution order for `auto`:
 
-1. Explicit non-`auto` `--lifecycle <ephemeral|gated|session>` wins.
-2. Live-terminal `--resume <conversation_id>` keeps the reused terminal's existing `agy_delegate_lifecycle` label.
-3. Specialist hook or legacy `--agent` overrides apply next (`advisor` resolves to `gated`; `comment-sicko` resolves to `ephemeral`).
-4. The resolved `modelRole` map applies next (`coder` resolves to `session`; `advisor`, `feature, refactoring`, `feature`, `refactoring`, `bug-fix`, `perf-issue`, and `hillclimb` resolve to `gated`; `verifier`, `reader`, `code review`, `judgment and prose`, `arena runners`, and `arena cross-judge pool` resolve to `ephemeral`).
-5. Remaining calls fall back to the `--role` default (`mmw-agent` resolves to `gated`; `none` and other unrecognized roles resolve to `ephemeral`).
+1. Explicit non-`auto` `--lifecycle` wins.
+2. Live-terminal `--resume <id>` keeps the reused terminal's `agy_delegate_lifecycle` label.
+3. Specialist hook or legacy `--agent` overrides (`advisor` maps to `gated`; `comment-sicko` maps to `ephemeral`).
+4. Resolved `modelRole` (`coder` maps to `session`; `advisor`, `feature, refactoring`, `feature`, `refactoring`, `bug-fix`, `perf-issue`, and `hillclimb` map to `gated`; `verifier`, `reader`, `code review`, `judgment and prose`, `arena runners`, and `arena cross-judge pool` map to `ephemeral`).
+5. `--role` fallback (`mmw-agent` maps to `gated`; `none` or unrecognized maps to `ephemeral`).
 
-Pass `--lifecycle session` when a playbook needs cross-turn persistence for a non-`coder` role, such as a `Feature` multi-phase single owner. Pass `--lifecycle ephemeral` for a one-shot `mmw-agent` helper that needs no parent follow-up.
+Override with `--lifecycle session` for non-`coder` multi-turn owners (such as a `Feature` multi-phase single owner), or `--lifecycle ephemeral` for one-shot `mmw-agent` helpers.
 
 ## Per-turn `turn_token` and settlement
 
-On a clean Herdr turn, `scripts/agy-delegate` locks the terminal, writes `agy_delegate_settled=1` and a fresh `agy_delegate_turn_token`, and emits that value as `turn_token` in stdout JSON. The parent `Stop` hook sweep matches `agy_delegate_turn_token` in the parent transcript before closing a `gated` child. When no token label exists, it matches the terminal address or `agy_conversation_id` instead.
+On a clean Herdr turn, `scripts/agy-delegate` locks the terminal, writes `agy_delegate_settled=1` and a fresh `agy_delegate_turn_token`, and emits `turn_token` in stdout JSON. The parent `Stop` hook sweep matches `agy_delegate_turn_token` in the parent transcript (falling back to terminal address or `agy_conversation_id` if absent) before closing a `gated` child.
 
-The `turn_token` field is `null` for headless runs, already-`finished` terminals, and clean settlements where `scripts/agy-delegate` skips token writing. It skips token writing when fresh `hc get` shows `working` or `blocked`, when the terminal lock times out, or when `hc label` fails.
+`turn_token` is `null` for headless runs, already-`finished` terminals, or when token writing is skipped (fresh `hc get` shows `working` or `blocked`, lock timeout, or `hc label` failure).
 
 ## Live-terminal reuse on `--resume`
 
-In Herdr interactive mode, `--resume <conversation_id>` acquires the conversation lock and inspects live direct children matching `agy_conversation_id=<conversation_id>`. Non-`not_found` inspection errors from `hc ls` or `hc get`, and lock timeouts, fail closed without spawning a duplicate terminal.
+In Herdr interactive mode, `--resume <conversation_id>` acquires the conversation lock and inspects live direct children matching `agy_conversation_id=<conversation_id>`. Non-`not_found` errors from `hc ls` or `hc get` and lock timeouts fail closed without spawning a duplicate.
 
-- `scripts/agy-delegate` fails fast non-zero as busy when any matching live child has `agy_delegate_settled=0` or a status other than `done` or `idle`. That busy rejection covers `working`, `blocked`, `booting`, and missing status, and names the terminal address and status instead of opening a duplicate.
-- When a settled matching child meets any explicit `--model` or `--model-role` constraint, `scripts/agy-delegate` locks it and sends the follow-up prompt via `hc send`. It returns only the new turn output. If `hc send` fails, `scripts/agy-delegate` restores the child's prior labels before releasing the lock instead of leaving the child corrupted. Reused terminals keep their `agy_delegate_lifecycle` unless you pass a non-`auto` `--lifecycle` flag.
-- When a settled live child fails an explicit `--model` or `--model-role` constraint, `scripts/agy-delegate` locks and closes the old child before cold-starting the new model. That replacement inherits the old `agy_delegate_lifecycle` under `--lifecycle auto`, or uses an explicit `--lifecycle` flag. If the old child is `herdr.pinned`, focused, busy, or cannot close, `scripts/agy-delegate` fails fast non-zero without spawning a replacement.
-- If no live child matches, `scripts/agy-delegate` starts a fresh Herdr child terminal with `agy --conversation <id>`.
+- **Busy rejection.** Fails fast non-zero (naming terminal address and status) if any matching child has `agy_delegate_settled=0` or status other than `done` or `idle` (`working`, `blocked`, `booting`, or missing).
+- **Compatible reuse.** If a settled child matches explicit `--model` or `--model-role` constraints, locks it, sends the follow-up via `hc send`, returns only the new turn output, and restores prior labels before releasing the lock on `hc send` failure instead of leaving the child corrupted. Keeps existing `agy_delegate_lifecycle` unless overridden.
+- **Model mismatch.** Locks and closes the old child before cold-starting the new model (inheriting `agy_delegate_lifecycle` under `auto`). Fails fast non-zero without spawning if the old child is `herdr.pinned`, focused, busy, or cannot close.
+- **No live child.** Starts a fresh Herdr child terminal with `agy --conversation <id>`.
 
-## Explicit close commands
+## Close commands, failures, and protection
 
-Only the parent session (`HC_TERMINAL_ID`) closes its own direct children. Every close preserves the on-disk transcript and SQLite conversation history.
+Only the parent session (`HC_TERMINAL_ID`) closes its direct children; every close preserves the on-disk transcript and SQLite history. Automatic cleanup and non-forced close commands never kill a terminal that is `working`, post-boot `blocked` (`Needs you`), or `herdr.pinned`, and defer closing while the operator views or peeks it.
 
-- **Close one child.** Run `scripts/agy-delegate close <terminal-or-conversation-id>` to close an unpinned, unfocused `done` or `idle` direct child, including an explicitly named `session` child, via `hc kill` and `hc rm`. It fails non-zero when the target is `working`, `blocked` (`Needs you`), or `herdr.pinned`. It exits zero with `deferred` after setting focus deferral when the operator is viewing or peeking that terminal.
-- **Close all non-session children.** Run `scripts/agy-delegate close --all-mine` to close all eligible non-`session` direct children (`ephemeral`, `gated`, and focus-deferred) and reap `finished` child records. It skips `session`, `working`, `blocked`, and `herdr.pinned` children, and defers focused children.
-- **Force-close.** Pass `--force` only for operator `Stop`, `Pause safely`, or stuck-agent replacement, including active `PR owner` sessions that may still be `working` or `blocked`. `scripts/agy-delegate close <target> --force` closes the named child unconditionally. `scripts/agy-delegate close --all-mine --force` closes all direct children, including `session`, `working`, `blocked`, and focused terminals, while preserving `herdr.pinned` terminals unless named directly.
+| Command | Behavior |
+| --- | --- |
+| `scripts/agy-delegate close <target>` | Closes an unpinned, unfocused `done` or `idle` direct child (including named `session`) via `hc kill` and `hc rm`. Fails non-zero if `working`, `blocked`, or `herdr.pinned`; exits 0 with `deferred` if focused. |
+| `scripts/agy-delegate close --all-mine` | Closes all eligible non-`session` direct children (`ephemeral`, `gated`, focus-deferred) and reaps `finished` records; skips `session`, `working`, `blocked`, `herdr.pinned`, and defers focused. |
+| `... --force` | Use only for operator `Stop`, `Pause safely`, or stuck-agent replacement (including active `PR owner` sessions). `close <target> --force` closes unconditionally. `close --all-mine --force` closes all direct children (`session`, `working`, `blocked`, focused) while preserving `herdr.pinned` unless named directly. |
 
-## Failures and protection
-
-Automatic cleanup and non-forced close commands never close a terminal that is `working`, post-boot `blocked`, or `herdr.pinned`. They defer closing when the operator views or peeks that terminal.
-
-- Failure paths cover a non-zero exit, lost process, `error` status, model mismatch, explicit `--timeout`, and an `authTimeout` after a 15-second startup `auth` block. On failure, `scripts/agy-delegate` returns the error detail, terminal screen output, and `transcript_path`.
-- Failure cleanup locks the terminal and re-checks fresh `hc get`. It skips killing and reports `terminal_closed: false` when fresh `hc get` shows `herdr.pinned`, when the terminal lock times out, or when `hc get` returns a non-`not_found` error.
-- On `authTimeout`, it skips killing with `terminal_closed: false` when fresh `hc get` shows `working` or non-`auth` post-boot `blocked`.
-- On `error` or model mismatch, it skips killing with `terminal_closed: false` when fresh `hc get` shows `working` or any `blocked`. Otherwise it kills and removes the failed child terminal immediately.
-- Fallback spawning never runs while a failed terminal remains live. Retriable `# fallback:` attempts clean up each failed attempt terminal before trying the next model candidate, and an exhausted `# fallback:` chain fails non-zero.
+Failure paths (non-zero exit, lost process, `error`, model mismatch, `--timeout`, or `authTimeout` after a 15-second startup `auth` block) return error detail, screen output, and `transcript_path`. Failure cleanup locks the terminal and re-checks fresh `hc get`, skipping kill with `terminal_closed: false` if `herdr.pinned`, lock timeout, non-`not_found` `hc get` error, `working`, non-`auth` post-boot `blocked` (on `authTimeout`), or any `blocked` (on `error` or model mismatch); otherwise it kills and removes the child immediately. Fallback spawning never runs while a failed terminal remains live. Retriable `# fallback:` attempts clean up each failed attempt terminal before trying the next model candidate, and an exhausted chain fails non-zero.
