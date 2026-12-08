@@ -1,8 +1,8 @@
 # Steer with principle names
 
-mmwstack ships 26 principles as leaf references under [mmw-mode](../../skills/mmw-mode/SKILL.md) (`references/principles/`). [mmw-mode](../../skills/mmw-mode/SKILL.md) holds their single grouped index at the start of every task, applies the ones the task triggers, and names each applied principle in its reply along with the decision it changed.
+mmwstack ships 26 principles as leaf references under [mmw-mode](../../skills/mmw-mode/SKILL.md) (`references/principles/`). [mmw-mode](../../skills/mmw-mode/SKILL.md#principles) indexes the 22 counter-default triggers at the start of every task, applies the ones the task triggers, and names each applied principle in its reply along with the decision it changed. The remaining 4 baseline engineering leaves (`minimize-reader-load`, `boundary-discipline`, `make-operations-idempotent`, `test-behavior-not-implementation`) stay in `references/principles/` for direct skill links and explicit operator steering.
 
-The mode index says when each rule applies. You can steer with its name. The agent reads the full leaf reference when the task calls for it, including when another skill links it.
+The mode index says when each counter-default rule applies, and this guide catalogs all 26. You can steer with any name here. The agent reads the full leaf reference when the task calls for it, including when another skill links it.
 
 ## Steering in practice
 
