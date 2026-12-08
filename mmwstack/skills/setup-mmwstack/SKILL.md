@@ -9,15 +9,15 @@ description: "Detect models and configure the mmwstack model rule. Use for /setu
 
 ### 1. Detect available models
 
-Identify the current host from the session environment. If it is unclear, ask the user once. List the models, reasoning levels, and speeds this session can assign to subagents. Use the user's available-model list when it gives a more complete inventory. If subagents inherit the parent model and offer no model choice, offer `inherit-parent` as an explicit choice. If selection is possible but you cannot list the options, ask the user which models they can select. Save only confirmed choices. On Factory Droid, list the effective model and reasoning for each tier (`light`, `medium`, and `heavy`). On Antigravity (AGY), run `agy models` to list the exact model IDs for `## agy`. Each ID encodes its reasoning level. If `agy` is unavailable, list the four `invoke_subagent` tiers: `inherit`, `pro`, `flash`, and `flash_lite`.
+Identify the current host (ask once if unclear) and list the models, reasoning levels, and speeds available to subagents, preferring the user's list if more complete. Offer `inherit-parent` when subagents cannot select models; ask the user when selection is possible but unlisted. Save only confirmed choices. On Factory Droid, list each tier's (`light`, `medium`, `heavy`) effective model and reasoning. On Antigravity (AGY), run `agy models` for exact `## agy` IDs (each encodes reasoning), or list `invoke_subagent` tiers (`inherit`, `pro`, `flash`, `flash_lite`) if `agy` is unavailable.
 
 ### 2. Load current state
 
-Read the current host section's budget, `# fallback:` rules, and role assignments in `~/.agents/mmwstack-models.md` or the rule file the user supplies. If the rule has older unsectioned assignments, offer those choices for confirmation against this host's inventory. On first setup, use the roles in step 5. A line named `how explorer` is the earlier name of `reader`, so its model and settings carry over to `reader`. When upgrading this host, carry the model, reasoning and speed from its old `swarm workers` line to `verifier` if no `verifier` value exists. Remove the old line when saving the confirmed section. If the section records `# budget: unlimited`, map it to `large` (`xhigh`) and note the change to the user. Drop retired role names from this host section, including `architect runners`, `how critics`, `how explainer`, `why investigators`, `why synthesizer`, `interrogate reviewers`, `hardest tasks`, `reflect tooling`, and `reflect judgment, divergent, synthesizer`.
+Read the current host section's budget, `# fallback:` rules, and role assignments in `~/.agents/mmwstack-models.md` (or the supplied rule file). Offer older unsectioned assignments for confirmation against this host's inventory, start from the step 5 roles on first setup, migrate `# budget: unlimited` to `large (xhigh)`, `how explorer` to `reader`, and `swarm workers` to `verifier`, and drop any other role not listed in step 5.
 
 ### 3. Budget, map, and confirm
 
-For Droid, confirm tiers instead of a budget or per-role reasoning. When copying another host, use the user's current tier-to-model bindings once to translate each source model to a tier; flag any model without a unique match. Save only tier names in `## droid`, one per role or panel entry, preserving order and repetitions. Leave Droid settings and the source host section unchanged. Skip the model-and-budget template below.
+For Droid, confirm tiers instead of a budget or per-role reasoning. When copying another host, translate each source model once via current tier bindings, flag ambiguous matches, save only tier names in `## droid` preserving order and repetitions, leave Droid settings and the source host section unchanged, and skip the template below.
 
 **(a) Ask for a budget.** Prefer a structured choice when available. Offer these three options with these exact labels, and name the current budget when the rule records one.
 
@@ -25,17 +25,17 @@ For Droid, confirm tiers instead of a budget or per-role reasoning. When copying
 - `medium — high reasoning`
 - `small — medium reasoning`
 
-**(b) Apply it.** Ask the user to choose models for unassigned roles from the inventory in step 1. On a rerun, keep their current models, panel lists, aliases, speeds and explicitly chosen per-role reasoning levels. Apply the budget to settings the user leaves to the budget. `large`, `medium`, and `small` request `xhigh`, `high`, and `medium` reasoning respectively, including panel entries. For each chosen model, show the highest supported reasoning level at or below the target. If none fits, flag it for the user. Leave inherited settings unchanged.
+**(b) Apply it.** Ask the user to choose models from step 1 for unassigned roles; on reruns, keep existing models, panel lists, aliases, speeds, and explicit per-role reasoning levels. Apply the budget (`large` requests `xhigh`, `medium` requests `high`, and `small` requests `medium`, including panel entries) only to budget-governed roles, picking each model's highest supported reasoning level at or below target (flag if none fits; leave inherited settings unchanged).
 
-**(c) Show the roles and confirm.** Show every role with its model and any existing `# fallback:` rules, marking any model, fallback target, or setting unavailable to subagents as needing a choice. Also list each line step 2 dropped. Ask whether to accept as-is or change specific roles, offering the detected models plus `inherit-parent` and `auto` as the options. Require exactly two ordered entries for `arena runners`, including repeats. Confirm a pair before saving a list of any other size. `arena cross-judge pool` is also a list, but [arena](../arena/SKILL.md) runs one judge. It uses the first available entry in preference order, including an explicitly inherited model. For a model race, each arm names its model from this configuration.
+**(c) Show the roles and confirm.** Show every role, `# fallback:` rule, unavailable target needing a choice, and dropped line from step 2. Ask to accept or edit, offering detected models plus `inherit-parent` and `auto`. Require exactly two ordered entries for `arena runners` (repeats allowed), and confirm a pair before saving a list of any other size. `arena cross-judge pool` picks the first available entry in preference order (including inherited). For a model race, each arm names its model from this configuration.
 
 ### 4. Validate
 
-On Factory Droid, confirm each selected tier is available with the model and reasoning shown in step 1. On other hosts, confirm each selected model, concrete fallback target, and setting is available before saving it. For `inherit-parent` or `auto`, confirm the session supports running the role on the parent model. If a choice is unavailable, ask for another.
+Confirm every selected tier (Droid) or concrete model, fallback target, and setting is available, and that `inherit-parent` or `auto` is supported; ask again for any unavailable choice.
 
 ### 5. Write the rule
 
-Save the confirmed budget label and target effort, any `# fallback: <pattern> -> <target>[, <target>...]` lines, then one line per role in `~/.agents/mmwstack-models.md` or the rule file the user supplied. Update only the current host section. Preserve existing `# fallback:` lines in the current host section unless the user asks to change or remove them, along with other sections and any unsectioned choices for hosts still to configure. Fill the template with the user's choices. Use the model names and settings their subagents accept.
+Update only the current host section in `~/.agents/mmwstack-models.md` (or the supplied file), preserving other sections, unsectioned host choices, and existing `# fallback:` lines unless asked to change them. Write budget, `# fallback: <pattern> -> <target>[, <target>...]` lines, and one line per role:
 
 ```
 ## <host>
@@ -55,9 +55,9 @@ arena cross-judge pool: <judge models in preference order>
 verifier: <model and settings>
 ```
 
-On Factory Droid, sync the project's native registrations in `.factory/droids/` before starting the next session. Bind `mmw-agent-light`, `mmw-agent-medium`, and `mmw-agent-heavy` to their Factory tier models and reasoning settings. Bind `advisor` and `comment-sicko` to the tiers from the `advisor` and `judgment and prose` entries in the rule file for that session. Sync again after a Factory tier binding changes or a model rule, including a supplied rule file, changes the tier of either specialist.
+On Factory Droid, sync `.factory/droids/` before starting the next session. Bind `mmw-agent-{light,medium,heavy}` to their tier settings, and bind `advisor` and `comment-sicko` to the `advisor` and `judgment and prose` rule tiers. Re-sync whenever tier bindings or a model rule (including a supplied rule file) change a specialist tier.
 
-On Antigravity (AGY), install `skills/` and hooks (`.agents/skills.json` and `.agents/hooks.json`). `scripts/agy-delegate --role <role>` runs on the default agent, reads `## agy` and `# fallback:` rules directly, injects the role prompt from `agents/`, and enforces role tool boundaries through `PreToolUse` hooks. Keep `mmwstack/agents/*.md` intact as the canonical role-prompt source across all hosts.
+On Antigravity (AGY), install `skills/` and hooks (`.agents/skills.json`, `.agents/hooks.json`). `scripts/agy-delegate --role <role>` runs on the default agent, reads `## agy` and `# fallback:`, injects `agents/` prompts, and enforces tool boundaries via `PreToolUse` hooks. Keep `mmwstack/agents/*.md` intact as the canonical role-prompt source across all hosts.
 
 ### 6. Confirm
 
