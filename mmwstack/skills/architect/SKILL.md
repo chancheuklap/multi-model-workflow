@@ -28,6 +28,8 @@ Each **design package** contains:
 
 Screen every shape against these **design red flags** and [principle-minimize-reader-load](../mmw-mode/references/principles/minimize-reader-load.md): shallow module, information leakage, temporal decomposition, pass-through method, split ownership, two ways to do one task, importable internals, and hand-synced list. Pick the shape where each piece of state has one owner, each task has one way to do it, and callers need to know least.
 
+When a shape appears to accept a **False Compromise** or **Technical Contradiction** (improving Parameter X degrades Parameter Y), read [triz-catalyst.md](references/triz-catalyst.md) before settling on the trade-off. Output `No false compromise detected` and move on when the design is already balanced; otherwise record each pattern's **Secondary Trade-off** and **Ideal Final Result (IFR)**.
+
 When [arena](../arena/SKILL.md) runs before code, verify the synthesized design package in Phase F against the real call sites, invariants, dependencies, and settled constraints.
 
 ## Handoff and reporting
