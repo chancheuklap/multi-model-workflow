@@ -65,7 +65,7 @@ A LONG, numbered list of user stories. Each user story should be in the format o
    Expected result: Opening the accounts dashboard displays the current cleared balance for each active account owned by the signed-in customer.
 </user-story-example>
 
-If the project uses a project-local `verify-<app>` skill, its scripts drive the real app and assert what a person can observe, by copying a sentence from these stories. When a story states such a result, write that result as its own labeled `Expected result:` sentence, one a script can copy unchanged. That sentence is the expected result. When the change affects `covered code` or guarded state, follow the [formal verification spec contract](../mmw-mode/references/formal-verify-contract.md#planning-and-ticket-contract).
+If the project uses a project-local `verify-<app>` skill, its scripts drive the real app and assert what a person can observe, by copying a sentence from these stories. When a story states such a result, write that result as its own labeled `Expected result:` sentence, one a script can copy unchanged. That sentence is the expected result. This spec does not create `verify-<app>` or a `formal verification skill`, and does not edit `features/` maps, models, or formal verification harnesses. When the change affects `covered code` or guarded state, follow the [formal verification spec contract](../mmw-mode/references/formal-verify-contract.md#planning-and-ticket-contract).
 
 This list of user stories must stay exhaustive and cover every aspect of the feature without abridgment.
 

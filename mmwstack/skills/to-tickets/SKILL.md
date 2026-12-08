@@ -15,7 +15,7 @@ Use **Open** for a new repository task or to publish a checked plan, **Update** 
 
 ## Update
 
-Update the issue body whenever findings, agreed work, or outcomes materially change. On a Wayfinder decision ticket, keep discussion in comments and write the answer under `Result`. On other issues, comment for new evidence, decisions, or direction changes, linking the comment from the body when it holds key reasoning. When work changes hands, record who took which assignment and what remained.
+Update the issue body whenever findings, agreed work, or outcomes materially change. On a Wayfinder decision ticket, keep discussion in comments and write the answer under `Result`. On other issues, comment for new evidence, decisions, or direction changes, linking the comment from the body when it holds key reasoning. Use links the next agent and the operator can open. When work changes hands, record who took which assignment and what remained.
 
 When a standalone problem becomes one independently verifiable deliverable (or its execution scope changes), draft an execution ticket on that same issue, preserving original report and evidence, and publish it as `mmw:ticket` once approved. For multiple deliverables, use [Split](#split).
 
@@ -37,7 +37,7 @@ Include every **Must have** field; include **Optional** sections only when their
 
 **Title (GitHub field). Must have.** Affected behavior, question to answer, or outcome delivered.
 
-**Labels (GitHub field). Must have.** Keep one type label: `mmw:problem`, `mmw:spec`, `mmw:plan`, `mmw:ticket`, `mmw:map`, or one Wayfinder decision label (`wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task`). Only problems and execution tickets carry a queue label (one at a time): `ready-for-agent`, `ready-for-human`, or `needs-triage`.
+**Labels (GitHub field). Must have.** Keep one type label: `mmw:problem` (intake and investigation), `mmw:spec`, `mmw:plan`, `mmw:ticket` (execution), `mmw:map`, or one Wayfinder decision label (`wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task`). Carry at most one queue label: `ready-for-agent` (agent work) or `ready-for-human` (human action) on `mmw:ticket` only, or `needs-triage` on `mmw:problem` or `mmw:ticket` awaiting the operator's decision.
 
 ## Problem
 
@@ -61,7 +61,7 @@ Include every **Must have** field; include **Optional** sections only when their
 
 ## Plan
 
-**Must have for a plan issue or a ticket split from a plan; optional otherwise.** On a plan issue, publish the full checked plan under its own headings. On a split ticket, link the plan issue and name its phase or outcomes.
+**Must have for a plan issue or a ticket split from a plan; optional otherwise.** On a plan issue, publish the full checked plan under its own headings. On a split ticket, link the plan issue and name its phase or outcomes. A standalone ticket can give its short agreed sequence here.
 
 ## Acceptance criteria
 
@@ -69,7 +69,7 @@ Include every **Must have** field; include **Optional** sections only when their
 
 - [ ] <Action or check and its expected result.>
 
-When changing a user-facing surface in a repo with `verify-<app>/features/`, name the feature-file path, copy any user story's expected-result sentence unchanged, and link approved prototypes. When both feature file and expected-result sentence are present, instruct the writer to add a drive script in `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run it, and commit both with the code; omit the script instruction when either is missing.
+When changing a user-facing surface in a repo with `verify-<app>/features/`, name the feature-file path, copy any user story's expected-result sentence unchanged, and link approved prototypes. This step does not write the script. When both feature file and expected-result sentence are present, instruct the writer to add a drive script in `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run it, and commit both with the code; omit the script instruction when either is missing.
 
 When touching `covered code` or guarded state, follow the [formal verification ticket contract](../mmw-mode/references/formal-verify-contract.md#planning-and-ticket-contract).
 

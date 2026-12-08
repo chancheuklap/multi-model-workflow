@@ -13,7 +13,7 @@ Every candidate gets the same prompt, so the prompt is the contract. When the ta
 
 1. State the artifact each candidate is producing. For an implementation, include the execution ticket URL in the task each candidate receives. When the candidates will write or change tests, put the expected behavior and “Invoke [write-tests](../write-tests/SKILL.md) before writing or changing tests” in their shared prompt.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Dispatch via [host-dispatch](../host-dispatch/SKILL.md) with the `arena runners` role. Use exactly two entries, one per runner, including repeats. If more design directions are proposed, choose the two that best distinguish the alternatives; do not add runners.
+3. Resolve the `arena runners` role via [host-dispatch](../host-dispatch/SKILL.md). Use exactly two entries, one per runner, including repeats. If more design directions are proposed, choose the two that best distinguish the alternatives; do not add runners.
 4. Give each candidate its own output location that the parent and judge can read (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the [principle-separate-before-serializing-shared-state](../mmw-mode/references/principles/separate-before-serializing-shared-state.md) principle skill.
 
 ## Phase B: Fan out

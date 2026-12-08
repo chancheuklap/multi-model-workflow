@@ -13,7 +13,7 @@ Identify the current host (ask once if unclear) and list the models, reasoning l
 
 ### 2. Load current state
 
-Read the current host section's budget, `# fallback:` rules, and role assignments in `~/.agents/mmwstack-models.md` (or the supplied rule file). Offer older unsectioned assignments for confirmation against this host's inventory, start from the step 5 roles on first setup, and drop any role not listed in step 5.
+Read the current host section's budget, `# fallback:` rules, and role assignments in `~/.agents/mmwstack-models.md` (or the supplied rule file). Offer older unsectioned assignments for confirmation against this host's inventory, start from the step 5 roles on first setup, migrate `# budget: unlimited` to `large (xhigh)`, `how explorer` to `reader`, and `swarm workers` to `verifier`, and drop any other role not listed in step 5.
 
 ### 3. Budget, map, and confirm
 
@@ -25,7 +25,7 @@ For Droid, confirm tiers instead of a budget or per-role reasoning. When copying
 - `medium — high reasoning`
 - `small — medium reasoning`
 
-**(b) Apply it.** Assign models from step 1 to unassigned roles; on reruns, keep existing models, panel lists, aliases, speeds, and explicit per-role reasoning levels. Apply the budget (`large` requests `xhigh`, `medium` requests `high`, and `small` requests `medium`, including panel entries) only to budget-governed roles, picking each model's highest supported reasoning level at or below target (flag if none fits; leave inherited settings unchanged).
+**(b) Apply it.** Ask the user to choose models from step 1 for unassigned roles; on reruns, keep existing models, panel lists, aliases, speeds, and explicit per-role reasoning levels. Apply the budget (`large` requests `xhigh`, `medium` requests `high`, and `small` requests `medium`, including panel entries) only to budget-governed roles, picking each model's highest supported reasoning level at or below target (flag if none fits; leave inherited settings unchanged).
 
 **(c) Show the roles and confirm.** Show every role, `# fallback:` rule, unavailable target needing a choice, and dropped line from step 2. Ask to accept or edit, offering detected models plus `inherit-parent` and `auto`. Require exactly two ordered entries for `arena runners` (repeats allowed), and confirm a pair before saving a list of any other size. `arena cross-judge pool` picks the first available entry in preference order (including inherited). For a model race, each arm names its model from this configuration.
 

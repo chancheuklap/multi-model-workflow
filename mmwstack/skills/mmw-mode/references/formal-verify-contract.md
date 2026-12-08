@@ -20,5 +20,5 @@ Run every matching `formal verification skill` at equal weight alongside `verify
 ## Planning and ticket contract
 
 - **Spec.** Record any `intended change to a promise` on `covered code` in `Testing Decisions`, naming the matching skill, prior promise, and new promise. A spec does not create `verify-<app>` or a `formal verification skill` and does not edit `features/` maps, models, or formal verification harnesses.
-- **Plan.** Name every matching skill, affected `property` or `formal check`, bounds, sync requirement, and check command in `Verification`, `Boot recipe`, and `Verify`. Record any uncheckable `bound` or `assumption` gap as a risk in Appendix C.
+- **Plan.** Name every matching skill, affected `property` or `formal check`, bounds, sync requirement, and check command in `Boot recipe` and `Verify`. Record any uncheckable `bound` or `assumption` gap as a risk in Appendix C.
 - **Execution ticket.** Name every matching skill and each affected `property` or `formal check`, and bind the writer to the [Write-side contract](#write-side-contract).

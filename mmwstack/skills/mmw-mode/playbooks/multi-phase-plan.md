@@ -61,7 +61,7 @@ Dispatch one fresh, read-only `PR verifier` per `<mmw-mode-dir>/playbooks/shippi
 
 **Verify.**
 
-- [ ] <Check to run using its test seam, approved prototype, or measurement baseline, plus pass predicate, evidence path, `verify-<app>` skill and driver command, and any matching formal check or perf probe.>
+- [ ] <Check to run using its test seam, approved prototype, or measurement baseline, plus pass predicate, evidence path, `verify-<app>` skill and driver command, any matching formal check or perf probe, and how to prove a prep prerequisite is ready.>
 
 **Review gate.** <None, or the operator decision required.>
 
