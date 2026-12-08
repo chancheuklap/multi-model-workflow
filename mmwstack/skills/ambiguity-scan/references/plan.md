@@ -8,7 +8,7 @@ Skip mechanical format rules `check-plan.mjs` already enforces (intro length, re
 
 - **Complete outcome coverage.** Every in-scope user story or agreed outcome from the spec maps to the phase that delivers or enables it, or cites concrete evidence that existing behavior already satisfies it.
 - **Verbatim expected results.** Whenever a user story states an `expected result` sentence, the delivering phase's `You see` block copies that sentence unchanged.
-- **Constraints and prototypes preserved.** `Implementation Decisions`, `Testing Decisions`, `Out of Scope`, `Further Notes`, and any `approved prototype` from the spec hold across every phase without scope creep. If a prototype altered an agreed product decision, flag that the spec must be updated before planning from it rather than diverging silently in the plan.
+- **Constraints and prototypes preserved.** `Implementation Decisions`, `Testing Decisions`, `Alternatives Considered`, `Out of Scope`, `Further Notes`, and any `approved prototype` from the spec hold across every phase without scope creep or reviving rejected options. If a prototype altered an agreed product decision, flag that the spec must be updated before planning from it rather than diverging silently in the plan.
 
 ## 2. Plan process and contract
 
@@ -16,6 +16,8 @@ Skip mechanical format rules `check-plan.mjs` already enforces (intro length, re
 - **Closed verification chain.** In each phase, `Build` states changes that implement agreed decisions and names which user story or outcome they enable; `You see` states observable outcomes (exact screen state, log line, or copied `expected result`); `Verify` pairs each outcome with a concrete check (test case, live scenario, formal check, or performance probe with baseline and pass/fail rule). Preparatory phases state what they enable and how to prove the prerequisite is ready.
 - **Verification skill coverage.** Live checks in `Verify` name the project's `verify-<app>` skill (or `verify-this` when none matches) and how to drive the surface. Any phase touching `covered code` or guarded state follows the [formal verification plan contract](../../mmw-mode/references/formal-verify-contract.md#planning-and-ticket-contract). Any surface that cannot be exercised is also recorded as a risk in Appendix C.
 - **Concrete execution setup and appendices.** `How to read this` names a real execution playbook (`autopilot-full.md` or `autopilot-stack.md`). `Execution setup` and `Boot recipe` hold concrete project parameters with no leftover `<...>` placeholders. Interaction changes name required screenshots or video in `Review gate`. Prototype-answered questions record branch, commit SHA, and artifact links in Appendix A, with unproven questions listed explicitly.
+- **The Zero-Decision Rule and actionability.** The plan must leave **zero design or architectural choices** to the implementer (no unchosen database schema, API path, dependency, or error-handling strategy) and zero vague steps (**Actionability Gaps** such as "update the auth service" without exact logic, data transformation, or symbol changes).
+- **Target Scope and File Boundary.** Every phase's `Files` block declares exact repository-relative paths tagged `[Create]`, `[Modify]`, or `[Delete]` as the phase's declared scope (a directory glob is allowed only for generated output whose filenames cannot be known in advance). If a plan lists files without these tags, report that once as `Blocking` rather than flagging each path.
 
 ## 3. Document clarity
 
