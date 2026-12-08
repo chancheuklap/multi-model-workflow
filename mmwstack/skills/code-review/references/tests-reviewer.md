@@ -42,6 +42,7 @@ Report new matches in this change as findings unless the [retention bar](#remova
 - Capability flags asserted instead of promised delivery/acknowledgement.
 - Negative controls passing on unrelated guard or unreachable rejection.
 - Names promising behavior inputs/assertions never exercise.
+- **Shared test infrastructure (`Test Infrastructure Neglect`).** Skip trivial one-off test wrappers, but audit shared test helpers, fixtures, base classes, and reusable mocks with the same contract rigor as production code so permissive defaults or hidden state do not silently mask regressions across suites.
 
 Prefer no new test over a bad test. A bad test is one that mostly tests mocks, encodes current implementation details, depends on timing or unrelated global state, needs expensive infrastructure for a small fix, or would be deleted immediately after proving the fix. State which required proof remains unavailable, and name the closest check the change used.
 
