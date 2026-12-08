@@ -108,7 +108,22 @@ The part of a **multi-phase plan** that records the project-specific execution p
 A decision the plan reserves for the operator. For an interaction change, the plan names the screenshots and video the operator needs before merge. This condition follows the work into the affected **ticket**.
 
 **Ambiguity scan**:
-A fresh, read-only review of the complete draft and its sources at the **Spec**, Plan, or **Ticket** stage. One reviewer sees an entire batch of **ticket** drafts together and reports to the main chat. It runs once for each stage's draft.
+A fresh, read-only review of the complete draft and its sources at the **Spec**, Plan, or **Ticket** stage. A medium or large spec adds a parallel zero-context **Comprehension Test** reviewer, and a medium or large plan adds a parallel **Codebase Fact-Check** reviewer. One reviewer sees an entire batch of **ticket** drafts together and reports to the main chat. It runs once for each stage's draft.
+
+**Comprehension Test**:
+A parallel zero-context pass on a medium or large spec draft where a fresh read-only reviewer receives only the draft (no upstream sources) and writes two verbatim paraphrase sections before listing self-containment gaps. Distinct from **Blind evaluation** (reserved for `Eval` trials).
+
+**Resolve findings**:
+The main chat's four-verdict disposition (`PROPOSE FIX`, `CONTEST`, `ESCALATE`, `DECLINE`) of an **ambiguity scan** report, bound by checkable-contest and no-contest-on-comprehension-gap rules.
+
+**Settled finding** and **Fixed finding**:
+In an operator-authorized re-scan, a **settled finding** is one contested with checkable evidence or accepted as risk (not re-opened); an applied fix creates a **fixed finding** rather than settling it, and re-opens if a fresh reviewer flags the same scope again. **Churn** occurs when a new finding at a fixed scope would be resolved by reverting the fix; a **clean round** has no unsettled `Blocking` findings and no `not run` reviewer.
+
+**The Zero-Decision Rule**:
+A **multi-phase plan** must leave zero design or architectural choices (schemas, API paths, dependencies, error handling) to the implementer.
+
+**Target Scope and File Boundary**:
+A phase's `Files` block listing exact repository-relative paths tagged `[Create]`, `[Modify]`, or `[Delete]` as that phase's declared scope (excluding **execution tickets**, which forbid volatile file paths).
 
 ### Assignments and dependencies
 

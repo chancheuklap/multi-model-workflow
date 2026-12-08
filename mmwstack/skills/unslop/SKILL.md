@@ -11,7 +11,7 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 
 3. No trailing "-ing" phrases that add no fact ("highlighting...", "ensuring...").
 5. No vague attributions ("experts believe"). Name the source or delete.
-7. No AI vocabulary: additionally, crucial, delve, enhance, foster, landscape, pivotal, showcase, testament, underscore, vibrant.
+7. No AI vocabulary or ungrounded promo adjectives: additionally, crucial, delve, enhance, foster, landscape, pivotal, showcase, testament, underscore, vibrant, seamless, robust, blazingly fast.
 8. Say "is" or "has", not "serves as", "stands as", "boasts", "features".
 9. No "not just X, but Y". State the point.
 10. Don't force ideas into threes.
@@ -25,7 +25,7 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 18. No decorative emojis.
 19. Straight quotes.
 20. No chatbot phrases ("I hope this helps!", "Let me know if...").
-22. No praise or agreement openers. Respond directly.
+22. No glazing, flattery, or agreement openers (brilliant, great, smart, correct, perfect, excellent, spot-on). Respond directly.
 23. Cut filler. "In order to" becomes "to". Delete "it is important to note that".
 24. One hedge at most: "may".
 25. No generic conclusions. State specific plans or facts.
@@ -37,3 +37,5 @@ Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
 31. Use the plain word: "use", not "utilize" or "leverage". A word a glossary defines as a term keeps its name, such as leverage in the [engineering design glossary](../../docs/glossary/engineering-design/GLOSSARY.md).
 32. No metaphor, aphorism, personified code, or figurative verb where a literal phrase exists.
 33. Write whole sentences with their articles and verbs. Spell out arrows and abbreviations.
+34. No polite apologies when challenged or corrected ("I apologize", "I am sorry", "Forgive me"). State the corrected facts or technical logic directly.
+35. No synonym doublets that repeat the same concept ("quick and rapid", "clean and elegant").

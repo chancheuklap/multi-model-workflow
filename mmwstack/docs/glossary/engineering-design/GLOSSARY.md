@@ -207,6 +207,21 @@ One of the three questions a **code review** asks, each answered by its own fres
 **Hard finding**:
 A documented-standard breach, a spec finding, or a test finding that the main chat kept after checking it against the reviewed commit. The **Code review** playbook repairs it when it is in scope. A smell from the baseline is a **judgement call**. It is reported under its axis and not repaired.
 
+### Brainstorming and design tension
+
+**Anchored Hypothesis**:
+A 2 to 3 sentence problem-and-direction statement confirmed with the operator after Round 1 of [grilling](../../../skills/grilling/SKILL.md) before branching the design tree or running brainstorm lenses. Distinct from a **settled baseline**, which holds locked decisions after design settles.
+
+**Brainstorm lens**:
+One domain-specific failure-mode or simplification check run by a fresh read-only delegate on an **Anchored Hypothesis** via `lens-*.md` groups in [grilling](../../../skills/grilling/SKILL.md). Each lens reports concrete findings or `checked, none`.
+_Avoid_: axis, review axis (reserved for **code review**), blind-spot sweep.
+
+**False compromise**:
+A **Technical contradiction** where a design accepts improving Parameter X at the cost of degrading Parameter Y as inevitable rather than resolving it through an architectural pattern. Distinct from a **Theoretical invariant**, which is an immutable system bound.
+
+**Ideal Final Result (IFR)**:
+The minimal-overhead self-sufficient architecture a TRIZ transform aims toward, paired with explicit **Secondary Trade-offs**.
+
 ## Sources
 
 The [principles guide](../../guide/08-principles.md) explains how a named principle changes a decision. Decisions about binding constraints, new requirements, and core domain structures appear in [principle-first-principles-thinking](../../../skills/mmw-mode/references/principles/first-principles-thinking.md) and [principle-model-the-domain](../../../skills/mmw-mode/references/principles/model-the-domain.md).

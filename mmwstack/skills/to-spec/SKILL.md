@@ -80,10 +80,15 @@ A complete, unthinned list of implementation decisions (use structured tables fo
 - Schema changes
 - API contracts
 - Specific interactions
+- When applicable, **Cost, Quota & Token Economics** limits, **Migration & Backward Compatibility** steps (including **version skew** and **mid-migration rollbacks**), and **Observability & Operational SRE Debuggability** requirements
 
 Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
 
 Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it within the relevant decision and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+
+## Alternatives Considered
+
+Include this optional section when options were rejected. List each rejected option and the concrete technical reason it was ruled out. Never attribute a rejection to a maintainer or teammate without linking the issue, discussion, or PR where they stated it.
 
 ## Testing Decisions
 
