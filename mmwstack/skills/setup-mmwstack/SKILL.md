@@ -27,7 +27,7 @@ For Droid, confirm tiers instead of a budget or per-role reasoning. When copying
 
 **(b) Apply it.** Ask the user to choose models from step 1 for unassigned roles; on reruns, keep existing models, panel lists, aliases, speeds, and explicit per-role reasoning levels. Apply the budget (`large` requests `xhigh`, `medium` requests `high`, and `small` requests `medium`, including panel entries) only to budget-governed roles, picking each model's highest supported reasoning level at or below target (flag if none fits; leave inherited settings unchanged).
 
-**(c) Show the roles and confirm.** Show every role, `# fallback:` rule, unavailable target needing a choice, and dropped line from step 2. Ask to accept or edit, offering detected models plus `inherit-parent` and `auto`. Require exactly two ordered entries for `arena runners` (repeats allowed), and confirm a pair before saving a list of any other size. `arena cross-judge pool` picks the first available entry in preference order (including inherited). For a model race, each arm names its model from this configuration.
+**(c) Show the roles and confirm.** Show every role, `# fallback:` rule, unavailable target needing a choice, and dropped line from step 2. Ask to accept or edit, offering detected models plus `inherit-parent` and `auto`. Require exactly two ordered entries for `arena runners` (repeats allowed), and confirm a pair before saving a list of any other size. `arena judge` holds one fixed model for fresh read-only judging (including inherited). For a model race, each arm names its model from this configuration.
 
 ### 4. Validate
 
@@ -51,7 +51,7 @@ advisor: <model and settings>
 reader: <model and settings>
 code review: <model and settings>
 arena runners: <first seat>, <second seat>
-arena cross-judge pool: <judge models in preference order>
+arena judge: <fixed judge model and settings>
 verifier: <model and settings>
 ```
 
