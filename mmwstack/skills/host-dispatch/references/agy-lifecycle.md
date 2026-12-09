@@ -29,9 +29,9 @@ Pass `--lifecycle auto` by default or `--lifecycle ephemeral|gated|session` to o
 2. Live-terminal `--resume <id>` keeps the reused terminal's `agy_delegate_lifecycle` label.
 3. Specialist hook or legacy `--agent` overrides (`advisor` maps to `gated`; `comment-sicko` maps to `ephemeral`).
 4. Resolved `modelRole` (`coder` maps to `session`; `advisor`, `feature, refactoring`, `feature`, `refactoring`, `bug-fix`, `perf-issue`, and `hillclimb` map to `gated`; `verifier`, `reader`, `code review`, `judgment and prose`, `arena runners`, and `arena cross-judge pool` map to `ephemeral`).
-5. `--role` fallback (`mmw-agent` maps to `gated`; `none` or unrecognized maps to `ephemeral`).
+5. `--role` fallback (`none` or unrecognized maps to `ephemeral`).
 
-Override with `--lifecycle session` for non-`coder` multi-turn owners (such as a `Feature` multi-phase single owner), or `--lifecycle ephemeral` for one-shot `mmw-agent` helpers.
+Override with `--lifecycle session` for non-`coder` multi-turn owners (such as a `Feature` multi-phase single owner), or `--lifecycle ephemeral` for one-shot helpers.
 
 ## Per-turn `turn_token` and settlement
 

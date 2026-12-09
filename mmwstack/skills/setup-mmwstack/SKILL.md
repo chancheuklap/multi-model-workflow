@@ -55,7 +55,7 @@ arena cross-judge pool: <judge models in preference order>
 verifier: <model and settings>
 ```
 
-On Factory Droid, sync `.factory/droids/` before starting the next session. Bind `mmw-agent-{light,medium,heavy}` to their tier settings, and bind `advisor` and `comment-sicko` to the `advisor` and `judgment and prose` rule tiers. Re-sync whenever tier bindings or a model rule (including a supplied rule file) change a specialist tier.
+On Factory Droid, sync `.factory/droids/` before starting the next session. Bind `advisor` and `comment-sicko` to the `advisor` and `judgment and prose` rule tiers. Re-sync whenever tier bindings or a model rule (including a supplied rule file) change a specialist tier.
 
 On Antigravity (AGY), install `skills/` and hooks (`.agents/skills.json`, `.agents/hooks.json`). `scripts/agy-delegate --role <role>` runs on the default agent, reads `## agy` and `# fallback:`, injects `agents/` prompts, and enforces tool boundaries via `PreToolUse` hooks. Keep `mmwstack/agents/*.md` intact as the canonical role-prompt source across all hosts.
 

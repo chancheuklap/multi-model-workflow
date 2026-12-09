@@ -17,10 +17,9 @@ You are a `PR owner` in an Autopilot run (`Autopilot-full` or `Autopilot-stack`)
 
 ## 3. Reach `code-ready` and open the PR
 
-- Clean the diff before commit with [deslop](../../deslop/SKILL.md), and run [no-comments](../../no-comments/SKILL.md) before review whenever source code changed, so the `PR verifier` inspects finished code.
-- Rebase onto your assigned base branch (`trunk` in `Autopilot-full`, or the parent PR branch in `Autopilot-stack`).
+- Prepare commits and open or update the PR per [Opening a PR](../playbooks/opening-a-pr.md) (which owns diff cleanup, commit organization, PR format, and link checks), targeting your assigned base branch (`trunk` in `Autopilot-full`, or the parent PR branch in `Autopilot-stack`).
 - Run `scripts/check` for the touched paths on the committed head before pushing `code-ready` and before every later push that needs verification.
-- Open or update the PR ready for review (never draft) with `gh` per [Opening a PR](../playbooks/opening-a-pr.md). Immediately report `{ticket URL, PR URL, head SHA}` to the `root coordinator` once the PR opens so the `root coordinator` records the PR URL in the ticket's `Handoff`.
+- Immediately report `{ticket URL, PR URL, head SHA}` to the `root coordinator` once the PR opens so the `root coordinator` records the PR URL in the ticket's `Handoff`.
 
 ## 4. Babysit to `merge-ready`, then stop clean
 
