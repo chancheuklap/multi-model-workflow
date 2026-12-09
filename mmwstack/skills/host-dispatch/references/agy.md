@@ -16,23 +16,22 @@ Pass repeatable `--add-dir <worktree>` for managed repos, `--prompt-file <path>`
 
 | `--role` | Prompt body | `## agy` model role | Lifecycle | `PreToolUse` hook policy |
 | --- | --- | --- | --- | --- |
-| `coder` | `mmw-agent` | `coder` | `session` | `mmw-agent` (repo gates) |
-| `feature`, `refactoring`, `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb` | `mmw-agent` | same as `--role` | `gated` | `mmw-agent` (repo gates) |
-| `mmw-agent` | `mmw-agent` | none (parent or `--model`) | `gated` | `mmw-agent` (repo gates) |
-| `advisor` | `advisor` | `advisor` | `gated` | `advisor` (denies writes, mutating shell/git/`gh`) |
-| `comment-sicko` | `comment-sicko` | `judgment and prose` | `ephemeral` | `comment-sicko` (denies `write_file`; allows `edit_file`) |
-| `verifier`, `code review` | `none` | same as `--role` | `ephemeral` | `none` |
-| `reader`, `judgment and prose`, `arena runners`, `arena cross-judge pool` | `none` | same as `--role` | `ephemeral` | `none` |
-| `none` | `none` | none | `ephemeral` | `none` |
+| `coder` | `none` | `coder` | `session` | repo gates (all roles) |
+| `feature`, `refactoring`, `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb` | `none` | same as `--role` | `gated` | repo gates (all roles) |
+| `advisor` | `advisor` | `advisor` | `gated` | repo gates + `advisor` (denies writes, mutating shell/git/`gh`) |
+| `comment-sicko` | `comment-sicko` | `judgment and prose` | `ephemeral` | repo gates + `comment-sicko` (denies `write_file`; allows `edit_file`) |
+| `verifier`, `code review` | `none` | same as `--role` | `ephemeral` | repo gates (all roles) |
+| `reader`, `judgment and prose`, `arena runners`, `arena cross-judge pool` | `none` | same as `--role` | `ephemeral` | repo gates (all roles) |
+| `none` | `none` | none | `ephemeral` | repo gates (all roles) |
 
-Roles with `Prompt body: mmw-agent` (`coder`, `feature`, `refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, `mmw-agent`) automatically prepend `agents/mmw-agent.md` before the caller's brief at runtime; callers do not need to mention `mmw-agent.md` in the brief.
+Repository `PreToolUse` gates apply to all roles, while `advisor` and `comment-sicko` add role-specific denials and automatically prepend `agents/<role>.md` before the caller's brief at runtime.
 
 ## Rare overrides
 
 - `--seat <n>` picks the 1-based seat from comma-separated panel entries (`arena runners`, `arena cross-judge pool`).
-- `--lifecycle <auto|ephemeral|gated|session>` overrides the role default (`session` for multi-phase owners; `ephemeral` for one-shot `mmw-agent`).
-- `--model <id>` or `--model-role <role>` overrides model selection (`inherit-parent`, `auto`, or an exact AGY ID with optional `--effort`). To upgrade a coder's model, keep `--role coder` and pass `--model` or `--effort` rather than switching `--role` to a non-coder role such as `"judgment and prose"`, which strips `mmw-agent` prompt injection and `PreToolUse` repo gates.
-- `--prompt-role <mmw-agent|advisor|comment-sicko|none>` overrides the injected `agents/*.md` prompt independently of model role.
+- `--lifecycle <auto|ephemeral|gated|session>` overrides the role default (`session` for multi-phase owners; `ephemeral` for one-shot helpers).
+- `--model <id>` or `--model-role <role>` overrides model selection (`inherit-parent`, `auto`, or an exact AGY ID with optional `--effort`). To upgrade a coder's model, keep `--role coder` and pass `--model` or `--effort` rather than switching `--role` to a non-coder role such as `"judgment and prose"`, which drops `session` lifecycle routing.
+- `--prompt-role <advisor|comment-sicko|none>` overrides the injected `agents/*.md` prompt independently of model role.
 
 ## Isolation rules
 
