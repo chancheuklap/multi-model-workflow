@@ -45,9 +45,6 @@ A **delegate**'s reply `needs: <skill or step, and the inputs it needs>`, sent w
 An agent session that carries an assignment as its own and starts **delegates** itself. A PR owner can take this role.
 _Avoid_: delegate for an owner session, owner alone for the operator.
 
-**mmw-agent**:
-The **delegate** role that follows the installed mode for a **playbook**'s code-writing and helper assignments. A **skill** can request it explicitly.
-
 **Brief**:
 The instructions one **delegate** receives. For a ticket-bound assignment, the brief is a lean routing envelope identifying the **execution environment**, assigned execution ticket URL, existing PR URL or exact revision when relevant, worktree path, base branch, operator authorization, and any ephemeral runtime boundaries or fix-round evidence, while requirements and acceptance criteria stay in the ticket. For a ticketless assignment (ad-hoc research, **advisor** consults, **Arena** runners, or sub-slices inside one playbook), the brief states the **execution environment**, the **operator**'s goal, scope, expected behavior, and completion condition.
 
@@ -60,7 +57,7 @@ The retention scope assigned to a [delegate](#people-and-instructions) or [owner
 **Mission-end close**:
 The explicit close of a retained `gated` [delegate](#people-and-instructions) or `session`-tier [owner session](#people-and-instructions) through [host-dispatch](../../../skills/host-dispatch/SKILL.md) when its mission ends. Closing triggers include PR merge, verified stack handoff, checkpoint or diff acceptance, stuck replacement, **operator** Stop, and Pause safely.
 
-[mmw-mode](../../../skills/mmw-mode/SKILL.md) · [host-dispatch](../../../skills/host-dispatch/SKILL.md) · [mmw-help](../../../skills/mmw-help/SKILL.md) · [Feature playbook](../../../skills/mmw-mode/playbooks/feature.md) · [mmw-agent role](../../../agents/mmw-agent.md) · [ambiguity-scan](../../../skills/ambiguity-scan/SKILL.md)
+[mmw-mode](../../../skills/mmw-mode/SKILL.md) · [host-dispatch](../../../skills/host-dispatch/SKILL.md) · [mmw-help](../../../skills/mmw-help/SKILL.md) · [Feature playbook](../../../skills/mmw-mode/playbooks/feature.md) · [ambiguity-scan](../../../skills/ambiguity-scan/SKILL.md)
 
 ### Worker assignments
 
@@ -92,8 +89,8 @@ The **operator**'s explicit choice of `inherit-parent` or `auto`. Both values ru
 **Panel role**:
 A two-seat assignment from `arena runners`. Two entries naming the same model supply two independent agents. Inherited entries also occupy seats. Architect reuses `arena runners` when it runs **Arena**. [arena](../../../skills/arena/SKILL.md) · [architect](../../../skills/architect/SKILL.md)
 
-**Arena cross-judge pool**:
-The **operator**'s ordered list for one independent read-only judge. **Arena** uses the first available entry, including an explicitly **inherited model**. A candidate author cannot judge the submissions.
+**Arena judge**:
+The **operator**'s fixed model entry for one fresh read-only judge in **Arena** and **Eval**. Independence comes from running the judge in a fresh context rather than filtering a pool against candidate authors.
 
 **Second opinion**:
 An answer from a fresh agent given the same question. A request for a second opinion from a stronger model routes to [advisor](../../../skills/advisor/SKILL.md), not an ordinary second opinion.
@@ -119,10 +116,10 @@ A distinct approach to the same **brief**, such as a different structure or trad
 _Avoid_: direction for a constraint that every runner receives.
 
 **Arena rubric**:
-Three to six criteria specific to the task, set before the **runners** start. The parent and the **cross-judge** score each candidate against these criteria. The **runners** see the task.
+Three to six criteria specific to the task, set before the **runners** start. The parent and the **judge** score each candidate against these criteria. The **runners** see the task.
 
-**Cross-judge**:
-A read-only reviewer who scores completed candidates by path label and recommends a base with reasons. The parent reads every candidate and makes the final selection. If no eligible judge runs, the synthesis records that fact.
+**Judge (Arena)**:
+A fresh read-only reviewer dispatched via `arena judge` who scores completed candidates by path label and recommends a base with reasons. The parent reads every candidate and makes the final selection. If no judge runs, the synthesis records that fact.
 
 **Base (Arena)**:
 The candidate the parent selects as the starting artifact for synthesis. A **graft** is a selected part of another candidate adapted to fit that base. When the candidates converge on the same design, the consensus can stand without a graft.

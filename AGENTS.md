@@ -43,7 +43,7 @@ Use one set of instructions across hosts. Specify who acts, the trigger and the 
 
 Split a mixed prompt where the method returns its result. Keep a short local action in its step. Before reporting a speedup, the mode requires a measurement check. **Perf issue** applies it to the baseline. **Hillclimb** applies it before freezing a benchmark. The skill checks whether failed requests made the run look faster. [benchmark-checklist](mmwstack/skills/benchmark-checklist/SKILL.md) · [Perf issue](mmwstack/skills/mmw-mode/playbooks/perf-issue.md) · [Hillclimb](mmwstack/skills/mmw-mode/playbooks/hillclimb.md)
 
-Read each principle you change in full under `mmwstack/skills/mmw-mode/references/principles/`. Keep counter-default trigger entries in [mmw-mode](mmwstack/skills/mmw-mode/SKILL.md#principles) aligned with the leaf reference and keep all 26 aligned in [Principles guide](mmwstack/docs/guide/08-principles.md) per [ADR 0006](docs/adr/0006-prune-mmw-mode-to-routing-pointers-and-counter-default-principles.md). Each mode index entry states only when the principle fires, without duplicating the leaf body.
+Read each principle you change in full under `mmwstack/skills/mmw-mode/references/principles/`. Keep counter-default trigger entries in [principles-index.md](mmwstack/skills/mmw-mode/references/principles-index.md) (linked from [mmw-mode](mmwstack/skills/mmw-mode/SKILL.md#principles)) aligned with the leaf reference and keep all 26 aligned in [Principles guide](mmwstack/docs/guide/08-principles.md) per [ADR 0006](docs/adr/0006-prune-mmw-mode-to-routing-pointers-and-counter-default-principles.md). Each index entry states only when the principle fires, without duplicating the leaf body.
 
 ## Write a playbook
 
@@ -67,7 +67,7 @@ Write just enough to choose the next step and recognize completion. **Opening a 
 
 ## Choose the delegate by who defines the work
 
-**Direct playbook delegation.** The main chat owns the playbook, defines the assignment and checks the result. Give the `mmw-agent` its ticket-bound routing envelope when an execution ticket carries the assignment, or its goal, scope and completion condition for ticketless sub-delegation. **Feature** delegates scoped implementation this way. [Feature](mmwstack/skills/mmw-mode/playbooks/feature.md) · [mmw-agent role](mmwstack/agents/mmw-agent.md)
+**Direct playbook delegation.** The main chat owns the playbook, defines the assignment and checks the result. Give the delegate its ticket-bound routing envelope when an execution ticket carries the assignment, or its goal, scope and completion condition for ticketless sub-delegation. **Feature** delegates scoped implementation this way. [Feature](mmwstack/skills/mmw-mode/playbooks/feature.md)
 
 **Delegation inside a skill.** The skill defines each role, its inputs, its result and how the main chat judges it. **Feature** uses [arena](mmwstack/skills/arena/SKILL.md) for competing implementations. For Spec, Plan or Ticket review, [ambiguity-scan](mmwstack/skills/ambiguity-scan/SKILL.md) briefs one fresh, read-only general-purpose reviewer. It checks the draft against its sources and the stage's writing requirements. It reviews a ticket batch as a whole.
 

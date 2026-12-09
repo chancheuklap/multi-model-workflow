@@ -20,7 +20,6 @@ Each context defines the words mmwstack uses to make a particular kind of decisi
 | Who owns the PR, what does its watcher report, and when is a stack or worktree ready for the next action? | [Pull request delivery](glossary/pull-request-delivery/GLOSSARY.md) |
 | Which products does an install package cover, which commit is it built from, and when does the build loop stop? | [Release](glossary/release/GLOSSARY.md) |
 | How are skills and personal modes written, how do session reviews and recurring corrections improve a repository or skill, how do task and teaching prompts differ, and what does a blind eval measure? | [Skill authoring](glossary/skill-authoring/GLOSSARY.md) |
-| How does Benny route a report, establish who is fixing it, and verify a new or existing fix? | [Automation](glossary/automation/GLOSSARY.md) |
 
 For a named principle, the [principles guide](guide/08-principles.md) lists the decision each rule changes and links to its instructions.
 
@@ -38,7 +37,7 @@ For a named principle, the [principles guide](guide/08-principles.md) lists the 
 - The [arena](../skills/arena/SKILL.md) skill compares artifacts produced for the same task and picks one as the base for the result. A blind skill eval compares agent behavior to decide whether to promote a variant. A PR base is the branch a change targets.
 - A [deepening opportunity](glossary/engineering-design/GLOSSARY.md#the-design-seen-by-its-callers) is a place the Improve codebase architecture playbook proposes to improve. A candidate is a runner's design package in Arena, or a blinded participant in an Eval. An [improvement candidate](glossary/skill-authoring/GLOSSARY.md#personal-modes-session-reviews-and-recurring-corrections) is a proposed change to a repository's environment surfaced by [correct](../skills/correct/SKILL.md). The operator picks an opportunity, and when the operator asks for alternative interfaces, architect compares candidates for it through Arena.
 - The decision trail records decisions across an unattended run. A hillclimb's decision log records the measurement for each attempt and whether the change was kept or reverted. [Decision trail](glossary/unattended-runs/GLOSSARY.md#the-decision-trail) · [Hillclimb experiments](glossary/performance/GLOSSARY.md#hillclimb-experiments)
-- In an mmwstack run, a code ticket's PR opens ready for review. In Benny, a trusted bug or performance marker in the source thread makes a report eligible for reproduction. The automation can verify an existing fix or open a draft PR for a bounded fix of its own. [PR readiness](glossary/pull-request-delivery/GLOSSARY.md#the-pr-and-its-owner) · [Benny fixes](glossary/automation/GLOSSARY.md#existing-fixes-and-new-draft-fixes)
+- In an mmwstack run, a code ticket's PR opens ready for review. [PR readiness](glossary/pull-request-delivery/GLOSSARY.md#the-pr-and-its-owner)
 
 ## What belongs in the glossary
 

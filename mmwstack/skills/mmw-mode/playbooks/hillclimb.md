@@ -1,6 +1,6 @@
 ### Hillclimb
 
-**You own the metric and the experiment's integrity. Supervise and review. Delegate the attempts.** For sustained, iterative improvement of one measurable thing against a target. A one-off fix is Bug fix or Perf issue. This is the loop.
+**You own the metric and the experiment's integrity. Supervise and review.** Delegate parallel hypotheses, isolated worktrees, or long coding runs; implement single small edits directly when context is already loaded. For sustained, iterative improvement of one measurable thing against a target. A one-off fix is Bug fix or Perf issue. This is the loop.
 
 Core discipline: one change, one measurement, keep or revert. Never stack untested changes, and never claim a win from code inspection (the [principle-prove-it-works](../references/principles/prove-it-works.md) principle skill).
 
@@ -9,7 +9,7 @@ Core discipline: one change, one measurement, keep or revert. Never stack untest
 3. Open the decision log via the [show-me-your-work](../../show-me-your-work/SKILL.md) skill. A `decision.tsv`, one row per attempt: id, hypothesis, change, before, after, delta, tests, verdict (kept or reverted), note. Read it before each attempt. Keep it out of the tree (gitignored).
 4. Ground each hypothesis in the architecture model from step 1, so it names a specific mechanism ("defer X off the boot path because it blocks first paint"), not "try memoizing something". For a perf metric, order hypotheses by the performance mantras in step 2 of the Perf issue playbook (`playbooks/perf-issue.md`). Borrow only their order, not that step's stop rule.
 5. Loop, one hypothesis per iteration:
-   - Hand the change to a subagent with a tight scope. Dispatch via [host-dispatch](../../host-dispatch/SKILL.md) with the `hillclimb` role. Supervise and review the diff rather than typing it (the [principle-guard-the-context-window](../references/principles/guard-the-context-window.md) principle skill). When several independent hypotheses are live, fan them to parallel subagents, assigning each its own worktree (the [principle-separate-before-serializing-shared-state](../references/principles/separate-before-serializing-shared-state.md) principle skill).
+   - Implement a single small edit directly when context is already loaded, or hand isolated, parallel, or long attempts to a subagent with a tight scope via [host-dispatch](../../host-dispatch/SKILL.md) with the `hillclimb` role. When several independent hypotheses are live, fan them to parallel subagents, assigning each its own worktree (the [principle-separate-before-serializing-shared-state](../references/principles/separate-before-serializing-shared-state.md) principle skill).
    - Measure before and after with the frozen harness, and run the regression gate.
    - Accept only when the metric moves past noise and the gate stays green. Otherwise revert the change in full. A tweak that "might help" is not kept.
    - One commit per accepted fix, staging only the files you changed (`git add <files>`, never `-A`). Log the row either way, kept or reverted.
