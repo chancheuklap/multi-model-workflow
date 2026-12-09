@@ -7,6 +7,8 @@ description: "One-shot fresh read-only review of a draft spec, plan, or executio
 
 The main chat dispatches one fresh, read-only general-purpose reviewer for the stage under review (plus a second parallel reviewer for medium or large specs and plans) per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md). Dispatch via [Subagents](../mmw-mode/SKILL.md#subagents) and [host-dispatch](../host-dispatch/SKILL.md) with the `judgment and prose` role.
 
+**When to run.** Require `ambiguity-scan` for medium or large specs, multi-phase plans, and multi-ticket batches (such as Autopilot batches). Exempt standalone single-ticket edits guarded by `check-output.mjs` unless the operator explicitly requests a scan.
+
 ## Dispatch
 
 1. Match the stage to its single reference below. Give the reviewer the operator's goal, the work issue, the draft, its upstream sources, the path to `## Reviewer contract` in this file, and only the matching stage reference. Do not send the other two stage references.
@@ -15,7 +17,7 @@ The main chat dispatches one fresh, read-only general-purpose reviewer for the s
 | --- | --- | --- |
 | Spec | [references/spec.md](references/spec.md) | Operator's goal, work issue, complete spec draft, and upstream sources (discussion, Wayfinder map and decision ticket `Result`s, approved plan, approved prototypes) |
 | Plan | [references/plan.md](references/plan.md) | Operator's goal, work issue, complete plan draft after `check-plan.mjs`, and upstream sources (agreed spec or design, decision comments, approved prototypes) |
-| Ticket | [references/ticket.md](references/ticket.md) | Operator's goal, work issue, single ticket draft or the entire ticket batch together, and upstream sources (checked plan, spec, original work issue, discussion, approved prototypes) |
+| Ticket | [references/ticket.md](references/ticket.md) | Operator's goal, work issue, the entire ticket batch together (or a single ticket when explicitly requested), and upstream sources (checked plan, spec, original work issue, discussion, approved prototypes) |
 
 2. For a medium or large spec (multi-module, new subsystem, or user-facing workflow), spawn a second parallel reviewer for a **Comprehension Test** ([references/comprehension-test.md](references/comprehension-test.md)). Pass ONLY the draft spec and that card, with zero upstream sources, zero discussion history, and no other stage reference. Skip for small bounded specs.
 3. For a medium or large multi-phase plan, spawn a second parallel reviewer for a **Codebase Fact-Check** ([references/codebase-fact-check.md](references/codebase-fact-check.md)) with access to the live repository and the plan draft (so Reviewer 1 keeps its document-only boundary below). Skip for small bounded plans.
