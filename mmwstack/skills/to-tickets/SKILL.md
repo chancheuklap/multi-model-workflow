@@ -11,7 +11,7 @@ Use **Open** for a new repository task or to publish a checked plan, **Update** 
 
 1. If given only an open PR, follow its execution ticket link. Read the supplied or linked issue and comments, and reuse the team's existing work issue for the requested outcome (including follow-ups and retries). Link separate source issues from it and leave the reporter's issue intact.
 2. If no work issue exists, open one with what is known now (a problem can start with title, type label, `Problem`, and available evidence). For an already-agreed delivery assignment, draft and open the reviewed `mmw:ticket` directly.
-3. To publish a checked plan, open or update its `mmw:plan` issue under its parent spec using the `Plan` field (publishing the reviewed spec first, or calling [to-spec](../to-spec/SKILL.md) if unwritten). Read back the issue and its parent, then return its URL.
+3. To publish a checked plan, open or update its `mmw:plan` issue under its parent spec using the `Plan` field (publishing the reviewed spec first, or calling [to-spec](../to-spec/SKILL.md) if unwritten). Read back the GraphQL sub-issue parent link, then return the plan issue URL.
 
 ## Update
 
@@ -19,7 +19,7 @@ Update the issue body whenever findings, agreed work, or outcomes materially cha
 
 When a standalone problem becomes one independently verifiable deliverable (or its execution scope changes), draft an execution ticket on that same issue, preserving original report and evidence, and publish it as `mmw:ticket` once approved. For multiple deliverables, use [Split](#split).
 
-Change only workflow labels (creating missing ones on first use) and always read back every write per [principle-prove-it-works](../mmw-mode/references/principles/prove-it-works.md). The main chat is the single writer for `Handoff`, `Result`, and closure. Record the PR URL in `Handoff` as soon as it opens, return `ready-for-agent` tickets when direct blockers clear, write `Result` and close on verified merge into assigned trunk whenever GitHub did not auto-close (including `project/<slug>` and cross-repo tickets), record operator-handed stacks as awaiting merge, and close a parent when its requested outcome and required child outcomes complete.
+Change only workflow labels (creating missing ones on first use). Rely on confirmed `gh` command output for routine issue, body, comment, and label writes; read back asynchronous or unconfirmed mutations (GraphQL sub-issue and **Blocked by** edges) per [principle-prove-it-works](../mmw-mode/references/principles/prove-it-works.md). The main chat is the single writer for `Handoff`, `Result`, and closure. Record the PR URL in `Handoff` as soon as it opens, return `ready-for-agent` tickets when direct blockers clear, write `Result` and close on verified merge into assigned trunk whenever GitHub did not auto-close (including `project/<slug>` and cross-repo tickets), record operator-handed stacks as awaiting merge, and close a parent when its requested outcome and required child outcomes complete.
 
 ## Draft an execution ticket
 
@@ -27,7 +27,7 @@ An execution ticket is an **Agent-only** artifact (exempt from human ADHD visual
 
 Avoid specific implementation file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 
-Run `node ../mmw-mode/scripts/check-output.mjs --kind ticket <ticket.md>` (resolved relative to this skill directory) and fix every reported line. Then run [ambiguity-scan](../ambiguity-scan/SKILL.md) at the **Ticket** stage once (for a batch, draft every ticket first and scan the set together) and resolve open points against source, repository, and approved decisions. Publish already-approved scope directly; for new scope, get the operator's approval first and reuse the scan.
+Run `node ../mmw-mode/scripts/check-output.mjs --kind ticket <ticket.md>` (resolved relative to this skill directory) and fix every reported line. For a multi-ticket batch, draft every ticket first, run [ambiguity-scan](../ambiguity-scan/SKILL.md) at the **Ticket** stage once on the set together, and resolve open points against source, repository, and approved decisions. Exempt standalone single tickets from `ambiguity-scan` unless explicitly requested and rely on `check-output.mjs`. Publish already-approved scope directly; for new scope, get the operator's approval first and reuse any scan.
 
 ## Issue template
 

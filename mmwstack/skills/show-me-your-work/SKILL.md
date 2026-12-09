@@ -51,16 +51,6 @@ Commit it only when the work is ambitious enough that a reviewer needs the trail
 - Append-only. A wrong call gets a new row that supersedes it. Never edit or delete history.
 - Prefer evidence produced by committed scripts over hand-made one-offs (the [principle-encode-lessons-in-structure](../mmw-mode/references/principles/encode-lessons-in-structure.md) principle skill).
 
-## Audit the log against the transcript
-
-Before handing back to the operator, the main chat or root coordinator checks that its own stretches in the log told the truth. A delegate reporting back to another agent only logs its rows and skips this audit. Read this run's transcript in the active workspace. Do not search other projects' transcripts or unrelated private chats. If the transcript is unavailable, identify which claims you could not check. Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
-
-- Check that every row maps to a real decision or action.
-- Check that each row's evidence resolves and shows what the row claims.
-- A fork, pivot, or abandoned approach that shaped the work but isn't logged is a gap. Add it.
-
-Correct the log, not the story. The audit never edits or removes a row, even an invented one. When a row records neither a real decision nor a real action, or its claim or evidence is wrong, add a row that supersedes it with what actually happened and a pointer that resolves. This audit does not check rows outside this run's stretches. If this run's own work shows one of them is wrong, supersede it like any wrong call.
-
 ## Independent review of the trail
 
 Before the final handoff to the operator, the main chat or root coordinator runs this review once by spawning a fresh read-only agent that did none of the work, applying [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md). A delegate reporting back to another agent, such as a PR owner, PR verifier, or nested subagent, skips this review. Self-review is not a substitute. Dispatch via [Subagents](../mmw-mode/SKILL.md#subagents) and [host-dispatch](../host-dispatch/SKILL.md) with the `reader` role. The subagent reads the decision trail (or program trails) and the handing-off run's transcript, spot-checking linked subagent evidence when a row looks weak or contradictory, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky.

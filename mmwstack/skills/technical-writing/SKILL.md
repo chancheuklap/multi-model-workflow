@@ -43,7 +43,7 @@ One document, one mode. Don't mix modes. Split and link instead.
 ## Make statements load one at a time (STE rules)
 
 - One instruction per sentence. One thought per sentence everywhere else.
-- Split instructions longer than about 20 words and other sentences longer than about 25.
+- Keep instructions and statements short enough to read in one pass; split any sentence that stacks clauses or forces a reread.
 - Put the warning or condition before the step it guards.
 - Keep "the" and "a".
 - Give each word one meaning, and pick one word per action.
@@ -64,7 +64,7 @@ One document, one mode. Don't mix modes. Split and link instead.
 ## Voice and repo specifics
 
 - Apply the [unslop](../unslop/SKILL.md) skill to every doc this skill touches. That skill owns the slop-pattern catalog: AI vocabulary, filler, hedging, formatting tells.
-- **Calibrate claims and caveats (`DROP | CALIBRATE | RELOCATE | KEEP`).** Every caveat must name a concrete reader or operator decision, and every claim about existing or tested behavior must match its verification evidence. Apply four actions to flagged lines. `DROP` blanket disclaimers with no reachable decision (and follow [unslop](../unslop/SKILL.md) rule 24 on hedging). `CALIBRATE` capability claims down to verified scope and evidence. `RELOCATE` operational caveats to the exact step where the reader makes that choice. `KEEP` evidence-backed constraints without noise.
+- **Calibrate claims and caveats (`DROP | CALIBRATE | RELOCATE | KEEP`).** Every caveat must name a concrete reader or operator decision, and every claim about existing or tested behavior must match its verification evidence. Apply four actions to flagged lines. `DROP` blanket disclaimers with no reachable decision (and follow [unslop](../unslop/SKILL.md) on hedging). `CALIBRATE` capability claims down to verified scope and evidence. `RELOCATE` operational caveats to the exact step where the reader makes that choice. `KEEP` evidence-backed constraints without noise.
 - PR descriptions and commit messages are writing too. Every layer except Diátaxis applies to them. A PR body is a briefing that a reviewer can read in under a minute. Do not paste verification logs, SHA lists, or metric tables. Link them.
 - Product UI strings are not documentation. Use your product's copy guidelines for those.
 - Indent code snippets with tabs. Write real paths. Make every count or tree claim true at the commit that lands it, and include the command that regenerates it.
