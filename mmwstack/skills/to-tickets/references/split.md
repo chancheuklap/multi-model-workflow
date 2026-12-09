@@ -45,7 +45,7 @@ Present the proposed breakdown in delivery order (deliverable, direct blockers, 
 
 ## Publish
 
-- **Standalone problem (one agreed result, no spec or plan):** publish the reviewed ticket on the existing work issue as `mmw:ticket` with its queue label, read back, and return its URL.
+- **Standalone problem (one agreed result, no spec or plan):** publish the reviewed ticket on the existing work issue as `mmw:ticket` with its queue label and return its URL.
 - **From a spec or plan:** ensure the spec issue (and plan issue, if any) is published via [to-spec](../../to-spec/SKILL.md#publish) or [Open](../SKILL.md#open). Publish or reuse child tickets in dependency order (blockers first) as `mmw:ticket` with their queue label, attach each as a direct GitHub sub-issue of the spec issue, link the plan issue and its phase or outcomes when split from a plan, and set native **Blocked by** edges.
 
-Read back every published ticket (body, labels, parent, blockers) and return links in delivery order plus the parent link. On operator authorization, pass the `ready-for-agent` tickets on the **ticket frontier** (all direct blockers complete) to the execution playbook, which opens one linked [pull request](../../mmw-mode/playbooks/opening-a-pr.md) per code ticket (human actions and read-only tasks record results on the issue without a PR).
+Read back asynchronous or unconfirmed mutations (GraphQL sub-issue parent and **Blocked by** edges) on published tickets, relying on confirmed `gh` output for routine body and label writes, and return links in delivery order plus the parent link. On operator authorization, pass the `ready-for-agent` tickets on the **ticket frontier** (all direct blockers complete) to the execution playbook, which opens one linked [pull request](../../mmw-mode/playbooks/opening-a-pr.md) per code ticket (human actions and read-only tasks record results on the issue without a PR).

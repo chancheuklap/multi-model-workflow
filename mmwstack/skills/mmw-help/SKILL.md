@@ -41,7 +41,7 @@ If cost is the worry, say where the tokens go and how to spend fewer. mmwstack s
 
 [mmw-mode](../mmw-mode/SKILL.md) matches the task to a playbook, copies the playbook's steps into the todo list, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [Guide page 2](../../docs/guide/02-mmw-mode.md) has examples.
 
-For a whole conversation, keep the mode in the session's persistent instructions if available. You can also name `/mmw-mode` at the start of each task. Mid-chat, "new task" makes the mode match a fresh playbook. [mmw-mode](../mmw-mode/SKILL.md) already uses `mmw-agent` for the subagents its playbook steps spawn. To get the same style for your own delegation, spawn `mmw-agent`.
+For a whole conversation, keep the mode in the session's persistent instructions if available. You can also name `/mmw-mode` at the start of each task. Mid-chat, "new task" makes the mode match a fresh playbook. [mmw-mode](../mmw-mode/SKILL.md) routes playbook subagents through [host-dispatch](../host-dispatch/SKILL.md) with each role's configured model.
 
 ## Pick a skill
 
@@ -105,7 +105,7 @@ Close calls:
 
 Other skill providers:
 
-- This copy lists its [bundled skill dependencies](../../README.md#bundled-skill-dependencies). Link the local files when the user asks about them.
+- Check `bundled skill dependencies` in `docs/mmwstack-README.md` (installed Home Repo) or `mmwstack/README.md` (source bundle). Link the local files when the user asks about them.
 - mmwstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
 
 ## Playbooks and principles

@@ -5,37 +5,12 @@ description: Cut AI tells from any writing.
 
 # Unslop
 
-Edit text to remove AI patterns. Scan for the patterns below, then rewrite. Preserve meaning and match the intended tone.
+Edit text to remove AI patterns while preserving meaning, technical precision, and intended tone.
 
-Rule numbers are stable ids that other skills cite. A removed rule leaves a gap.
-
-3. No trailing "-ing" phrases that add no fact ("highlighting...", "ensuring...").
-5. No vague attributions ("experts believe"). Name the source or delete.
-7. No AI vocabulary or ungrounded promo adjectives: additionally, crucial, delve, enhance, foster, landscape, pivotal, showcase, testament, underscore, vibrant, seamless, robust, blazingly fast.
-8. Say "is" or "has", not "serves as", "stands as", "boasts", "features".
-9. No "not just X, but Y". State the point.
-10. Don't force ideas into threes.
-11. One name per thing. Repeat it.
-12. No "from X to Y" unless X and Y sit on a real scale.
-13. No em dashes, en dashes, or hyphens used as dashes, and no parentheses in their place. Use a period or a comma.
-14. A colon goes before a list or an example, never mid-sentence as a connector.
-15. Don't bold every proper noun or acronym.
-16. No bold label and colon that restates its line ("**Performance:** Performance improved..."). A bold lead-in that ends in a period and adds new detail is fine.
-17. Sentence case headings.
-18. No decorative emojis.
-19. Straight quotes.
-20. No chatbot phrases ("I hope this helps!", "Let me know if...").
-22. No glazing, flattery, or agreement openers (brilliant, great, smart, correct, perfect, excellent, spot-on). Respond directly.
-23. Cut filler. "In order to" becomes "to". Delete "it is important to note that".
-24. One hedge at most: "may".
-25. No generic conclusions. State specific plans or facts.
-26. No abstract metaphor nouns: substrate, wedge, vector, nexus, primitive, harness, surface, scaffolding, paradigm, ratchet, north star, flywheel. Use the concrete word.
-27. Say what it does, not how it feels. Name the mechanism or the number. Cut a sentence that could appear unchanged in another project's docs.
-28. One idea per sentence. Split a sentence the reader has to reread.
-29. Active voice. Name the actor unless it is unknown or doesn't matter.
-30. Cut adverbs or use a stronger verb. Give the number.
-31. Use the plain word: "use", not "utilize" or "leverage". A word a glossary defines as a term keeps its name, such as leverage in the [engineering design glossary](../../docs/glossary/engineering-design/GLOSSARY.md).
-32. No metaphor, aphorism, personified code, or figurative verb where a literal phrase exists.
-33. Write whole sentences with their articles and verbs. Spell out arrows and abbreviations.
-34. No polite apologies when challenged or corrected ("I apologize", "I am sorry", "Forgive me"). State the corrected facts or technical logic directly.
-35. No synonym doublets that repeat the same concept ("quick and rapid", "clean and elegant").
+1. **State concrete facts and mechanisms.** Name the actor, mechanism, source, or number, and cut filler or generic conclusions that could fit any project.
+2. **Write in direct, active prose.** Keep one idea per sentence, write complete sentences with articles and verbs, prefer strong verbs over adverbs, and use literal phrasing over metaphor.
+3. **Use plain words while protecting established terminology.** Choose everyday verbs such as "is", "has", and "use", while preserving canonical glossary terms and domain vocabulary verbatim (such as `leverage` in the [engineering design glossary](../../docs/glossary/engineering-design/GLOSSARY.md) and project glossary terms). Never paraphrase or weaken established terminology.
+4. **Call each concept by one consistent name.** Repeat the chosen term rather than swapping synonyms or pairing redundant doublets.
+5. **Respond directly without preamble or flattery.** Lead with the answer, corrected facts, or technical logic, and close with specific facts or next actions instead of chatbot sign-offs or apologies.
+6. **Calibrate claims to evidence.** State what was verified and limit hedging to at most "may" when genuine uncertainty exists.
+7. **Keep formatting clean and understated.** Use sentence-case headings, straight quotes, periods or commas instead of dashes, colons only before lists or examples, and bold text only where it carries structure. Rely on `../mmw-mode/scripts/check-output.mjs` for mechanical dash, quote, mid-sentence colon, and AI-vocabulary checks on generated artifacts.

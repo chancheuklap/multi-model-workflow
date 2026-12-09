@@ -154,7 +154,8 @@ test("host-dispatch and setup docs omit AGY 4x billing claims and custom-agent p
 		expect(text).toContain("scripts/agy-delegate --role");
 	}
 
-	for (const roleFile of ["mmw-agent.md", "advisor.md", "comment-sicko.md"]) {
+	expect(existsSync(join(mmwstackRoot, "agents/mmw-agent.md"))).toBe(false);
+	for (const roleFile of ["advisor.md", "comment-sicko.md"]) {
 		expect(existsSync(join(mmwstackRoot, "agents", roleFile))).toBe(true);
 	}
 });
@@ -173,6 +174,41 @@ test("ticket-bound briefs stay lean routing envelopes and AGY coder model upgrad
 	expect(codeReviewText).toContain("dedicated execution ticket");
 
 	const agyText = readFileSync(join(hostDispatchDir, "references/agy.md"), "utf8");
-	expect(agyText).toContain("agents/mmw-agent.md");
+	expect(agyText).not.toContain("agents/mmw-agent.md");
 	expect(agyText).toContain("keep `--role coder`");
+	expect(agyText).toContain("Repository `PreToolUse` gates apply to all roles");
+});
+
+test("mmw-agent wrapper is retired, principles-index is single source of truth, and worker.md omits PR format", () => {
+	const indexPath = join(mmwstackRoot, "skills/mmw-mode/references/principles-index.md");
+	expect(existsSync(indexPath)).toBe(true);
+	const indexText = readFileSync(indexPath, "utf8");
+	const leafLinks = [...indexText.matchAll(/\[principle-[^\]]+\]\((principles\/[^)]+\.md)\)/g)];
+	expect(leafLinks.length).toBe(22);
+	for (const match of leafLinks) {
+		expect(existsSync(resolve(dirname(indexPath), match[1]))).toBe(true);
+	}
+
+	const skillText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/SKILL.md"), "utf8");
+	expect(skillText).toContain("## Principles");
+	expect(skillText).toContain("references/principles-index.md");
+
+	const autopilotText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/autopilot-full.md"), "utf8");
+	expect(autopilotText).toContain("Read <path>/references/autopilot-owner.md.");
+	expect(autopilotText).toContain("Read <path>/references/principles-index.md.");
+
+	const workerText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/worker.md"), "utf8");
+	expect(workerText).not.toContain("PR title:");
+	expect(workerText).not.toContain("PR body:");
+
+	const noWrapperFiles = [
+		join(repoRoot, "AGENTS.md"),
+		join(mmwstackRoot, "README.md"),
+		join(mmwstackRoot, "skills/setup-mmwstack/SKILL.md"),
+		...walkMarkdownFiles(hostDispatchDir),
+		...walkMarkdownFiles(join(mmwstackRoot, "skills/mmw-mode")),
+	];
+	for (const file of noWrapperFiles) {
+		expect(readFileSync(file, "utf8")).not.toContain("mmw-agent");
+	}
 });

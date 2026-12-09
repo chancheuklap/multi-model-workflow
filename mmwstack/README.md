@@ -197,19 +197,17 @@ help:              /mmw-help which skill should i use to review this branch?
 
 </details>
 
-## the `mmw-agent` and Comment Sicko subagents
+## specialist subagents
 
-[mmw-mode](./skills/mmw-mode/SKILL.md) runs in the chat that receives it. that chat owns the playbook, the todo list, and the work it delegates.
-
-mmwstack also ships the [`mmw-agent` role](./agents/mmw-agent.md) for delegates the main chat spawns inside a playbook step. it reads [mmw-mode](skills/mmw-mode/SKILL.md) in full, including its inline principles index, before doing any work. a worker without that role does not get those instructions. do not spawn `mmw-agent` to run the playbook itself.
+[mmw-mode](./skills/mmw-mode/SKILL.md) runs in the chat that receives it. that chat owns the playbook, the todo list, and the work it delegates via [host-dispatch](./skills/host-dispatch/SKILL.md).
 
 when a playbook calls a skill, that skill assigns its own workers the roles it needs.
 
-mmwstack also ships [Comment Sicko](./agents/comment-sicko.md), a comment reviewer. usually invoke it through [no-comments](./skills/no-comments/SKILL.md), not directly.
+mmwstack ships [Advisor](./agents/advisor.md) and [Comment Sicko](./agents/comment-sicko.md) as specialist subagent prompts. usually invoke them through [advisor](./skills/advisor/SKILL.md) and [no-comments](./skills/no-comments/SKILL.md), not directly.
 
 ## principles
 
-twenty-six short leaf references under [mmw-mode](skills/mmw-mode/SKILL.md), one principle each. [mmw-mode](skills/mmw-mode/SKILL.md) indexes them inline and reads that index at task start. the standalone files are there so other skills can reference a principle by name, and so the index can point at the full rule for each.
+twenty-six short leaf references under [mmw-mode](skills/mmw-mode/SKILL.md), one principle each. [references/principles-index.md](./skills/mmw-mode/references/principles-index.md) indexes the twenty-two counter-default triggers as a single source of truth shared by [mmw-mode](skills/mmw-mode/SKILL.md#principles) and coding delegates. the standalone files are there so other skills can reference a principle by name, and so the index can point at the full rule for each.
 
 <details>
 <summary>all twenty-six principles</summary>
@@ -276,12 +274,6 @@ type [automate-me](./skills/automate-me/SKILL.md). it mines your recent transcri
 models are configurable too. the current host's section in the user-level rule maps each role (code, judgment, the review panels) to a model. skills read it when assigning those roles.
 
 change a role or your reasoning budget by editing `~/.agents/mmwstack-models.md` (or your own rule file), or by rerunning optional [setup-mmwstack](./skills/setup-mmwstack/SKILL.md). the rule applies to new sessions.
-
-## automations
-
-mmwstack also ships a dormant [benny automation pack](./automations/benny/). benny triages slack issue reports, then reproduces and fixes confirmed bugs with real ui evidence. its files are not registered as slash skills.
-
-to set it up, give your agent [`FOR_AGENTS.md`](./automations/benny/FOR_AGENTS.md). setup copies the pack into the target repository at `.cursor/automations/benny/`, enables mmwstack there for shared skills, and keeps user configuration outside the copied pack. the deployment target is Cursor Automations.
 
 ## license
 
