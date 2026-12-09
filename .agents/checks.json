@@ -5,9 +5,7 @@
     "**/*.test.{js,mjs,cjs,ts}",
     "**/*.spec.{js,mjs,cjs,ts}",
     "**/test_*.py",
-    "**/test_*.sh",
-    "mmwstack/tests/exe-release/check-*.sh",
-    "mmwstack/tests/exe-release/*.ps1"
+    "**/test_*.sh"
   ],
   "inert": [
     ".gitignore",
@@ -33,7 +31,7 @@
     "mmwstack/skills/*/LICENSE",
     "mmwstack/skills/mmw-mode/playbooks/*.md",
     "mmwstack/skills/mmw-mode/worker.md",
-    "mmwstack/skills/{advisor,ambiguity-scan,architect,code-review,codebase-dic,correct,create-verification-skill,design-artifact,domain-modeling,exe-release,grilling,host-dispatch,html,mmw-help,mmw-mode,repo-checks,to-tickets,typescript-best-practices,write-tests,writing-for-agents}/references/**/*.md",
+    "mmwstack/skills/{advisor,ambiguity-scan,architect,code-review,codebase-dic,correct,create-verification-skill,design-artifact,domain-modeling,grilling,host-dispatch,html,mmw-help,mmw-mode,repo-checks,to-tickets,typescript-best-practices,write-tests,writing-for-agents}/references/**/*.md",
     "mmwstack/skills/show-me-your-work/references/**"
   ],
   "affects_all": [
@@ -79,8 +77,7 @@
         "mmwstack/**/*.js",
         "mmwstack/**/*.cjs",
         "mmwstack/skills/mmw-mode/scripts/watch-pr/watch-pr",
-        "mmwstack/skills/statechart/scripts/statechart",
-        "mmwstack/tests/exe-release/fixtures/fake-remote/*"
+        "mmwstack/skills/statechart/scripts/statechart"
       ],
       "tests": [
         "scripts/test_syntax_check.py"
@@ -173,38 +170,9 @@
       "ci": false,
       "ci_reason": "multi-model-workflow has no PR or deployment gate.",
       "timeout_s": 900
-    },
-    {
-      "id": "exe-release",
-      "run": "bash mmwstack/tests/exe-release/run.sh",
-      "inputs": [
-        "mmwstack/skills/exe-release/**",
-        "mmwstack/tests/exe-release/**"
-      ],
-      "tests": [
-        "mmwstack/tests/exe-release/test_*.py",
-        "mmwstack/tests/exe-release/test_*.sh"
-      ],
-      "needs": ["cmd:bash", "cmd:python3", "cmd:uv", "cmd:jq"],
-      "ci": false,
-      "ci_reason": "multi-model-workflow has no PR or deployment gate."
     }
   ],
-  "lanes": [
-    {
-      "id": "exe-release-windows",
-      "kind": "device",
-      "reason": "PowerShell syntax and template behaviour checks require a Windows build machine with PowerShell.",
-      "run_by": "owner",
-      "tests": [
-        "mmwstack/tests/exe-release/check-generated-powershell.sh",
-        "mmwstack/tests/exe-release/check-template-behaviour.sh",
-        "mmwstack/tests/exe-release/ps-syntax-check.ps1",
-        "mmwstack/tests/exe-release/template-behaviour.ps1"
-      ],
-      "command": "bash mmwstack/tests/exe-release/check-generated-powershell.sh && bash mmwstack/tests/exe-release/check-template-behaviour.sh"
-    }
-  ],
+  "lanes": [],
   "excluded": [
     {
       "paths": [

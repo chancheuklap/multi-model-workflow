@@ -1,6 +1,6 @@
 # Verify the result and open a PR
 
-"It compiles" is not evidence. The [principle-prove-it-works](../../skills/mmw-mode/references/principles/prove-it-works.md) makes the agent check the real artifact before it reports success, and your job is to make "the real artifact" checkable. This page covers stating a finish condition, vetting a measured number, generating a verification skill for your app, formally verifying a property tests rarely reach, opening the PR, driving it to merged, and building an install package.
+"It compiles" is not evidence. The [principle-prove-it-works](../../skills/mmw-mode/references/principles/prove-it-works.md) makes the agent check the real artifact before it reports success, and your job is to make "the real artifact" checkable. This page covers stating a finish condition, vetting a measured number, generating a verification skill for your app, formally verifying a property tests rarely reach, opening the PR, and driving it to merged.
 
 Verification is the slowest step in most agent work, because it's the step that usually waits on a human. Make the agent able to do it, and you stop being the bottleneck. Skip it, and running more agents only gets you more unchecked work to review.
 
@@ -160,15 +160,5 @@ Green is not the same as safe. When you're ready to land, say so:
 ```
 
 The [Shipping playbook](../../skills/mmw-mode/playbooks/shipping.md) reuses a valid independent verdict on the current head (or unchanged `git patch-id`), or dispatches one fresh read-only verifier per unverified PR before it lands. For runtime or product code and `covered code`/guarded state, the verifier runs `verify-<app>` alongside every matching project formal verification skill at equal weight; for docs, skills, or config changes without a runtime surface, it runs independent `scripts/check` plus a diff and acceptance-criteria audit. Then Shipping lands only the contiguous verified run from the bottom, one PR at a time with `gh pr merge --merge`, checks child PRs for `Closes #` after parent merges, cleans up merged local worktrees with `scripts/worktree finish`, and reports the first PR that breaks the chain. A verified PR sitting above an unverified one waits, because merging it would pull the gap in underneath.
-
-## Build an install package with Release an install package
-
-Landing a PR does not put an installer in anyone's hands. For a product that ships as an Electron shell plus a compiled Python backend, ask for the package:
-
-```text
-/mmw-mode build the installer from this branch.
-```
-
-The [Release an install package playbook](../../skills/mmw-mode/playbooks/release-an-install-package.md) refuses a dirty tree, because the build machine receives only `git archive HEAD`. It builds a package for each product the change touched, checks that every package in the set came from the same inputs, and stops for you to install and try it. A package passes when you say it installs and runs. The [exe-release](../../skills/exe-release/SKILL.md) skill holds the release engine and the release manifest that declares each product. A product that no release manifest names yet starts at [new-product.md](../../skills/exe-release/references/new-product.md).
 
 Next: [Run work while you sleep](./07-overnight.md).
