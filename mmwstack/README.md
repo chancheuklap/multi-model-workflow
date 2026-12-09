@@ -275,12 +275,6 @@ models are configurable too. the current host's section in the user-level rule m
 
 change a role or your reasoning budget by editing `~/.agents/mmwstack-models.md` (or your own rule file), or by rerunning optional [setup-mmwstack](./skills/setup-mmwstack/SKILL.md). the rule applies to new sessions.
 
-## automations
-
-mmwstack also ships a dormant [benny automation pack](./automations/benny/). benny triages slack issue reports, then reproduces and fixes confirmed bugs with real ui evidence. its files are not registered as slash skills.
-
-to set it up, give your agent [`FOR_AGENTS.md`](./automations/benny/FOR_AGENTS.md). setup copies the pack into the target repository at `.cursor/automations/benny/`, enables mmwstack there for shared skills, and keeps user configuration outside the copied pack. the deployment target is Cursor Automations.
-
 ## license
 
 MIT

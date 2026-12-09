@@ -21,14 +21,14 @@ Pass repeatable `--add-dir <worktree>` for managed repos, `--prompt-file <path>`
 | `advisor` | `advisor` | `advisor` | `gated` | repo gates + `advisor` (denies writes, mutating shell/git/`gh`) |
 | `comment-sicko` | `comment-sicko` | `judgment and prose` | `ephemeral` | repo gates + `comment-sicko` (denies `write_file`; allows `edit_file`) |
 | `verifier`, `code review` | `none` | same as `--role` | `ephemeral` | repo gates (all roles) |
-| `reader`, `judgment and prose`, `arena runners`, `arena cross-judge pool` | `none` | same as `--role` | `ephemeral` | repo gates (all roles) |
+| `reader`, `judgment and prose`, `arena runners`, `arena judge` | `none` | same as `--role` | `ephemeral` | repo gates (all roles) |
 | `none` | `none` | none | `ephemeral` | repo gates (all roles) |
 
 Repository `PreToolUse` gates apply to all roles, while `advisor` and `comment-sicko` add role-specific denials and automatically prepend `agents/<role>.md` before the caller's brief at runtime.
 
 ## Rare overrides
 
-- `--seat <n>` picks the 1-based seat from comma-separated panel entries (`arena runners`, `arena cross-judge pool`).
+- `--seat <n>` picks the 1-based seat from comma-separated panel entries (`arena runners`).
 - `--lifecycle <auto|ephemeral|gated|session>` overrides the role default (`session` for multi-phase owners; `ephemeral` for one-shot helpers).
 - `--model <id>` or `--model-role <role>` overrides model selection (`inherit-parent`, `auto`, or an exact AGY ID with optional `--effort`). To upgrade a coder's model, keep `--role coder` and pass `--model` or `--effort` rather than switching `--role` to a non-coder role such as `"judgment and prose"`, which drops `session` lifecycle routing.
 - `--prompt-role <advisor|comment-sicko|none>` overrides the injected `agents/*.md` prompt independently of model role.
