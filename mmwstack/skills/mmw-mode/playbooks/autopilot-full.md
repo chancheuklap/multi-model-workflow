@@ -2,6 +2,8 @@
 
 **You own the queue, the verdicts, and every merge into trunk. PR owners carry branches to merge-ready, independent PR verifiers prove each head, and nothing merges until an independent PR verifier has proven the code that lands.**
 
+Delegate all hands-on code changes and debugging to the assigned `PR owner` or a fresh subagent rather than editing or debugging directly in this chat.
+
 A verdict covers one patch and green CI covers one head. Step 4 runs full verification once, and again only for a major change. The patch-id rule in `playbooks/shipping.md` can carry a verdict across a clean rebase, and every new head needs its own green CI. For a multi-PR spec or plan, `trunk` is a dedicated `project/<slug>` branch created off the repository's integration branch before spawning PR owners; child PRs merge into `project/<slug>`, never directly into `dev` or `main`. For a standalone single-ticket run, `trunk` is the repository's integration branch.
 
 1. **Honor the operator's gates and initialize `trunk`.** The grant covers only the queue's items, so items the operator names as theirs and PRs outside the queue stop at verified (`merge-ready` with a passing verdict). A request to state the plan is not a go. For a multi-PR spec or plan, create and push `project/<slug>` from the integration branch first (`git push origin origin/<integration>:refs/heads/project/<slug>`), and use that branch as each PR owner's base. In a local Home Repo task, pass `--base project/<slug>` to `scripts/worktree start`.
