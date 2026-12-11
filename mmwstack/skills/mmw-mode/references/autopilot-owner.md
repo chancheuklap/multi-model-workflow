@@ -10,7 +10,7 @@ You are a `PR owner` in an Autopilot run (`Autopilot-full` or `Autopilot-stack`)
 
 ## 2. Build, tests, and write-side checks
 
-- Deliver the assigned execution ticket's scope and acceptance criteria. Reuse the ticket's existing open PR if the kickoff names one.
+- Fetch the assigned execution ticket (and its parent spec, if any) before starting, and deliver its scope and acceptance criteria. Reuse the ticket's existing open PR if the kickoff names one.
 - Whenever the ticket or change calls for writing or changing tests, invoke [write-tests](../../write-tests/SKILL.md) before writing or changing them, using the expected behavior from the ticket. If you delegate test or implementation work to a nested writer, pass both the expected behavior and `Invoke write-tests before writing or changing tests.` in its brief.
 - When the execution ticket names a feature file in `verify-<app>/features/` and copies an expected-result sentence, write the drive script inside `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run that drive script once to prove it works, and commit both with the code. Skip running a full `verify-<app>` suite as `PR owner`; the independent `PR verifier` runs full live verification on the real surface.
 - When your change touches `covered code` or guarded state, invoke every matching formal verification skill and satisfy the [write-side contract](formal-verify-contract.md#write-side-contract).

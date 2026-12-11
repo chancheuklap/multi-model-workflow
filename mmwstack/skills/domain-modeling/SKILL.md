@@ -11,7 +11,7 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 Use the project's existing glossary map, glossary and ADR conventions. Follow the map to the relevant context, including when the map lives under `docs/`. Where no convention exists, use these layouts.
 
-Most repos have a single context:
+Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense:
 
 ```
 /
@@ -23,7 +23,7 @@ Most repos have a single context:
 └── src/
 ```
 
-If a `GLOSSARY-MAP.md` exists, the repo has multiple contexts. The map points to where each one lives:
+If a `GLOSSARY-MAP.md` exists, the repo has multiple contexts. Count bounded contexts, not packages: move to a `GLOSSARY-MAP.md` only when the same word legitimately means different things in two parts of the repo. The map points to where each one lives:
 
 ```
 /
