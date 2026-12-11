@@ -1,19 +1,19 @@
 # Skill authoring
 
-mmwstack can capture a recurring task in a skill and an operator's working habits in a personal mode. A blind eval checks how a change to those instructions affects the work an agent produces.
+mmwstack captures recurring workflows in skills and tests instruction changes with blind evals.
 
 ## Language
 
 ### Skill scope and discovery
 
 **Task-specific skill**:
-A skill for one repeatable job, such as reviewing a database migration. Its scope is the work to perform. A personal mode describes how an operator wants agents to work across tasks.
+A skill for one repeatable job, such as reviewing a database migration. Its scope is the work to perform.
 
 **Personal skill**:
 A skill in the operator's own skills directory, available across their projects.
 
 **Project skill**:
-A skill in a repository's skills directory, shared with people and agents working in that project. A project can share a personal mode if its author stores the mode there.
+A skill in a repository's skills directory, shared with people and agents working in that project.
 
 **Skill frontmatter**:
 The metadata at the start of a skill. The name identifies the skill. The description says what it does and who calls it or when to select it. Under Write for Where It Is Read, the description must make sense to an agent that can see only the skill listing. The same principle applies to a delegate reading a brief without the main chat. [principle-write-for-where-it-is-read](../../../skills/mmw-mode/references/principles/write-for-where-it-is-read.md)
@@ -34,23 +34,14 @@ The choices a skill leaves to the agent. High freedom uses prose where several a
 A way to express a task in a skill. A template fixes the output format. Worked examples show acceptable results. A workflow sets out steps, a conditional workflow selects a path, and a feedback loop repeats a check after a correction. Bug diagnosis uses *feedback loop* for a different thing. [Feedback loop](../investigation/GLOSSARY.md#bug-diagnosis)
 
 **Skill validation**:
-The authoring playbook's check that a skill declares its name and description and that its references and cross-skill links resolve. Structural behavior can have test cases. For subjective output, such as a personal mode's voice, the operator reviews the result.
+The closing check in [writing-for-agents](../../../skills/writing-for-agents/SKILL.md) confirming that a skill's YAML frontmatter parses with non-empty `name` and `description` and that every linked `references/` or `scripts/` path exists. Structural behavior can also be checked with blind evals or tests.
 
-[writing-for-agents](../../../skills/writing-for-agents/SKILL.md) · [create-skill](../../../skills/create-skill/SKILL.md) · [Authoring or modifying a skill playbook](../../../skills/mmw-mode/playbooks/authoring-a-skill.md) · [Routing and delegation](../routing-and-delegation/GLOSSARY.md)
+[writing-for-agents](../../../skills/writing-for-agents/SKILL.md) · [Routing and delegation](../routing-and-delegation/GLOSSARY.md)
 
-### Personal modes, session reviews, and recurring corrections
-
-**Personal mode skill**:
-A skill named for an operator that captures their working conventions, such as when they expect delegation, what evidence they accept, or how they want a reply written. The operator normally activates the mode explicitly.
-
-**Preference signal**:
-A statement, correction, or recurring choice in the operator's conversations that may express a working convention. Patterns observed in at least two separate slices of workspace history carry more weight than an isolated instance. The operator can supply preferences directly.
-
-**Update mode**:
-The form of a personal-mode revision that examines conversations since the last edit. New evidence can change a rule or justify an addition. Rules the operator has not contradicted remain in the skill.
+### Session reviews and recurring corrections
 
 **Trigger accuracy**:
-How reliably a skill's description causes it to be selected for its intended requests. A personal mode can express the operator's preferences accurately yet need a description change if it loads at the wrong time.
+How reliably a skill's description causes it to be selected for its intended requests. A skill can express its procedure accurately yet need a description change if it loads at the wrong time or fails to fire.
 
 **Mistake class**:
 A repeated kind of error supported by at least two occurrences in the repository's history. Commits, reverts, review comments, recorded workarounds, and a session the operator names can establish the recurrence.
@@ -96,7 +87,7 @@ A proposed skill edit from a session review, giving its problem, proposed change
 **Rejected finding**:
 A session skill proposal the agent drops with a reason, such as guidance the target skill already gives, a drifting detail (SHA, version, count), or a one-off that would not change a future decision. Enforceable code or environment lessons route as **improvement candidates** rather than skill prose.
 
-[automate-me](../../../skills/automate-me/SKILL.md) · [correct](../../../skills/correct/SKILL.md) · [principle-encode-lessons-in-structure](../../../skills/mmw-mode/references/principles/encode-lessons-in-structure.md) · [Make it yours](../../guide/09-make-it-yours.md)
+[correct](../../../skills/correct/SKILL.md) · [principle-encode-lessons-in-structure](../../../skills/mmw-mode/references/principles/encode-lessons-in-structure.md) · [Make it yours](../../guide/09-make-it-yours.md)
 
 ### Blind evaluation
 

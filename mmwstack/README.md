@@ -35,7 +35,7 @@ use [mmw-mode](./skills/mmw-mode/SKILL.md) at the start of a task. it opens or r
 
 ### just use [mmw-mode](./skills/mmw-mode/SKILL.md)
 
-this skill is the main shortcut. i use it whenever i need the agent to do rigorous engineering work. it comes with twenty-five playbooks:
+this skill is the main shortcut. i use it whenever i need the agent to do rigorous engineering work. it comes with twenty-four playbooks:
 
 ```
 /mmw-mode this pr has a subtle bug where the scroll drifts every 750ms even when idle. repro
@@ -48,7 +48,7 @@ morning.
 ```
 
 <details>
-<summary>the twenty-five playbooks</summary>
+<summary>the twenty-four playbooks</summary>
 
 | playbook | for |
 |---|---|
@@ -64,7 +64,6 @@ morning.
 | [prototype](./skills/mmw-mode/playbooks/prototype.md) | a throwaway sketch to make a design or behavioral decision cheaply, or to settle an empirical fork by observing it. |
 | [wayfinder](./skills/mmw-mode/playbooks/wayfinder.md) | chart unresolved decisions across sessions on a GitHub map, or continue from a decision ticket. |
 | [visual parity](./skills/mmw-mode/playbooks/visual-parity.md) | pixel-exact ui equivalence between two implementations. |
-| [authoring a skill](./skills/mmw-mode/playbooks/authoring-a-skill.md) | writing or editing a SKILL.md. |
 | [eval](./skills/mmw-mode/playbooks/eval.md) | test how a skill or prompt change affects agent behavior, blinded. |
 | [babysit](./skills/mmw-mode/playbooks/babysit.md) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
 | [shipping](./skills/mmw-mode/playbooks/shipping.md) | independently verify a green stack (reusing valid verdicts), then land the contiguous verified run bottom-up on github with `gh pr merge --merge`. |
@@ -119,7 +118,6 @@ to keep [mmw-mode](./skills/mmw-mode/SKILL.md) active across turns, use the sess
 | [arena](./skills/arena/SKILL.md) | you want two parallel attempts at the same thing, then to grab the best parts of each. |
 | [advisor](./skills/advisor/SKILL.md) | you want an independent advisor's verdict before a major decision or when the agent is stuck. ask once, or say `advisor on` to consult it at those points for the conversation. |
 | [code-review](./skills/code-review/SKILL.md) | a project branch is finished and you want one review of it on three axes: standards, spec and tests. the code review playbook repairs once and stops. |
-| [automate-me](./skills/automate-me/SKILL.md) | you want your own `-mode` skill, drafted from how you've actually worked. |
 | [grilling](./skills/grilling/SKILL.md) | interview the operator across a design tree in whole-frontier rounds, and update the project's glossary and ADRs inline with [domain-modeling](./skills/domain-modeling/SKILL.md). |
 | [domain-modeling](./skills/domain-modeling/SKILL.md) | sharpen the project's terms and record settled meanings and architectural decisions. |
 | [research](./skills/research/SKILL.md) | investigate code mechanics, git/PR history, or external primary sources and return a cited answer or saved report. |
@@ -189,7 +187,6 @@ write-tests:       /write-tests implement
 unslop:            can we unslop and tighten the new changes?
 correct:           /correct retro on this session. capture durable lessons in skills or repo checks.
 show-me-your-work: /show-me-your-work keep a decision trail i can review when i'm back.
-automate-me:       /automate-me
 help:              /mmw-help which skill should i use to review this branch?
 ```
 
@@ -249,7 +246,6 @@ Each link opens the instructions bundled with this copy.
 - From [Cursor's advisor plugin](https://github.com/cursor/plugins/tree/93b00b89ef425a9c1bac0d0b317dfc49c930ac99/advisor), [advisor](./skills/advisor/SKILL.md) takes its checkpoints, brief template and response format. The plugin's hooks, state files and manifest are left out. [Advisor license](./licenses/cursor-advisor.txt)
 - [Wayfinder](./skills/mmw-mode/playbooks/wayfinder.md), [Improve codebase architecture](./skills/mmw-mode/playbooks/improve-codebase-architecture.md), [codebase-dic](./skills/codebase-dic/SKILL.md), the [Prototype methods](./skills/mmw-mode/playbooks/prototype.md), [grilling](./skills/grilling/SKILL.md), [domain-modeling](./skills/domain-modeling/SKILL.md), [research](./skills/research/SKILL.md), [to-spec](./skills/to-spec/SKILL.md), [to-tickets](./skills/to-tickets/SKILL.md), [writing-for-agents](./skills/writing-for-agents/SKILL.md) and [wizard](./skills/wizard/SKILL.md) adapt Matt Pocock's skills. [Matt Pocock skills license](./licenses/mattpocock-skills.txt)
 - The [PR visuals](./skills/mmw-mode/references/opening-a-pr/visuals.md) in the [Opening a PR playbook](./skills/mmw-mode/playbooks/opening-a-pr.md) adapt Matt Pocock's `pr` skill. Its menu of visuals comes from Dex Horthy's `show-me` skill. [Matt Pocock skills license](./licenses/mattpocock-skills.txt)
-- From Cursor's built-in skills, [create-skill](./skills/create-skill/SKILL.md) authors skills.
 - [big-pics-little-words](./skills/big-pics-little-words/SKILL.md) owns standalone HTML artifacts, visual explanations, and [ketchup](./skills/ketchup/SKILL.md) HTML charts. [Plannotator license](./skills/big-pics-little-words/LICENSE)
 - From [Google Gemini demolab](https://github.com/google-gemini/demolab/blob/main/skills/deep-research/SKILL.md), [research](./skills/research/SKILL.md) adapts the `deep-research` 5-step workflow (Apache-2.0).
 
@@ -265,9 +261,7 @@ for a standalone problem with one outcome, reuse the original issue as the ticke
 
 ## make it yours
 
-[mmw-mode](skills/mmw-mode/SKILL.md) is my style. you may not want exactly that.
-
-type [automate-me](./skills/automate-me/SKILL.md). it mines your recent transcripts, drafts a `<your-name>-mode` skill from how you've actually worked, and routes through mmwstack underneath. you keep mmwstack as the base and end up with your own routing skill alongside [mmw-mode](skills/mmw-mode/SKILL.md).
+[mmw-mode](skills/mmw-mode/SKILL.md) is one starting point. Use [writing-for-agents](./skills/writing-for-agents/SKILL.md) to author or refine skills, and [correct](./skills/correct/SKILL.md) to harden a repo or reflect durable session lessons into existing skills.
 
 models are configurable too. the current host's section in the user-level rule maps each role (code, judgment, the review panels) to a model. skills read it when assigning those roles.
 
