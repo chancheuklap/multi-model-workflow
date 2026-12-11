@@ -1,24 +1,8 @@
 # Make it yours
 
-[mmw-mode](../../skills/mmw-mode/SKILL.md) is one person's style. The playbooks, routing, and model roles underneath it work just as well with yours. This page covers generating a personal mode, capturing lessons from a session, fixing the repo so agents stop repeating mistakes, authoring a focused skill, and testing a skill change before you trust it.
+[mmw-mode](../../skills/mmw-mode/SKILL.md) is one person's style. The playbooks, routing, and model roles underneath it work just as well with yours. This page covers capturing lessons from a session, fixing the repo so agents stop repeating mistakes, authoring a focused skill, and testing a skill change before you trust it.
 
 Start smaller than you think. You don't need many skills on day one, or even this whole plugin. Prompt plainly, watch where agents fail, and add a skill or a check when the same failure shows up twice.
-
-## Generate your own mode with [automate-me](../../skills/automate-me/SKILL.md)
-
-```text
-/automate-me
-```
-
-You don't describe your style, because [automate-me](../../skills/automate-me/SKILL.md) reads it out of your history. It mines your recent transcripts in the active workspace for repeated preferences, in how you like replies, delegation, verification, code, prose, and process, then asks you which patterns are really you. It drafts `<your-name>-mode/SKILL.md` in your project's skills directory with the bundled [create-skill](../../skills/create-skill/SKILL.md) and [writing-for-agents](../../skills/writing-for-agents/SKILL.md) skills, runs the draft through [unslop](../../skills/unslop/SKILL.md), and opens a PR from a worktree so you review it like any other change.
-
-Run it again whenever your habits drift:
-
-```text
-/automate-me update my mode skill with everything since its last edit
-```
-
-Update mode mines only the history since the skill last changed. It keeps rules you haven't contradicted, revises the ones with new evidence, and adds sections only for new patterns.
 
 ## Fix the environment with [correct](../../skills/correct/SKILL.md)
 
@@ -52,10 +36,10 @@ Pair [correct](../../skills/correct/SKILL.md) with [architect](../../skills/arch
 When you already know the workflow you want to capture:
 
 ```text
-/mmw-mode write a skill for verifying database migrations in this repo
+/writing-for-agents write a skill for verifying database migrations in this repo
 ```
 
-Writing a skill matches the [Authoring or modifying a skill playbook](../../skills/mmw-mode/playbooks/authoring-a-skill.md), which uses the bundled [writing-for-agents](../../skills/writing-for-agents/SKILL.md) and [create-skill](../../skills/create-skill/SKILL.md) skills, validates the frontmatter and links, and ships the result through the Opening a PR playbook. Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let the playbook hold that bar rather than writing a `SKILL.md` freehand.
+Author and edit skills directly with [writing-for-agents](../../skills/writing-for-agents/SKILL.md), validate that YAML frontmatter parses and every linked path exists, and ship the result through the Opening a PR playbook. Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let [writing-for-agents](../../skills/writing-for-agents/SKILL.md) hold that bar rather than writing a `SKILL.md` freehand.
 
 Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [create-verification-skill](../../skills/create-verification-skill/SKILL.md) and [maintain-verification-skill](../../skills/maintain-verification-skill/SKILL.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [create-formal-verification-skill](../../skills/create-formal-verification-skill/SKILL.md) and [maintain-formal-verification-skill](../../skills/maintain-formal-verification-skill/SKILL.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
 

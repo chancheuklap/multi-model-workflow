@@ -8,7 +8,7 @@ When working on mmwstack, follow the [mmwstack glossary map](mmwstack/docs/GLOSS
 
 **Trace prompt loading across work stages.** Before editing a prompt, trace what is already in context at that stage: persistent instructions, [mmw-mode](mmwstack/skills/mmw-mode/SKILL.md) when active, the selected playbook, the invoked skill, and any disclosed references. Keep direct skill calls working when the operator skips `mmw-mode` by routing delegation through [Subagents](mmwstack/skills/mmw-mode/SKILL.md#subagents) and [host-dispatch](mmwstack/skills/host-dispatch/SKILL.md) instead of repeating mode rules in each skill.
 
-**Protect upstream prompt craft and glossary unity.** Most `mmwstack` prompts are adapted from [pstack](upstream/pstack/) and [Matt Pocock's skills](upstream/mattpocock/skills/). Their wording carries each method's intent, so edit surgically instead of rewriting or paraphrasing freely. Reuse existing terms from the [mmwstack glossary map](mmwstack/docs/GLOSSARY-MAP.md) and the Home Repo glossary rather than coining new terms or synonyms, so every agent moving across skills shares one vocabulary and mental model.
+**Protect upstream prompt craft and glossary unity.** Most `mmwstack` prompts are adapted from [pstack](upstream/pstack/) and [Matt Pocock's skills](upstream/mattpocock/skills/). Their wording and terms carry the upstream authors' field-tested craft, so preserve them as the default baseline instead of rewriting or paraphrasing freely. Override or delete specific upstream wording only when we explicitly judge, from frontier prompting standards or observed model behavior, that it limits reasoning breadth or depth or harms current models. Reuse existing terms from the [mmwstack glossary map](mmwstack/docs/GLOSSARY-MAP.md) and the Home Repo glossary rather than coining new terms or synonyms, so every agent moving across skills shares one vocabulary and mental model.
 
 ## Bring upstream changes into mmwstack
 
@@ -22,7 +22,7 @@ For investigations, report findings. For proposals, state the decision rule and 
 
 ## Write instructions for agents
 
-Write English prompts with the host's installed `writing-for-agents`. Use mmwstack's authoring guidance for skills and custom modes. Keep one operation's steps together. Use a separate reference for a branch that other callers can skip in full. [Customization guide](mmwstack/docs/guide/09-make-it-yours.md)
+Write English prompts with the host's installed `writing-for-agents`. Keep one operation's steps together. Use a separate reference for a branch that other callers can skip in full. [Customization guide](mmwstack/docs/guide/09-make-it-yours.md)
 
 Record each meaning in its domain glossary, qualifying a word that has different meanings across contexts. [mmwstack glossary map](mmwstack/docs/GLOSSARY-MAP.md)
 

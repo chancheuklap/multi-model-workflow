@@ -191,7 +191,7 @@ To watch the catch-up instead, run [ketchup-video](../../skills/ketchup-video/SK
 - **Accepting every review comment.** Bots and humans both file real catches and noise in one list. [code-review](../../skills/code-review/SKILL.md) checks every kept runtime claim by rerunning it and keeps hard findings distinct from judgement calls.
 - **Treating `auto` as a model slug.** `auto` and `inherit-parent` mean "use the parent chat model." [Setup](./01-setup.md) covers the roles.
 - **Reporting success off a green build.** A build proves it compiles. Ask for the real command, flow, stored value, or profile, and expect the evidence in the reply.
-- **Writing a `SKILL.md` freehand.** Route it through the [Authoring or modifying a skill playbook](../../skills/mmw-mode/playbooks/authoring-a-skill.md) so validation and review happen.
+- **Writing a `SKILL.md` freehand.** Author and optimize skills through [writing-for-agents](../../skills/writing-for-agents/SKILL.md) so structure, frontmatter validation, and review happen.
 
 That's the guide. If you skipped ahead, go back to [setup](./01-setup.md) and run one real task. The habits stick from use, not from reading.
 
