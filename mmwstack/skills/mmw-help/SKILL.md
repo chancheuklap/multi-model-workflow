@@ -85,7 +85,6 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Turn a discussion or Wayfinder map into a published spec | [to-spec](../to-spec/SKILL.md) |
 | Open or update a work issue, or split a spec or plan into execution tickets | [to-tickets](../to-tickets/SKILL.md) |
 | Pick a model for each role and a reasoning budget | [setup-mmwstack](../setup-mmwstack/SKILL.md) or [Pick your models](../../docs/guide/01-setup.md#pick-your-models) |
-| Turn their own working habits into a personal mode skill | [automate-me](../automate-me/SKILL.md) |
 | Harden a repo against repeat mistakes, run a retro, or turn lessons into skill edits | [correct](../correct/SKILL.md) |
 | Find their way around mmwstack | [mmw-help](SKILL.md) |
 
@@ -144,9 +143,8 @@ For a run that drifts, [`references/prompting.md`](references/prompting.md) has 
 
 ## Make mmwstack my own
 
-- [automate-me](../automate-me/SKILL.md) drafts a personal mode skill from the user's own history, to use alongside [mmw-mode](../mmw-mode/SKILL.md).
 - [correct](../correct/SKILL.md) hardens a repo against repeated mistake classes, audits a session's environment friction, and turns durable session lessons into skill edits the operator approves.
-- `/mmw-mode write a skill for <workflow>` runs the authoring playbook, which shapes the skill with [writing-for-agents](../writing-for-agents/SKILL.md) and drafts it with [create-skill](../create-skill/SKILL.md). The eval playbook tests a skill change blind.
+- Author or edit skills directly with [writing-for-agents](../writing-for-agents/SKILL.md) and open a PR with the Opening a PR playbook. The eval playbook tests a skill change blind.
 - Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
 
 [Guide page 9](../../docs/guide/09-make-it-yours.md) covers each of these.

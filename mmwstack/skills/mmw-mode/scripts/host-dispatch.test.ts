@@ -103,7 +103,6 @@ test("mmw-mode, playbooks, and delegating skills route directly to host-dispatch
 		"mmwstack/skills/arena/SKILL.md",
 		"mmwstack/skills/grilling/SKILL.md",
 		"mmwstack/skills/code-review/SKILL.md",
-		"mmwstack/skills/automate-me/SKILL.md",
 		"mmwstack/skills/maintain-verification-skill/SKILL.md",
 		"mmwstack/skills/show-me-your-work/SKILL.md",
 		"mmwstack/skills/mmw-mode/playbooks/refactoring.md",
@@ -210,5 +209,36 @@ test("mmw-agent wrapper is retired, principles-index is single source of truth, 
 	];
 	for (const file of noWrapperFiles) {
 		expect(readFileSync(file, "utf8")).not.toContain("mmw-agent");
+	}
+});
+
+test("skill authoring and optimization consolidate into single-file writing-for-agents", () => {
+	expect(existsSync(join(mmwstackRoot, "skills/automate-me"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/create-skill"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/authoring-a-skill.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/writing-for-agents/references/skill-mechanics.md"))).toBe(false);
+
+	const wfaText = readFileSync(join(mmwstackRoot, "skills/writing-for-agents/SKILL.md"), "utf8");
+	expect(wfaText).toContain("## When rules collide");
+	expect(wfaText).toContain("## Skill mechanics");
+	expect(wfaText).toContain("one level deep");
+	expect(wfaText).toContain("YAML frontmatter parses");
+
+	const evolutionText = readFileSync(join(mmwstackRoot, "skills/correct/references/skill-evolution.md"), "utf8");
+	expect(evolutionText).toContain("writing-for-agents/SKILL.md#when-rules-collide");
+	expect(evolutionText).toContain("writing-for-agents/SKILL.md#skill-mechanics");
+
+	const checkedFiles = [
+		join(repoRoot, "AGENTS.md"),
+		join(mmwstackRoot, "README.md"),
+		...walkMarkdownFiles(join(mmwstackRoot, "docs")),
+		...walkMarkdownFiles(join(mmwstackRoot, "skills")),
+	];
+	for (const file of checkedFiles) {
+		const text = readFileSync(file, "utf8");
+		expect(text).not.toContain("automate-me");
+		expect(text).not.toContain("create-skill");
+		expect(text).not.toContain("authoring-a-skill");
+		expect(text).not.toContain("skill-mechanics.md");
 	}
 });

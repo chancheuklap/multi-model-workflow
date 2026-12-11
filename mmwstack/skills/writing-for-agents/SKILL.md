@@ -1,13 +1,13 @@
 ---
 name: writing-for-agents
-description: "Guide for writing agent docs (skills, AGENTS.md, CLAUDE.md)."
+description: "Guide for writing and optimizing agent docs (skills, AGENTS.md, CLAUDE.md)."
 ---
 
-Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
+Reference for writing and optimizing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
 
 Apply [unslop](../unslop/SKILL.md) and [principle-files-describe-the-present](../mmw-mode/references/principles/files-describe-the-present.md) to new prose. Preserve literal commands, template fields and trigger phrases.
 
-When the document you're writing is a skill, read [`skill-mechanics.md`](references/skill-mechanics.md) for who uses it, then for how it is invoked.
+When the document you're writing or editing is a skill, also apply [Skill mechanics](#skill-mechanics) for role framing, invocation triggers, cross-host packaging, and closing checks.
 
 ## Loading and routing
 
@@ -64,7 +64,7 @@ The strongest criteria are both checkable and exhaustive.
 Splitting one document into two spends one of the two loads, so split only when the cut earns it:
 
 - **By sequence**: split a run of steps where the post-completion steps tempt the agent to rush the one in front of it. Keeping them out of view drives more legwork on the current task. Beware the reverse: merging sequences exposes each step's later steps to what follows, inviting premature completion.
-- **By invocation**, skill-specific: see [`skill-mechanics.md`](references/skill-mechanics.md).
+- **By invocation** (skills): split off a model-invoked skill when you have a distinct leading word that should trigger it on its own (a trigger word you actually use in your prompts), or another skill must reach it. You pay context load for the new always-loaded description, so that independent reach has to be worth it.
 - **By actor (isolated subagent).** Apply [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md). Split a step into a fresh subagent only when running it in the same context corrupts its goal, such as self-review bias, anchoring on a prior draft, conflicting objectives like faithful selection versus smooth writing, or distinct read and write permissions. Never split merely because a task has multiple steps or analytical angles. State what the isolated actor may read, what it must not read, what it decides, and the exact handoff output it returns.
 
 ## Leading words
@@ -89,3 +89,14 @@ You win twice: fewer tokens, and a sharper hook for the agent to hang its thinki
 - Check every line for **relevance**: does it still bear on what the document does? A line loses relevance by never bearing on the task (mere exposition, or a branch that should be disclosed) or by going stale as the behaviour or world it describes changes. Shorter documents are easier to keep relevant. Without a pruning discipline the default fate is **sediment**: stale layers that settle because adding feels safe and removing feels risky, until you must core down through them to find what is still live.
 - Hunt **no-ops** sentence by sentence: an instruction the model already obeys by default pays load to say nothing. The test (does it change behaviour versus the default?) is model-relative, not reader-relative: two people disagreeing about a no-op disagree about the default, and settle it by running the document, not by debate. When a sentence fails, delete the whole sentence rather than trim words from it. The test also grades leading words: a word too weak to beat the default (_be thorough_ when the agent is already thorough-ish) is a no-op, and the fix is a stronger word (_relentless_), not a different technique.
 - Keep **load-bearing why** explanations. Pruning cuts redundant restatements and filler, not the causal model or mental frame that lets an agent handle edge cases no bullet names (such as why a root directory keeps hooks active, why a reader misses buried text, or what default bias a rule counters). Before cutting an explanatory sentence, check whether removing it turns a generalizable judgment into a brittle formatting rule; if it does, keep the shortest causal version in the document that owns the rule.
+
+## When rules collide
+
+When an instruction document accumulates colliding rules or repeated patches fail to stop the same failure class, stop adding prose rules and restructure one layer up in order: **Information** (separate raw evidence, inference, confirmed decisions, and deliverables), **Judgment** (order competing decision priorities), **Workflow** (clarify stage inputs, pass criteria, and rollback targets), and **Actor isolation** (split into a fresh subagent only when shared context corrupts the step, per [When to split](#when-to-split)).
+
+## Skill mechanics
+
+- **Who uses it.** Name the role and the moment before any step: the role is the identity of the agent reading the skill, and the moment is the job they are in the middle of. Write the prompt for that role at that moment (the worker landing a ticket is told what to change; the reviewer it sends is told what to judge and report while leaving reviewed files untouched). A prompt that names no role hands every job in the material to whoever opened it. When two roles need the same judgment, keep that judgment in one place and state in each role's document only what that role does with it.
+- **Invocation.** A **model-invoked** skill keeps a `description`, so the agent can fire it autonomously and other skills can reach it (model-invocation always includes user reach). The description is the skill's top-level context pointer, paying permanent context load in exchange for discoverability, so apply the [Context pointers](#context-pointers) rules in full. A model-invoked skill whose content is all reference is also one home for shared reference that several skills invoke.
+- **Cross-host layout and editable destinations.** Keep links from `SKILL.md` to `references/` one level deep so hosts load them reliably. Edit only the authoritative editable source: write standalone project or personal skills to a user-editable skills directory that the host discovers, and route managed skill-pack edits to their source repository rather than patching installed plugin caches, synced copies, or managed built-ins.
+- **Closing check.** Before finishing a skill edit (especially in repositories without an automated frontmatter check), confirm YAML frontmatter parses with non-empty `name` and `description` and every linked `references/` or `scripts/` path exists.

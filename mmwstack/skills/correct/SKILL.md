@@ -26,7 +26,6 @@ Read the reference that matches the request, and read the other reference whenev
 Keep adjacent workflows in their own skills:
 
 - Installing, maintaining, or fixing selection misses in `.agents/checks.json` and repository hooks routes to [repo-checks](../repo-checks/SKILL.md).
-- Turning multi-week personal working habits into a `-mode` skill routes to [automate-me](../automate-me/SKILL.md).
 
 ## Action posture
 
