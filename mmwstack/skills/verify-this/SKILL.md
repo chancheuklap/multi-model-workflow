@@ -23,7 +23,8 @@ Do not use this for vague claims like "the code is cleaner". Ask for a measurabl
 3. Capture a baseline from the old state: merge base, parent commit, failing branch, or current broken repro.
 4. Capture treatment from the changed state with the same command, data, warmup, and environment.
 5. Compare raw artifacts: numbers, screenshots, terminal transcripts, HTTP responses, profiles, heap snapshots, or test output.
-6. Return exactly one verdict: `VERIFIED`, `NOT VERIFIED`, or `INCONCLUSIVE`.
+6. Tear down every ad-hoc server, background process, and disposable container spawned for the run (use `docker rm -f -v` for containers so anonymous volumes do not leak), leaving `/tmp/verify-this/<claim-slug>/` evidence intact.
+7. Return exactly one verdict: `VERIFIED`, `NOT VERIFIED`, or `INCONCLUSIVE`.
 
 ## Local Surfaces
 
