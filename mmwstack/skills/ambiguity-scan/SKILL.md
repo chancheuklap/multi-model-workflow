@@ -5,7 +5,7 @@ description: "One-shot fresh read-only review of a draft spec, plan, or executio
 
 # Ambiguity scan
 
-The main chat dispatches one fresh, read-only general-purpose reviewer for the stage under review (plus a second parallel reviewer for medium or large specs and plans) per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md). Dispatch via [Subagents](../mmw-mode/SKILL.md#subagents) and [host-dispatch](../host-dispatch/SKILL.md) with the `judgment and prose` role.
+The main chat dispatches one fresh, read-only general-purpose reviewer for the stage under review (plus a second parallel reviewer for medium or large specs and plans) per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md). Dispatch via [host-dispatch](../host-dispatch/SKILL.md) with the `judgment and prose` role.
 
 **When to run.** Require `ambiguity-scan` for medium or large specs, multi-phase plans, and multi-ticket batches (such as Autopilot batches). Exempt standalone single-ticket edits guarded by `check-output.mjs` unless the operator explicitly requests a scan.
 

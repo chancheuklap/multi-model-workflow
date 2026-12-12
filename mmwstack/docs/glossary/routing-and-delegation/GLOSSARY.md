@@ -14,7 +14,7 @@ _Avoid_: owner on its own when a PR owner could also be meant.
 The conversation that receives the **operator**'s request and runs the selected **playbook**. It owns the checklist and the delegations, checks what the agents produced, and reports to the **operator**.
 
 **Execution environment**:
-Where the host assigned the **main chat**'s workspace for the task. Its value is `local` when the workspace runs on the **operator**'s computer and `cloud` when it runs in a cloud workspace. **Subagents** inherit this value through their **briefs**, including when a replacement starts a new session. [mmw-mode](../../../skills/mmw-mode/SKILL.md#subagents)
+Where the host assigned the **main chat**'s workspace for the task. Its value is `local` when the workspace runs on the **operator**'s computer and `cloud` when it runs in a cloud workspace. **Subagents** inherit this value through host dispatch or their **briefs**, including when a replacement starts a new session. [host-dispatch](../../../skills/host-dispatch/SKILL.md)
 
 **Invoker**:
 The **operator**, **playbook** step, or **skill** that calls a **skill** and supplies its inputs. The **skill** returns its result to the invoker, who decides what happens next.
@@ -101,7 +101,7 @@ The independent agent a decision owner consults at a major decision, when stuck,
 **Reader**:
 The **delegate** role for an assignment that reads and reports, such as a large artifact, a chat transcript, or a [research](../../../skills/research/SKILL.md) track. A reader is read-only and returns its findings with their sources. The `reader` role supplies its model. A **source reader** is one reader that a verification skill's [source wave](../product-verification/GLOSSARY.md#verification-skill-maintenance) assigns a single feature. A **delegate** that judges or writes uses `judgment and prose`. A person who reads a document, as in [reader load](../engineering-design/GLOSSARY.md#the-design-seen-by-its-callers), is a different sense.
 
-[mmw-mode](../../../skills/mmw-mode/SKILL.md#subagents) · [arena](../../../skills/arena/SKILL.md)
+[host-dispatch](../../../skills/host-dispatch/SKILL.md) · [arena](../../../skills/arena/SKILL.md)
 
 ### Arena candidates and synthesis
 
