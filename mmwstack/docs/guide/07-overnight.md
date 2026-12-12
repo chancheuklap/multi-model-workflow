@@ -48,26 +48,15 @@ flowchart TD
     C --> D{Progress?}
     D -->|Yes| E[Commit]
     D -->|No| F[Discard]
-    E --> G[Log one decision row]
-    F --> G
-    G --> A
+    E --> A
+    F --> A
 ```
 
-One change, one check, one log row, every iteration. Changes that didn't help get discarded, not left to ride. A plateau means pivot, not stop, and the finish condition never quietly relaxes to declare victory.
+One change, one check, every iteration. Changes that didn't help get discarded, not left to ride. A plateau means pivot, not stop, and the finish condition never quietly relaxes to declare victory.
 
-## The morning audit
+## The morning catch-up
 
-[show-me-your-work](../../skills/show-me-your-work/SKILL.md) is what makes the run reviewable. Each row records the time, phase, decision, reason, an evidence pointer, and the result, in a TSV at `decisions.tsv` (or `.audit/<task-slug>.tsv` when several runs share a directory). It stays local by default. Commit it when the work is ambitious enough that a reviewer needs the trail to trust the result.
-
-When you're back, ask for the run in review form:
-
-```text
-/show-me-your-work catch me up on what you did last night
-```
-
-Before the skill hands back its summary, it spawns a fresh reviewer who did none of the work to read the trail and the transcript, and the reply ends with an Attention section listing what deserves your scrutiny. Read that section first, then the log rows it points at. You're auditing decisions, not re-reading the whole night.
-
-For a quick status instead of an audit, run [ketchup](../../skills/ketchup/SKILL.md) in the chat that ran the work. It reads only, and tells you in plain words what changed since your last message, with the screenshots and small diagrams the work produced. Then it lists each call waiting on you, such as a merge, an approval, or a choice between options, with its pick, the evidence, and the risk, so you can decide from the reply alone.
+When you're back, run [ketchup](../../skills/ketchup/SKILL.md) in the chat that ran the work. It reads only, and tells you in plain words what changed since your last message, with the screenshots, commits, PRs, and small diagrams the work produced. Then it lists each call waiting on you, such as a merge, an approval, or a choice between options, with its pick, the evidence, and the risk, so you can decide from the reply alone.
 
 ## When the night holds a queue, not a task
 
@@ -93,7 +82,7 @@ When a large or cross-cutting task needs its own workflow, [mmw-mode](../../skil
 
 ## Run many projects in parallel
 
-Give each project a persistent coordinator conversation. The coordinator doesn't write code. A local coordinator keeps its workers on the user's computer and needs that computer online. For a run that must outlast the laptop going offline, start the coordinator and its workers in the cloud. The coordinator and its wake-up must stay online too. Start your prompts to the coordinator with [mmw-mode](../../skills/mmw-mode/SKILL.md), and the subagents it spawns follow the playbooks. Each agent it starts reads [`worker.md`](../../skills/mmw-mode/worker.md) first, so workers hold to the kickoff's bar, decide reversible calls instead of asking you, and open PRs ready for review.
+Give each project a persistent coordinator conversation. The coordinator doesn't write code. A local coordinator keeps its workers on the user's computer and needs that computer online. For a run that must outlast the laptop going offline, start the coordinator and its workers in the cloud. The coordinator and its wake-up must stay online too. Start your prompts to the coordinator with [mmw-mode](../../skills/mmw-mode/SKILL.md), and the subagents it spawns follow their assigned role boundaries (such as `autopilot-owner.md`), `principles-index.md`, and the shared PR delivery workflow without loading `mmw-mode/SKILL.md`.
 
 A few habits help:
 

@@ -48,13 +48,13 @@ The chat responsible for the whole program. In Autopilot it schedules the `ticke
 The assignment that gives a worker its goal, write boundaries, prohibited actions, and the evidence that proves completion. It includes the upstream reports that the worker needs, even when those reports came from sibling agents.
 
 **Shared artifact store**:
-The coordinator's location for records and outputs that other agents can read. An Autopilot **kickoff** identifies where the owner's **decision trail** lives so a replacement can recover it after a worker environment disappears.
+The coordinator's location for records and outputs that other agents can read across sessions and worker replacements.
 
 **Audit tick**:
 One scheduled check of an active Autopilot queue. The coordinator rereads the execution playbook, probes progress through every worker's observable actions, and corrects missing records. Ticks are hourly when the host can wake the coordinator.
 
 **Stuck-after runtime**:
-The expected time to observable progress, drawn from earlier runs of the same kind. An agent with no new effects past that time qualifies for replacement. An owner that has neither pushed nor logged a decision by the first audit also qualifies. An agent waiting for a decision needs an answer.
+The expected time to observable progress, drawn from earlier runs of the same kind. An agent with no new effects past that time qualifies for replacement. An owner that has neither pushed nor produced observable work by the first audit also qualifies. An agent waiting for a decision needs an answer.
 
 **Countersign**:
 The **root coordinator**'s fresh approval of a proposed relaxation of a check, after an independent verifier supplies proof. It counts as approval only when the operator's grant covers it. A forge-enforced approval still comes through the forge.
@@ -64,33 +64,13 @@ The operator's zero-writes order to every Autopilot owner. Owners report their s
 
 [mmw-mode](../../../skills/mmw-mode/SKILL.md) · [Autopilot-full playbook](../../../skills/mmw-mode/playbooks/autopilot-full.md) · [Multi-phase plan playbook](../../../skills/mmw-mode/playbooks/multi-phase-plan.md)
 
-### The decision trail
-
-**Decision trail**:
-The record of decisions the operator can audit after a run. In an unattended execution, it is an append-only log. Each row names its time, phase, decision, reason, evidence pointer, and result. A correction adds a row that supersedes the original. Wayfinder keeps its trail across sessions in the map index and the linked decision tickets. A hillclimb uses an attempt log with measured results. [Hillclimb experiments](../performance/GLOSSARY.md#hillclimb-experiments)
-_Avoid_: decision log alone when it could be confused with a [Hillclimb decision log](../performance/GLOSSARY.md#hillclimb-experiments).
-
-**Run (decision trail)**:
-One agent conversation, including later turns and context summaries. A replacement agent, a pickup, or a new chat starts a new run, even when the same task and **decision trail** continue.
-
-**Start row**:
-A decision-trail row with phase `start` that marks where a run adds to an existing log or resumes after another run wrote to it. Its evidence identifies the current run, and it names the preceding timestamp range written by others.
-
-**Trail audit**:
-A comparison of a run's decision rows with its transcript and the evidence each row points to. Missing decisions and unsupported claims get new rows. If the transcript is unavailable, the audit identifies the claims it could not check.
-
-**Attention**:
-The closing section of an operator-facing handoff report for a run that produced a **decision trail**. Before handing back to the operator, the main chat or **root coordinator** spawns one independent reviewer who did none of the work to check the **decision trail** (or program trails) and transcript for weak evidence, skipped verification, or risky choices. The section identifies the reviewer and its flags, records no flags, or says the independent review could not run.
-
-[show-me-your-work](../../../skills/show-me-your-work/SKILL.md) · [Decision log header](../../../skills/show-me-your-work/references/decision-log-template.tsv)
-
 ### Pausing and resuming work
 
 **Pause safely**:
 An explicit suspension of in-flight work at an atomic boundary. The agent finishes or backs out the current unit, records pending edits in a work-in-progress commit, and leaves a note a fresh agent can read.
 
 **Resume note**:
-A record kept outside the chat context that tells the next agent the goal, verified progress, current state, next steps, important files, and known problems. It points to an existing **decision trail** when one exists.
+A record kept outside the chat context that tells the next agent the goal, verified progress, current state, next steps, important files, and known problems.
 
 **Session pickup**:
 Taking over work from a specific transcript, remote run, or pushed branch. The prior record establishes the decisions already made. The new agent checks inherited claims against the original goal on the real artifact and routes the remaining work.

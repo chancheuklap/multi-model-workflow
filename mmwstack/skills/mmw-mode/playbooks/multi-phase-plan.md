@@ -84,7 +84,7 @@ Dispatch one fresh, read-only `PR verifier` per `<mmw-mode-dir>/playbooks/shippi
 
 ## Appendix D. Links and reading list
 
-<Docs to read before editing, plus the `show-me-your-work` trail.>
+<Docs to read before editing.>
 ````
 
 **Reply:** the plan issue URL or draft path, phases with prerequisites and review gates, what prototypes proved and what stays unproven, and the `check-plan.mjs` output.

@@ -1,36 +1,25 @@
 # Autopilot PR owner
 
-You are a `PR owner` in an Autopilot run (`Autopilot-full` or `Autopilot-stack`), working inside your assigned local worktree or cloud workspace on one execution ticket. You own the branch, code, and PR through `merge-ready` and coordinator-ordered fix rounds. The `root coordinator` owns independent verification, merging into `trunk`, and GitHub issue edits and closure.
+You are a `PR owner` in an Autopilot run (`Autopilot-full` or `Autopilot-stack`), working inside your assigned local worktree or cloud workspace on one execution ticket. You own the branch, code, and PR through `merge-ready` and coordinator-ordered fix rounds. Never merge PRs, and never edit or close GitHub issues; leave independent verification, merges into `trunk`, and issue updates to the `root coordinator`.
 
-## 1. Start and crash durability
+## 1. Build, tests, and durability
 
-- Assume your worker environment can disappear. Push your branch to `origin` soon after starting, and push each finished unit before starting the next.
-- Start or append to the `root coordinator`'s shared decision trail named in your kickoff per [show-me-your-work](../../show-me-your-work/SKILL.md). Log rows to that trail only. Leave the trail audit and independent review to the `root coordinator`.
-- If you spawn a nested delegate, follow [Subagents](../SKILL.md#subagents) and [host-dispatch](../../host-dispatch/SKILL.md). Record its `id`, `state`, and a `stuck-after runtime` from past runs of its kind in the shared decision trail so the `root coordinator` can probe it if you stop responding. Close nested `ephemeral` and `gated` children under their own lifecycle rules without waiting for your `session`-tier owner session to close.
+- Assume your workspace can disappear: push your branch to `origin` soon after starting and after each finished verifiable unit.
+- Deliver the execution ticket's scope and acceptance criteria; reuse the ticket's existing open PR if named in kickoff.
+- Writing or changing tests: invoke [write-tests](../../write-tests/SKILL.md) first using expected behavior from the ticket (and include that instruction if delegating test work).
+- Ticket names a `verify-<app>/features/` file and expected-result sentence: add the drive script in `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run it once to prove it works, and commit both. Leave full `verify-<app>` suites to `PR verifier`.
+- Touching `covered code` or guarded state: satisfy [formal-verify-contract.md](formal-verify-contract.md#write-side-contract) and run every matching `formal-verify-*` skill.
+- Nested dispatch (only when needed): invoke [host-dispatch](../../host-dispatch/SKILL.md) directly, inherit the parent's `local` or `cloud` environment, pass target worktrees as absolute paths, and close `ephemeral` or `gated` children under their own lifecycle rules without waiting for your `session`-tier owner session to close.
 
-## 2. Build, tests, and write-side checks
+## 2. Open PR, babysit, and handoff
 
-- Fetch the assigned execution ticket (and its parent spec, if any) before starting, and deliver its scope and acceptance criteria. Reuse the ticket's existing open PR if the kickoff names one.
-- Whenever the ticket or change calls for writing or changing tests, invoke [write-tests](../../write-tests/SKILL.md) before writing or changing them, using the expected behavior from the ticket. If you delegate test or implementation work to a nested writer, pass both the expected behavior and `Invoke write-tests before writing or changing tests.` in its brief.
-- When the execution ticket names a feature file in `verify-<app>/features/` and copies an expected-result sentence, write the drive script inside `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run that drive script once to prove it works, and commit both with the code. Skip running a full `verify-<app>` suite as `PR owner`; the independent `PR verifier` runs full live verification on the real surface.
-- When your change touches `covered code` or guarded state, invoke every matching formal verification skill and satisfy the [write-side contract](formal-verify-contract.md#write-side-contract).
+- Clean the diff, organize commits, open or update the PR against your assigned base (`trunk` or parent PR branch), and babysit CI and review threads per [Opening a PR](../playbooks/opening-a-pr.md) (including `#babysit`).
+- Report `{ticket URL, PR URL, head SHA}` immediately at `code-ready` so the `root coordinator` records the PR URL in ticket `Handoff`, and report every subsequent pushed head SHA.
+- Once CI is green and review threads are resolved, report `merge-ready` with `{ticket URL, PR URL, head SHA}` and check receipts, then stop editing so your worktree stays clean (`git status` empty and `HEAD` matching pushed `headRefOid`) for the read-only `PR verifier`.
 
-## 3. Reach `code-ready` and open the PR
+## 3. Fix rounds, rebases, and boundaries
 
-- Prepare commits and open or update the PR per [Opening a PR](../playbooks/opening-a-pr.md) (which owns diff cleanup, commit organization, PR format, and link checks), targeting your assigned base branch (`trunk` in `Autopilot-full`, or the parent PR branch in `Autopilot-stack`).
-- Run `scripts/check` for the touched paths on the committed head before pushing `code-ready` and before every later push that needs verification.
-- Immediately report `{ticket URL, PR URL, head SHA}` to the `root coordinator` once the PR opens so the `root coordinator` records the PR URL in the ticket's `Handoff`.
-
-## 4. Babysit to `merge-ready`, then stop clean
-
-- Drive CI checks and review threads to green per [Babysit](../playbooks/babysit.md). Where Babysit says to report a rebase on a standalone branch with no stacked child PRs above, rebase your own branch onto your assigned base and push.
-- Keep fix rounds on that same base unless the base conflicts, breaks CI, or lands a concurrent change to the same files, because every unnecessary rebase restarts CI.
-- Report every new head SHA to the `root coordinator`. Once CI is green and review threads are resolved, report `merge-ready` with `{ticket URL, PR URL, head SHA}` and your check receipts, then stop making edits so your worktree stays clean (`git status` empty and `HEAD` matching the pushed PR `headRefOid`) for the read-only `PR verifier`.
-
-## 5. Fix rounds, rebases, and boundaries
-
-- When the `root coordinator` orders a fix round after a `PR verifier` `FAIL`, a merge-prep rebase onto updated `trunk`, or a bottom-up restack onto a parent PR's new tip (`git rebase --onto`), apply the change cleanly, rerun affected checks (`scripts/check` and matching `formal-verify-*` when `covered code` or guarded state changed), push the new head, and report `{ticket URL, PR URL, head SHA}` and `merge-ready` once green.
-- Force-push only your own branch, always with `git push --force-with-lease` pinned to the exact SHA you last pushed or took over. On any remote push you did not make, stop and report to the `root coordinator`.
-- Never weaken a gate (such as raising a budget or adding an allowlist entry) without `PR verifier` proof and the `root coordinator`'s fresh countersign recorded in your trail. Never disable or soft-fail a check.
-- On `Hold`, stop all writes immediately, report your exact state, and keep your brief live until released. On `Stop`, stand down immediately.
-- Never merge PRs, and never edit or close GitHub issues.
+- Keep fix rounds on the same base unless it conflicts, breaks CI, or lands a concurrent edit to touched files. On coordinator-ordered fix rounds, merge-prep rebases, or bottom-up restacks (`git rebase --onto`), apply cleanly, rerun `scripts/check` (and matching `formal-verify-*` when `covered code` or guarded state changed), push, and report `{ticket URL, PR URL, head SHA}` and `merge-ready`.
+- Force-push only your own branch with `git push --force-with-lease` pinned to the exact SHA you last pushed or took over; on any remote push you did not make, stop and report to the `root coordinator`.
+- Follow [principle-fix-root-causes](principles/fix-root-causes.md): never disable or soft-fail a check, and never weaken a gate (budget or allowlist) without `PR verifier` proof and the `root coordinator`'s fresh countersign on the ticket or PR.
+- On `Hold`, stop all writes immediately, report your exact state, and stay live until released. On `Stop`, stand down immediately.

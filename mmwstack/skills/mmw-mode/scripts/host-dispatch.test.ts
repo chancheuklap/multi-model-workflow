@@ -38,25 +38,18 @@ test("host-dispatch has 3-layer progressive skill structure and replaces monolit
 	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/host-dispatch.md"))).toBe(false);
 });
 
-test("references/agy.md documents unified --role CLI, dynamic inputs, isolation rules, and cloud fallback", () => {
+test("references/agy.md documents unified --role CLI, --help delegation, isolation rules, and cloud fallback", () => {
 	const agyText = readFileSync(join(hostDispatchDir, "references/agy.md"), "utf8");
 	for (const required of [
 		"--role",
+		"--help",
 		"<<'EOF'",
-		"--prompt-file",
-		"--prompt",
 		"--add-dir",
-		"--issue",
 		"--resume",
 		"close",
 		"--all-mine",
 		"--force",
-		"--seat",
-		"--lifecycle",
 		"--model",
-		"--prompt-role",
-		"--cwd",
-		"Home Repo",
 		"swarm",
 		"--agent",
 		"invoke_subagent",
@@ -66,6 +59,7 @@ test("references/agy.md documents unified --role CLI, dynamic inputs, isolation 
 	]) {
 		expect(agyText).toContain(required);
 	}
+	expect(agyText).not.toContain("worker.md");
 });
 
 test("zero lingering references/host-dispatch.md links and all host-dispatch links resolve", () => {
@@ -104,7 +98,6 @@ test("mmw-mode, playbooks, and delegating skills route directly to host-dispatch
 		"mmwstack/skills/grilling/SKILL.md",
 		"mmwstack/skills/code-review/SKILL.md",
 		"mmwstack/skills/maintain-verification-skill/SKILL.md",
-		"mmwstack/skills/show-me-your-work/SKILL.md",
 		"mmwstack/skills/mmw-mode/playbooks/refactoring.md",
 		"mmwstack/skills/mmw-mode/playbooks/perf-issue.md",
 		"mmwstack/skills/mmw-mode/playbooks/visual-parity.md",
@@ -175,10 +168,10 @@ test("ticket-bound briefs stay lean routing envelopes and AGY coder model upgrad
 	const agyText = readFileSync(join(hostDispatchDir, "references/agy.md"), "utf8");
 	expect(agyText).not.toContain("agents/mmw-agent.md");
 	expect(agyText).toContain("keep `--role coder`");
-	expect(agyText).toContain("Repository `PreToolUse` gates apply to all roles");
+	expect(agyText).toContain("scripts/agy-delegate --help");
 });
 
-test("mmw-agent wrapper is retired, principles-index is single source of truth, and worker.md omits PR format", () => {
+test("two-tier shared architecture: worker.md, show-me-your-work, and standalone babysit.md are retired", () => {
 	const indexPath = join(mmwstackRoot, "skills/mmw-mode/references/principles-index.md");
 	expect(existsSync(indexPath)).toBe(true);
 	const indexText = readFileSync(indexPath, "utf8");
@@ -191,14 +184,40 @@ test("mmw-agent wrapper is retired, principles-index is single source of truth, 
 	const skillText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/SKILL.md"), "utf8");
 	expect(skillText).toContain("## Principles");
 	expect(skillText).toContain("references/principles-index.md");
+	expect(skillText).toContain("playbooks/opening-a-pr.md#babysit");
+	expect(skillText).not.toContain("worker.md");
+	expect(skillText).not.toContain("show-me-your-work");
 
 	const autopilotText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/autopilot-full.md"), "utf8");
 	expect(autopilotText).toContain("Read <path>/references/autopilot-owner.md.");
 	expect(autopilotText).toContain("Read <path>/references/principles-index.md.");
+	expect(autopilotText).not.toContain("show-me-your-work");
 
-	const workerText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/worker.md"), "utf8");
-	expect(workerText).not.toContain("PR title:");
-	expect(workerText).not.toContain("PR body:");
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/worker.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/show-me-your-work"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/babysit.md"))).toBe(false);
+
+	const prText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/opening-a-pr.md"), "utf8");
+	expect(prText).toContain("### Opening a PR");
+	expect(prText).toContain("### Babysit");
+	expect(prText).toContain("no-comments/SKILL.md");
+	expect(prText).not.toContain("checks.md");
+	expect(prText).not.toContain("technical-writing/SKILL.md");
+	expect(prText).not.toContain("unslop/SKILL.md");
+
+	const ownerText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/references/autopilot-owner.md"), "utf8");
+	expect(ownerText).toContain("Never merge PRs, and never edit or close GitHub issues");
+	expect(ownerText).toContain("principles/fix-root-causes.md");
+	expect(ownerText).not.toContain("SKILL.md#subagents");
+	expect(ownerText).not.toContain("show-me-your-work");
+
+	const noCommentsText = readFileSync(join(mmwstackRoot, "skills/no-comments/SKILL.md"), "utf8");
+	expect(noCommentsText).toContain("host-dispatch/SKILL.md");
+	expect(noCommentsText).toContain("`comment-sicko` role");
+	expect(noCommentsText).not.toContain("SKILL.md#subagents");
+
+	const hostDispatchText = readFileSync(join(hostDispatchDir, "SKILL.md"), "utf8");
+	expect(hostDispatchText).not.toContain("worker.md");
 
 	const noWrapperFiles = [
 		join(repoRoot, "AGENTS.md"),
@@ -208,7 +227,10 @@ test("mmw-agent wrapper is retired, principles-index is single source of truth, 
 		...walkMarkdownFiles(join(mmwstackRoot, "skills/mmw-mode")),
 	];
 	for (const file of noWrapperFiles) {
-		expect(readFileSync(file, "utf8")).not.toContain("mmw-agent");
+		const text = readFileSync(file, "utf8");
+		expect(text).not.toContain("mmw-agent");
+		expect(text).not.toContain("worker.md");
+		expect(text).not.toContain("show-me-your-work");
 	}
 });
 

@@ -90,7 +90,7 @@ The order in which the playbooks consider ways to improve performance. First eli
 One hypothesis about a specific mechanism, one change, a before-and-after measurement, a regression-gate result, and a decision to keep or revert the change. A performance win must exceed noise and preserve behavior. A simplification that holds the number can also be kept.
 
 **Hillclimb decision log**:
-The experiment's record of one row per attempt, including its hypothesis, change, before and after values, delta, test result, kept or reverted verdict, and note. Later attempts can consult the record of rejected changes. The general decision trail records one row per decision. [Decision trail](../unattended-runs/GLOSSARY.md#the-decision-trail).
+The experiment's record of one row per attempt, including its hypothesis, change, before and after values, delta, test result, kept or reverted verdict, and note. Later attempts can consult the record of rejected changes.
 
 **Plateau**:
 A run of rejected attempts. It prompts another look at the source, a change of hypothesis category, or a combination of near misses before the remaining ideas are judged too costly.
