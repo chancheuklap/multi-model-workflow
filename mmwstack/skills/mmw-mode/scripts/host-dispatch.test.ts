@@ -285,6 +285,11 @@ test("skill authoring and optimization consolidate into writing-for-agents with 
 	expect(wfaText).toContain("one level deep");
 	expect(wfaText).toContain("YAML frontmatter parses");
 	expect(wfaText).toContain("compact discovery catalog");
+	expect(wfaText).toContain("discriminating counter-default trigger");
+	expect(wfaText).toContain("without attaching a clickable file-path pointer");
+	expect(wfaText).toContain("dual-pointer remnants");
+	expect(wfaText).toContain("Auto-inject static role docs and deterministic routing context");
+	expect(wfaText).toContain("explicit role-contract permission or isolation boundaries");
 	expect(wfaText).toContain("unconditional pointer pile-up");
 	expect(wfaText).toContain("self-documenting CLIs");
 	expect(wfaText).toContain("fresh-eyes evaluators");
