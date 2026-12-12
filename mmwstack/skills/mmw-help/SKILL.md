@@ -78,7 +78,6 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Show a PM or designer what the user sees as a chart checked by a TLA+ model, with the shortest path to each state that breaks a rule | [statechart](../statechart/SKILL.md) |
 | Vet a performance number before reporting or acting on it | [benchmark-checklist](../benchmark-checklist/SKILL.md) |
 | Run a large or cross-cutting change, or one to review after stepping away | [figure-it-out](../figure-it-out/SKILL.md) |
-| Keep a decision log during a run, and review it afterward | [show-me-your-work](../show-me-your-work/SKILL.md) |
 | Stress-test a design in whole-frontier rounds and update glossary and ADRs | [grilling](../grilling/SKILL.md) |
 | Settle domain terms in the project glossary | [domain-modeling](../domain-modeling/SKILL.md) |
 | Research code, git history, or external sources for a cited answer or report | [research](../research/SKILL.md) |

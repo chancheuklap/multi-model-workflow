@@ -5,7 +5,7 @@ description: "Design an auditable bespoke playbook when no narrower one fits (la
 
 # Figure it out
 
-When the task matches no playbook, design one. The deliverable before any code is the workflow itself: a sequence of phases that scales rigor to the task, runs the scientific method, and leaves a decision trail a human can audit after stepping away.
+When the task matches no playbook, design one. The deliverable before any code is the workflow itself: a sequence of phases that scales rigor to the task, runs the scientific method, and leaves verifiable evidence on commits, issues, and PRs.
 
 ## Start
 
@@ -31,7 +31,7 @@ Decompose into atomic, independently-landable units. Sequence riskiest-unknown-f
 - Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the [principle-separate-before-serializing-shared-state](../mmw-mode/references/principles/separate-before-serializing-shared-state.md) principle skill). Don't over-fan.
 - Write the designed phase list down. That list is what the human reviews.
 
-Then execute the design. Add its steps to the checklist as concrete items between the Phase C and Phase D entries. Run each under the Phase C loop discipline, and weave the Phase D log through them, a row as each step lands, rather than saving the whole trail for the end.
+Then execute the design. Add its steps to the checklist as concrete items under Phase C, and run each under the Phase C loop discipline.
 
 ## Phase C: Run the loop
 
@@ -41,12 +41,8 @@ Each unit is an experiment. State the hypothesis, make the smallest change, meas
 - Pair delegated work with a judge. If a worker games the gate, reset and harden the contract. If the gate itself is wrong, fix the gate in its own change rather than routing around it. Close each retained worker via [host-dispatch](../host-dispatch/SKILL.md) once its diff or iteration is accepted, reverted, or replaced by a fresh worker.
 - A verdict is VERIFIED, NOT VERIFIED, or INCONCLUSIVE. Inconclusive is not a pass. Don't hide a negative.
 
-## Phase D: Keep the audit trail
-
-Log the run via the [show-me-your-work](../show-me-your-work/SKILL.md) skill. [figure-it-out](SKILL.md)'s work is usually ambitious enough to commit the trail so the reviewer can read it in the PR. The trail plus the diff is what lets the human come back and trust the work.
-
-## Phase E: Verify and hand back
+## Phase D: Verify and hand back
 
 Check the whole against the Phase A predicate on the real product, not just the harness. Encode any recurring correction as a gate, a lint rule, a check, or a script (the [principle-encode-lessons-in-structure](../mmw-mode/references/principles/encode-lessons-in-structure.md) principle skill).
 
-**Reply:** the playbook you designed, the rigor level and why, the decision-trail path, what's verified against the predicate, and what's still open.
+**Reply:** the playbook you designed, the rigor level and why, what's verified against the predicate, and what's still open.

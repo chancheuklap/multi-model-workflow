@@ -137,7 +137,7 @@ The [Opening a PR playbook](../../skills/mmw-mode/playbooks/opening-a-pr.md) wor
 
 ## Drive the PR to merge-ready with Babysit
 
-An open PR starts collecting blockers immediately. Checks fail, reviewers comment, trunk moves. Hand that churn to the [Babysit playbook](../../skills/mmw-mode/playbooks/babysit.md):
+An open PR starts collecting blockers immediately. Checks fail, reviewers comment, trunk moves. Hand that churn to the [Babysit section of Opening a PR](../../skills/mmw-mode/playbooks/opening-a-pr.md#babysit):
 
 ```text
 /mmw-mode babysit this pr. get it green.

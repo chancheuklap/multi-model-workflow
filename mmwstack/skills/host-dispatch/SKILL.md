@@ -6,7 +6,7 @@ description: "Dispatch, resume, and close subagents on the active host. Internal
 # Host dispatch
 
 Start a fresh subagent by default per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md). Give new work, fix rounds, follow-ups, retries, and the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state costly to move (uncommitted changes or a running process). A stop or hold order to a running agent is not reuse.
-Begin every brief with `Read <path>/worker.md before anything else.`, using the absolute path to the [worker.md](../mmw-mode/worker.md) directory in the receiving workspace, and keep the delegate's session root in the parent's workspace (the Home Repo checkout in Home Repo workflows) so owner instructions, hooks, skills, and role definitions stay active.
+Keep each delegate's session root in the Home Repo workspace and pass target worktrees as absolute paths so hooks, skills, and role definitions stay active.
 Verify that the chosen host route runs in the task's `local` or `cloud` execution environment, including for replacements and nested dispatch.
 
 ## Mission-scoped lifecycle
@@ -19,7 +19,7 @@ Verify that the chosen host route runs in the task's `local` or `cloud` executio
 
 ## Host references
 
-Look up the named role's model and settings in the active host's section of `~/.agents/mmwstack-models.md` (or the supplied model rule file), then read only your own host reference below and skip the others.
+Read only your own host reference below and skip the others. Non-AGY hosts read the active host's section of `~/.agents/mmwstack-models.md` before spawning; AGY's `scripts/agy-delegate` resolves `## agy` automatically.
 
 | Host | Reference |
 | --- | --- |

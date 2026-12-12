@@ -8,8 +8,7 @@
    Sequence the work via the [principle-sequence-verifiable-units](../references/principles/sequence-verifiable-units.md) principle skill, verifying each unit before the next instead of batching checks at the end, and keep repeated state-changing loop steps safe across crashes and retries via [principle-make-operations-idempotent](../references/principles/make-operations-idempotent.md).
 4. Separate genuine goal blockers from non-blocking environment defects:
    - **Goal blockers.** Make the minimal inline repair needed to unblock the predicate yourself via [mmw-mode](../SKILL.md), recording any out-of-band fix on its own execution ticket and PR, then return immediately to the predicate. Do not ask the user to take over reversible work. Surface only irreversible actions, genuine product or preference calls no experiment can settle, or a real dead end.
-   - **Non-blocking defects.** Do not derail the run to self-repair non-blocking environment, skill, review-noise, or tooling failures. Record each once in a deduplicated, secret-free report sink (such as the decision trail or an environment-issues log with credentials redacted) for follow-up after the run.
-5. Checkpoint every iteration via the [show-me-your-work](../../show-me-your-work/SKILL.md) skill, a row for what changed and whether the predicate moved.
-6. Stop when the predicate is met. A plateau is not a stop, so keep going and pivot your approach to push past it. Surface a genuine dead end rather than spinning, and never relax the predicate to declare victory.
+   - **Non-blocking defects.** Do not derail the run to self-repair non-blocking environment, skill, review-noise, or tooling failures. Record each once in a deduplicated, secret-free report sink (such as an environment-issues log with credentials redacted) for follow-up after the run.
+5. Stop when the predicate is met. A plateau is not a stop, so keep going and pivot your approach to push past it. Surface a genuine dead end rather than spinning, and never relax the predicate to declare victory.
 
 **Reply:** the exit condition, iterations run, what landed, what was discarded, final predicate state.
