@@ -1,6 +1,6 @@
 ### Prototype
 
-**You own the design decision, not the code. The prototype is a throwaway instrument. The real build follows Feature.**
+**You own the engineering design decision, not the code. The prototype is a throwaway code instrument (branch/scratch dir); the real build follows Feature.** For standalone offline review visuals, architecture diagrams, comparison pages, or low-fidelity review pages without a code branch, use [big-pics-little-words](../../big-pics-little-words/SKILL.md) instead.
 
 The one playbook where [principle-subtract-before-you-add](../references/principles/subtract-before-you-add.md)'s "smallest change" and the verification bar invert. Speed over polish, code quality does not matter, no planning. The rigor is in picking the right design cheaply. Propose variations the user didn't ask for, throw an approach away and try another.
 

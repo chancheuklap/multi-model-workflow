@@ -6,11 +6,8 @@ The performance playbooks diagnose live or recorded behavior, measure a change a
 
 ### Diagnosing a capture
 
-**Runtime forensics**:
-Diagnosis of a symptom in a running process. The investigator captures a signal on the affected surface, tests the suspected mechanism in the live process, and identifies the source location. An idle CPU spin, for example, calls for a profile that shows the loop and a live check that confirms what schedules it.
-
-**Trace forensics**:
-Diagnosis from a capture that already exists. The investigator treats the artifact as a fixed dataset and queries its samples, frames, or nodes to locate the cause. With a single capture, the report names the strongest hypothesis the artifact supports.
+**Forensics**:
+Diagnosis of a live symptom (capturing a profile, heap snapshot, or CDP trace and testing the suspected mechanism live) or an already-captured profiling artifact (querying samples, frames, or retainer chains to attribute the cause to source).
 
 **Reduced finding**:
 The specific observation extracted from a capture that bears on the symptom. It might be a call path that accounts for most CPU samples, the chain of references keeping a leaked object reachable, or the reason a blocked thread is waiting.
@@ -21,7 +18,7 @@ The link from the **reduced finding** to a file, symbol, and line in the affecte
 **Paired capture**:
 A before-and-after pair of artifacts whose difference can confirm the diagnosis. The report identifies both artifacts and states whether the comparison confirmed the suspected cause.
 
-[Runtime forensics playbook](../../../skills/mmw-mode/playbooks/runtime-forensics.md) · [Trace forensics playbook](../../../skills/mmw-mode/playbooks/trace-forensics.md)
+[Forensics playbook](../../../skills/mmw-mode/playbooks/forensics.md)
 
 ### Benchmark claims
 

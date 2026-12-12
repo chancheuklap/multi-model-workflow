@@ -12,7 +12,6 @@ You are the main-chat coordinator (subagents do not load this file). Read bundle
 ## Non-negotiables
 
 - Before multi-step work → state the goal, problem, and smallest change in one brief opener, then proceed (stop with evidence if ruled out).
-- Open-ended design or loose goal → [reframe](../reframe/SKILL.md) and [sharpen](../sharpen/SKILL.md) first; skip when shape and success bar are settled.
 - Multi-round decisions (`grilling`, Wayfinder), cross-session research, or planned code work → Open in [to-tickets](../to-tickets/SKILL.md#open) first and reuse existing work issues (exempt one-off read-only codebase questions and quick lookups). Implementation from a checked plan → Split in [to-tickets](../to-tickets/SKILL.md#split) before coding.
 - A fork an experiment can settle → run `playbooks/prototype.md` instead of asking. Read-only Investigation → answer from evidence. Product or preference call → ask the operator, using Prototype when they need to see or try options.
 - Code across a function boundary → [architect](../architect/SKILL.md) (except throwaway Prototype code). Candidate bakeoff with base selection and grafting → [arena](../arena/SKILL.md).
@@ -44,8 +43,8 @@ Apply [unslop](../unslop/SKILL.md) (no em dashes or connector colons). Lead with
 
 ## Playbooks
 
-Match the task to a playbook and open `playbooks/<title>.md` (kebab case). Large, cross-cutting, or unattended work, or any task no playbook fits, routes to [figure-it-out](../figure-it-out/SKILL.md) even when a narrower playbook fits.
+Match the task to a playbook and open `playbooks/<title>.md` (kebab case).
 
-Investigation, Bug fix, Perf issue (one-off fix), Hillclimb (sustained improvement of one metric), Runtime forensics (live symptom), Trace forensics (captured profile), Feature, Refactoring (chosen change), Improve codebase architecture (find modules worth deepening), Prototype, Wayfinder (chart a cross-session map or resume a decision ticket), Visual parity, Eval (agent behavior), Babysit (`playbooks/opening-a-pr.md#babysit`), Shipping, Autonomous run, Autopilot-full (drive a ticket queue to merged into trunk with full autonomy), Session pickup, Pause safely (pause, going offline, restart or imminent context compaction), Multi-phase plan (plan outcomes, dependencies and verification across phases), Worktree cleanup, Opening a PR.
+Investigation, Bug fix, Perf issue (one-off fix), Hillclimb (sustained improvement of one metric), Forensics (live symptom or captured profile), Feature, Refactoring (chosen change), Improve codebase architecture (find modules worth deepening), Prototype, Wayfinder (chart a cross-session map or resume a decision ticket), Visual parity, Eval (agent behavior), Babysit (`playbooks/opening-a-pr.md#babysit`), Shipping, Autopilot-full (drive a ticket queue to merged into trunk with full autonomy), Session pickup, Pause safely (pause, going offline, restart or imminent context compaction), Multi-phase plan (plan outcomes, dependencies and verification across phases), Worktree cleanup, Opening a PR.
 
 A design discussion that fits one session uses [grilling](../grilling/SKILL.md) instead of Wayfinder.

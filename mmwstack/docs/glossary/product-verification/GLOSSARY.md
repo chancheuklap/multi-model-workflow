@@ -72,9 +72,9 @@ _Avoid_: e2e alone for a repository's own end-to-end tests.
 An observable identifier that selects the correct app or window when several pages share a debug port. A stable root element or landmark can identify the app. Within the page, stable handles such as accessible roles and names identify the intended control.
 
 **Control CLI**:
-A project's command-line tool for driving its app. A **verification skill** can call its commands to operate a browser, invoke a product command, or inspect a result. The bundled skill for controlling interactive terminal programs is [control-cli](../../../skills/control-cli/SKILL.md).
+A project's command-line tool for driving its app. A **verification skill** can call its commands to operate a browser, invoke a product command, or inspect a result. The bundled reference for controlling interactive terminal programs is [control-cli](../../../skills/verify-this/references/control-cli.md).
 
-Sources include [control-cli](../../../skills/control-cli/SKILL.md), [control-ui](../../../skills/control-ui/SKILL.md), [create-verification-skill](../../../skills/create-verification-skill/SKILL.md), and the [project verification guide](../../guide/06-verify-and-ship.md#create-a-project-verification-skill).
+Sources include [control-cli](../../../skills/verify-this/references/control-cli.md), [control-ui](../../../skills/verify-this/references/control-ui.md), [create-verification-skill](../../../skills/create-verification-skill/SKILL.md), and the [project verification guide](../../guide/06-verify-and-ship.md#create-a-project-verification-skill).
 
 ### Feature map
 

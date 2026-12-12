@@ -12,7 +12,7 @@ Shared PR delivery workflow used by both main-chat playbooks and delegated `PR o
      - `## What changed`: summarize in one bullet, or use the smallest [PR visual](../references/opening-a-pr/visuals.md) when visual structure clarifies the change.
      - `## Scope`: name what the change covers and leaves out.
      - `## Tradeoffs`: include only rejected alternatives a reviewer would otherwise ask about.
-     - `## Blast Radius`: open with `**Door:** <one-way or two-way>`, then name who or what the change touches.
+     - `## Blast Radius`: open with `**Door:** <one-way or two-way>`, then name who or what the change touches (for risky small diffs whose downstream impact is unclear, trace and prove the safety fact with [blast-radius](../../blast-radius/SKILL.md)).
      - `## Verification`: before/after runs, `scripts/check` `SUMMARY`, and screenshots or video when proving UI claims. When reporting performance or eval numbers, apply [principle-explain-the-number](../references/principles/explain-the-number.md).
 5. **Ticket links and readback.**
    - Default-branch PR: write `Closes #<issue>` (or `Closes owner/repo#<issue>`) for each completed ticket.

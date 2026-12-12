@@ -27,4 +27,4 @@ Apply [principle-model-the-domain](../mmw-mode/references/principles/model-the-d
 | Real tests | Don't mock what you can run. Prefer the framework's real test primitives with leak/disposable checks, and verify UI in a running build. Mock only what you can't run locally. |
 | Structured telemetry | Prefer structured logger diagnostics with enough context to debug from an id. No `console.log` in shipped code. |
 
-Examples: `references/patterns.md`.
+Examples: [references/patterns.md](references/patterns.md).

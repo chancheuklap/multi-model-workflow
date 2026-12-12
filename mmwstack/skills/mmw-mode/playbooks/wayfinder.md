@@ -37,7 +37,7 @@ User invokes with a map (URL or number) or a decision ticket. Given only the tic
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.
 
-When nothing remains to decide, deliver the destination. For a spec, give [to-spec](../../to-spec/SKILL.md) the map as its source. For implementation the operator authorized in Notes, hand the agreed scope to [to-tickets](../../to-tickets/SKILL.md) and the execution playbook. Close the map when its requested outcome is complete.
+When nothing remains to decide, deliver the destination. For any multi-ticket scope or spec destination, synthesize the map into a spec via [to-spec](../../to-spec/SKILL.md) first, then split into execution tickets via [to-tickets](../../to-tickets/SKILL.md#split). For a single-ticket implementation authorized in Notes, hand the agreed scope directly to [to-tickets](../../to-tickets/SKILL.md) and the execution playbook. Close the map when its requested outcome is complete.
 
 #### Refer by name
 

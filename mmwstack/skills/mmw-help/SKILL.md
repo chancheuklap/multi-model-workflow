@@ -65,19 +65,22 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Review a finished project branch once on three axes | [code-review](../code-review/SKILL.md) |
 | Write tests for landing code, failing-first for bugs | [write-tests](../write-tests/SKILL.md) |
 | Apply TypeScript rules to `.ts` or `.tsx` work | [typescript-best-practices](../typescript-best-practices/SKILL.md) |
+| Clean AI-generated code slop from a branch diff before commit | [deslop](../deslop/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [no-comments](../no-comments/SKILL.md) |
 | Clean AI tells out of prose | [unslop](../unslop/SKILL.md) |
 | Write docs, an RFC, a README, a PR description, or a commit message to a standard | [technical-writing](../technical-writing/SKILL.md) |
 | Write or edit agent docs (skills, `AGENTS.md`, `CLAUDE.md`, pointers) | [writing-for-agents](../writing-for-agents/SKILL.md) |
 | Generate a bash wizard for human-only steps (credentials, secrets, cutovers) | [wizard](../wizard/SKILL.md) |
 | Align understanding and route to the matching clarity skill | [bro](../bro/SKILL.md) |
+| Verify a falsifiable claim against a fresh local baseline when no `verify-<app>` skill matches | [verify-this](../verify-this/SKILL.md) |
 | Give agents a scripted way to drive the app and prove behavior | [create-verification-skill](../create-verification-skill/SKILL.md) |
 | Bring a verification skill and its feature map back in line with the app | [maintain-verification-skill](../maintain-verification-skill/SKILL.md) |
 | Formally verify a race, invariant, or other property that tests rarely reach | [create-formal-verification-skill](../create-formal-verification-skill/SKILL.md) |
 | Bring a formal verification back in line after the code it covers changed, and learn whether a failure is drift or a bug | [maintain-formal-verification-skill](../maintain-formal-verification-skill/SKILL.md) |
 | Show a PM or designer what the user sees as a chart checked by a TLA+ model, with the shortest path to each state that breaks a rule | [statechart](../statechart/SKILL.md) |
 | Vet a performance number before reporting or acting on it | [benchmark-checklist](../benchmark-checklist/SKILL.md) |
-| Run a large or cross-cutting change, or one to review after stepping away | [figure-it-out](../figure-it-out/SKILL.md) |
+| Run a fresh read-only review of a draft spec, plan, or ticket batch | [ambiguity-scan](../ambiguity-scan/SKILL.md) |
+| Install or maintain repo checks (`scripts/check`) and fix slow or flaky checks | [repo-checks](../repo-checks/SKILL.md) |
 | Stress-test a design in whole-frontier rounds and update glossary and ADRs | [grilling](../grilling/SKILL.md) |
 | Settle domain terms in the project glossary | [domain-modeling](../domain-modeling/SKILL.md) |
 | Research code, git history, or external sources for a cited answer or report | [research](../research/SKILL.md) |
@@ -98,7 +101,6 @@ Close calls:
 - [recall](../recall/SKILL.md) rebuilds context across recent chats. [ketchup](../ketchup/SKILL.md) covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
 - [reframe](../reframe/SKILL.md) introduces expert vocabulary; [sharpen](../sharpen/SKILL.md) deepens an already-named prompt; [domain-modeling](../domain-modeling/SKILL.md) persists settled terms in the glossary.
 - [bro](../bro/SKILL.md) routes to clarity skills ([ketchup](../ketchup/SKILL.md), [ketchup-video](../ketchup-video/SKILL.md), [recall](../recall/SKILL.md), [teach](../teach/SKILL.md), [big-pics-little-words](../big-pics-little-words/SKILL.md), [reframe](../reframe/SKILL.md), [sharpen](../sharpen/SKILL.md)); each also works standalone.
-- [figure-it-out](../figure-it-out/SKILL.md) designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
 
 Other skill providers:
 

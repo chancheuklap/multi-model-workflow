@@ -30,7 +30,7 @@
     "mmwstack/licenses/**",
     "mmwstack/skills/*/LICENSE",
     "mmwstack/skills/mmw-mode/playbooks/*.md",
-    "mmwstack/skills/{advisor,ambiguity-scan,architect,code-review,codebase-dic,correct,create-verification-skill,design-artifact,domain-modeling,grilling,host-dispatch,html,mmw-help,mmw-mode,repo-checks,to-tickets,typescript-best-practices,write-tests,writing-for-agents}/references/**/*.md"
+    "mmwstack/skills/{advisor,ambiguity-scan,architect,code-review,codebase-dic,correct,create-verification-skill,design-artifact,domain-modeling,grilling,host-dispatch,html,mmw-help,mmw-mode,repo-checks,to-tickets,typescript-best-practices,verify-this,write-tests,writing-for-agents}/references/**/*.md"
   ],
   "affects_all": [
     ".agents/checks.json",

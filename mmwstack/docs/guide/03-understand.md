@@ -4,7 +4,7 @@ Editing code you don't understand is how subtle regressions ship, and that's as 
 
 mmwstack gives you three ways in. The [Investigation playbook](../../skills/mmw-mode/playbooks/investigation.md) (backed by [research](../../skills/research/SKILL.md)) answers read-only questions about current behavior, git and PR history, and option tradeoffs. [teach](../../skills/teach/SKILL.md) explains a change or subsystem plainly at your pace with step-by-step diagrams. [recall](../../skills/recall/SKILL.md) rebuilds your own recent context on a topic. Each one also makes the agent explain itself in words you can check. That's how you supervise an agent that may know the code better than you do.
 
-![A detective studies a machine blueprint with a magnifying glass while robots fetch case files; the evidence board behind her links clues under /how and /why.](./images/understanding.jpg)
+![A detective studies a machine blueprint with a magnifying glass while robots fetch case files; the evidence board behind her links clues across code mechanics and git history.](./images/understanding.jpg)
 
 ## Start with a read-only investigation
 
