@@ -9,20 +9,11 @@ A single task can run to a checkable finish condition. A standing program has a 
 **Overnight contract**:
 The operator's handoff for work that continues while they are away. It names the goal, the check for completion, the permissions for the run, and what to do at a genuine dead end. [Overnight guide](../../guide/07-overnight.md)
 
-**Bespoke playbook**:
-A sequence of phases designed for one ambitious or unusual task, including work the operator will review after stepping away. Its first deliverable is the phase list, sized to the work and ordered around its riskiest unknowns. [figure-it-out](../../../skills/figure-it-out/SKILL.md)
-
-**Rigor level**:
-The checks and artifacts a **bespoke playbook** requires for the stakes of a decision. Each unit has a hypothesis and a check against the real artifact. Its verdict is `VERIFIED`, `NOT VERIFIED`, or `INCONCLUSIVE`. [figure-it-out](../../../skills/figure-it-out/SKILL.md) · [Claims and verdicts](../product-verification/GLOSSARY.md#claims-and-verdicts)
-
-**Autonomous run**:
-A playbook that drives one task to its **exit condition**. Each iteration checks the work, keeps or discards the change according to the evidence, and records whether the result advanced. A genuine dead end comes back to the operator. [Autonomous run playbook](../../../skills/mmw-mode/playbooks/autonomous-run.md)
-
 **Exit condition**:
-The checkable predicate that defines completion before an **autonomous run** starts, such as zero remaining callers of an old API. A plateau calls for a change of approach. The original condition still determines success. [Autonomous run playbook](../../../skills/mmw-mode/playbooks/autonomous-run.md)
+The checkable predicate that defines completion before an unattended run starts, such as zero remaining callers of an old API. A plateau calls for a change of approach. The original condition still determines success.
 
 **Watcher**:
-A mechanism that wakes the coordinator when a named event occurs, such as a PR merge. A **heartbeat** is the timed check that backs up a watcher or supplies the next check when there is no event to watch. Continued work after disconnection requires a wake-up that survives it. [Autonomous run playbook](../../../skills/mmw-mode/playbooks/autonomous-run.md)
+A mechanism that wakes the coordinator when a named event occurs, such as a PR merge. A **heartbeat** is the timed check that backs up a watcher or supplies the next check when there is no event to watch. Continued work after disconnection requires a wake-up that survives it.
 
 **Autopilot-full**:
 The playbook for driving a queue of execution tickets to merged into `trunk` (`project/<slug>` or the integration branch). The **root coordinator** schedules unblocked `ticket frontier` tickets in parallel off `trunk`, owns independent verification, and merges verified PRs promptly so downstream `Blocked by` tickets branch off complete prerequisite code. Each **PR owner** carries its branch to `merge-ready` under `references/autopilot-owner.md` and never merges. [Autopilot-full playbook](../../../skills/mmw-mode/playbooks/autopilot-full.md)

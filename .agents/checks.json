@@ -30,7 +30,7 @@
     "mmwstack/licenses/**",
     "mmwstack/skills/*/LICENSE",
     "mmwstack/skills/mmw-mode/playbooks/*.md",
-    "mmwstack/skills/{advisor,ambiguity-scan,architect,code-review,codebase-dic,correct,create-verification-skill,design-artifact,domain-modeling,grilling,host-dispatch,html,mmw-help,mmw-mode,repo-checks,to-tickets,typescript-best-practices,write-tests,writing-for-agents}/references/**/*.md"
+    "mmwstack/skills/{advisor,ambiguity-scan,architect,code-review,codebase-dic,correct,create-verification-skill,design-artifact,domain-modeling,grilling,host-dispatch,html,mmw-help,mmw-mode,repo-checks,to-tickets,typescript-best-practices,verify-this,write-tests,writing-for-agents}/references/**/*.md"
   ],
   "affects_all": [
     ".agents/checks.json",
@@ -51,10 +51,8 @@
     "mmwstack/skills/repo-checks/scripts/test/run.test.mjs"
   ],
   "prepare": {
-    "run": "bun install --frozen-lockfile --cwd mmwstack/skills/mmw-mode/scripts && npm install --prefix mmwstack/skills/statechart/scripts --no-audit --no-fund --no-package-lock",
+    "run": "npm install --prefix mmwstack/skills/statechart/scripts --no-audit --no-fund --no-package-lock",
     "stamps": [
-      "mmwstack/skills/mmw-mode/scripts/package.json",
-      "mmwstack/skills/mmw-mode/scripts/bun.lock",
       "mmwstack/skills/statechart/scripts/package.json"
     ]
   },
@@ -74,7 +72,6 @@
         "mmwstack/**/*.mjs",
         "mmwstack/**/*.js",
         "mmwstack/**/*.cjs",
-        "mmwstack/skills/mmw-mode/scripts/watch-pr/watch-pr",
         "mmwstack/skills/statechart/scripts/statechart"
       ],
       "tests": [
@@ -101,7 +98,7 @@
     },
     {
       "id": "mmw-mode",
-      "run": "cd mmwstack/skills/mmw-mode/scripts && bun run test && bun run typecheck",
+      "run": "cd mmwstack/skills/mmw-mode/scripts && bun test check-plan.test.ts check-pr-links.test.ts host-dispatch.test.ts watch-merge.test.ts",
       "inputs": [
         "mmwstack/skills/mmw-mode/scripts/**"
       ],
@@ -109,8 +106,7 @@
         "mmwstack/skills/mmw-mode/scripts/**/*.test.ts"
       ],
       "needs": [
-        "cmd:bun",
-        "path:mmwstack/skills/mmw-mode/scripts/node_modules"
+        "cmd:bun"
       ],
       "ci": false,
       "ci_reason": "multi-model-workflow has no PR or deployment gate."

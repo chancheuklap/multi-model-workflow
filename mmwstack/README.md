@@ -43,8 +43,8 @@ first, then fix and verify.
 ```
 
 ```
-/mmw-mode i'm going to bed. land the stack even if ci flakes. i want everything merged by
-morning.
+/mmw-mode i'm going to bed. run full autopilot on this queue. i want everything verified and
+merged into project/<slug> by morning.
 ```
 
 <details>
@@ -56,8 +56,7 @@ morning.
 | [bug fix](./skills/mmw-mode/playbooks/bug-fix.md) | reproduce a defect, root-cause it, and fix with runtime evidence. |
 | [perf](./skills/mmw-mode/playbooks/perf-issue.md) | trace a measured slowness and improve it against a baseline. |
 | [hillclimb](./skills/mmw-mode/playbooks/hillclimb.md) | sustained, scientific improvement of one metric against a target, looping hypotheses with before/after measurement and one commit per accepted win. |
-| [runtime forensics](./skills/mmw-mode/playbooks/runtime-forensics.md) | diagnose a live symptom (leak, idle-cpu spin, glitch) from instrumentation. |
-| [trace forensics](./skills/mmw-mode/playbooks/trace-forensics.md) | diagnose a captured profiling artifact (cpuprofile, trace, spindump, heap snapshot). |
+| [forensics](./skills/mmw-mode/playbooks/forensics.md) | diagnose a live symptom (leak, idle-cpu spin, glitch) or a captured profiling artifact (cpuprofile, trace, spindump, heap snapshot). |
 | [feature](./skills/mmw-mode/playbooks/feature.md) | new or changed behavior, built from a named data shape. |
 | [refactoring](./skills/mmw-mode/playbooks/refactoring.md) | a behavior-preserving change to structure or shape. |
 | [improve codebase architecture](./skills/mmw-mode/playbooks/improve-codebase-architecture.md) | find modules worth deepening, see the before/after report, and discuss one opportunity. |
@@ -65,10 +64,8 @@ morning.
 | [wayfinder](./skills/mmw-mode/playbooks/wayfinder.md) | chart unresolved decisions across sessions on a GitHub map, or continue from a decision ticket. |
 | [visual parity](./skills/mmw-mode/playbooks/visual-parity.md) | pixel-exact ui equivalence between two implementations. |
 | [eval](./skills/mmw-mode/playbooks/eval.md) | test how a skill or prompt change affects agent behavior, blinded. |
-| [babysit](./skills/mmw-mode/playbooks/opening-a-pr.md#babysit) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
-| [shipping](./skills/mmw-mode/playbooks/shipping.md) | independently verify a green stack (reusing valid verdicts), then land the contiguous verified run bottom-up on github with `gh pr merge --merge`. |
-| [code review](./skills/mmw-mode/playbooks/code-review.md) | one review of a finished project branch on three axes, one fix pass, and pre-merge verification and glossary upkeep. |
-| [autonomous run](./skills/mmw-mode/playbooks/autonomous-run.md) | drive a long task to completion without stopping. |
+| [babysit](./skills/mmw-mode/playbooks/opening-a-pr.md#babysit) | drive a pr to merge-ready: conflicts, review threads, active pr checks. |
+| [shipping](./skills/mmw-mode/playbooks/shipping.md) | independently verify a pr, merge with `gh pr merge --merge`, watch post-merge ci/cd via `watch-merge.mjs`, and close out `project/<slug>` branches. |
 | [autopilot-full](./skills/mmw-mode/playbooks/autopilot-full.md) | run independent prs to merged with one owner per pr. an independent verifier checks each code-ready head, and every later change to the patch gets a fresh check. |
 | [session pickup](./skills/mmw-mode/playbooks/session-pickup.md) | resume or take over a prior agent's in-flight work. |
 | [pause safely](./skills/mmw-mode/playbooks/pause-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
@@ -130,7 +127,6 @@ to keep [mmw-mode](./skills/mmw-mode/SKILL.md) active across turns, use the sess
 | [benchmark-checklist](./skills/benchmark-checklist/SKILL.md) | you ran a benchmark or measured a speedup or regression. vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report or act on it. |
 | [no-comments](./skills/no-comments/SKILL.md) | strip comments before review; spawns Comment Sicko, fixes accepted findings, offers encodings for claimed constraints. |
 | [typescript-best-practices](./skills/typescript-best-practices/SKILL.md) | you're reading or editing typescript. grounds the model-the-domain and boundary-discipline principles in syntax. |
-| [figure-it-out](./skills/figure-it-out/SKILL.md) | no bundled playbook fits. designs a rigorous, auditable playbook for the task. |
 | [create-verification-skill](./skills/create-verification-skill/SKILL.md) | your project has no scripted way to prove app behavior. generates a project-local verify skill with a feature map, for any language or platform. |
 | [maintain-verification-skill](./skills/maintain-verification-skill/SKILL.md) | your verify skill's feature map has drifted from the app. source wave + one live pass, at most one PR of proven corrections. |
 | [verify-this](./skills/verify-this/SKILL.md) | verify a claim with fresh local evidence when no project-local `verify-<app>` skill covers the target app and surface. |
@@ -166,16 +162,12 @@ prototype:         /mmw-mode build two prototypes of the markdown renderer so we
                    spawn an agent for each.
 multi-phase:       /mmw-mode open source these skills as a plugin. nothing internal leaks, work
                    in a temp dir, show me the dependency graph first.
-overnight run:     /mmw-mode i'm going to bed. land the stack even if ci flakes. i want
-                   everything merged by morning.
+overnight run:     /mmw-mode i'm going to bed. run full autopilot on this queue and close out
+                   project/<slug> for my go in the morning.
 babysit:           /mmw-mode check on pr 123. anything outstanding?
 visual parity:     /mmw-mode the row spacing is too tall when this flag is on. the second image
                    is correct. repro and fix until it matches.
-figure it out:     /mmw-mode i'm stepping away. migrate every caller from the synchronous store
-                   to the new async one, keeping behavior identical. i want to trust it was done
-                   right when i'm back.
-how:               /how do we cancel runs? do we have an n+1 when we look up every run to cancel?
-why:               /why is this feature flag not on yet?
+research:          /research how do we cancel runs and why is this feature flag not on yet?
 architect:         design this instrumentation to be high signal with no false positives. /architect
                    this first.
 arena:             /arena take my prompt to the arena verbatim. i want to compare their proposals
@@ -239,7 +231,7 @@ twenty-six short leaf references under [mmw-mode](skills/mmw-mode/SKILL.md), one
 
 Each link opens the instructions bundled with this copy.
 
-- From [Cursor Team Kit](https://github.com/cursor/plugins/tree/5866df557357d005b3c0c9d3da0d9e739b4bdde3/cursor-team-kit), [control-cli](./skills/control-cli/SKILL.md) drives CLIs and TUIs, [control-ui](./skills/control-ui/SKILL.md) drives browser and Electron UIs, and [deslop](./skills/deslop/SKILL.md) cleans the diff before commit. [Team Kit license](./licenses/cursor-team-kit.txt)
+- From [Cursor Team Kit](https://github.com/cursor/plugins/tree/5866df557357d005b3c0c9d3da0d9e739b4bdde3/cursor-team-kit), [control-cli](./skills/verify-this/references/control-cli.md) drives CLIs and TUIs, [control-ui](./skills/verify-this/references/control-ui.md) drives browser and Electron UIs, and [deslop](./skills/deslop/SKILL.md) cleans the diff before commit. [Team Kit license](./licenses/cursor-team-kit.txt)
 - From [Cursor's advisor plugin](https://github.com/cursor/plugins/tree/93b00b89ef425a9c1bac0d0b317dfc49c930ac99/advisor), [advisor](./skills/advisor/SKILL.md) takes its checkpoints, brief template and response format. The plugin's hooks, state files and manifest are left out. [Advisor license](./licenses/cursor-advisor.txt)
 - [Wayfinder](./skills/mmw-mode/playbooks/wayfinder.md), [Improve codebase architecture](./skills/mmw-mode/playbooks/improve-codebase-architecture.md), [codebase-dic](./skills/codebase-dic/SKILL.md), the [Prototype methods](./skills/mmw-mode/playbooks/prototype.md), [grilling](./skills/grilling/SKILL.md), [domain-modeling](./skills/domain-modeling/SKILL.md), [research](./skills/research/SKILL.md), [to-spec](./skills/to-spec/SKILL.md), [to-tickets](./skills/to-tickets/SKILL.md), [writing-for-agents](./skills/writing-for-agents/SKILL.md) and [wizard](./skills/wizard/SKILL.md) adapt Matt Pocock's skills. [Matt Pocock skills license](./licenses/mattpocock-skills.txt)
 - The [PR visuals](./skills/mmw-mode/references/opening-a-pr/visuals.md) in the [Opening a PR playbook](./skills/mmw-mode/playbooks/opening-a-pr.md) adapt Matt Pocock's `pr` skill. Its menu of visuals comes from Dex Horthy's `show-me` skill. [Matt Pocock skills license](./licenses/mattpocock-skills.txt)

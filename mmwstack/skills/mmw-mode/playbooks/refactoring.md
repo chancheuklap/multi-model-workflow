@@ -2,7 +2,7 @@
 
 **You own the contract. The structure changes. The behavior does not.** Distinct from Feature, which adds behavior, and Bug fix, which corrects it.
 
-If the cleanup reveals a missing feature or a real bug, split it out and ship the structural change first against the pinned contract. A redesign is allowed, but name it and route to Feature. Large or cross-cutting structural work belongs to the [figure-it-out](../../figure-it-out/SKILL.md) skill. This playbook is the focused-to-medium change.
+If the cleanup reveals a missing feature or a real bug, split it out and ship the structural change first against the pinned contract. A redesign is allowed, but name it and route to Feature. This playbook is the focused-to-medium change.
 
 1. Pin the behavior contract first. Trace the affected subsystem to learn the contract and run the existing behavior check. If the area has no coverage, write the pin before touching structure: a characterization test, snapshot, or equivalence harness. When writing or changing a test, invoke [write-tests](../../write-tests/SKILL.md) or put that instruction in the writer's brief. Type check and lint are not a pin. A pin tied to internals breaks on the first move. When the refactor touches `covered code` or guarded state, read and run every matching [formal verification skill](../references/formal-verify-contract.md#matching-skills) before moving code so existing `property` checks and `indivisible step` boundaries are pinned from the start.
 2. Name the structure the code is missing per [principle-model-the-domain](../references/principles/model-the-domain.md). Boring code stays when the shape is already clear and local. The reshape must delete branches or invalid states, not add indirection.

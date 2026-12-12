@@ -1,8 +1,3 @@
----
-name: control-ui
-description: "Local browser/CDP harness guide for verification skills driving web, IDE, or Electron UIs."
----
-
 # Control UI
 
 Use local browser automation to verify UI behavior with evidence. First reuse the repo's own Playwright, browser, or Electron harness if it exists; otherwise assemble a temporary local harness around the app's dev server or Chromium debug port.
@@ -15,7 +10,7 @@ When the host provides a built-in browser agent, keep a local browser harness fo
 - Verifying visual or accessibility changes with screenshots and snapshots.
 - Checking local web, IDE, or Electron behavior before shipping.
 - Capturing console logs, network logs, CPU profiles, traces, or heap snapshots.
-- Creating before/after evidence for [verify-this](../verify-this/SKILL.md).
+- Creating before/after evidence for [verify-this](../SKILL.md).
 
 ## Setup Pattern
 

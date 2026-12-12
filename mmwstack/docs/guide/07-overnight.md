@@ -32,10 +32,10 @@ Walk through what each line buys you:
 - "done means..." turns the goal into checks every iteration can run.
 - "fresh worktree off `<base>`" keeps the run from colliding with anything else you have open.
 - "don't ask me before committing" pre-answers the permission the agent would otherwise block on.
-- The [Autonomous run playbook](../../skills/mmw-mode/playbooks/autonomous-run.md) re-checks the finish condition when an event arrives or a timer wakes the agent. If the run must continue with your computer offline, start the coordinator in a cloud workspace and arrange a cloud wake-up.
+- For unattended loops, arrange a wake-up (event watch or timed heartbeat) before waiting; if the run must continue with your computer offline, start the coordinator in a cloud workspace and arrange a cloud wake-up.
 - The escape hatch lets it stop at a genuine dead end and write up why, which beats eight hours of creative goal reinterpretation.
 
-Because you'll review this work after stepping away, [mmw-mode](../../skills/mmw-mode/SKILL.md) routes it through [figure-it-out](../../skills/figure-it-out/SKILL.md), which designs the run's phases before any code and wires in the decision log.
+For multi-PR programs you'll review later, [mmw-mode](../../skills/mmw-mode/SKILL.md) routes through [Multi-phase plan](../../skills/mmw-mode/playbooks/multi-phase-plan.md), [to-tickets](../../skills/to-tickets/SKILL.md#split), and [Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md).
 
 To stop a run on purpose, tell the agent to pause, or that you're about to go offline or restart the session. The [Pause safely playbook](../../skills/mmw-mode/playbooks/pause-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note. A fresh chat picks the work up from that note through the Session pickup playbook. Saying "keep going" never triggers a pause.
 
@@ -60,19 +60,15 @@ When you're back, run [ketchup](../../skills/ketchup/SKILL.md) in the chat that 
 
 ## When the night holds a queue, not a task
 
-The contract above drives one task to one finish condition. Some nights hold more, a queue of independent changes or a whole program. Two playbooks and one skill scale the same trust up.
+The contract above drives one task to one finish condition. Some nights hold more, a queue of independent changes or a whole program.
 
-[Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) drives a queue of execution tickets to merged into `trunk` (`project/<slug>` for a multi-PR spec or plan, stopping for `/code-review project/<slug>` before merging into the integration branch; or the integration branch for standalone work). Each ticket on the unblocked `ticket frontier` gets one `PR owner` agent that builds, opens the PR, and babysits it to `merge-ready`, and no owner merges its own PR. One independent `PR verifier` proves the `merge-ready` head on the real surface and against matching formal verification skills. Only a clean verdict plus green CI authorizes the root coordinator to merge, and prompt merges advance `trunk` so downstream `Blocked by` tickets can immediately branch off all completed prerequisite code:
+[Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) drives a queue of execution tickets to merged into `trunk` (`project/<slug>` for a multi-PR spec or plan, closing out via [Shipping](../../skills/mmw-mode/playbooks/shipping.md) step 4 and pausing for your go in chat before merging into the integration branch; or the integration branch for standalone work). Each ticket on the unblocked `ticket frontier` gets one `PR owner` agent that builds, opens the PR, and babysits it to `merge-ready`, and no owner merges its own PR. One independent `PR verifier` proves the `merge-ready` head on the real surface and against matching formal verification skills. Only a clean verdict plus green CI authorizes the root coordinator to merge, and prompt merges advance `trunk` so downstream `Blocked by` tickets can immediately branch off all completed prerequisite code:
 
 ```text
 /mmw-mode full autopilot on this queue. each item is independent. i want them merged by morning.
 ```
 
-When a large or cross-cutting task needs its own workflow, [mmw-mode](../../skills/mmw-mode/SKILL.md) routes it to [figure-it-out](../../skills/figure-it-out/SKILL.md), which designs one rigorous run for it:
-
-```text
-/mmw-mode migrate every package to the new store. own it until each one is converted and merged. i'll check in twice a day.
-```
+For large or cross-cutting migrations, break the work into phases with [Multi-phase plan](../../skills/mmw-mode/playbooks/multi-phase-plan.md) and expand-contract tickets via [to-tickets](../../skills/to-tickets/SKILL.md#split), then hand the queue to [Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md).
 
 ## Run many projects in parallel
 

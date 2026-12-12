@@ -5,11 +5,10 @@ description: Remove AI-generated code slop and clean up code style
 
 # Remove AI code slop
 
-Check the diff against main and remove AI-generated slop introduced in the branch.
+Check the diff against the caller-specified scope or current base branch (default `main`) and remove AI-generated slop introduced in the branch.
 
 ## Focus Areas
 
-- Extra comments that are unnecessary or inconsistent with local style
 - Defensive checks or try/catch blocks that are abnormal for trusted code paths ([principle-boundary-discipline](../mmw-mode/references/principles/boundary-discipline.md))
 - Casts to `any` used only to bypass type issues
 - Deeply nested code that should be simplified with early returns ([principle-minimize-reader-load](../mmw-mode/references/principles/minimize-reader-load.md))

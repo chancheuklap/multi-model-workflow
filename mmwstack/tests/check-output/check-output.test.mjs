@@ -224,7 +224,7 @@ test("html allows small inline UI icon SVGs without a legend while still requiri
 
 test("shared prose checks catch unanchored back-references, AI tells, English curly quotes, and mid-sentence colons", () => {
 	const badTicket = `${CLEAN_TICKET}
-Per the above design, we will leverage this paradigm seamlessly.
+Per the above design, we will delve into this paradigm seamlessly.
 Use \u201cEnglish curly quotes\u201d here: this colon joins two clauses.
 请参考上述规则处理异常。
 `;
@@ -234,4 +234,10 @@ Use \u201cEnglish curly quotes\u201d here: this colon joins two clauses.
 	assert.match(res.stderr, /unslop:ai_vocab/);
 	assert.match(res.stderr, /unslop:curly_quote/);
 	assert.match(res.stderr, /unslop:mid_sentence_colon/);
+
+	const leverageTicket = `${CLEAN_TICKET}
+This refactor adds leverage by replacing four duplicate adapters with one seam.
+`;
+	const resLeverage = runChecker("ticket", "leverage-ok.md", leverageTicket);
+	assert.equal(resLeverage.status, 0, `expected leverage to be allowed:\n${resLeverage.stderr}`);
 });

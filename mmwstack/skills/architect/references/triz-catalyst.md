@@ -1,4 +1,4 @@
-# TRIZ Contradiction Catalyst (Lens 7)
+# TRIZ Contradiction Catalyst
 
 Apply **TRIZ (Theory of Inventive Problem Solving)** to uncover **False Compromises** and **Technical Contradictions** (where improving Parameter X degrades Parameter Y, such as "higher throughput requires sacrificing durability" or "extensibility requires complex hierarchies"). Watch for **Unexamined Compromises**, **Tight Architectural Coupling**, and **Unhandled Failure Potential** (error handling treated as passive logging rather than active mitigation or backpressure).
 
@@ -22,5 +22,4 @@ Apply **TRIZ (Theory of Inventive Problem Solving)** to uncover **False Compromi
 
 1. **Identify Technical Contradictions.** `Contradiction: Parameter [X] versus Parameter [Y].`
 2. **Suggest Inventive Resolution Patterns.** Propose 2 to 3 catalog patterns with explicit **Secondary Operational Trade-offs**.
-3. **Formulate the Ideal Final Result (IFR).** Ask "How could this system deliver its core function with minimal added operational overhead?" and describe what the self-sufficient architecture looks like.
-- Include `Dimension: Contradiction Elimination & Inventive Transforms` and severity `Blocking | Major | Nit` (or output `No false compromise detected`).
+3. **Formulate the Ideal Final Result (IFR).** Ask "How could this system deliver its core function with minimal added operational overhead?" and describe what the self-sufficient architecture looks like (or output `No false compromise detected`).

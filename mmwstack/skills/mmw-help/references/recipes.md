@@ -9,7 +9,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 - `/reframe <your rough description or files>`
 - `/sharpen <the prompt you're about to send>`
 - `/mmw-mode investigate why <symptom>. give me what we know, what data you used, and your best hypotheses. don't change any code yet.`
-- `use /how to understand <subsystem>. then use /why to find out why it broke recently.`
+- `/mmw-mode investigate how <subsystem> works, then /research why it broke recently.`
 - `/recall my work on <topic> from last week, then read <issue>.`
 - `/teach me why you implemented it this way and not <other way>. what did you trade off?`
 - `/mmw-mode take over this branch. read the decision log, find what's done, and continue. don't redo finished work.`
@@ -39,8 +39,8 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 - `Check every package under <dir> against its check script. one worker per package. one report.`
 - `/mmw-mode open the pr. small ordered commits, evidence in the description.`
 - `/mmw-mode babysit this pr. get it green.` For status only: `/mmw-mode check on pr <number>. anything outstanding?`
-- `/mmw-mode land the stack.`
-- `/mmw-mode code review project/<name>.` One review of the finished branch and one fix pass, then it stops.
+- `/mmw-mode ship pr <number>.` Verifies, merges with `--merge`, and watches post-merge CI/CD runs.
+- `/mmw-mode close out project/<name>.` Runs read-only `code-review`, verified repair/upkeep PRs, and opens the summary PR for your go in chat.
 
 ## Away and back
 

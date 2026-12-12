@@ -5,7 +5,7 @@ description: "Standalone HTML artifacts for visual explanations, diagrams, compa
 
 # Big pics, little words
 
-Use this skill for standalone **HTML artifacts** that help the operator understand a subject, compare options, review a plan, or evaluate a UI decision in one view.
+Use this skill for standalone offline **HTML artifacts** that help the operator understand a subject, compare options, review a plan, or evaluate a UI visual in one view. For throwaway code prototypes on a branch or dev server that settle engineering/behavioral decisions before `Feature`, use [Prototype](../mmw-mode/playbooks/prototype.md) instead.
 
 ## Audience and grounding
 
