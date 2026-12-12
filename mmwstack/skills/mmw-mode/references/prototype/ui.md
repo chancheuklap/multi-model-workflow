@@ -2,42 +2,18 @@
 
 Generate **several radically different UI variations** on a single route, switchable from a floating bottom bar. The user flips between variants in the browser and picks one (or steals bits from each).
 
-If the question is about logic/state rather than what something looks like, this is the wrong branch. Use [logic.md](logic.md).
+## Two sub-shapes: default to sub-shape A
 
-## When this is the right shape
+A UI prototype is easiest to judge against the real app (header, sidebar, data, density), because an empty route hides layout and density problems. Both sub-shapes share the same floating bottom bar and `?variant=` search param:
 
-- "What should this page look like?"
-- "I want to see a few options for this dashboard before committing."
-- "Try a different layout for the settings screen."
-- Any time the user would otherwise spend a day picking between three vague mockups in their head.
-
-## Two sub-shapes: strongly prefer sub-shape A
-
-A UI prototype is much easier to judge when it's **butting up against the rest of the app**: real header, real sidebar, real data, real density. A throwaway route on its own is a vacuum: every variant looks fine in isolation. Default to sub-shape A whenever there's a plausible existing page to host the variants. Only reach for sub-shape B if the prototype genuinely has no nearby home.
-
-### Sub-shape A: adjustment to an existing page (preferred)
-
-The route already exists. Variants are rendered **on the same route**, gated by a `?variant=` URL search param. The existing data fetching, params, and auth all stay. Only the rendering swaps. This is the default; pick it unless there's a specific reason not to.
-
-If the prototype is for something that doesn't yet have a page but *would naturally live inside one* (a new section of the dashboard, a new card on the settings screen, a new step in an existing flow), it's still sub-shape A. Mount the variants inside the host page.
-
-### Sub-shape B: a new page (last resort)
-
-Only use this when the thing being prototyped genuinely has no existing page to live inside (e.g. an entirely new top-level surface, or a flow that can't be embedded anywhere sensible).
-
-Create a **throwaway route** following whatever routing convention the project already uses. Don't invent a new top-level structure. Name it so it's obviously a prototype (e.g. include the word `prototype` in the path or filename). Same `?variant=` pattern.
-
-Before committing to sub-shape B, sanity-check: is there really no existing page this could be embedded in? An empty route hides design problems that a populated one would expose.
-
-In both sub-shapes the floating bottom bar is identical.
+- **Sub-shape A: existing page (default).** Render variants on the existing route gated by `?variant=`, keeping data fetching, params, and auth intact. This also covers a new section, card, or step that naturally lives inside an existing page.
+- **Sub-shape B: new throwaway route (last resort).** Use only when the surface genuinely has no existing page to live inside (e.g. a new top-level surface). Follow the project's routing convention and include `prototype` in the path or filename.
 
 ## Process
 
 ### 1. State the question and pick N
 
-Default to **3 variants**. More than 5 stops being radically different and starts being noise, so cap there.
-
-Write down the plan in the prototype's location or a top-of-file comment:
+Default to **2-3 variants** (cap at 5). Write down the plan in the prototype's location or a top-of-file comment:
 
 > "Three variants of the settings page, switchable via `?variant=`, on the existing `/settings` route."
 
@@ -93,11 +69,11 @@ Put the switcher in a single shared component so both sub-shapes can reuse it. L
 
 ## When the operator compares the variants
 
-Give the user a URL that opens the prototype in their browser, with the `?variant=` keys. The user will flip through whenever they get to it. The interesting feedback is usually **"I want the header from B with the sidebar from C"**, which is the actual design they want. Record which variant or combination they chose and why, with its `?variant=` links.
+Before delivering, return to [Prototype](../../playbooks/prototype.md) step 5 to drive and screenshot each variant live on the matching surface. Then give the user a URL with the `?variant=` keys. The user will flip through whenever they get to it. The interesting feedback is usually **"I want the header from B with the sidebar from C"**, which is the actual design they want. Record which variant or combination they chose and why, with its `?variant=` links.
 
 ## When implementation is authorized
 
-The agent holding the execution ticket rebuilds the chosen parts:
+The agent holding the execution ticket rebuilds the chosen parts cleanly for production:
 
 - **Sub-shape A**: fold the winner into the existing page; drop the losing variants and the switcher from main.
 - **Sub-shape B**: promote the winning design to a real route; drop the throwaway route and the switcher from main.
@@ -106,7 +82,5 @@ The full set of variants is the primary source, so it lands on the throwaway bra
 
 ## Anti-patterns
 
-- **Variants that differ only in colour or copy.** That's a tweak, not a prototype. Real variants disagree about structure.
 - **Sharing too much code between variants.** A shared `<Header>` is fine; a shared `<Layout>` defeats the point. Each variant should be free to throw out the layout.
 - **Wiring variants to real mutations.** Read-only prototypes are fine. If a variant needs to mutate, point it at a stub: the question is "what should this look like", not "does the backend work".
-- **Promoting the prototype directly to production.** The variant code was written under prototype constraints (no tests, minimal error handling). Rewrite it properly when you fold it in.

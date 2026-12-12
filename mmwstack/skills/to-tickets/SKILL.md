@@ -41,7 +41,7 @@ Include every **Must have** field; include **Optional** sections only when their
 
 ## Problem
 
-**Must have.** What the user observed, wants, or needs answered (preserve the original report on scope transitions; on child tickets, name the parent slice resolved; on spec or plan issues, the opening problem or summary serves this field). Use `Question` for a decision ticket, and the five [Wayfinder map headings](../mmw-mode/playbooks/wayfinder.md#the-map-body) for a map (`Destination` states the outcome).
+**Must have.** What the user observed, wants, or needs answered (preserve the original report on scope transitions; on child tickets, name the parent slice resolved; on spec or plan issues, the opening problem or summary serves this field). Use `Question` for a decision ticket, and the five [Wayfinder map headings](../mmw-mode/references/wayfinder/map-format.md#the-map-body) for a map (`Destination` states the outcome).
 
 ## Evidence
 

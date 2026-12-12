@@ -5,7 +5,7 @@ description: "Dispatch, resume, and close subagents on the active host. Internal
 
 # Host dispatch
 
-Start a fresh subagent by default per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md). Give new work, fix rounds, follow-ups, retries, and the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state costly to move (uncommitted changes or a running process). A stop or hold order to a running agent is not reuse.
+Start a fresh subagent by default per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md). Give new work, independent reviews/verifications, retries after a stuck or polluted session, and the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing `session`-tier `PR owner` for bounded coordinator-ordered fix rounds or rebases unless it is stuck or polluted; otherwise resume only when the work needs state costly to move (uncommitted changes or a running process). A stop or hold order to a running agent is not reuse.
 Keep each delegate's session root in the Home Repo workspace and pass target worktrees as absolute paths so hooks, skills, and role definitions stay active.
 Verify that the chosen host route runs in the task's `local` or `cloud` execution environment, including for replacements and nested dispatch.
 
