@@ -10,7 +10,7 @@ Make simplification a continual investment. Leave the design simpler and more ca
 - During planned migrations and rewrites, converge on the target architecture instead of preserving throwaway compatibility shims when no external installed base depends on the old form
 - Design for observed usage, not speculative edge cases
 - No speculative validators, parsers, or guards beyond what the spec demands
-- Simplify prompts (remove redundant instructions, excessive templates)
+- Simplify prompts on model upgrades and skill edits (strip legacy scaffolding, verification rituals, and forced reasoning scaffolds per [writing-for-agents](../../../writing-for-agents/SKILL.md))
 - When a reference has no novel content, delete it rather than leaving a stub
 - When a fix adds a guard, name the observed failure it would have prevented or the requirement it enforces.
 
