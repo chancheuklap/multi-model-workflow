@@ -133,7 +133,7 @@ A counterexample in model terms convinces you. The PM or designer who owns the b
 /mmw-mode open the pr. small ordered commits, evidence in the description.
 ```
 
-The [Opening a PR playbook](../../skills/mmw-mode/playbooks/opening-a-pr.md) works from a worktree, rebases the work into small landable commits, cleans the diff, writes a one-minute briefing as the body, and opens the PR ready. Its description opens with a small picture of the change, says whether the merge is a one-way or two-way door, and shows each claim before and after. Stacked follow-ups beat a growing branch.
+The [Opening a PR playbook](../../skills/mmw-mode/playbooks/opening-a-pr.md) works from a worktree, rebases the work into small landable commits, cleans the diff, writes a one-minute briefing as the body, and opens the PR ready. Its description opens with a small picture of the change, says whether the merge is a one-way or two-way door, and shows each claim before and after. Small independent PRs beat a growing branch.
 
 ## Drive the PR to merge-ready with Babysit
 
@@ -143,22 +143,22 @@ An open PR starts collecting blockers immediately. Checks fail, reviewers commen
 /mmw-mode babysit this pr. get it green.
 ```
 
-Babysit watches the PR on GitHub with `gh` and the bundled watcher, and takes blockers in order: conflicts, review threads, then CI. On a standalone PR branch with no stacked children above, it can perform a clean, conflict-free rebase onto `origin/<base>`; on merge conflicts, stacked parents, or shared branches it reports the branch that needs the rebase and stops. The comment triage is skeptical, because humans and bots file real catches and noise in the same list. A real finding gets a fix, noise gets dismissed with concrete disproof on the thread, and security, privacy, auth, billing, data, or ambiguous concerns escalate to you. When all you want is status, ask smaller and Babysit answers instantly without polling:
+Babysit clears PR blockers in order: conflicts, review threads, then CI. On a standalone PR branch, it can perform a clean, conflict-free rebase onto `origin/<base>`; on conflicts or shared branches it reports the branch needing rebase and stops. When active GitHub PR workflows exist, it runs `gh pr checks --watch --fail-fast` (repositories with no PR workflows rely on local `scripts/check`). The comment triage is skeptical, because humans and bots file real catches and noise in the same list. A real finding gets a fix, noise gets dismissed with concrete disproof on the thread, and security, privacy, auth, billing, data, or ambiguous concerns escalate to you. When all you want is status, ask smaller and Babysit answers instantly without polling:
 
 ```text
 /mmw-mode check on pr 123. anything outstanding?
 ```
 
-Babysit stops at merge-ready. It never merges, even with everything green, because merging is a different decision.
+Babysit stops at merge-ready. It never merges, even with everything green, because merging and post-merge CI/CD watching belong to Shipping.
 
-## Land the stack with Shipping
+## Verify, merge, and watch deployments with Shipping
 
-Green is not the same as safe. When you're ready to land, say so:
+Green is not the same as safe. When you're ready to merge, say so in chat:
 
 ```text
-/mmw-mode land the stack.
+/mmw-mode ship pr 123.
 ```
 
-The [Shipping playbook](../../skills/mmw-mode/playbooks/shipping.md) reuses a valid independent verdict on the current head (or unchanged `git patch-id`), or dispatches one fresh read-only verifier per unverified PR before it lands. For runtime or product code and `covered code`/guarded state, the verifier runs `verify-<app>` alongside every matching project formal verification skill at equal weight; for docs, skills, or config changes without a runtime surface, it runs independent `scripts/check` plus a diff and acceptance-criteria audit. Then Shipping lands only the contiguous verified run from the bottom, one PR at a time with `gh pr merge --merge`, checks child PRs for `Closes #` after parent merges, cleans up merged local worktrees with `scripts/worktree finish`, and reports the first PR that breaks the chain. A verified PR sitting above an unverified one waits, because merging it would pull the gap in underneath.
+The [Shipping playbook](../../skills/mmw-mode/playbooks/shipping.md) owns every PR merge and post-merge CI/CD watch. It reuses a valid independent verdict on the current head (or unchanged `git patch-id`), or dispatches one fresh read-only verifier per unverified PR before it lands (Tier 1 runs `verify-<app>` alongside matching formal verification skills; Tier 2 runs independent `scripts/check` plus a diff and acceptance-criteria audit; `project/<slug>` summary PRs run `scripts/check` on the merge result). After your go in chat, Shipping merges with `gh pr merge --merge` (never squash), records the ticket result and cleans up the local worktree, and runs `watch-merge.mjs` in the background until every GitHub Actions workflow triggered on the merge commit finishes green or returns `--log-failed` diagnostics. For multi-PR programs on `project/<slug>`, Shipping step 4 runs read-only `code-review`, verified repair and upkeep PRs, and opens the summary PR for your go in chat before merging and watching the deployment.
 
 Next: [Run work while you sleep](./07-overnight.md).
