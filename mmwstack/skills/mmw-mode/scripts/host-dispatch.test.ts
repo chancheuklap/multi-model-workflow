@@ -212,17 +212,31 @@ test("mmw-agent wrapper is retired, principles-index is single source of truth, 
 	}
 });
 
-test("skill authoring and optimization consolidate into single-file writing-for-agents", () => {
+test("skill authoring and optimization consolidate into writing-for-agents with frontier audit checklist", () => {
 	expect(existsSync(join(mmwstackRoot, "skills/automate-me"))).toBe(false);
 	expect(existsSync(join(mmwstackRoot, "skills/create-skill"))).toBe(false);
 	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/authoring-a-skill.md"))).toBe(false);
 	expect(existsSync(join(mmwstackRoot, "skills/writing-for-agents/references/skill-mechanics.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/writing-for-agents/references/frontier-audit-checklist.md"))).toBe(true);
 
 	const wfaText = readFileSync(join(mmwstackRoot, "skills/writing-for-agents/SKILL.md"), "utf8");
+	expect(wfaText).toContain("## Unhobbling and boundaries");
 	expect(wfaText).toContain("## When rules collide");
 	expect(wfaText).toContain("## Skill mechanics");
+	expect(wfaText).toContain("references/frontier-audit-checklist.md");
+	expect(wfaText).toContain("degrees of freedom");
 	expect(wfaText).toContain("one level deep");
 	expect(wfaText).toContain("YAML frontmatter parses");
+	expect(wfaText).not.toContain("_relentless_");
+	expect(wfaText).not.toContain("Don't think of an elephant");
+
+	const checklistText = readFileSync(
+		join(mmwstackRoot, "skills/writing-for-agents/references/frontier-audit-checklist.md"),
+		"utf8",
+	);
+	expect(checklistText).toContain("## Kill list");
+	expect(checklistText).toContain("## Context switches");
+	expect(checklistText).toContain("## Empirical validation");
 
 	const evolutionText = readFileSync(join(mmwstackRoot, "skills/correct/references/skill-evolution.md"), "utf8");
 	expect(evolutionText).toContain("writing-for-agents/SKILL.md#when-rules-collide");
