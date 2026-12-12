@@ -1,10 +1,6 @@
 # PR visuals
 
-Use this menu for the visual that opens the `## What changed` section of [Opening a PR](../../playbooks/opening-a-pr.md).
-
-The menu comes from Dex Horthy's [`show-me`](https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md) skill, through Matt Pocock's `pr` skill.
-
-Pick the smallest view that makes the key point clear.
+Use this menu for the visual that opens the `## What changed` section of [Opening a PR](../../playbooks/opening-a-pr.md). Pick the smallest view that makes the key point clear.
 
 - Show logic or an algorithm as pseudocode:
 
@@ -56,20 +52,7 @@ sequenceDiagram
     Daemon-->>UI: stream result
 ```
 
-- Use `diff` when the point is what changes and the surrounding shape already exists. Match the diff shape to the topic.
-
-For a component change:
-
-```diff
- <SessionPage>
-   useSessionEvents()
-   <SessionToolbar>
-+    <RunSkillButton />
-   <SessionTimeline>
-+    <SkillResultCard />
-```
-
-For a file-layout change:
+- Use `diff` on whichever tree, file layout, call stack, or control flow already exists when the point is what changed:
 
 ```diff
  src/
@@ -82,41 +65,8 @@ For a file-layout change:
 +    └── stream.ts
 ```
 
-For a call-tree or call-stack change:
-
-```diff
- submitForm
-   createSession
-     persistPrompt
-+    expandSkillMention
-     launchAgent
--  navigateToSession
-+  navigateToSession
-+    subscribeToEvents
-```
-
-For a state or control-flow change:
-
-```diff
- on(save)
--  write content
-+  if content is unchanged
-+    return cached result
-+  write new content
-+  invalidate cache
-```
-
-- Show the whole block when most of it is new, when omitted context would hide ownership or order, or when the user needs a copyable target shape:
-
-```ts
-function expandSkill(command: string): string {
-  const skillName = command.slice(1);
-  return `use the ${skillName} skill`;
-}
-```
+- Show a full code block only when most of it is new, when omitted context would hide ownership or order, or when the reader needs a copyable target shape.
 
 ## Guidance
 
 Place each visual next to the short text it supports. Keep only the calls, files, props, states, and boundaries needed for a reviewer to see the change.
-
-You may use one of these, you may use several, it is unlikely you will use all of them. Use your judgement and don't overwhelm the user.
