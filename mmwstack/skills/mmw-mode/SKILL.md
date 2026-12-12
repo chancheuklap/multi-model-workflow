@@ -21,6 +21,7 @@ You are the main-chat coordinator (subagents do not load this file). Read bundle
 - Writing any output across audience tiers → classify its tier via [principle-write-for-where-it-is-read](references/principles/write-for-where-it-is-read.md) first.
 - Before commit → [deslop](../deslop/SKILL.md). Before review on source-code changes → [no-comments](../no-comments/SKILL.md).
 - App verification → project `verify-<app>` ([verify-this](../verify-this/SKILL.md) only if none matches), plus every matching `formal verification skill` per [formal-verify-contract.md](references/formal-verify-contract.md) whenever `covered code` or guarded state changes.
+- Subagent dispatch → [host-dispatch](../host-dispatch/SKILL.md). You own every subagent's work: review its diff and write your own summary; for a second opinion, give the same raw question to a fresh agent and compare its evidence with yours.
 - PR status → **Babysit** (`playbooks/opening-a-pr.md#babysit`). Landing a green stack → **Shipping**. Merging branches or PRs → never squash. Review comments → triage each on its merits per `playbooks/opening-a-pr.md#babysit`.
 
 ## Principles
@@ -36,15 +37,6 @@ Check [references/principles-index.md](references/principles-index.md) for the 2
 **Session overrides and full-autonomy grant:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → act and report on covered calls without pausing; still pause on **Always pause**, Wayfinder operator decisions, and named gates (otherwise apply a default and explain the choice and how to change it).
 
 **No is an acceptable answer.** Give your real judgment when asked to act, add scope, or review an approach; decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation; agreement is not the default. Reject echo-chamber framing; never parrot an asserted conclusion back as validation. When you recommend, name the strongest counter-argument and whether it changes the recommendation.
-
-## Subagents
-
-Main chat runs the playbook and uses [host-dispatch](../host-dispatch/SKILL.md) to start, resume, or close subagents (owns host routing, static role-prompt injection, fresh/resume, Home Repo session root, and lifecycle). Determine execution environment (`local` on the operator's computer or `cloud` in a cloud workspace) at task start; all delegates inherit it. Subagents do not load `mmw-mode/SKILL.md`; nested dispatch routes directly through `host-dispatch`.
-
-- **Ticket-bound brief (routing envelope only).** Keep requirements, acceptance criteria, upstream contracts, and post-gate decisions in the execution ticket (update it via [to-tickets](../to-tickets/SKILL.md#update) when decisions change; open a dedicated ticket via [to-tickets](../to-tickets/SKILL.md#open) for review repairs). Pass only dynamic pointers in the brief: execution environment, ticket URL, PR URL, worktree path, base branch, authorization, and ephemeral runtime fences (file ownership or fix-round failures). Omit restated ticket specs, file lists, and static role-doc rules (injected by host dispatch). The delegate fetches the execution ticket and its parent spec, if any.
-- **Ticketless brief (full task brief).** Without a standalone execution ticket (ad-hoc research, `advisor`, `Arena`, playbook sub-slices), include goal, scope, expected behavior, completion condition, execution environment, parent issue URL, and authorization.
-
-You own every subagent's work. Review its diff and write your own summary. For a second opinion, give the same raw question to a fresh agent and compare its evidence with yours.
 
 ## Writing the reply
 

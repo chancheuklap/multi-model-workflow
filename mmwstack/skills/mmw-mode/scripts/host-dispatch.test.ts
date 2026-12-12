@@ -152,9 +152,13 @@ test("host-dispatch and setup docs omit AGY 4x billing claims and custom-agent p
 });
 
 test("ticket-bound briefs stay lean routing envelopes and AGY coder model upgrades keep --role coder", () => {
+	const hostDispatchText = readFileSync(join(hostDispatchDir, "SKILL.md"), "utf8");
+	expect(hostDispatchText).toContain("## Brief rules");
+	expect(hostDispatchText).toContain("Ticket-bound brief");
+	expect(hostDispatchText).toContain("Ticketless brief");
+
 	const skillText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/SKILL.md"), "utf8");
-	expect(skillText).toContain("Ticket-bound brief");
-	expect(skillText).toContain("Ticketless brief");
+	expect(skillText).not.toContain("## Subagents");
 	expect(skillText).not.toContain('When delegating that work, put "Invoke `write-tests`" and the expected behavior in the writer\'s brief.');
 
 	const autopilotText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/autopilot-full.md"), "utf8");
@@ -194,7 +198,10 @@ test("two-tier shared architecture: worker.md, show-me-your-work, and standalone
 	expect(autopilotText).not.toContain("show-me-your-work");
 
 	const agyText = readFileSync(join(hostDispatchDir, "references/agy.md"), "utf8");
-	expect(agyText).toContain("automatic role-prompt injection");
+	expect(agyText).toContain("automatic role-prompt and routing-envelope injection");
+	expect(agyText).toContain("--issue");
+	expect(agyText).toContain("--base");
+	expect(agyText).toContain("--pr");
 	expect(agyText).toContain("autopilot-owner.md");
 	expect(agyText).toContain("principles-index.md");
 
@@ -233,6 +240,17 @@ test("two-tier shared architecture: worker.md, show-me-your-work, and standalone
 
 	const hostDispatchText = readFileSync(join(hostDispatchDir, "SKILL.md"), "utf8");
 	expect(hostDispatchText).not.toContain("worker.md");
+
+	const allDocs = [
+		join(repoRoot, "AGENTS.md"),
+		join(mmwstackRoot, "README.md"),
+		...walkMarkdownFiles(join(mmwstackRoot, "docs")),
+		...walkMarkdownFiles(join(mmwstackRoot, "skills")),
+	];
+	for (const file of allDocs) {
+		const text = readFileSync(file, "utf8");
+		expect(text).not.toContain("SKILL.md#subagents");
+	}
 
 	const noWrapperFiles = [
 		join(repoRoot, "AGENTS.md"),
