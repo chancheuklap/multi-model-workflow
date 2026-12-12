@@ -64,8 +64,8 @@ The delegation principles keep parallel work sane:
 The meta principles guide recurring corrections and the material you hand to people or agents.
 
 - [principle-encode-lessons-in-structure](../../skills/mmw-mode/references/principles/encode-lessons-in-structure.md) removes the way to make a recurring mistake or enforces the rule in code. [correct](../../skills/correct/SKILL.md) applies it to a whole repo, as shown in [Make it yours](./09-make-it-yours.md#fix-the-environment-with-correct).
-- [principle-write-for-where-it-is-read](../../skills/mmw-mode/references/principles/write-for-where-it-is-read.md) asks what a person, agent, or program can see where it will use your output.
-- [principle-anchor-every-reference](../../skills/mmw-mode/references/principles/anchor-every-reference.md) uses the names in the source or glossary so you can identify a reference without looking back.
+- [principle-write-for-where-it-is-read](../../skills/mmw-mode/references/principles/write-for-where-it-is-read.md) classifies an output into its audience tier so human visual rules stay out of agent contracts and dual-audience specs keep full engineering depth.
+- [principle-self-explanatory](../../skills/mmw-mode/references/principles/self-explanatory.md) makes every claim, reference, and distilled rule stand on its own without shared chat context or mental translation, eliminating exophoric references, unanchored anaphora, unexpanded shorthand, and abstract nominalizations.
 - [principle-everything-at-hand](../../skills/mmw-mode/references/principles/everything-at-hand.md) puts labels beside their marks and keeps the views you are comparing together at the same scale.
 - [principle-files-describe-the-present](../../skills/mmw-mode/references/principles/files-describe-the-present.md) keeps code and working docs about the current system, with change history in decision records, changelogs, and commits.
 

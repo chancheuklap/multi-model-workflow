@@ -23,7 +23,7 @@ Change only workflow labels (creating missing ones on first use). Rely on confir
 
 ## Draft an execution ticket
 
-An execution ticket is an **Agent-only** artifact (exempt from human ADHD visual scaffolding; omit decorative Mermaid diagrams and skip `writing-for-agents`). Respect local ADRs and apply [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md), [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md), [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md), [technical-writing](../technical-writing/SKILL.md), and [unslop](../unslop/SKILL.md).
+An execution ticket is an **Agent-only** artifact (exempt from human ADHD visual scaffolding; omit decorative Mermaid diagrams and skip `writing-for-agents`). Respect local ADRs and apply [principle-write-for-where-it-is-read](../mmw-mode/references/principles/write-for-where-it-is-read.md), [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md), [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md), [technical-writing](../technical-writing/SKILL.md), and [unslop](../unslop/SKILL.md).
 
 Avoid specific implementation file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 

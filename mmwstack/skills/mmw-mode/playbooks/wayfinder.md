@@ -41,7 +41,7 @@ When nothing remains to decide, deliver the destination. For any multi-ticket sc
 
 #### Refer by name
 
-Use [principle-anchor-every-reference](../references/principles/anchor-every-reference.md) for the names.
+Use [principle-self-explanatory](../references/principles/self-explanatory.md) for the names.
 
 Every map and ticket is an issue, so it has a **name**: its title. The id and URL don't vanish; a name wraps its link, but they ride _inside_ the name, never stand in for it.
 

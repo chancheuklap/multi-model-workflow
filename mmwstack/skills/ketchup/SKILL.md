@@ -7,7 +7,7 @@ description: "Summarize chat changes since the operator last wrote with visuals 
 
 Catch the user up on what changed in this chat since the last message they wrote before `/ketchup`, and help them understand each change, not only where it stands. Then lay out every call waiting on them so they can make it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.
 
-Use [bro](../bro/SKILL.md)'s voice, not its task: plain words, short sentences, no jargon, like one person catching up another. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act. Call each PR, branch, or agent by a name the user would know, not by a label you invented. If a fact needs context to make sense, give the context or leave the fact out.
+Use [bro](../bro/SKILL.md)'s voice, not its task: plain words, short sentences, like one person catching up another. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act.
 
 ## Gather what changed
 
@@ -19,7 +19,7 @@ One call can cover many items, such as each PR in a set awaiting merge. For each
 
 ## Write the reply
 
-Write the update as a **Human-only** reply with [unslop](../unslop/SKILL.md), [principle-everything-at-hand](../mmw-mode/references/principles/everything-at-hand.md), [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md), and [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) when citing metrics or counts.
+Write the update as a **Human-only** reply with [unslop](../unslop/SKILL.md), [principle-everything-at-hand](../mmw-mode/references/principles/everything-at-hand.md), [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md), and [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) when citing metrics or counts.
 
 Spend words on the calls, not on the story. Keep the summary of what happened brief and proportional to how much actually changed, leaving out work that changed nothing for the user. Give each action item one tight, scannable bullet with every fact needed to decide; let the reply grow naturally with the number of items rather than cutting items, replacing a list with a count, or hiding an item behind a link. A link can add depth, but the reply alone must be enough to decide.
 

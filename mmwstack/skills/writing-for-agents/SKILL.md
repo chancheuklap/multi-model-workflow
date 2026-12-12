@@ -5,7 +5,7 @@ description: "Guide for writing and optimizing agent docs (skills, AGENTS.md, CL
 
 Reference for writing and optimizing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
 
-Apply [unslop](../unslop/SKILL.md) and [principle-files-describe-the-present](../mmw-mode/references/principles/files-describe-the-present.md) to new prose. Preserve literal commands, template fields and trigger phrases.
+Apply [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md), [unslop](../unslop/SKILL.md), and [principle-files-describe-the-present](../mmw-mode/references/principles/files-describe-the-present.md) to new prose. Preserve literal commands, template fields and trigger phrases.
 
 When the document you're writing or editing is a skill, also apply [Skill mechanics](#skill-mechanics) for role framing, invocation triggers, cross-host packaging, and closing checks. When auditing existing instructions for legacy constraints or weighing model- and effort-dependent tradeoffs, read [frontier-audit-checklist.md](references/frontier-audit-checklist.md).
 
@@ -71,14 +71,17 @@ Splitting one document into two spends one of the two loads, so split only when 
 
 ## Leading words
 
-A **leading word** is a compact concept already living in the model's pretraining that the agent thinks with while running the document (_lesson_, _fog of war_, _tracer bullets_). Repeated as a token, never as a sentence, it accumulates a distributed definition and anchors a whole region of behaviour in the fewest tokens, by recruiting priors the model already holds. Coining your own works if you define it clearly, but a made-up word recruits no priors: you pay in definition tokens what a pretrained word gives free; reach for an existing word first.
+A **leading word** is a compact concept already living in the model's pretraining that acts as a direct pointer into pretrained knowledge, activating an entire region of judgment and rules in one token. Repeated as a token, never as a sentence, it anchors execution in the body and invocation in a pointer. Reach for leading words in two tiers:
 
-It anchors twice. In the body, _execution_: the agent reaches for the same behaviour every time the word appears, and inside flat reference it focuses attention on a class of thing to look for. In a pointer, _invocation_: when the same word lives in your prompts, your docs, and your codebase, the agent links that shared language to the material and reaches it more reliably.
+1. **Established disciplinary and domain terms (first choice).** Prefer verified terms from computer science, logic, linguistics, design, or the project's `GLOSSARY.md` (`idempotence`, `Diátaxis`, `exophoric reference`, `abstract nominalization`, `vertical slice`, `counterexample`). One canonical term recruits rich pretraining priors for free instead of spending 50 tokens on home-grown prose. Pair a specialist term with a 3-to-5-word concrete parenthetical example when lightweight model tiers also consume the skill. When you only have a vague description and have not yet found the domain term, use [reframe](../reframe/SKILL.md) to locate established terminology before writing the rule.
+2. **Coined or metaphorical shorthand (second choice).** Use compact shorthand (`_lesson_`, `_fog of war_`, `_tracer bullets_`, `_tight_`, `_red_`) only when no established domain term fits or when naming a repo-local binary state, and record any durable local term in the glossary. A made-up word recruits no pretraining priors, so you pay in definition tokens what an established term gives free.
 
-Hunt for opportunities to refactor with leading words. A triad spelled out at three sites, a pointer spending a sentence to gesture at one idea. Each is a passage begging to collapse into a single token:
+Hunt for opportunities to refactor with leading words. A triad spelled out at three sites, a vague paragraph describing a known failure class, or a pointer spending a sentence to gesture at one idea is a passage begging to collapse into a single token:
 
-- "fast, deterministic, low-overhead" → _tight_ (a _tight_ loop).
-- "a loop you believe in" → _red_, turning a fuzzy gate into a binary observable state (the loop goes _red_ on the bug, or it doesn't).
+- "pointing back to prior chat or dangling pronouns" -> **exophoric reference** / **unanchored anaphora**.
+- "turning concrete actors and actions into opaque status nouns" -> **abstract nominalization**.
+- "fast, deterministic, low-overhead" -> _tight_ (a _tight_ loop).
+- "a loop you believe in" -> _red_, turning a fuzzy gate into a binary observable state (the loop goes _red_ on the bug, or it doesn't).
 
 You win twice: fewer tokens, and a sharper hook for the agent to hang its thinking on. Assume every document is carrying restatements that leading words retire. Go find them.
 
@@ -109,4 +112,4 @@ When an instruction document accumulates colliding rules or repeated patches fai
 - **Gotchas and iterative authoring.** Start minimal from observed baseline failures rather than speculative prose, keep concrete non-obvious environment traps in a `Gotchas` section, pick one default tool or library with narrow conditional escape hatches, and validate edits per [Empirical validation](references/frontier-audit-checklist.md#empirical-validation).
 - **Deterministic scripts and self-documenting CLIs.** Bundle repeatable checks or utilities as scripts so shell execution spends context tokens only on stdout rather than source code. Keep flags, defaults, role mappings, usage examples, and recovery error hints inside the CLI's `--help` and exit messages; keep Markdown to 3-8 lines of what `--help` cannot express (when to invoke, cross-tool policies, and fallback routes). State explicitly whether the agent should run a script (`Run foo.py`) or read it (`See foo.py`), handle expected errors inside the script, justify non-obvious timeouts or retry constants, and instruct the agent to treat bundled multi-step workflow scripts as adaptable templates rather than rigid verbatim scripts.
 - **Cross-host layout and editable destinations.** Keep links from `SKILL.md` to `references/` one level deep so hosts load them reliably. Edit only the authoritative editable source: write standalone project or personal skills to a user-editable skills directory that the host discovers, and route managed skill-pack edits to their source repository rather than patching installed plugin caches, synced copies, or managed built-ins.
-- **Closing check.** Before finishing a skill edit, confirm YAML frontmatter parses with non-empty `name` and `description` and every linked `references/` or `scripts/` path exists, codifying full-repo relative `.md` link verification and retired-name guards as an automated test in multi-skill repositories.
+- **Closing check.** Before finishing a skill edit, confirm YAML frontmatter parses with non-empty `name` and `description`, every linked `references/` or `scripts/` path exists (codifying full-repo relative `.md` link verification and retired-name guards as an automated test in multi-skill repositories), every distilled rule obeys [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md) from zero session context, and any loose multi-sentence concept has been refactored into an established domain or glossary **leading word**.

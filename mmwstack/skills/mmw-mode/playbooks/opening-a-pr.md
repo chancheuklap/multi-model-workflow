@@ -7,7 +7,7 @@ Shared PR delivery workflow used by both main-chat playbooks and delegated `PR o
 3. **Checks and verification.** Run `scripts/check` on the committed head (flags: `scripts/check --help`) and include its `SUMMARY` line. For `covered code` or guarded state, satisfy [formal-verify-contract.md](../references/formal-verify-contract.md#write-side-contract). Include real `verify-<app>` (or [verify-this](../../verify-this/SKILL.md) when none matches) results, or in Autopilot record the `scripts/check` `SUMMARY`, any ticket drive script run, and matching `formal-verify-*` evidence while noting that full live verification awaits the independent `PR verifier`.
 4. **Open ready PR.** Reuse the ticket's existing open PR if one exists; otherwise run `gh pr create` without `--draft` (mark drafts ready and confirm the saved status).
    - **Title:** `type(scope): subject`, naming the key symbol when one carries the change.
-   - **Body (<40 lines, plain prose, self-contained references, project glossary; omit empty sections):**
+   - **Body (<40 lines, plain prose per [principle-self-explanatory](../references/principles/self-explanatory.md); omit empty sections):**
      - `## Why`: state the problem, approach, and ticket link.
      - `## What changed`: summarize in one bullet, or use the smallest [PR visual](../references/opening-a-pr/visuals.md) when visual structure clarifies the change.
      - `## Scope`: name what the change covers and leaves out.

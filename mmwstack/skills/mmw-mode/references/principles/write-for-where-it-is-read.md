@@ -1,14 +1,12 @@
 # Write for Where It Is Read
 
-A person may read the result in this conversation or on a web page. A model may start with an empty context. A shell may show one truncated line.
+Classify every non-code output into its audience tier before writing so human visual and skimming rules stay out of agent contracts and dual-audience specs preserve full engineering depth.
 
-**Pattern:** before you write, classify the output into its audience tier and write for what that reader can see and must do:
-
-- **Human-only** (chat replies, standalone HTML visuals, catch-ups, explanations, PR descriptions): minimize cognitive load and keep context self-contained where the reader's eyes stop. Standalone HTML visuals follow [big-pics-little-words](../../../big-pics-little-words/SKILL.md).
+- **Human-only** (chat replies, standalone HTML visuals, catch-ups, explanations, PR descriptions): minimize cognitive load and keep visual structure scannable. Standalone HTML visuals follow [big-pics-little-words](../../../big-pics-little-words/SKILL.md).
 - **Dual-audience** (`spec`): separate a `<= 25` non-empty-line Owner Decision Brief above `---` (following [principle-everything-at-hand](everything-at-hand.md)) from the full, unthinned engineering contract below `---`. Never auto-generate a redundant spec-restating HTML page.
-- **Agent-only execution and research artifacts** (`plan`, `execution ticket`, saved `research` reports, `GLOSSARY.md`, ADRs, commit messages): optimize for zero-context technical precision and completeness per [technical-writing](../../../technical-writing/SKILL.md); do not thin them for human skimming.
-- **Agent-only persistent instruction carriers** (skills, `AGENTS.md`, `CLAUDE.md`, `principle` leaf references, pointer-reached agent docs): write per [writing-for-agents](../../../writing-for-agents/SKILL.md) so the rule drives future decisions without bloat.
+- **Agent-only execution and research artifacts** (`plan`, `execution ticket`, saved `research` reports, `GLOSSARY.md`, ADRs, commit messages): optimize for technical precision and completeness per [technical-writing](../../../technical-writing/SKILL.md); do not thin them for human skimming or add decorative diagrams.
+- **Agent-only persistent instruction carriers** (skills, `AGENTS.md`, `CLAUDE.md`, `principle` leaf references, pointer-reached agent docs): write per [writing-for-agents](../../../writing-for-agents/SKILL.md) so rules drive future decisions without bloat.
 
-**The test:** could the intended reader act on this output without sharing your current screen, chat history, or working memory?
+**The test:** Does this output obey the structural boundary of its audience tier without thinning an agent contract or dumping raw engineering bulk into a human brief?
 
-Distinct from [technical-writing](../../../technical-writing/SKILL.md), which shapes sentences. This decides the reader tier and visibility boundary before any sentence.
+Apply [principle-self-explanatory](self-explanatory.md) across all four tiers for zero-context, zero-translation clarity.
