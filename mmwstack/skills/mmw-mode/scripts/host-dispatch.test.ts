@@ -249,6 +249,10 @@ test("skill authoring and optimization consolidate into writing-for-agents with 
 	expect(wfaText).toContain("degrees of freedom");
 	expect(wfaText).toContain("one level deep");
 	expect(wfaText).toContain("YAML frontmatter parses");
+	expect(wfaText).toContain("compact discovery catalog");
+	expect(wfaText).toContain("unconditional pointer pile-up");
+	expect(wfaText).toContain("self-documenting CLIs");
+	expect(wfaText).toContain("fresh-eyes evaluators");
 	expect(wfaText).not.toContain("_relentless_");
 	expect(wfaText).not.toContain("Don't think of an elephant");
 
