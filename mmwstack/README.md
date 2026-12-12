@@ -43,8 +43,8 @@ first, then fix and verify.
 ```
 
 ```
-/mmw-mode i'm going to bed. land the stack even if ci flakes. i want everything merged by
-morning.
+/mmw-mode i'm going to bed. run full autopilot on this queue. i want everything verified and
+merged into project/<slug> by morning.
 ```
 
 <details>
@@ -65,9 +65,8 @@ morning.
 | [wayfinder](./skills/mmw-mode/playbooks/wayfinder.md) | chart unresolved decisions across sessions on a GitHub map, or continue from a decision ticket. |
 | [visual parity](./skills/mmw-mode/playbooks/visual-parity.md) | pixel-exact ui equivalence between two implementations. |
 | [eval](./skills/mmw-mode/playbooks/eval.md) | test how a skill or prompt change affects agent behavior, blinded. |
-| [babysit](./skills/mmw-mode/playbooks/opening-a-pr.md#babysit) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
-| [shipping](./skills/mmw-mode/playbooks/shipping.md) | independently verify a green stack (reusing valid verdicts), then land the contiguous verified run bottom-up on github with `gh pr merge --merge`. |
-| [code review](./skills/mmw-mode/playbooks/code-review.md) | one review of a finished project branch on three axes, one fix pass, and pre-merge verification and glossary upkeep. |
+| [babysit](./skills/mmw-mode/playbooks/opening-a-pr.md#babysit) | drive a pr to merge-ready: conflicts, review threads, active pr checks. |
+| [shipping](./skills/mmw-mode/playbooks/shipping.md) | independently verify a pr, merge with `gh pr merge --merge`, watch post-merge ci/cd via `watch-merge.mjs`, and close out `project/<slug>` branches. |
 | [autonomous run](./skills/mmw-mode/playbooks/autonomous-run.md) | drive a long task to completion without stopping. |
 | [autopilot-full](./skills/mmw-mode/playbooks/autopilot-full.md) | run independent prs to merged with one owner per pr. an independent verifier checks each code-ready head, and every later change to the patch gets a fresh check. |
 | [session pickup](./skills/mmw-mode/playbooks/session-pickup.md) | resume or take over a prior agent's in-flight work. |
@@ -166,8 +165,8 @@ prototype:         /mmw-mode build two prototypes of the markdown renderer so we
                    spawn an agent for each.
 multi-phase:       /mmw-mode open source these skills as a plugin. nothing internal leaks, work
                    in a temp dir, show me the dependency graph first.
-overnight run:     /mmw-mode i'm going to bed. land the stack even if ci flakes. i want
-                   everything merged by morning.
+overnight run:     /mmw-mode i'm going to bed. run full autopilot on this queue and close out
+                   project/<slug> for my go in the morning.
 babysit:           /mmw-mode check on pr 123. anything outstanding?
 visual parity:     /mmw-mode the row spacing is too tall when this flag is on. the second image
                    is correct. repro and fix until it matches.

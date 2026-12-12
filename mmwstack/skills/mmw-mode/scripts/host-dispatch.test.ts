@@ -165,8 +165,13 @@ test("ticket-bound briefs stay lean routing envelopes and AGY coder model upgrad
 	expect(autopilotText).toContain("routing envelope");
 	expect(autopilotText).not.toContain("When the ticket calls for writing or changing tests, include the expected behavior and `Invoke write-tests before writing or changing tests.`");
 
-	const codeReviewText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/code-review.md"), "utf8");
-	expect(codeReviewText).toContain("dedicated execution ticket");
+	const shippingText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/shipping.md"), "utf8");
+	expect(shippingText).toContain("dedicated execution ticket");
+	expect(shippingText).toContain("watch-merge.mjs");
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/code-review.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/scripts/watch-pr"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/scripts/bootstrap.ts"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/scripts/watch-merge.mjs"))).toBe(true);
 
 	const agyText = readFileSync(join(hostDispatchDir, "references/agy.md"), "utf8");
 	expect(agyText).not.toContain("agents/mmw-agent.md");
@@ -266,6 +271,8 @@ test("two-tier shared architecture: worker.md, show-me-your-work, and standalone
 		expect(text).not.toContain("show-me-your-work");
 		expect(text).not.toContain("autopilot-stack");
 		expect(text).not.toContain("html-report");
+		expect(text).not.toContain("watch-pr");
+		expect(text).not.toContain("playbooks/code-review.md");
 	}
 });
 

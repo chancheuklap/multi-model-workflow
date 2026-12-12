@@ -198,7 +198,7 @@ A comment claiming an obligation, such as preserving specific wording. Where the
 ### Code review
 
 **Code review**:
-One review of a project branch after the tickets of its spec have landed on it, on the Standards, Spec and Tests axes. The operator asks for it. It runs once. The [code-review](../../../skills/code-review/SKILL.md) skill reviews and reports, and the [Code review playbook](../../../skills/mmw-mode/playbooks/code-review.md) repairs once and stops. It differs from an ambiguity scan, which reads a draft before any code exists.
+One review of a project branch after the tickets of its spec have landed on it, on the Standards, Spec and Tests axes. It runs once. The [code-review](../../../skills/code-review/SKILL.md) skill reviews and reports read-only, while [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) step 4 orchestrates verified repair tickets, pre-merge upkeep PRs, and the summary PR. It differs from an ambiguity scan, which reads a draft before any code exists.
 _Avoid_: review alone for any of these.
 
 **Review axis**:
@@ -228,7 +228,7 @@ The [principles guide](../../guide/08-principles.md) explains how a named princi
 
 The settled decision, shared-premise test, and rerunnable tool come from [principle-baseline-is-the-contract](../../../skills/mmw-mode/references/principles/baseline-is-the-contract.md), [principle-attack-the-premise](../../../skills/mmw-mode/references/principles/attack-the-premise.md), and [principle-build-the-lever](../../../skills/mmw-mode/references/principles/build-the-lever.md).
 
-The [architect](../../../skills/architect/SKILL.md) skill defines the design package and the design red flags it screens. Its [Design it twice](../../../skills/architect/references/design-it-twice.md) reference runs [arena](../../../skills/arena/SKILL.md) with contrasting design directions and specifies what each runner returns when comparing interfaces to one module. The typed representations appear in [typescript-best-practices](../../../skills/typescript-best-practices/SKILL.md). The [PR watcher's types](../../../skills/mmw-mode/scripts/watch-pr/types.ts) show the validated PR number and the clean CI state.
+The [architect](../../../skills/architect/SKILL.md) skill defines the design package and the design red flags it screens. Its [Design it twice](../../../skills/architect/references/design-it-twice.md) reference runs [arena](../../../skills/arena/SKILL.md) with contrasting design directions and specifies what each runner returns when comparing interfaces to one module. The typed representations and discriminated union patterns appear in [typescript-best-practices](../../../skills/typescript-best-practices/SKILL.md) and its [patterns reference](../../../skills/typescript-best-practices/references/patterns.md).
 
 The [Improve codebase architecture playbook](../../../skills/mmw-mode/playbooks/improve-codebase-architecture.md) uses [codebase-dic](../../../skills/codebase-dic/SKILL.md) to assess deepening opportunities. Its [dependency categories](../../../skills/codebase-dic/references/deepening.md#dependency-categories) explain how the module is tested at its seam. codebase-dic repeats the architecture vocabulary for agents that read only the skill. Change both together.
 

@@ -112,11 +112,11 @@ Playbooks are step lists inside [mmw-mode](../mmw-mode/SKILL.md), not skills, so
 - "babysit this pr" or "check on pr 123" runs Babysit. It drives the PR to merge-ready and stops there. It doesn't merge unless the user asks to merge, land, or ship.
 - "use Wayfinder to map the open decisions" or "continue Wayfinder with this decision ticket" runs [Wayfinder](../mmw-mode/playbooks/wayfinder.md).
 - "find modules worth deepening" runs [Improve codebase architecture](../mmw-mode/playbooks/improve-codebase-architecture.md).
-- "land the stack" runs Shipping.
-- "code review project/billing" runs [Code review](../mmw-mode/playbooks/code-review.md) (review once, repair once).
+- "ship this pr" or "merge pr 123" runs [Shipping](../mmw-mode/playbooks/shipping.md) (verify, merge with `--merge`, watch post-merge CI/CD).
+- "close out project/billing" runs [Shipping](../mmw-mode/playbooks/shipping.md) step 4 (read-only `code-review`, verified repairs, upkeep PRs, summary PR).
 - "take over this branch" runs Session pickup.
 - "pause safely" runs Pause safely.
-- "full autopilot on this queue" runs Autopilot-full (multi-PR plans merge into `project/<slug>` and stop for operator `/code-review`; name specific items not to merge when you want them stopped at verified).
+- "full autopilot on this queue" runs Autopilot-full (multi-PR plans merge into `project/<slug>` and run Shipping step 4 closeout, pausing for your go in chat before final merge; name specific items not to merge when you want them stopped at verified).
 - "run the eval playbook" runs Eval.
 
 The Playbooks section of [mmw-mode](../mmw-mode/SKILL.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.

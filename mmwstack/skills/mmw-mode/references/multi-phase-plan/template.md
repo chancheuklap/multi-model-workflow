@@ -19,7 +19,7 @@ Tests alone are not sufficient verification. Check each applicable unit, live, f
 
 - [ ] Target trunk is `project/<slug>` (`git fetch origin && git push origin origin/<integration>:refs/heads/project/<slug>`).
 - [ ] Run `<mmw-mode-dir>/playbooks/autopilot-full.md` once the operator gives explicit go.
-- [ ] <Operator review gates and handoff point (`/code-review project/<slug>` before integration merge).>
+- [ ] <Operator review gates and handoff point (`Shipping` step 4 project-branch closeout and summary PR into integration branch, pausing for operator go in chat before merge and `watch-merge.mjs`).>
 
 ### Boot recipe
 
