@@ -2,7 +2,7 @@
 
 When evolving a system, remove complexity first, then ship the smallest change that solves the problem. Default to subtraction and one source of truth.
 
-Make simplification a continual investment. Leave the design simpler and more capable behind the same or smaller surface than you found it.
+During planned refactors and migrations, leave the design simpler and more capable behind the same or smaller surface than you found it. On bounded bug fixes or feature tickets, keep subtractions strictly within task scope instead of launching drive-by refactors.
 
 - Sequence removal before construction
 - Cut before you polish (get to the minimum before investing in quality)
