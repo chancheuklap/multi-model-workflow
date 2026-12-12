@@ -53,16 +53,16 @@ test("references/agy.md documents unified --role CLI, --help delegation, isolati
 		"swarm",
 		"--agent",
 		"invoke_subagent",
-		"research",
 		"agents/",
 		"agy-lifecycle.md",
 	]) {
 		expect(agyText).toContain(required);
 	}
 	expect(agyText).not.toContain("worker.md");
+	expect(agyText).not.toContain("`research`");
 });
 
-test("zero lingering references/host-dispatch.md links and all host-dispatch links resolve", () => {
+test("all relative markdown links resolve and zero retired skill/playbook references remain", () => {
 	const mdFiles = [
 		join(repoRoot, "AGENTS.md"),
 		join(mmwstackRoot, "README.md"),
@@ -70,18 +70,52 @@ test("zero lingering references/host-dispatch.md links and all host-dispatch lin
 		...walkMarkdownFiles(join(mmwstackRoot, "skills")),
 	];
 
-	const linkRe = /\[[^\]]+\]\(([^)#]+?host-dispatch[^)#]*)(?:#[^)]*)?\)/g;
+	const linkRe = /(?<!!)\[[^\]]+\]\(([^)#\s]+?\.md)(?:#[^)]*)?\)/g;
+	const retiredPatterns = [
+		/references\/host-dispatch\.md/,
+		/\bfigure-it-out\b/,
+		/\bautonomous-run\b/,
+		/\bwatch-pr\b/,
+		/playbooks\/code-review\.md/,
+		/\bruntime-forensics\b/,
+		/\btrace-forensics\b/,
+		/control-cli\/SKILL\.md/,
+		/control-ui\/SKILL\.md/,
+		/(?:^|[\s`"'(])\/(?:how|why)(?:[\s`"',.)]|$)/m,
+	];
+
+	const brokenLinks: string[] = [];
+	const retiredHits: string[] = [];
 
 	for (const file of mdFiles) {
-		const text = readFileSync(file, "utf8");
-		expect(text).not.toContain("references/host-dispatch.md");
-		for (const match of text.matchAll(linkRe)) {
+		const rawText = readFileSync(file, "utf8");
+		const stripped = rawText.replace(/```[\s\S]*?```/g, "");
+		for (const pattern of retiredPatterns) {
+			if (pattern.test(rawText)) {
+				retiredHits.push(`${file.replace(`${repoRoot}/`, "")}: matched ${pattern}`);
+			}
+		}
+		for (const match of stripped.matchAll(linkRe)) {
 			const target = match[1];
-			if (/^https?:\/\//.test(target)) continue;
+			if (/^https?:\/\/|^mailto:|</.test(target)) continue;
 			const resolved = resolve(dirname(file), target);
-			expect(existsSync(resolved)).toBe(true);
+			if (!existsSync(resolved)) {
+				brokenLinks.push(`${file.replace(`${repoRoot}/`, "")} -> ${target}`);
+			}
 		}
 	}
+
+	expect(brokenLinks).toEqual([]);
+	expect(retiredHits).toEqual([]);
+	expect(existsSync(join(mmwstackRoot, "skills/figure-it-out"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/autonomous-run.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/runtime-forensics.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/trace-forensics.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/forensics.md"))).toBe(true);
+	expect(existsSync(join(mmwstackRoot, "skills/control-cli"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/control-ui"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/verify-this/references/control-cli.md"))).toBe(true);
+	expect(existsSync(join(mmwstackRoot, "skills/verify-this/references/control-ui.md"))).toBe(true);
 });
 
 test("mmw-mode, playbooks, and delegating skills route directly to host-dispatch", () => {
@@ -93,7 +127,6 @@ test("mmw-mode, playbooks, and delegating skills route directly to host-dispatch
 		"mmwstack/skills/research/SKILL.md",
 		"mmwstack/skills/ambiguity-scan/SKILL.md",
 		"mmwstack/skills/recall/SKILL.md",
-		"mmwstack/skills/figure-it-out/SKILL.md",
 		"mmwstack/skills/arena/SKILL.md",
 		"mmwstack/skills/grilling/SKILL.md",
 		"mmwstack/skills/code-review/SKILL.md",

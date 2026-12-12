@@ -19,7 +19,7 @@ flowchart TD
     D -->|Find modules worth deepening| M[Improve codebase architecture]
     D -->|Measured slowness| I[Perf issue]
     D -->|Operator requests Wayfinder| W[Wayfinder]
-    D -->|Large work or no match| J[figure-it-out]
+    D -->|Multi-phase program| J[Multi-phase plan / Autopilot-full]
     E --> K[Verify, record the outcome on the issue and report]
     F --> K
     G --> K
@@ -145,7 +145,7 @@ When you step away, say what done means and go:
 /mmw-mode im stepping away. keep going until the migration check reports zero old callers. log your decisions.
 ```
 
-Implementation you'll review later routes through [figure-it-out](../../skills/figure-it-out/SKILL.md), which designs the run's phases and verifies each unit against its predicate. [Run work while you sleep](./07-overnight.md) covers the full overnight contract.
+Multi-ticket unattended programs run through [Multi-phase plan](../../skills/mmw-mode/playbooks/multi-phase-plan.md), [to-tickets](../../skills/to-tickets/SKILL.md#split), and [Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md). [Run work while you sleep](./07-overnight.md) covers the full overnight contract.
 
 **Pitfall:** don't enumerate skills in your prompt ("use /architect, then /arena..."). The playbook already sequences them, and a hand-written sequence usually reorders or drops steps the playbook would have kept. Name a skill only when you want to override a specific choice.
 

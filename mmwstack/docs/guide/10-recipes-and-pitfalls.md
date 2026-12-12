@@ -2,12 +2,12 @@
 
 Prompts worth copying, then the mistakes everyone makes once. Swap in your own paths and finish conditions. The recipes are deliberately informal. That's how they get typed in practice, and the skills read intent fine.
 
-![She tastes a finished dish while robots cook from a recipe box, with pinned cards reading /how, /tdd, and /loop above the counter.](./images/recipes.jpg)
+![She tastes a finished dish while robots cook from a recipe box with pinned workflow cards above the counter.](./images/recipes.jpg)
 
 ## Understand an unfamiliar subsystem
 
 ```text
-use /how first to understand how this initialization works. then use /why to figure out why it broke recently.
+/mmw-mode investigate how this initialization works, then /research why it broke recently.
 ```
 
 Mechanics first, history second. Each skill's report tells you which sources it searched, so you know what the answer is grounded in.
