@@ -44,7 +44,7 @@ A branch collecting the PRs of one spec or multi-phase plan before they reach th
 A chain of base branches. The root PR targets trunk. Each child PR targets the branch of the parent PR it builds on. *Upstack* means closer to the tip. A group of sibling tickets or a list of PRs in time order can have no such branch relationship.
 
 **PR queue**:
-The PRs covered by an Autopilot assignment. Autopilot-full schedules unblocked `ticket frontier` PRs in parallel off `trunk` (`project/<slug>` for a multi-PR spec or plan, or the integration branch for standalone work) and merges each verified PR promptly so downstream `Blocked by` tickets start from complete prerequisite code. Autopilot-stack stacks dependent PRs in a base-branch chain and hands the verified queue to the operator.
+The PRs covered by an Autopilot assignment. Autopilot-full schedules unblocked `ticket frontier` PRs in parallel off `trunk` (`project/<slug>` for a multi-PR spec or plan, or the integration branch for standalone work) and merges each verified PR promptly so downstream `Blocked by` tickets start from complete prerequisite code.
 
 **Merge frontier**:
 The lowest unmerged PR in a stack. It is the first candidate for landing and the focus of a babysit pass. A lower PR moving to trunk can change the base and head of every PR above it.
@@ -128,6 +128,6 @@ Tracked, uncommitted edits, reported as `wip:N`. Removing the worktree would los
 
 ## Sources
 
-PR ownership, reporting, and the two authorization models come from [Opening a PR](../../../skills/mmw-mode/playbooks/opening-a-pr.md), [Autopilot-full](../../../skills/mmw-mode/playbooks/autopilot-full.md), and [Autopilot-stack](../../../skills/mmw-mode/playbooks/autopilot-stack.md).
+PR ownership, reporting, and authorization rules come from [Opening a PR](../../../skills/mmw-mode/playbooks/opening-a-pr.md) and [Autopilot-full](../../../skills/mmw-mode/playbooks/autopilot-full.md).
 
 Stack and review semantics come from [Babysit](../../../skills/mmw-mode/playbooks/opening-a-pr.md#babysit) and [Shipping](../../../skills/mmw-mode/playbooks/shipping.md). GitHub's [watcher policy](../../../skills/mmw-mode/scripts/watch-pr/policy.ts), [verdict types](../../../skills/mmw-mode/scripts/watch-pr/types.ts), and [readiness cases](../../../skills/mmw-mode/scripts/watch-pr/policy.test.ts) define the status meanings. Cleanup recommendations follow the [worktree audit](../../../skills/mmw-mode/scripts/worktree-audit.sh) and [cleanup playbook](../../../skills/mmw-mode/playbooks/worktree-cleanup.md).

@@ -1,6 +1,6 @@
 # Antigravity (AGY) dispatch
 
-Dispatch local delegates through `~/.agents/scripts/agy-delegate --role <role>` (run `~/.agents/scripts/agy-delegate --help` for full flags, role-to-model/hook/lifecycle mapping, and `close` options).
+Dispatch local delegates through `~/.agents/scripts/agy-delegate --role <role>` (run `~/.agents/scripts/agy-delegate --help` for full flags, automatic role-prompt injection, model/hook/lifecycle defaults, and `close` options). Do not restate auto-injected role files (`autopilot-owner.md`, `principles-index.md`, `agents/advisor.md`, `agents/comment-sicko.md`) in the brief.
 
 ```sh
 ~/.agents/scripts/agy-delegate --role coder --add-dir <worktree> <<'EOF'
@@ -16,6 +16,6 @@ EOF
 
 ## Cloud or no-CLI fallback
 
-When `agy` is unavailable, call `invoke_subagent(TypeName="self")` (or `research` for read-only roles such as `advisor`, `reader`, or `verifier`), prepend `Read <Home Repo>/agents/<role>.md and follow it in full.` when the role has a file, use the closest tier (`pro`, `flash`, `flash_lite`, `inherit`), and record the fallback in your report.
+When `agy` is unavailable, call `invoke_subagent(TypeName="self")` (or `research` for read-only roles such as `advisor`, `reader`, or `verifier`), prepend `Read <path> and follow it in full.` for any static role file (`agents/<role>.md`, `autopilot-owner.md`, or `principles-index.md`), use the closest tier (`pro`, `flash`, `flash_lite`, `inherit`), and record the fallback in your report.
 
 Read [agy-lifecycle.md](agy-lifecycle.md) only when debugging failures, lock or `Stop` hook sweep behavior, live-terminal `--resume` reuse, or `--force` close.

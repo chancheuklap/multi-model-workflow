@@ -63,7 +63,7 @@ Write backward from the handoff. The main chat uses the numbered steps as its ch
 **Reply:** <Deliverable, evidence and open decisions.>
 ```
 
-Write just enough to choose the next step and recognize completion. **Opening a PR** opens and babysits the PR (`#babysit`). When a playbook builds on another, write only the differences, as **Autopilot-stack** does for stacking and handoff. [Opening a PR](mmwstack/skills/mmw-mode/playbooks/opening-a-pr.md) · [Autopilot-stack](mmwstack/skills/mmw-mode/playbooks/autopilot-stack.md)
+Write just enough to choose the next step and recognize completion. **Opening a PR** opens and babysits the PR (`#babysit`), and **Autopilot-full** drives a ticket queue through verification and merge. [Opening a PR](mmwstack/skills/mmw-mode/playbooks/opening-a-pr.md) · [Autopilot-full](mmwstack/skills/mmw-mode/playbooks/autopilot-full.md)
 
 ## Choose the delegate by who defines the work
 

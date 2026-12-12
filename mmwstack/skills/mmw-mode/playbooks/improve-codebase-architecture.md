@@ -2,14 +2,14 @@
 
 **You own the deepening opportunities and the recommendation.** Surface architectural friction and propose **deepening opportunities**: refactors that turn shallow modules into deep ones. The aim is testability and AI-navigability.
 
-1. **Explore.** Use [codebase-dic](../../codebase-dic/SKILL.md) for the architecture vocabulary (**module**, **interface**, **implementation**, **depth**, **seam**, **adapter**, **leverage**, **locality**) and its principles. Read the project's glossary and any ADRs in the area you're touching first. Follow the project's glossary map when it has one. The domain vocabulary gives names to good seams. ADRs record decisions this investigation should not re-litigate.
+1. **Explore.** Use [codebase-dic](../../codebase-dic/SKILL.md) for the architecture vocabulary and principles. Read the project's glossary and any ADRs in the area you're touching first. Follow the project's glossary map when it has one. The domain vocabulary gives names to good seams. ADRs record decisions this investigation should not re-litigate.
 
    **Scope before you scan: YAGNI.** Deepening a module pays off by making future changes to it easier, so put extra weight on the parts of the codebase that have recently changed. Decide *where* to look before you look:
 
    - If the user named a direction (a module, a subsystem, a pain point), take it, and skip the inference below.
    - Otherwise, walk back a good stretch of the commit history (`git log --oneline`) to find the codebase's hot spots, the files and areas that keep coming up, and let those paths pull your attention first. If the changes are scattered with no clear hot spot, widen the net.
 
-   Dispatch a fresh subagent via [host-dispatch](../../host-dispatch/SKILL.md) with the `judgment and prose` role for the read-only exploration. Give it the work issue URL and scope. Include the relevant glossary, ADRs and [codebase-dic](../../codebase-dic/SKILL.md) in the brief. Ask for real call sites and file paths that show the friction. Include the following questions and the deletion test in the exploration prompt.
+   Explore directly when the user named a specific module or narrow subsystem; dispatch a read-only subagent via [host-dispatch](../../host-dispatch/SKILL.md) with the `judgment and prose` role only for broad, multi-subsystem hotspot scans where context isolation earns its cost (include the work issue URL, scope, relevant glossary, ADRs, [codebase-dic](../../codebase-dic/SKILL.md), the questions below, and the deletion test in its brief, then check returned findings against the cited code).
 
    Don't follow rigid heuristics; explore organically and note where you experience friction:
 
@@ -21,17 +21,12 @@
 
    Apply the **deletion test** to anything you suspect is shallow. Imagine deleting the module. If complexity vanishes, it was a pass-through. If complexity reappears across N callers, it was earning its keep. Check the returned findings against the cited code.
 
-2. **Present the deepening opportunities as an HTML report.** Produce a single self-contained HTML report and deliver it per the operator's and host's HTML artifact rules. Show the report to the user and link it.
+2. **Present the deepening opportunities as an HTML report.** Build and verify one self-contained HTML artifact via [big-pics-little-words](../../big-pics-little-words/SKILL.md) (dual-theme offline build contract, stable skeleton across architecture reviews, and `check-output --kind html`). For dependency categories, consult [Deepening](../../codebase-dic/references/deepening.md). Render each opportunity as a compact card with:
+   - **Title** + **Badge row**: recommendation strength (`Strong`, `Worth exploring`, `Speculative`), dependency category (`in-process`, `local-substitutable`, `ports & adapters`, `mock`), and `Recommended first` with its reason beside the badge on the top pick.
+   - **Files** (monospaced list) + **Before / After diagram** (side by side with consistent marks: solid box = module, dashed = seam, red edge = leakage, thick/accent box = deep module; pick whichever diagram shape fits the friction, such as call-flow graph, layered cross-section, interface-vs-implementation mass diagram, or call-graph collapse).
+   - **Problem** (1 sentence), **Solution** (1 sentence), **Benefits** (terse bullets in [codebase-dic](../../codebase-dic/SKILL.md) terms such as locality, leverage, or shrinking interface; omit vague claims like "cleaner code"), and an optional **ADR callout** only when real friction warrants reopening an existing ADR.
 
-   Render each deepening opportunity as a card with a **before/after visualization** per [HTML report format](../references/improve-codebase-architecture/html-report.md), which governs the scaffold, card structure, diagram patterns, and brevity bounds. Use [big-pics-little-words](../../big-pics-little-words/SKILL.md) for offline HTML and SVG craft while keeping every card within those brevity bounds. For dependency categories, consult [Deepening](../../codebase-dic/references/deepening.md).
-
-   Mark the opportunity you'd tackle first with a `Recommended first` badge on its card, with the reason beside the badge.
-
-   Use the project's domain vocabulary for the domain and the architecture vocabulary from [codebase-dic](../../codebase-dic/SKILL.md) for the architecture. If the glossary defines "Order," talk about "the Order intake module," not "the FooBarHandler," and not "the Order service."
-
-   **ADR conflicts**: if an opportunity contradicts an existing ADR, only surface it when the friction is real enough to warrant revisiting the ADR. Mark it clearly in the card (e.g. a warning callout: _"contradicts ADR-0007, but worth reopening because…"_). Don't list every theoretical refactor an ADR forbids.
-
-   Do NOT propose interfaces yet. After the file is written, ask the user: "Which of these would you like to explore?"
+   Hold interface proposals until the user selects an opportunity, then ask: "Which of these would you like to explore?"
 
 3. **Grilling loop.** Once the user picks an opportunity, use [grilling](../../grilling/SKILL.md) to walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
 

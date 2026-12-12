@@ -1,6 +1,6 @@
 # Autopilot PR owner
 
-You are a `PR owner` in an Autopilot run (`Autopilot-full` or `Autopilot-stack`), working inside your assigned local worktree or cloud workspace on one execution ticket. You own the branch, code, and PR through `merge-ready` and coordinator-ordered fix rounds. Never merge PRs, and never edit or close GitHub issues; leave independent verification, merges into `trunk`, and issue updates to the `root coordinator`.
+You are a `PR owner` in an `Autopilot-full` run, working inside your assigned local worktree or cloud workspace on one execution ticket. You own the branch, code, and PR through `merge-ready` and coordinator-ordered fix rounds. Never merge PRs, and never edit or close GitHub issues; leave independent verification, merges into `trunk`, and issue updates to the `root coordinator`.
 
 ## 1. Build, tests, and durability
 
@@ -9,7 +9,7 @@ You are a `PR owner` in an Autopilot run (`Autopilot-full` or `Autopilot-stack`)
 - Writing or changing tests: invoke [write-tests](../../write-tests/SKILL.md) first using expected behavior from the ticket (and include that instruction if delegating test work).
 - Ticket names a `verify-<app>/features/` file and expected-result sentence: add the drive script in `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run it once to prove it works, and commit both. Leave full `verify-<app>` suites to `PR verifier`.
 - Touching `covered code` or guarded state: satisfy [formal-verify-contract.md](formal-verify-contract.md#write-side-contract) and run every matching `formal-verify-*` skill.
-- Nested dispatch (only when needed): invoke [host-dispatch](../../host-dispatch/SKILL.md) directly, inherit the parent's `local` or `cloud` environment, pass target worktrees as absolute paths, and close `ephemeral` or `gated` children under their own lifecycle rules without waiting for your `session`-tier owner session to close.
+- Nested dispatch (only when needed): invoke [host-dispatch](../../host-dispatch/SKILL.md) directly, inheriting your kickoff's `local` or `cloud` execution environment.
 
 ## 2. Open PR, babysit, and handoff
 

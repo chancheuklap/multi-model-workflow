@@ -102,7 +102,6 @@ test("mmw-mode, playbooks, and delegating skills route directly to host-dispatch
 		"mmwstack/skills/mmw-mode/playbooks/perf-issue.md",
 		"mmwstack/skills/mmw-mode/playbooks/visual-parity.md",
 		"mmwstack/skills/mmw-mode/playbooks/feature.md",
-		"mmwstack/skills/mmw-mode/playbooks/autopilot-stack.md",
 		"mmwstack/skills/mmw-mode/playbooks/pause-safely.md",
 		"mmwstack/skills/mmw-mode/playbooks/hillclimb.md",
 		"mmwstack/skills/mmw-mode/playbooks/autopilot-full.md",
@@ -189,13 +188,29 @@ test("two-tier shared architecture: worker.md, show-me-your-work, and standalone
 	expect(skillText).not.toContain("show-me-your-work");
 
 	const autopilotText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/autopilot-full.md"), "utf8");
-	expect(autopilotText).toContain("Read <path>/references/autopilot-owner.md.");
-	expect(autopilotText).toContain("Read <path>/references/principles-index.md.");
+	expect(autopilotText).toContain("autopilot-owner.md");
+	expect(autopilotText).toContain("principles-index.md");
+	expect(autopilotText).toContain("supplied by `host-dispatch`");
 	expect(autopilotText).not.toContain("show-me-your-work");
+
+	const agyText = readFileSync(join(hostDispatchDir, "references/agy.md"), "utf8");
+	expect(agyText).toContain("automatic role-prompt injection");
+	expect(agyText).toContain("autopilot-owner.md");
+	expect(agyText).toContain("principles-index.md");
+
+	for (const nonAgy of ["droid.md", "native.md"]) {
+		const nonAgyText = readFileSync(join(hostDispatchDir, "references", nonAgy), "utf8");
+		expect(nonAgyText).toContain("autopilot-owner.md");
+		expect(nonAgyText).toContain("principles-index.md");
+	}
 
 	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/worker.md"))).toBe(false);
 	expect(existsSync(join(mmwstackRoot, "skills/show-me-your-work"))).toBe(false);
 	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/babysit.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/autopilot-stack.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/improve-codebase-architecture/html-report.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/wayfinder/map-format.md"))).toBe(true);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/multi-phase-plan/template.md"))).toBe(true);
 
 	const prText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/opening-a-pr.md"), "utf8");
 	expect(prText).toContain("### Opening a PR");
@@ -231,6 +246,8 @@ test("two-tier shared architecture: worker.md, show-me-your-work, and standalone
 		expect(text).not.toContain("mmw-agent");
 		expect(text).not.toContain("worker.md");
 		expect(text).not.toContain("show-me-your-work");
+		expect(text).not.toContain("autopilot-stack");
+		expect(text).not.toContain("html-report");
 	}
 });
 
