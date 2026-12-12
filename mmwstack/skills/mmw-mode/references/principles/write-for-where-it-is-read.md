@@ -9,4 +9,4 @@ Classify every non-code output into its audience tier before writing so human vi
 
 **The test:** Does this output obey the structural boundary of its audience tier without thinning an agent contract or dumping raw engineering bulk into a human brief?
 
-Apply [principle-self-explanatory](self-explanatory.md) across all four tiers for zero-context, zero-translation clarity. Distinct from [technical-writing](../../../technical-writing/SKILL.md), which shapes sentences within technical documents.
+Apply [principle-self-explanatory](self-explanatory.md) across all four tiers for zero-context, zero-translation clarity.

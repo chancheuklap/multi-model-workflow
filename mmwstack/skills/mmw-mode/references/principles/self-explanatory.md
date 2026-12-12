@@ -13,5 +13,3 @@ Every claim, reference, and rule stands on its own across all four audience tier
 - Change or bug report: ❌ "Fixed state race condition and optimized cache invalidation to prevent dirty writeback." -> ✅ "Saving twice in a row let stale cache overwrite the latest draft and drop the save; removing the redundant cache now writes the final submission."
 
 **The test:** Could a reader with zero prior chat, screen context, or mental translation identify every subject and act on every claim on the first read?
-
-Distinct from [principle-write-for-where-it-is-read](write-for-where-it-is-read.md) (audience-tier boundaries), [principle-everything-at-hand](everything-at-hand.md) (2D visual co-location on human pages), [principle-files-describe-the-present](files-describe-the-present.md) (keeping durable files free of diff history), and [unslop](../../../unslop/SKILL.md) (removing AI filler, hedging, and punctuation tells).

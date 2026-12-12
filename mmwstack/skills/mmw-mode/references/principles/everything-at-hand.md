@@ -18,5 +18,3 @@ Keep names, unfamiliar-term explanations, and concrete labels self-contained per
 **The test:** Starting at any mark on the page, can the reader connect its label, legend, and nearby tradeoffs without scrolling, turning a page, or clicking open a hidden panel?
 
 **Stop:** Use prose when it explains the fact directly. A drawing earns its space by explaining more than the prose would.
-
-Distinct from [principle-write-for-where-it-is-read](write-for-where-it-is-read.md), which decides who reads and what they can see. This principle governs whether everything needed while reading a page is in view.
