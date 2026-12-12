@@ -14,6 +14,7 @@ Keep a finding as a **durable learning** only if it will still hold in six month
 
 - Read the target skill first and drop what it already says clearly.
 - Drop one-offs and details that drift, such as SHAs, versions, and counts.
+- Express every accepted rule per [principle-self-explanatory](../../mmw-mode/references/principles/self-explanatory.md) so hidden chat premises, dangling pronouns, and conversation shorthand are stripped before the rule enters a skill.
 - A **missed trigger** (a skill that was available and suited to the task but did not fire) gets its `description` tuned.
 - What a lint rule, script, type, or automated check could enforce does not go into skill prose. Route it to [Repo environment](repo-environment.md) as a repository **improvement candidate** instead.
 - When a target skill already accumulates colliding rules or repeated patches fail to stop the same failure class, stop adding prose rules and restructure one layer up per [writing-for-agents](../../writing-for-agents/SKILL.md#when-rules-collide).

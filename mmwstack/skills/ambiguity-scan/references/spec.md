@@ -21,5 +21,4 @@ You are reviewing a draft spec produced by [to-spec](../../to-spec/SKILL.md) bef
 
 ## 3. Document clarity
 
-- **Anchored names and glossary.** Each concept uses one consistent name from the project glossary or sources, with no unanchored back-references ("the above option", "this flow").
-- **Concrete, unslopped prose.** Observable requirements use concrete terms instead of vague adjectives ("fast", "robust", "properly", "seamlessly"). Sentences stay active, single-thought, and free of em dashes, mid-sentence colons, and AI filler.
+- **Self-explanatory and unslopped prose.** Apply [principle-self-explanatory](../../mmw-mode/references/principles/self-explanatory.md) (consistent glossary names, zero exophoric/anaphoric back-references, concrete observable outcomes instead of vague adjectives or abstract nominalizations) and [unslop](../../unslop/SKILL.md).

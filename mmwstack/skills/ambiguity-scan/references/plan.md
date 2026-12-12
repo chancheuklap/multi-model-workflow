@@ -22,4 +22,4 @@ Skip mechanical format rules `check-plan.mjs` already enforces (intro length, re
 ## 3. Document clarity
 
 - **Diátaxis mode discipline.** The main body stays pure how-to (executable checklist steps). Explanations, rejected alternatives, prototype evidence, and risks live in Appendices A through D rather than inside phase steps.
-- **Specific, unslopped prose.** Headings state the task or finding, terminology matches the spec and project glossary, and checks avoid vague language ("verify it works", "ensure smooth UX") and AI filler.
+- **Self-explanatory and unslopped prose.** Headings state the task or finding; apply [principle-self-explanatory](../../mmw-mode/references/principles/self-explanatory.md) (glossary terminology, concrete observable checks instead of vague phrases like "verify it works") and [unslop](../../unslop/SKILL.md).

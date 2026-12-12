@@ -24,5 +24,5 @@ Redact every secret from each command, output and captured artifact you show, in
    - Before staging, search for the debug prefix and remove every tagged probe and throwaway prototype. Put the hypothesis that held in the fix commit message so the next debugger learns.
 6. Run **Opening a PR**.
 
-**Reply:** what was broken, root cause, fix, how you verified. Paste failing-then-passing repro output verbatim.
+**Reply:** observable failure (trigger -> wrong outcome), concrete mechanism, fix (new behavior), how you verified. Paste failing-then-passing repro output verbatim.
 Redaction applies to the pasted output. Name the test seam, or say that none was correct.

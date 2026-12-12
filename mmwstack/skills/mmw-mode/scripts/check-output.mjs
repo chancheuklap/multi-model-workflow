@@ -6,7 +6,7 @@ const VALID_KINDS = new Set(["spec", "ticket", "html"]);
 const CJK = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uff00-\uffef]/;
 const LONG_DASH = /[\u2013\u2014]/;
 const AI_VOCAB = /\b(delve|underscore|testament|landscape|pivotal|vibrant|utilize|seamlessly|serves as|substrate|flywheel|north star|nexus|paradigm)\b/i;
-const UNANCHORED_BACKREF = /(上述|以上|前述|上面提到的|这两个|\bthe above\b|\bas discussed\b|\bthese two\b|\bpoint \d+\b|\bsection \d+\b)/i;
+const UNANCHORED_BACKREF = /(上述|以上|前述|如前所述|前面提到的|上面提到的|上面说的|这两个|\bthe above\b|\bas discussed\b|\bthese two\b|\bpoint \d+\b|\bsection \d+\b)/i;
 const MID_COLON_EN = /[a-zA-Z0-9)\]]\s*:\s+[a-z]/;
 const EXTERNAL_CDN = /(fonts\.googleapis\.com|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)/i;
 
