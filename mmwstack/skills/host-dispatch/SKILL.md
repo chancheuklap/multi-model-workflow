@@ -9,6 +9,11 @@ Start a fresh subagent by default per [principle-fresh-eyes-beat-self-review](..
 Keep each delegate's session root in the Home Repo workspace and pass target worktrees as absolute paths so hooks, skills, and role definitions stay active.
 Verify that the chosen host route runs in the task's `local` or `cloud` execution environment, including for replacements and nested dispatch.
 
+## Brief rules
+
+- **Ticket-bound brief (routing envelope only).** Keep requirements, acceptance criteria, upstream contracts, and post-gate decisions in the execution ticket (update it via [to-tickets](../to-tickets/SKILL.md#update) when decisions change; open a dedicated ticket via [to-tickets](../to-tickets/SKILL.md#open) for review repairs). Do not restate ticket specs, file lists, or static role-doc rules in the brief. Pass only dynamic authorization and ephemeral runtime fences (such as file ownership or fix-round failures); static role docs and routing pointers (`Execution environment`, `Ticket`, `Worktree`, `Branch`, `Base branch`, `PR`) are supplied automatically by `scripts/agy-delegate` on local AGY and passed per the active host reference on other hosts.
+- **Ticketless brief.** Without a standalone execution ticket (ad-hoc research, `advisor`, `Arena`, playbook sub-slices), include goal, scope, expected behavior, completion condition, parent issue URL, and authorization.
+
 ## Mission-scoped lifecycle
 
 - One-shot `ephemeral` delegates close automatically on completion.
