@@ -1,6 +1,6 @@
 # Read Before You Conclude
 
-Read enough of a file to be sure of what you say about it, and read it before you change it.
+Read enough of a file and its callers to support what you claim about it, and separate observed facts from inferences.
 
 **Pattern:**
 - Decide from the file's size and what you need from it how much to read.

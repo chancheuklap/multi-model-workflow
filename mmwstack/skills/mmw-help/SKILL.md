@@ -116,7 +116,7 @@ Playbooks are step lists inside [mmw-mode](../mmw-mode/SKILL.md), not skills, so
 - "code review project/billing" runs [Code review](../mmw-mode/playbooks/code-review.md) (review once, repair once).
 - "take over this branch" runs Session pickup.
 - "pause safely" runs Pause safely.
-- "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
+- "full autopilot on this queue" runs Autopilot-full (multi-PR plans merge into `project/<slug>` and stop for operator `/code-review`; name specific items not to merge when you want them stopped at verified).
 - "run the eval playbook" runs Eval.
 
 The Playbooks section of [mmw-mode](../mmw-mode/SKILL.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.

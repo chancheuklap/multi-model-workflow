@@ -27,9 +27,6 @@ A mechanism that wakes the coordinator when a named event occurs, such as a PR m
 **Autopilot-full**:
 The playbook for driving a queue of execution tickets to merged into `trunk` (`project/<slug>` or the integration branch). The **root coordinator** schedules unblocked `ticket frontier` tickets in parallel off `trunk`, owns independent verification, and merges verified PRs promptly so downstream `Blocked by` tickets branch off complete prerequisite code. Each **PR owner** carries its branch to `merge-ready` under `references/autopilot-owner.md` and never merges. [Autopilot-full playbook](../../../skills/mmw-mode/playbooks/autopilot-full.md)
 
-**Autopilot-stack**:
-The playbook that hands verified PRs, green at their current heads, to the operator to land. A PR builds on another branch only when it depends on that PR, and multi-blocker dependencies either serialize into one linear stack or pause for operator merge. After handoff, further pushes need the operator's go, and unmerged worktrees stay intact for `Shipping`. [Autopilot-stack playbook](../../../skills/mmw-mode/playbooks/autopilot-stack.md)
-
 ### Authority and supervision
 
 **Session override**:

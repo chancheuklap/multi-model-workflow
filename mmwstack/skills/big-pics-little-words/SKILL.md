@@ -1,11 +1,11 @@
 ---
 name: big-pics-little-words
-description: "Standalone HTML artifacts for visual explanations, diagrams, comparisons, plans, wireframes, mockups, and interactive prototypes. Not for product web UIs, app code, or skill-owned HTML."
+description: "Standalone HTML artifacts for visual explanations, diagrams, comparisons, plans, wireframes, mockups, and interactive prototypes. Not for product web UIs or app code."
 ---
 
 # Big pics, little words
 
-Use this skill for standalone **HTML artifacts** that help the operator understand a subject, compare options, review a plan, or evaluate a UI decision in one view. Leave skill-owned HTML (such as `improve-codebase-architecture`) to that workflow.
+Use this skill for standalone **HTML artifacts** that help the operator understand a subject, compare options, review a plan, or evaluate a UI decision in one view.
 
 ## Audience and grounding
 

@@ -20,7 +20,7 @@ One box is one unit of work and names the evidence. Check a box only when its ev
 ${legacyBoxesRule}
 
 ## Execution setup
-- [ ] Create project/demo from dev and run playbooks/autopilot-stack.md.
+- [ ] Create project/demo from dev and run playbooks/autopilot-full.md.
 
 ### Boot recipe
 - [ ] Start the app on an isolated port and save evidence.
@@ -95,8 +95,8 @@ test("a fenced example still counts towards the intro length", () => {
 });
 
 test("accepts the multi-phase plan template", () => {
-	const playbook = readFileSync(join(import.meta.dir, "../playbooks/multi-phase-plan.md"), "utf8");
-	const template = playbook.match(/^````markdown\n([\s\S]*?)^````$/m);
+	const templateDoc = readFileSync(join(import.meta.dir, "../references/multi-phase-plan/template.md"), "utf8");
+	const template = templateDoc.match(/^````markdown\n([\s\S]*?)^````$/m);
 	assert(template, "multi-phase plan template is missing");
 	expect(runPlan("", 0, template[1]).stdout).toContain("1 phase, 0 problems");
 });

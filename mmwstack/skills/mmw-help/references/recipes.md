@@ -47,6 +47,5 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 - `/mmw-mode im going to bed. <goal> in a fresh worktree off <base>. done means <checks>. don't ask me before committing. keep checking until done. if you're truly stuck after a few hours, stop and write up why.`
 - `/ketchup` catches you up on this chat since your last message and lists every call that waits on you.
 - `/mmw-mode full autopilot on this queue. each item is independent.`
-- `/mmw-mode autopilot these changes, but don't merge. i'll land them.`
 - `/correct retro on this session. capture durable lessons in skills or repo checks.` Approve only edits that change a future decision.
 - `/bro` restates your goal, then restates the last reply in plain words. Say what you need, such as `/bro what changed while I was away`, and it hands off to the matching skill.

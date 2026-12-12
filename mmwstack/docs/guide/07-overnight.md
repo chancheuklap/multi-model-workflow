@@ -62,16 +62,10 @@ When you're back, run [ketchup](../../skills/ketchup/SKILL.md) in the chat that 
 
 The contract above drives one task to one finish condition. Some nights hold more, a queue of independent changes or a whole program. Two playbooks and one skill scale the same trust up.
 
-[Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) drives a queue of execution tickets to merged into `trunk` (`project/<slug>` for a multi-PR spec or plan, or the integration branch for standalone work). Each ticket on the unblocked `ticket frontier` gets one `PR owner` agent that builds, opens the PR, and babysits it to `merge-ready`, and no owner merges its own PR. One independent `PR verifier` proves the `merge-ready` head on the real surface and against matching formal verification skills. Only a clean verdict plus green CI authorizes the root coordinator to merge, and prompt merges advance `trunk` so downstream `Blocked by` tickets can immediately branch off all completed prerequisite code:
+[Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) drives a queue of execution tickets to merged into `trunk` (`project/<slug>` for a multi-PR spec or plan, stopping for `/code-review project/<slug>` before merging into the integration branch; or the integration branch for standalone work). Each ticket on the unblocked `ticket frontier` gets one `PR owner` agent that builds, opens the PR, and babysits it to `merge-ready`, and no owner merges its own PR. One independent `PR verifier` proves the `merge-ready` head on the real surface and against matching formal verification skills. Only a clean verdict plus green CI authorizes the root coordinator to merge, and prompt merges advance `trunk` so downstream `Blocked by` tickets can immediately branch off all completed prerequisite code:
 
 ```text
 /mmw-mode full autopilot on this queue. each item is independent. i want them merged by morning.
-```
-
-[Autopilot-stack](../../skills/mmw-mode/playbooks/autopilot-stack.md) is Autopilot-full without the merge. You wake up to verified PRs, each with its verdict, and you review and land them yourself. A PR stacks only on a PR it builds on. Pick it over Autopilot-full when you want your own eyes on the work before anything merges:
-
-```text
-/mmw-mode autopilot these five changes, but don't merge. i'll land them in the morning.
 ```
 
 When a large or cross-cutting task needs its own workflow, [mmw-mode](../../skills/mmw-mode/SKILL.md) routes it to [figure-it-out](../../skills/figure-it-out/SKILL.md), which designs one rigorous run for it:
@@ -88,13 +82,13 @@ A few habits help:
 
 - Give each body of work its own coordinator, such as a feature, a migration, a perf push, or a tech-debt cleanup. Several can run side by side.
 - Keep related chats, including finished ones, in the project's shared context so each agent can read them.
-- Give each PR an independent verifier before it merges, and let Autopilot-stack or Autopilot-full carry the queue.
+- Give each PR an independent verifier before it merges, and let Autopilot-full carry the queue.
 - Ask the coordinator for a plan backed by data, and have it answer open questions with prototypes before it asks you.
 
 One prompt can carry a whole project, from research through execution:
 
 ```text
-/mmw-mode refactor this repo so its architecture is more agent friendly. use /correct and /architect on past commits and review comments to find the mistakes agents make most here. use /recall for context from past chats. answer open questions with prototypes instead of asking me. come back with a plan backed by real data. once i approve it, run it with autopilot-stack or autopilot-full, and ask me which.
+/mmw-mode refactor this repo so its architecture is more agent friendly. use /correct and /architect on past commits and review comments to find the mistakes agents make most here. use /recall for context from past chats. answer open questions with prototypes instead of asking me. come back with a plan backed by real data. once i approve it, run it with autopilot-full on project/arch-cleanup.
 ```
 
 ## Let loops start themselves
