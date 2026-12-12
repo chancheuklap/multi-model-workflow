@@ -240,4 +240,10 @@ This refactor adds leverage by replacing four duplicate adapters with one seam.
 `;
 	const resLeverage = runChecker("ticket", "leverage-ok.md", leverageTicket);
 	assert.equal(resLeverage.status, 0, `expected leverage to be allowed:\n${resLeverage.stderr}`);
+
+	for (const phrase of ["如前所述，缓存会被覆盖。", "前面提到的方案存在竞态。", "上面说的配置需要先同步。"]) {
+		const resZh = runChecker("ticket", "zh-backref.md", `${CLEAN_TICKET}\n${phrase}\n`);
+		assert.equal(resZh.status, 1, `expected Chinese unanchored backref to fail: ${phrase}`);
+		assert.match(resZh.stderr, /clarity:unanchored_backref/);
+	}
 });

@@ -34,8 +34,8 @@ Read the linked leaf reference in full when a trigger below fires.
 **Meta**
 
 - [principle-encode-lessons-in-structure](principles/encode-lessons-in-structure.md). Writing the same instruction twice or seeing a recurring correction.
-- [principle-write-for-where-it-is-read](principles/write-for-where-it-is-read.md). Crossing audience tiers or deciding visibility boundaries for a new doc, dual-audience spec, or cross-audience handoff.
-- [principle-anchor-every-reference](principles/anchor-every-reference.md). Writing human-facing pages/replies, specs, tickets, or cross-file reports where an unanchored reference would force the reader to look elsewhere.
+- [principle-write-for-where-it-is-read](principles/write-for-where-it-is-read.md). Crossing audience tiers or deciding structural boundaries for a new doc, dual-audience spec, or agent-only artifact.
+- [principle-self-explanatory](principles/self-explanatory.md). Writing any reply, page, spec, ticket, PR, report, or distilled skill so every claim and reference stands on its own without shared context or mental translation.
 - [principle-everything-at-hand](principles/everything-at-hand.md). Laying out a human-only page, visual, diagram, or the top Owner Decision Brief of a `spec`; skip for agent-only artifacts.
 - [principle-files-describe-the-present](principles/files-describe-the-present.md). Writing or updating durable architecture docs, guides, specs, or repo rules that must describe current state rather than migration history.
 

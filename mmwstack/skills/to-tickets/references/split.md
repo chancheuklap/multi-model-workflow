@@ -16,7 +16,7 @@ Confirm every remaining plan change belongs to one ticket with verifiable proof.
 
 Work from the agreed spec and the discussion behind it. If the user passes a reference (a spec path, an issue number or URL) as an argument, fetch it and read its full body and comments. If a plan was requested or cross-phase approach, dependencies, or checks remain unsettled, run [Multi-phase plan](../../mmw-mode/playbooks/multi-phase-plan.md) first and resume at [From a checked plan](#from-a-checked-plan) (or draft directly if the playbook skips the plan).
 
-If you have not already explored the codebase, trace the affected area directly or via [research](../../research/SKILL.md). Use [principle-anchor-every-reference](../../mmw-mode/references/principles/anchor-every-reference.md) for ticket titles and descriptions, and respect ADRs in the area you're touching.
+If you have not already explored the codebase, trace the affected area directly or via [research](../../research/SKILL.md). Use [principle-self-explanatory](../../mmw-mode/references/principles/self-explanatory.md) for ticket titles and descriptions, and respect ADRs in the area you're touching.
 
 Look for opportunities to prefactor the code to make the implementation easier. "Make the change easy, then make the easy change."
 

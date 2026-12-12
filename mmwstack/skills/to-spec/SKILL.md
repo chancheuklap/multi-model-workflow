@@ -13,7 +13,7 @@ A spec is the text the operator checks before agents build from it unattended: w
 
 ## Process
 
-1. If you have not already explored the codebase, trace the affected area directly or via [research](../research/SKILL.md). Use [principle-anchor-every-reference](../mmw-mode/references/principles/anchor-every-reference.md) throughout the spec, and respect any ADRs in the area you're touching.
+1. If you have not already explored the codebase, trace the affected area directly or via [research](../research/SKILL.md). Use [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md) throughout the spec, and respect any ADRs in the area you're touching.
 
 2. Use [principle-model-the-domain](../mmw-mode/references/principles/model-the-domain.md) for the domain model. State the conditions and observable result for each behavior the spec settles. Name a particular public interface when the promise is about that interface. Otherwise the implementer chooses the test seam that demonstrates the result.
 

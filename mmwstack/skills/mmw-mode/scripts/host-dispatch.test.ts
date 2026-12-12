@@ -81,6 +81,7 @@ test("all relative markdown links resolve and zero retired skill/playbook refere
 		/\btrace-forensics\b/,
 		/control-cli\/SKILL\.md/,
 		/control-ui\/SKILL\.md/,
+		/\banchor-every-reference\b/,
 		/(?:^|[\s`"'(])\/(?:how|why)(?:[\s`"',.)]|$)/m,
 	];
 
@@ -354,4 +355,27 @@ test("skill authoring and optimization consolidate into writing-for-agents with 
 		expect(text).not.toContain("authoring-a-skill");
 		expect(text).not.toContain("skill-mechanics.md");
 	}
+});
+
+test("self-explanatory principle consolidates clarity rules and writing-for-agents prioritizes domain leading words", () => {
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/principles/anchor-every-reference.md"))).toBe(false);
+	const selfExpPath = join(mmwstackRoot, "skills/mmw-mode/references/principles/self-explanatory.md");
+	expect(existsSync(selfExpPath)).toBe(true);
+	const selfExpText = readFileSync(selfExpPath, "utf8");
+	expect(selfExpText).toContain("exophoric references");
+	expect(selfExpText).toContain("unanchored anaphora");
+	expect(selfExpText).toContain("abstract nominalizations");
+
+	const mmwModeText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/SKILL.md"), "utf8");
+	expect(mmwModeText).toContain("references/principles/self-explanatory.md");
+	expect(mmwModeText).not.toContain("(no em dashes or connector colons)");
+
+	const wfaText = readFileSync(join(mmwstackRoot, "skills/writing-for-agents/SKILL.md"), "utf8");
+	expect(wfaText).toContain("references/principles/self-explanatory.md");
+	expect(wfaText).toContain("../reframe/SKILL.md");
+	expect(wfaText).toContain("Established disciplinary and domain terms");
+
+	const glossaryText = readFileSync(join(mmwstackRoot, "docs/glossary/skill-authoring/GLOSSARY.md"), "utf8");
+	expect(glossaryText).toContain("**Leading word**:");
+	expect(glossaryText).toContain("**Self-explanatory output**:");
 });

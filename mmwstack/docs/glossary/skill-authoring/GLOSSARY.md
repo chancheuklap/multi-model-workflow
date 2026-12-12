@@ -30,6 +30,9 @@ Wording the operator supplies for inclusion in a skill. The same words, in the s
 **Degrees of freedom**:
 The choices a skill leaves to the agent. High freedom uses prose where several approaches work. Medium freedom supplies a template or preferred pattern. Low freedom prescribes a particular procedure or script where variation can cause failure.
 
+**Leading word**:
+A compact concept living in the model's pretraining that acts as a direct pointer into pretrained knowledge, anchoring both execution in a document body and invocation in a context pointer. Established disciplinary and project glossary terms (such as `idempotence`, `Diátaxis`, `exophoric reference`, `abstract nominalization`) come first; coined or metaphorical shorthand is reserved for local concepts with no established term. [writing-for-agents](../../../skills/writing-for-agents/SKILL.md#leading-words)
+
 **Skill authoring pattern**:
 A way to express a task in a skill. A template fixes the output format. Worked examples show acceptable results. A workflow sets out steps, a conditional workflow selects a path, and a feedback loop repeats a check after a correction. Bug diagnosis uses *feedback loop* for a different thing. [Feedback loop](../investigation/GLOSSARY.md#bug-diagnosis)
 
@@ -154,8 +157,9 @@ A procedure for a reader who already knows the subject and needs to accomplish a
 **Reference**:
 Facts organized for lookup while working, such as a skill's accepted inputs or the meaning of an outcome. Under Files Describe the Present, working documents describe their subject as it is now. A decision record can explain a change and why it was made. [principle-files-describe-the-present](../../../skills/mmw-mode/references/principles/files-describe-the-present.md)
 
-**Anchored reference**:
-A reference that names its subject where the reader encounters it, using the name from the source or glossary. Under Anchor Every Reference, a path or section heading locates the evidence and the surrounding words explain what it establishes. [principle-anchor-every-reference](../../../skills/mmw-mode/references/principles/anchor-every-reference.md)
+**Self-explanatory output**:
+Output whose claims, references, and distilled rules stand on their own across all audience tiers without shared chat history, screen memory, or mental translation. Under Self-Explanatory, prose eliminates **exophoric references**, **unanchored anaphora**, unexpanded internal shorthand, and **abstract nominalizations** while preserving source and glossary terms verbatim. [principle-self-explanatory](../../../skills/mmw-mode/references/principles/self-explanatory.md)
+_Avoid_: anchored reference.
 
 **Explanation**:
 A document about one subject that answers a why question through context, history, constraints, or tradeoffs.
@@ -169,4 +173,4 @@ A pattern of generated prose that an editor can remove while preserving the inte
 **Audience tier**:
 The target reader classification for a non-code deliverable. **Human-only** covers chat replies, standalone HTML visuals, catch-ups, explanations, and PR descriptions. **Dual-audience** covers `spec` issues, pairing a `<= 25` non-empty-line Owner Decision Brief above `---` with an unthinned engineering contract below `---`. **Agent-only** separates execution and research artifacts (`plan`, `execution ticket`, saved `research` reports, glossaries, ADRs) from persistent instruction carriers (skills, `AGENTS.md`, `CLAUDE.md`, and `principle` leaf references, which use [writing-for-agents](../../../skills/writing-for-agents/SKILL.md)).
 
-[technical-writing](../../../skills/technical-writing/SKILL.md) · [unslop](../../../skills/unslop/SKILL.md) · [write-for-where-it-is-read](../../../skills/mmw-mode/references/principles/write-for-where-it-is-read.md) · [Make it yours](../../guide/09-make-it-yours.md)
+[technical-writing](../../../skills/technical-writing/SKILL.md) · [unslop](../../../skills/unslop/SKILL.md) · [self-explanatory](../../../skills/mmw-mode/references/principles/self-explanatory.md) · [write-for-where-it-is-read](../../../skills/mmw-mode/references/principles/write-for-where-it-is-read.md) · [Make it yours](../../guide/09-make-it-yours.md)

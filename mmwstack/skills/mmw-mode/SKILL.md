@@ -39,7 +39,7 @@ Check [references/principles-index.md](references/principles-index.md) for the 2
 
 ## Writing the reply
 
-Apply [unslop](../unslop/SKILL.md) (no em dashes or connector colons). Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run. Keep every item the playbook's reply calls for. Use the English issue and ticket types from the [planning and tickets glossary](../../docs/glossary/planning-and-tickets/GLOSSARY.md), including in translated replies and diagrams. Link only sources and artifacts you read or produced, and link each PR by its forge URL.
+Apply [principle-self-explanatory](references/principles/self-explanatory.md) (no exophoric references, unanchored anaphora, unexpanded shorthand, or abstract nominalizations) and [unslop](../unslop/SKILL.md). Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run. Keep every item the playbook's reply calls for. Use the English issue and ticket types from the [planning and tickets glossary](../../docs/glossary/planning-and-tickets/GLOSSARY.md), including in translated replies and diagrams. Link only sources and artifacts you read or produced, and link each PR by its forge URL.
 
 ## Playbooks
 
