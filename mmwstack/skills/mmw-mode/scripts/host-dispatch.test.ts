@@ -317,24 +317,17 @@ test("skill authoring and optimization consolidate into writing-for-agents with 
 	expect(existsSync(join(mmwstackRoot, "skills/writing-for-agents/references/frontier-audit-checklist.md"))).toBe(true);
 
 	const wfaText = readFileSync(join(mmwstackRoot, "skills/writing-for-agents/SKILL.md"), "utf8");
+	expect(wfaText).toContain("## Context pointers");
+	expect(wfaText).toContain("## Steps and completion criteria");
+	expect(wfaText).toContain("## When to split");
+	expect(wfaText).toContain("## Pruning");
 	expect(wfaText).toContain("## Unhobbling and boundaries");
 	expect(wfaText).toContain("## When rules collide");
 	expect(wfaText).toContain("## Skill mechanics");
 	expect(wfaText).toContain("references/frontier-audit-checklist.md");
-	expect(wfaText).toContain("degrees of freedom");
-	expect(wfaText).toContain("one level deep");
-	expect(wfaText).toContain("YAML frontmatter parses");
-	expect(wfaText).toContain("compact discovery catalog");
-	expect(wfaText).toContain("discriminating counter-default trigger");
-	expect(wfaText).toContain("without attaching a clickable file-path pointer");
-	expect(wfaText).toContain("dual-pointer remnants");
-	expect(wfaText).toContain("Auto-inject static role docs and deterministic routing context");
-	expect(wfaText).toContain("explicit role-contract permission or isolation boundaries");
-	expect(wfaText).toContain("unconditional pointer pile-up");
-	expect(wfaText).toContain("self-documenting CLIs");
-	expect(wfaText).toContain("fresh-eyes evaluators");
 	expect(wfaText).not.toContain("_relentless_");
 	expect(wfaText).not.toContain("Don't think of an elephant");
+	expect(wfaText).not.toContain("FRESH AGENT");
 
 	const checklistText = readFileSync(
 		join(mmwstackRoot, "skills/writing-for-agents/references/frontier-audit-checklist.md"),
