@@ -65,7 +65,7 @@ morning.
 | [wayfinder](./skills/mmw-mode/playbooks/wayfinder.md) | chart unresolved decisions across sessions on a GitHub map, or continue from a decision ticket. |
 | [visual parity](./skills/mmw-mode/playbooks/visual-parity.md) | pixel-exact ui equivalence between two implementations. |
 | [eval](./skills/mmw-mode/playbooks/eval.md) | test how a skill or prompt change affects agent behavior, blinded. |
-| [babysit](./skills/mmw-mode/playbooks/babysit.md) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
+| [babysit](./skills/mmw-mode/playbooks/opening-a-pr.md#babysit) | drive a pr or a stack to merge-ready: conflicts, review threads, ci. |
 | [shipping](./skills/mmw-mode/playbooks/shipping.md) | independently verify a green stack (reusing valid verdicts), then land the contiguous verified run bottom-up on github with `gh pr merge --merge`. |
 | [code review](./skills/mmw-mode/playbooks/code-review.md) | one review of a finished project branch on three axes, one fix pass, and pre-merge verification and glossary upkeep. |
 | [autonomous run](./skills/mmw-mode/playbooks/autonomous-run.md) | drive a long task to completion without stopping. |
@@ -132,7 +132,6 @@ to keep [mmw-mode](./skills/mmw-mode/SKILL.md) active across turns, use the sess
 | [no-comments](./skills/no-comments/SKILL.md) | strip comments before review; spawns Comment Sicko, fixes accepted findings, offers encodings for claimed constraints. |
 | [typescript-best-practices](./skills/typescript-best-practices/SKILL.md) | you're reading or editing typescript. grounds the model-the-domain and boundary-discipline principles in syntax. |
 | [figure-it-out](./skills/figure-it-out/SKILL.md) | no bundled playbook fits. designs a rigorous, auditable playbook for the task. |
-| [show-me-your-work](./skills/show-me-your-work/SKILL.md) | you want a reviewable decision trail. logs decisions to a tsv you can commit. |
 | [create-verification-skill](./skills/create-verification-skill/SKILL.md) | your project has no scripted way to prove app behavior. generates a project-local verify skill with a feature map, for any language or platform. |
 | [maintain-verification-skill](./skills/maintain-verification-skill/SKILL.md) | your verify skill's feature map has drifted from the app. source wave + one live pass, at most one PR of proven corrections. |
 | [verify-this](./skills/verify-this/SKILL.md) | verify a claim with fresh local evidence when no project-local `verify-<app>` skill covers the target app and surface. |
@@ -186,7 +185,6 @@ code-review:       /code-review project/billing
 write-tests:       /write-tests implement
 unslop:            can we unslop and tighten the new changes?
 correct:           /correct retro on this session. capture durable lessons in skills or repo checks.
-show-me-your-work: /show-me-your-work keep a decision trail i can review when i'm back.
 help:              /mmw-help which skill should i use to review this branch?
 ```
 
@@ -249,7 +247,7 @@ Each link opens the instructions bundled with this copy.
 - [big-pics-little-words](./skills/big-pics-little-words/SKILL.md) owns standalone HTML artifacts, visual explanations, and [ketchup](./skills/ketchup/SKILL.md) HTML charts. [Plannotator license](./skills/big-pics-little-words/LICENSE)
 - From [Google Gemini demolab](https://github.com/google-gemini/demolab/blob/main/skills/deep-research/SKILL.md), [research](./skills/research/SKILL.md) adapts the `deep-research` 5-step workflow (Apache-2.0).
 
-Overnight runs need a watcher or timer that can wake the agent. Inside [mmw-mode](skills/mmw-mode/SKILL.md), PR-status requests go to the [Babysit playbook](./skills/mmw-mode/playbooks/babysit.md). For app verification, use the project's `verify-<app>` for the target surface. Use [verify-this](./skills/verify-this/SKILL.md) only when no project verification skill matches. Whenever a change touches `covered code` or guarded state, invoke every matching project `formal verification skill` (`formal-verify-<area>` or a differently named skill covering that area) alongside `verify-<app>` in daily delivery and independent PR verification, keeping the model, formal verification harness, and coverage record in sync without advancing `sync commit` pre-merge. Reserve [maintain-formal-verification-skill](./skills/maintain-formal-verification-skill/SKILL.md) and [maintain-verification-skill](./skills/maintain-verification-skill/SKILL.md) for standalone or project-branch upkeep.
+Overnight runs need a watcher or timer that can wake the agent. Inside [mmw-mode](skills/mmw-mode/SKILL.md), PR-status requests go to the [Babysit section of Opening a PR](./skills/mmw-mode/playbooks/opening-a-pr.md#babysit). For app verification, use the project's `verify-<app>` for the target surface. Use [verify-this](./skills/verify-this/SKILL.md) only when no project verification skill matches. Whenever a change touches `covered code` or guarded state, invoke every matching project `formal verification skill` (`formal-verify-<area>` or a differently named skill covering that area) alongside `verify-<app>` in daily delivery and independent PR verification, keeping the model, formal verification harness, and coverage record in sync without advancing `sync commit` pre-merge. Reserve [maintain-formal-verification-skill](./skills/maintain-formal-verification-skill/SKILL.md) and [maintain-verification-skill](./skills/maintain-verification-skill/SKILL.md) for standalone or project-branch upkeep.
 
 ## when do i need a spec, a plan, or tickets?
 
