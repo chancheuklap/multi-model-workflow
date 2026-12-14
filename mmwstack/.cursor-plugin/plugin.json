@@ -16,8 +16,7 @@
 		"workflow",
 		"principles",
 		"agent-style",
-		"subagents",
-		"unslop"
+		"subagents"
 	],
 	"category": "developer-tools",
 	"tags": [

@@ -37,6 +37,6 @@ After you check every finding and rerun any runtime reproductions, remove the te
 
 ## Report
 
-Use [unslop](../unslop/SKILL.md) for the report. Return to the invoker the reviewed commit and, for each axis, the supported finding count, the dropped findings with reasons, and what stayed unverified. Mark each kept finding a hard finding or a judgement call, and keep judgement calls under their axis.
+Return to the invoker the reviewed commit and, for each axis, the supported finding count, the dropped findings with reasons, and what stayed unverified. Mark each kept finding a hard finding or a judgement call, and keep judgement calls under their axis.
 
 Do not send the axes or any reviewer again. A second review needs a new request from the operator.

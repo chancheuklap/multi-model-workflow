@@ -67,7 +67,6 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Apply TypeScript rules to `.ts` or `.tsx` work | [typescript-best-practices](../typescript-best-practices/SKILL.md) |
 | Clean AI-generated code slop from a branch diff before commit | [deslop](../deslop/SKILL.md) |
 | Strip comments before review, using a reviewer that didn't write them | [no-comments](../no-comments/SKILL.md) |
-| Clean AI tells out of prose | [unslop](../unslop/SKILL.md) |
 | Write docs, an RFC, a README, a PR description, or a commit message to a standard | [technical-writing](../technical-writing/SKILL.md) |
 | Write or edit agent docs (skills, `AGENTS.md`, `CLAUDE.md`, pointers) | [writing-for-agents](../writing-for-agents/SKILL.md) |
 | Generate a bash wizard for human-only steps (credentials, secrets, cutovers) | [wizard](../wizard/SKILL.md) |

@@ -83,6 +83,7 @@ test("all relative markdown links resolve and zero retired skill/playbook refere
 		/control-ui\/SKILL\.md/,
 		/\banchor-every-reference\b/,
 		/\bwrite-for-where-it-is-read\b/,
+		/\bunslop\b/,
 		/(?:^|[\s`"'(])\/(?:how|why)(?:[\s`"',.)]|$)/m,
 	];
 
@@ -224,6 +225,7 @@ test("two-tier shared architecture: worker.md, show-me-your-work, and standalone
 		expect(existsSync(resolve(dirname(indexPath), match[1]))).toBe(true);
 	}
 	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/principles/write-for-where-it-is-read.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/unslop"))).toBe(false);
 
 	const skillText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/SKILL.md"), "utf8");
 	expect(skillText).toContain("## Principles");
@@ -368,9 +370,13 @@ test("self-explanatory principle consolidates clarity rules and writing-for-agen
 	expect(selfExpText).toContain("unanchored anaphora");
 	expect(selfExpText).toContain("abstract nominalizations");
 
+	const indexText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/references/principles-index.md"), "utf8");
+	expect(indexText).toContain("principles/self-explanatory.md");
+
 	const mmwModeText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/SKILL.md"), "utf8");
-	expect(mmwModeText).toContain("references/principles/self-explanatory.md");
+	expect(mmwModeText).not.toContain("## Writing the reply");
 	expect(mmwModeText).not.toContain("(no em dashes or connector colons)");
+	expect(mmwModeText).toContain("Never hand the operator a check you could run.");
 
 	const wfaText = readFileSync(join(mmwstackRoot, "skills/writing-for-agents/SKILL.md"), "utf8");
 	expect(wfaText).toContain("references/principles/self-explanatory.md");
