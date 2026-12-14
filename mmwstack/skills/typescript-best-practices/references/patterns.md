@@ -144,7 +144,7 @@ Use `safeParse` when failure is an expected branch. Use the equivalent inference
 
 ## No `as` casts
 
-Every `as` is a potential runtime crash. Cast only after the type system has verified the claim.
+Every `as` is a potential runtime crash. Cast only after a runtime check has verified the claim.
 
 ```ts
 import { z } from "zod";

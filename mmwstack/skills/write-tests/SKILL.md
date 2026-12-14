@@ -41,7 +41,7 @@ One cycle is done when that test failed because the behavior was absent, then pa
 When fixing a bug with a clear, cheap test path, make the broken behavior executable before changing production code. The goal is a focused regression test that fails before the fix and passes after it.
 
 1. **Understand the bug.** Identify the intended behavior, current behavior, affected path, and smallest observable reproduction.
-2. **Choose the narrowest executable check.** Prefer the closest unit, component, integration, or regression test already used for that codepath. If no practical test path is obvious, do not create one from scratch just to satisfy the workflow. Follow [When a failing test is impractical](#when-a-failing-test-is-impractical).
+2. **Choose the executable test seam.** Apply [The test seam](#the-test-seam) to pick the highest existing cheap seam that reproduces the bug. If no practical test path is obvious, do not create one from scratch just to satisfy the workflow. Follow [When a failing test is impractical](#when-a-failing-test-is-impractical).
 3. **Write the failing test first.** Use an existing test that reproduces the bug, extend one, or add a focused case. The test should encode intended behavior, not mirror the current implementation.
 4. **Run the regression test before fixing.** Confirm it fails for the intended reason. If it passes or fails for an unrelated reason, correct the test or reproduction before editing the implementation.
 5. **Fix the bug.** Make the smallest production change that satisfies the intended behavior while preserving nearby contracts.
