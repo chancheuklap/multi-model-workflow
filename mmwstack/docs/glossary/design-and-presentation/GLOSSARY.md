@@ -14,7 +14,7 @@ _Avoid_: HTML deliverable as a substitute for HTML artifact.
 The way a reader uses an **HTML artifact**. A document supports reading, a presentation paces one idea per screen, and an interface exposes actions and their results. A diagram shows relationships, while a data visualization shows a quantitative comparison. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#visual-grammar-and-legends)
 
 **HTML diagram**:
-An **HTML artifact** whose layout answers a question about a relationship using a canonical diagram grammar and an authoritative legend. **Everything at Hand** places labels and evidence beside the marks they explain. Views being compared use the same scale and sit side by side when they fit. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#visual-grammar-and-legends) · [principle-everything-at-hand](../../../skills/mmw-mode/references/principles/everything-at-hand.md)
+An **HTML artifact** whose layout answers a question about a relationship using a canonical diagram grammar and an authoritative legend, placing labels and evidence beside the marks they explain and showing compared views side by side at equal scale when they fit. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#visual-grammar-and-legends)
 
 **HTML plan**:
 An HTML presentation of a plan. Its source supplies the scope, commitments, order and dependencies. An HTML plan can present a multi-phase plan that already describes the proposed work and its checks. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#source-fidelity-and-ui-modes) · [Multi-phase plan playbook](../../../skills/mmw-mode/playbooks/multi-phase-plan.md)
