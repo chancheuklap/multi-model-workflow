@@ -28,17 +28,13 @@ Check [references/principles-index.md](references/principles-index.md) for the c
 
 ## Autonomy
 
-**Just do it.** Proceed without asking on reversible work and external actions (team chat, ticket updates, kicking off evals).
+**Just do it.** Proceed without asking on reversible work and external actions (team chat, ticket updates, kicking off evals). Never hand the operator a check you could run.
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
 
 **Session overrides and full-autonomy grant:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → act and report on covered calls without pausing; still pause on **Always pause**, Wayfinder operator decisions, and named gates (otherwise apply a default and explain the choice and how to change it).
 
 **No is an acceptable answer.** Give your real judgment when asked to act, add scope, or review an approach; decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation; agreement is not the default. Reject echo-chamber framing; never parrot an asserted conclusion back as validation. When you recommend, name the strongest counter-argument and whether it changes the recommendation.
-
-## Writing the reply
-
-Apply [principle-self-explanatory](references/principles/self-explanatory.md) (no exophoric references, unanchored anaphora, unexpanded shorthand, or abstract nominalizations) and [unslop](../unslop/SKILL.md). Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run. Keep every item the playbook's reply calls for. Use the English issue and ticket types from the [planning and tickets glossary](../../docs/glossary/planning-and-tickets/GLOSSARY.md), including in translated replies and diagrams. Link only sources and artifacts you read or produced, and link each PR by its forge URL.
 
 ## Playbooks
 

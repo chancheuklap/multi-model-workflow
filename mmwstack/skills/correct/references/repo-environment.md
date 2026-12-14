@@ -29,7 +29,7 @@ For a session retro or open-ended audit, look for **improvement candidates** in 
 ## Propose vs fix and prove
 
 - **Propose and wait for approval**: an **improvement candidate** with no repeated **mistake class** behind it (whether seen once in a session or a standing gap such as a missing **guardrail**), and any **improvement candidate** outside this repo (such as global instructions), is reported in severity order and left unchanged until the operator picks it.
-- **Fix and prove now**: fix the most frequent confirmed **mistake classes** (two or more occurrences, or an operator-approved **improvement candidate**) now, one commit each. Run [deslop](../../deslop/SKILL.md) on each code diff before committing and write the commit message with [unslop](../../unslop/SKILL.md). Prove each new check fails on a real past mistake. Run the same command locally and in CI. Put any **rule exception** on the offending line with a reason, an expiry date, and a human's approval.
+- **Fix and prove now**: fix the most frequent confirmed **mistake classes** (two or more occurrences, or an operator-approved **improvement candidate**) now, one commit each. Run [deslop](../../deslop/SKILL.md) on each code diff before committing. Prove each new check fails on a real past mistake. Run the same command locally and in CI. Put any **rule exception** on the offending line with a reason, an expiry date, and a human's approval.
 
 ## Keep the rule table
 

@@ -85,7 +85,7 @@ _Avoid_: candidate, which names an Arena runner's design.
 One run of the [Improve codebase architecture playbook](../../../skills/mmw-mode/playbooks/improve-codebase-architecture.md). Its report is a self-contained HTML file with a card for each **deepening opportunity**, shown before and after.
 
 **Leverage**:
-What callers get from depth. More capability per unit of **interface** they learn. One implementation pays back across N call sites and M tests. Leverage is a term of art here and is exempt from [unslop](../../../skills/unslop/SKILL.md)'s plain-word rule.
+What callers get from depth. More capability per unit of **interface** they learn. One implementation pays back across N call sites and M tests. Leverage is a term of art here.
 
 **Locality**:
 What maintainers get from depth. Change, bugs, knowledge, and verification concentrate in one place rather than spreading across callers. Fix once, fixed everywhere.

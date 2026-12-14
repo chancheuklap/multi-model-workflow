@@ -5,7 +5,7 @@ description: "Guide for writing and optimizing agent docs (skills, AGENTS.md, CL
 
 Reference for writing and optimizing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
 
-Apply [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md), [unslop](../unslop/SKILL.md), and [principle-files-describe-the-present](../mmw-mode/references/principles/files-describe-the-present.md) to new prose. Preserve literal commands, template fields and trigger phrases.
+Apply [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md) and [principle-files-describe-the-present](../mmw-mode/references/principles/files-describe-the-present.md) to new prose. Preserve literal commands, template fields and trigger phrases.
 
 When the document you're writing or editing is a skill, also apply [Skill mechanics](#skill-mechanics) for role framing, invocation triggers, cross-host packaging, and closing checks. When auditing existing instructions for legacy constraints or weighing model- and effort-dependent tradeoffs, read [frontier-audit-checklist.md](references/frontier-audit-checklist.md).
 

@@ -19,7 +19,7 @@ One call can cover many items, such as each PR in a set awaiting merge. For each
 
 ## Write the reply
 
-Write the update as a **Human-only** reply with [unslop](../unslop/SKILL.md), [principle-everything-at-hand](../mmw-mode/references/principles/everything-at-hand.md), [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md), and [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) when citing metrics or counts.
+Write the update as a **Human-only** reply with [principle-everything-at-hand](../mmw-mode/references/principles/everything-at-hand.md), [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md), and [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) when citing metrics or counts.
 
 Spend words on the calls, not on the story. Keep the summary of what happened brief and proportional to how much actually changed, leaving out work that changed nothing for the user. Give each action item one tight, scannable bullet with every fact needed to decide; let the reply grow naturally with the number of items rather than cutting items, replacing a list with a count, or hiding an item behind a link. A link can add depth, but the reply alone must be enough to decide.
 
