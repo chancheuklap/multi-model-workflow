@@ -5,7 +5,7 @@ description: "Verify a falsifiable claim against a fresh local baseline when no 
 
 # Verify This
 
-Verification is not a recap. It proves or disproves a specific claim with repeatable evidence.
+Verification is not a recap. It proves or disproves a specific claim with repeatable evidence per [principle-prove-it-works](../mmw-mode/references/principles/prove-it-works.md).
 
 ## When To Use
 

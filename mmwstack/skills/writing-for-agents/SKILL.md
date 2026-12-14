@@ -103,7 +103,7 @@ You win twice: fewer tokens, and a sharper hook for the agent to hang its thinki
 
 ## When rules collide
 
-When an instruction document accumulates colliding rules or repeated patches fail to stop the same failure class, first narrow any overbroad rule's scope at its source rather than layering a downstream "skip" or "except" patch in another file. If collisions persist, stop adding prose rules and restructure one layer up in order: **Information** (separate raw evidence, inference, confirmed decisions, and deliverables), **Judgment** (order competing decision priorities), **Workflow** (clarify stage inputs, pass criteria, and rollback targets), and **Actor isolation** (per [When to split](#when-to-split)).
+When an instruction document accumulates colliding rules or repeated patches fail to stop the same failure class, apply [principle-attack-the-premise](../mmw-mode/references/principles/attack-the-premise.md): first narrow any overbroad rule's scope at its source rather than layering a downstream "skip" or "except" patch in another file. If collisions persist, stop adding prose rules and restructure one layer up in order: **Information** (separate raw evidence, inference, confirmed decisions, and deliverables), **Judgment** (order competing decision priorities), **Workflow** (clarify stage inputs, pass criteria, and rollback targets), and **Actor isolation** (per [When to split](#when-to-split)).
 
 ## Skill mechanics
 
