@@ -35,7 +35,7 @@ use [mmw-mode](./skills/mmw-mode/SKILL.md) at the start of a task. it opens or r
 
 ### just use [mmw-mode](./skills/mmw-mode/SKILL.md)
 
-this skill is the main shortcut. i use it whenever i need the agent to do rigorous engineering work. it comes with twenty-four playbooks:
+this skill is the main shortcut. i use it whenever i need the agent to do rigorous engineering work. it routes tasks through a set of playbooks:
 
 ```
 /mmw-mode this pr has a subtle bug where the scroll drifts every 750ms even when idle. repro
@@ -48,7 +48,7 @@ merged into project/<slug> by morning.
 ```
 
 <details>
-<summary>the twenty-four playbooks</summary>
+<summary>all playbooks</summary>
 
 | playbook | for |
 |---|---|
@@ -191,10 +191,10 @@ mmwstack ships [Advisor](./agents/advisor.md) and [Comment Sicko](./agents/comme
 
 ## principles
 
-twenty-six short leaf references under [mmw-mode](skills/mmw-mode/SKILL.md), one principle each. [references/principles-index.md](./skills/mmw-mode/references/principles-index.md) indexes the twenty-two counter-default triggers as a single source of truth shared by [mmw-mode](skills/mmw-mode/SKILL.md#principles) and coding delegates. the standalone files are there so other skills can reference a principle by name, and so the index can point at the full rule for each.
+short leaf references under [mmw-mode](skills/mmw-mode/SKILL.md), one principle each. [references/principles-index.md](./skills/mmw-mode/references/principles-index.md) indexes the counter-default triggers as a single source of truth shared by [mmw-mode](skills/mmw-mode/SKILL.md#principles) and coding delegates. the standalone files are there so other skills can reference a principle by name, and so the index can point at the full rule for each.
 
 <details>
-<summary>all twenty-six principles</summary>
+<summary>all principles</summary>
 
 | principle | group | rule |
 |---|---|---|
@@ -220,7 +220,6 @@ twenty-six short leaf references under [mmw-mode](skills/mmw-mode/SKILL.md), one
 | [principle-fresh-eyes-beat-self-review](./skills/mmw-mode/references/principles/fresh-eyes-beat-self-review.md) | delegation | Isolate review, verification, eval grading, and retry or fix rounds in a fresh context to eliminate self-review bias and anchoring. |
 | [principle-never-block-on-the-human](./skills/mmw-mode/references/principles/never-block-on-the-human.md) | delegation | Make reversible engineering decisions and continue independent work while a required decision waits. |
 | [principle-encode-lessons-in-structure](./skills/mmw-mode/references/principles/encode-lessons-in-structure.md) | meta | Remove the opportunity for a recurring mistake, or enforce the rule where it occurs. |
-| [principle-write-for-where-it-is-read](./skills/mmw-mode/references/principles/write-for-where-it-is-read.md) | meta | Write for the recipient, the task, and the context they will have when the work reaches them. |
 | [principle-self-explanatory](./skills/mmw-mode/references/principles/self-explanatory.md) | meta | Make every claim, reference, and distilled rule stand on its own without shared context or mental translation. |
 | [principle-everything-at-hand](./skills/mmw-mode/references/principles/everything-at-hand.md) | meta | Label marks where people read them and keep the views they need to compare together at the same scale. |
 | [principle-files-describe-the-present](./skills/mmw-mode/references/principles/files-describe-the-present.md) | meta | Describe what is true now. Record changes in the files whose subject is the change. |
