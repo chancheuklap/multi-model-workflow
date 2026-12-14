@@ -19,7 +19,7 @@ You are a `PR owner` in an `Autopilot-full` run, working inside your assigned lo
 
 ## 3. Fix rounds, rebases, and boundaries
 
-- Keep fix rounds on the same base unless it conflicts, breaks CI, or lands a concurrent edit to touched files. On coordinator-ordered fix rounds or merge-prep rebases, apply cleanly, rerun `scripts/check` (and matching `formal-verify-*` when `covered code` or guarded state changed), push, and report `{ticket URL, PR URL, head SHA}` and `merge-ready`.
+- Keep fix rounds on the same base unless it conflicts, breaks CI, or lands a concurrent edit to touched files. On coordinator-ordered fix rounds or merge-prep rebases, apply cleanly, rerun `scripts/check` (and matching `formal-verify-*` when `covered code` or guarded state changed), push, report the new head SHA, and once CI is green and review threads are resolved, report `merge-ready` per section 2.
 - Force-push only your own branch with `git push --force-with-lease` pinned to the exact SHA you last pushed or took over; on any remote push you did not make, stop and report to the `root coordinator`.
 - Follow [principle-fix-root-causes](principles/fix-root-causes.md): never disable or soft-fail a check, and never weaken a gate (budget or allowlist) without `PR verifier` proof and the `root coordinator`'s fresh countersign on the ticket or PR.
 - On `Hold`, stop all writes immediately, report your exact state, and stay live until released. On `Stop`, stand down immediately.

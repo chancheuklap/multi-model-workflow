@@ -20,7 +20,7 @@ Verify that the chosen host route runs in the task's `local` or `cloud` executio
 - Retained `gated` delegates (`advisor`, scoped implementation or fix workers) stay live for parent review or a bounded follow-up, reuse their live session on authorized resume, and close when their checkpoint settles.
 - Long-lived `session` delegates (`PR owner`, multi-phase `Feature` single owner) stay live across parent turns and close explicitly at mission end.
 - Nested `ephemeral` and `gated` children under a `session`-tier parent close under their own lifecycle rules without waiting for the parent to close.
-- Never force-close a `working`, human-blocked, or pinned delegate outside `Pause safely` or stuck-agent replacement.
+- Never force-close a `working`, human-blocked, or pinned delegate outside operator `Stop`, `Pause safely`, or stuck-agent replacement.
 
 ## Host references
 

@@ -9,7 +9,7 @@ Use this skill for standalone offline **HTML artifacts** that help the operator 
 
 ## Audience and grounding
 
-HTML artifacts are **Human-only** outputs. Skip `technical-writing` and `writing-for-agents`. Always apply [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md). Apply conditional principles when triggered: [principle-read-before-you-conclude](../mmw-mode/references/principles/read-before-you-conclude.md) for existing files or systems, [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) for approved wording or designs, and [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) for metrics or numerical comparisons.
+Always apply [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md). Apply conditional principles when triggered: [principle-read-before-you-conclude](../mmw-mode/references/principles/read-before-you-conclude.md) for existing files or systems, [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) for approved wording or designs, and [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) for metrics or numerical comparisons.
 
 ## Visual grammar and legends
 
@@ -53,6 +53,6 @@ When modeling a UI, match detail to the **review question**:
 
 1. **Write the file** to `${TMPDIR:-/tmp}/<slug>.html` or the requested path.
 2. **Run deterministic lint** with `node <skill-dir>/../mmw-mode/scripts/check-output.mjs --kind html <file.html>` and fix every reported issue. If `html:svg_without_legend` fires on icon-only or unambiguous single-style SVGs, verify no multi-style diagram lacks a legend rather than adding a dummy legend.
-3. **Verify in a real browser** at portrait desktop (`960 to 1080px`), wide desktop, and mobile in both light and dark themes for console errors, clipping, label collisions, contrast, overflow, and interactive states. Fix every defect, then open or reload the local `.html` file in the host's built-in browser by default when available, instead of a non-annotatable artifact viewer, so the operator can inspect and annotate it directly.
+3. **Verify in a real browser** at portrait desktop (`900 to 1080px`), wide desktop, and mobile in both light and dark themes for console errors, clipping, label collisions, contrast, overflow, and interactive states. Fix every defect, then open or reload the local `.html` file in the host's built-in browser by default when available, instead of a non-annotatable artifact viewer, so the operator can inspect and annotate it directly.
 4. **Archive when approved or requested** using the installed archive skill (`sync-html-artifact`); update already-archived entries directly on later iterations without asking again.
 5. **Hand off** once lint and browser checks pass (or unavailable browser tooling is noted) and the file is open in the built-in browser when available. Link the local file or portfolio permalink, and ask once on first generation whether to archive it.

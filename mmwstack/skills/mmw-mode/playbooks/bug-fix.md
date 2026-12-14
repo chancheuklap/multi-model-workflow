@@ -20,7 +20,7 @@ Redact every secret from each command, output and captured artifact you show, in
 4. Verify on the same surface so the original repro now passes, applying [principle-prove-it-works](../references/principles/prove-it-works.md) (unit tests show branch behavior, not bug absence).
    When the fix touches `covered code` or guarded state, satisfy the [formal verification write-side contract](../references/formal-verify-contract.md#write-side-contract).
    Before you organize commits, run `scripts/check` on your changes (flags: `scripts/check --help`), without replacing verification on the real surface.
-5. Stage the commits ([principle-sequence-verifiable-units](../references/principles/sequence-verifiable-units.md)): run the failing test first to confirm it fails for the expected reason, then commit the fix with its test as one green unit (or separate repro and fix commits when a review explicitly calls for it).
+5. Stage the commits ([principle-sequence-verifiable-units](../references/principles/sequence-verifiable-units.md)): commit the verified fix with its test as one green unit (or separate repro and fix commits when a review explicitly calls for it).
    - Before staging, search for the debug prefix and remove every tagged probe and throwaway prototype. Put the hypothesis that held in the fix commit message so the next debugger learns.
 6. Run **Opening a PR**.
 

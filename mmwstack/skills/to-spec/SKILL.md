@@ -5,7 +5,7 @@ description: "Synthesize a discussion or Wayfinder map into a spec on the work i
 
 # To spec
 
-Use Open in [to-tickets](../to-tickets/SKILL.md#open) to open or reuse the work issue for this spec. When given a Wayfinder map, link it as a source and use a separate work issue for the spec.
+Unless this is a draft-only request, use Open in [to-tickets](../to-tickets/SKILL.md#open) to open or reuse the work issue for this spec. When given a Wayfinder map, link it as a source and use a separate work issue for the spec.
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
