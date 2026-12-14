@@ -23,7 +23,7 @@ Reuse an existing clean checkout already at the reviewed commit, or create one d
 | Spec | [references/spec-reviewer.md](references/spec-reviewer.md) |
 | Tests | [references/tests-reviewer.md](references/tests-reviewer.md) |
 
-Wait for every report. A missing report is a limitation of this review, not a pass.
+Wait for every report; treat any missing report as `not run` per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md).
 
 ## Check
 

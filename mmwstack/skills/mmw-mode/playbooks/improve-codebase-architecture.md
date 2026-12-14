@@ -9,7 +9,7 @@
    - If the user named a direction (a module, a subsystem, a pain point), take it, and skip the inference below.
    - Otherwise, walk back a good stretch of the commit history (`git log --oneline`) to find the codebase's hot spots, the files and areas that keep coming up, and let those paths pull your attention first. If the changes are scattered with no clear hot spot, widen the net.
 
-   Explore directly when the user named a specific module or narrow subsystem; dispatch a read-only subagent via [host-dispatch](../../host-dispatch/SKILL.md) with the `judgment and prose` role only for broad, multi-subsystem hotspot scans where context isolation earns its cost (include the work issue URL, scope, relevant glossary, ADRs, [codebase-dic](../../codebase-dic/SKILL.md), the questions below, and the deletion test in its brief, then check returned findings against the cited code).
+   Explore directly when the user named a specific module or narrow subsystem; dispatch a read-only subagent via [host-dispatch](../../host-dispatch/SKILL.md) with the `judgment and prose` role only for broad, multi-subsystem hotspot scans per [principle-guard-the-context-window](../references/principles/guard-the-context-window.md) (include the work issue URL, scope, relevant glossary, ADRs, [codebase-dic](../../codebase-dic/SKILL.md), the questions below, and the deletion test in its brief, then check returned findings against the cited code).
 
    Don't follow rigid heuristics; explore organically and note where you experience friction:
 

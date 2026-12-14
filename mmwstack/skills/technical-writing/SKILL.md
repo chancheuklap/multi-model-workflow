@@ -5,7 +5,7 @@ description: "Technical-writing standard for docs, RFCs, readmes, PRs, and commi
 
 # Technical writing
 
-Write so a tired engineer understands on the first read. Apply [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md) for zero-context references, consistent source names, and concrete causality over abstract nominalizations.
+Write so a tired engineer understands on the first read. Apply [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md) and [principle-files-describe-the-present](../mmw-mode/references/principles/files-describe-the-present.md).
 
 - Cut every word that does no work.
 - Use the short, everyday word: "use", not "utilize".
