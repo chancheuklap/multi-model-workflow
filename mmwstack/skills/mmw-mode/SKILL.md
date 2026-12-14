@@ -17,7 +17,6 @@ You are the main-chat coordinator (subagents do not load this file). Read bundle
 - Code across a function boundary → [architect](../architect/SKILL.md) (except throwaway Prototype code). Candidate bakeoff with base selection and grafting → [arena](../arena/SKILL.md).
 - Writing or changing tests → invoke [write-tests](../write-tests/SKILL.md) before editing them.
 - Review with no objective endpoint (ambiguity scan, code review) → run once per scope, resolve findings, and continue; re-run only when asked.
-- Writing any output across audience tiers → classify its tier via [principle-write-for-where-it-is-read](references/principles/write-for-where-it-is-read.md) first.
 - Before commit → [deslop](../deslop/SKILL.md). Before review on source-code changes → [no-comments](../no-comments/SKILL.md).
 - App verification → project `verify-<app>` ([verify-this](../verify-this/SKILL.md) only if none matches), plus every matching `formal verification skill` per [formal-verify-contract.md](references/formal-verify-contract.md) whenever `covered code` or guarded state changes.
 - Subagent dispatch → [host-dispatch](../host-dispatch/SKILL.md). You own every subagent's work: review its diff and write your own summary; for a second opinion, give the same raw question to a fresh agent and compare its evidence with yours.
@@ -25,7 +24,7 @@ You are the main-chat coordinator (subagents do not load this file). Read bundle
 
 ## Principles
 
-Check [references/principles-index.md](references/principles-index.md) for the 22 counter-default principle triggers, and read the linked leaf reference under `references/principles/` in full when a trigger fires.
+Check [references/principles-index.md](references/principles-index.md) for the counter-default principle triggers, and read the linked leaf reference under `references/principles/` in full when a trigger fires.
 
 ## Autonomy
 

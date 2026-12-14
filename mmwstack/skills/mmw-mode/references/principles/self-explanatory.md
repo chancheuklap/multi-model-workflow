@@ -1,6 +1,6 @@
 # Self-Explanatory
 
-Every claim, reference, and rule stands on its own across all four audience tiers without shared chat history, screen memory, or mental translation. Neither a human scanning a reply nor a fresh agent starting with empty context shares your working memory.
+Every claim, reference, and rule stands on its own across all replies and documents without shared chat history, screen memory, or mental translation. Neither a human scanning a reply nor a fresh agent starting with empty context shares your working memory.
 
 **Pattern:**
 

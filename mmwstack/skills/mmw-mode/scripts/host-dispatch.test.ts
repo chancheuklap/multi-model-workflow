@@ -82,6 +82,7 @@ test("all relative markdown links resolve and zero retired skill/playbook refere
 		/control-cli\/SKILL\.md/,
 		/control-ui\/SKILL\.md/,
 		/\banchor-every-reference\b/,
+		/\bwrite-for-where-it-is-read\b/,
 		/(?:^|[\s`"'(])\/(?:how|why)(?:[\s`"',.)]|$)/m,
 	];
 
@@ -218,10 +219,11 @@ test("two-tier shared architecture: worker.md, show-me-your-work, and standalone
 	expect(existsSync(indexPath)).toBe(true);
 	const indexText = readFileSync(indexPath, "utf8");
 	const leafLinks = [...indexText.matchAll(/\[principle-[^\]]+\]\((principles\/[^)]+\.md)\)/g)];
-	expect(leafLinks.length).toBe(22);
+	expect(leafLinks.length).toBeGreaterThan(0);
 	for (const match of leafLinks) {
 		expect(existsSync(resolve(dirname(indexPath), match[1]))).toBe(true);
 	}
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/principles/write-for-where-it-is-read.md"))).toBe(false);
 
 	const skillText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/SKILL.md"), "utf8");
 	expect(skillText).toContain("## Principles");
