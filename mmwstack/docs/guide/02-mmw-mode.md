@@ -1,6 +1,6 @@
 # Route work through [mmw-mode](../../skills/mmw-mode/SKILL.md)
 
-[mmw-mode](../../skills/mmw-mode/SKILL.md) is the front door. You give it a goal. It opens or reuses the GitHub work issue, matches one of twenty-five playbooks when the task needs one, copies that playbook's steps into the todo list, and calls the other skills as the steps need them. In this page you learn what a good prompt looks like, and how little of one you actually need.
+[mmw-mode](../../skills/mmw-mode/SKILL.md) is the front door. You give it a goal. It opens or reuses the GitHub work issue, matches the right playbook when the task needs one, copies that playbook's steps into the todo list, and calls the other skills as the steps need them. In this page you learn what a good prompt looks like, and how little of one you actually need.
 
 ![A dispatcher pulls a switch lever to route robots on rail handcars toward lit gates, under a /mmw-mode departure board listing BUG FIX, FEATURE, and INVESTIGATION.](./images/router.jpg)
 

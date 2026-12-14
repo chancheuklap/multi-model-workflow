@@ -16,7 +16,7 @@ A skill in the operator's own skills directory, available across their projects.
 A skill in a repository's skills directory, shared with people and agents working in that project.
 
 **Skill frontmatter**:
-The metadata at the start of a skill. The name identifies the skill. The description says what it does and who calls it or when to select it. Under Write for Where It Is Read, the description must make sense to an agent that can see only the skill listing. The same principle applies to a delegate reading a brief without the main chat. [principle-write-for-where-it-is-read](../../../skills/mmw-mode/references/principles/write-for-where-it-is-read.md)
+The metadata at the start of a skill. The name identifies the skill. The description says what it does and who calls it or when to select it. Under Self-Explanatory, the description must make sense to an agent that can see only the skill listing. The same principle applies to a delegate reading a brief without the main chat. [principle-self-explanatory](../../../skills/mmw-mode/references/principles/self-explanatory.md)
 
 **Trigger scenario**:
 A situation in which the skill should apply. The agent selects a skill from its description, so the description gives the agent enough information to recognize that situation. For a skill that should run only on the user's request, the description identifies the caller.
@@ -158,19 +158,16 @@ A procedure for a reader who already knows the subject and needs to accomplish a
 Facts organized for lookup while working, such as a skill's accepted inputs or the meaning of an outcome. Under Files Describe the Present, working documents describe their subject as it is now. A decision record can explain a change and why it was made. [principle-files-describe-the-present](../../../skills/mmw-mode/references/principles/files-describe-the-present.md)
 
 **Self-explanatory output**:
-Output whose claims, references, and distilled rules stand on their own across all audience tiers without shared chat history, screen memory, or mental translation. Under Self-Explanatory, prose eliminates **exophoric references**, **unanchored anaphora**, unexpanded internal shorthand, and **abstract nominalizations** while preserving source and glossary terms verbatim. [principle-self-explanatory](../../../skills/mmw-mode/references/principles/self-explanatory.md)
+Output whose claims, references, and distilled rules stand on their own across all replies and documents without shared chat history, screen memory, or mental translation. Under Self-Explanatory, prose eliminates **exophoric references**, **unanchored anaphora**, unexpanded internal shorthand, and **abstract nominalizations** while preserving source and glossary terms verbatim. [principle-self-explanatory](../../../skills/mmw-mode/references/principles/self-explanatory.md)
 _Avoid_: anchored reference.
 
 **Explanation**:
 A document about one subject that answers a why question through context, history, constraints, or tradeoffs.
 
 **Technical-writing standard**:
-The four layers mmwstack applies to documentation. Diátaxis determines the **document mode**. Google developer style identifies the actor and writes to the reader. Simplified Technical English (STE) gives each instruction one meaning. Global English makes conditions, modifiers, and references unambiguous.
+The layers mmwstack applies to documentation. Diátaxis determines the **document mode**. Google developer style identifies the actor and writes to the reader. Simplified Technical English (STE) gives each instruction one meaning. Global English makes conditions, modifiers, and references unambiguous.
 
 **AI tell**:
 A pattern of generated prose that an editor can remove while preserving the intended meaning and tone. The catalog assigns stable rule numbers to patterns such as synonym cycling, vague attribution, and over-compression.
 
-**Audience tier**:
-The target reader classification for a non-code deliverable. **Human-only** covers chat replies, standalone HTML visuals, catch-ups, explanations, and PR descriptions. **Dual-audience** covers `spec` issues, pairing a `<= 25` non-empty-line Owner Decision Brief above `---` with an unthinned engineering contract below `---`. **Agent-only** separates execution and research artifacts (`plan`, `execution ticket`, saved `research` reports, glossaries, ADRs) from persistent instruction carriers (skills, `AGENTS.md`, `CLAUDE.md`, and `principle` leaf references, which use [writing-for-agents](../../../skills/writing-for-agents/SKILL.md)).
-
-[technical-writing](../../../skills/technical-writing/SKILL.md) · [unslop](../../../skills/unslop/SKILL.md) · [self-explanatory](../../../skills/mmw-mode/references/principles/self-explanatory.md) · [write-for-where-it-is-read](../../../skills/mmw-mode/references/principles/write-for-where-it-is-read.md) · [Make it yours](../../guide/09-make-it-yours.md)
+[technical-writing](../../../skills/technical-writing/SKILL.md) · [unslop](../../../skills/unslop/SKILL.md) · [self-explanatory](../../../skills/mmw-mode/references/principles/self-explanatory.md) · [Make it yours](../../guide/09-make-it-yours.md)
