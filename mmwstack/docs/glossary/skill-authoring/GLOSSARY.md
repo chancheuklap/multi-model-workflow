@@ -170,4 +170,4 @@ The layers mmwstack applies to documentation. Diátaxis determines the **documen
 **AI tell**:
 A pattern of generated prose that an editor can remove while preserving the intended meaning and tone. The catalog assigns stable rule numbers to patterns such as synonym cycling, vague attribution, and over-compression.
 
-[technical-writing](../../../skills/technical-writing/SKILL.md) · [unslop](../../../skills/unslop/SKILL.md) · [self-explanatory](../../../skills/mmw-mode/references/principles/self-explanatory.md) · [Make it yours](../../guide/09-make-it-yours.md)
+[technical-writing](../../../skills/technical-writing/SKILL.md) · [self-explanatory](../../../skills/mmw-mode/references/principles/self-explanatory.md) · [Make it yours](../../guide/09-make-it-yours.md)

@@ -81,7 +81,7 @@ when invoked it:
 
 1. matches your task to a [playbook](./skills/mmw-mode/playbooks/) and opens a todo list whose first items are its steps, copied in verbatim.
 2. routes to the other skills as the steps fire.
-3. writes unslopped replies framed for the consumer and the maintainer.
+3. writes self-explanatory replies framed for the consumer and the maintainer.
 
 the full rules and playbooks live in [mmw-mode](./skills/mmw-mode/SKILL.md).
 
@@ -89,7 +89,7 @@ to keep [mmw-mode](./skills/mmw-mode/SKILL.md) active across turns, use the sess
 
 ## skills
 
-[mmw-mode](./skills/mmw-mode/SKILL.md) runs most of these for you when a step needs them ([research](skills/research/SKILL.md), [architect](skills/architect/SKILL.md), [arena](skills/arena/SKILL.md), [code-review](skills/code-review/SKILL.md), [unslop](skills/unslop/SKILL.md), [no-comments](skills/no-comments/SKILL.md), [technical-writing](skills/technical-writing/SKILL.md), [write-tests](skills/write-tests/SKILL.md), and the principles). the table below is for when you want one directly:
+[mmw-mode](./skills/mmw-mode/SKILL.md) runs most of these for you when a step needs them ([research](skills/research/SKILL.md), [architect](skills/architect/SKILL.md), [arena](skills/arena/SKILL.md), [code-review](skills/code-review/SKILL.md), [no-comments](skills/no-comments/SKILL.md), [technical-writing](skills/technical-writing/SKILL.md), [write-tests](skills/write-tests/SKILL.md), and the principles). the table below is for when you want one directly:
 
 ```
 /research how do we cancel runs, and is there an n+1 when we look up every run to cancel?
@@ -134,7 +134,6 @@ to keep [mmw-mode](./skills/mmw-mode/SKILL.md) active across turns, use the sess
 | [create-formal-verification-skill](./skills/create-formal-verification-skill/SKILL.md) | tests can't reach the case that breaks a race, retry, state machine, parser, or unsafe code. verifies one property with the tool that fits and generates a project-local skill (`formal-verify-<area>` by default) to recheck it on every change. |
 | [maintain-formal-verification-skill](./skills/maintain-formal-verification-skill/SKILL.md) | code your formal verification covers has changed since it was last checked. updates the model, harness, or properties to match the code, reruns, and says whether each failure is drift in the verification or a bug in the code. |
 | [statechart](./skills/statechart/SKILL.md) | someone who owns the behavior needs to see it, not read a spec. checks a tla+ model, draws what the user sees as a mermaid statechart, marks each state that breaks a rule, and gives the shortest path to each one. |
-| [unslop](./skills/unslop/SKILL.md) | you're cleaning up writing. removes AI tells. |
 | [bro](./skills/bro/SKILL.md) | you want the agent to restate your goal, then restate its last message in plain words. say what you need and it hands off to [ketchup](./skills/ketchup/SKILL.md), [ketchup-video](./skills/ketchup-video/SKILL.md), [recall](./skills/recall/SKILL.md), [teach](./skills/teach/SKILL.md), [big-pics-little-words](./skills/big-pics-little-words/SKILL.md), [reframe](./skills/reframe/SKILL.md), or [sharpen](./skills/sharpen/SKILL.md). |
 | [technical-writing](./skills/technical-writing/SKILL.md) | layered doc standard (Diátaxis + Google developer style + STE + Global English) for docs, RFCs, readmes, PR descriptions, commit messages. |
 | [writing-for-agents](./skills/writing-for-agents/SKILL.md) | you're creating or editing a document an agent reads: a skill, an `AGENTS.md` or `CLAUDE.md`, or a doc reached by a pointer. |
@@ -174,7 +173,6 @@ arena:             /arena take my prompt to the arena verbatim. i want to compar
                    with yours.
 code-review:       /code-review project/billing
 write-tests:       /write-tests implement
-unslop:            can we unslop and tighten the new changes?
 correct:           /correct retro on this session. capture durable lessons in skills or repo checks.
 help:              /mmw-help which skill should i use to review this branch?
 ```

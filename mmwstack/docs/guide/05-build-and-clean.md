@@ -56,15 +56,7 @@ In context, that's enough. [write-tests](../../skills/write-tests/SKILL.md) writ
 
 ## Clean before you commit
 
-The [Opening a PR playbook](../../skills/mmw-mode/playbooks/opening-a-pr.md) runs [deslop](../../skills/deslop/SKILL.md) on the diff before each commit, and [mmw-mode](../../skills/mmw-mode/SKILL.md) applies [unslop](../../skills/unslop/SKILL.md) to the PR description and commit bodies. The [deslop](../../skills/deslop/SKILL.md) removes narrating comments, unsupported guards, dead compatibility paths, and unrelated edits.
-
-For prose, [unslop](../../skills/unslop/SKILL.md) takes a target and any extra rules you have:
-
-```text
-/unslop the readme changes, no emdashes
-```
-
-You'll develop your own shorthand. The skill reads intent fine from terse prompts like `unslop that, tighten it`.
+The [Opening a PR playbook](../../skills/mmw-mode/playbooks/opening-a-pr.md) runs [deslop](../../skills/deslop/SKILL.md) on the diff before each commit. The [deslop](../../skills/deslop/SKILL.md) removes narrating comments, unsupported guards, dead compatibility paths, and unrelated edits.
 
 ## Strip the comments with [no-comments](../../skills/no-comments/SKILL.md)
 
@@ -76,7 +68,7 @@ Comments need their own pass, and not from the agent that wrote them. An author 
 
 [no-comments](../../skills/no-comments/SKILL.md) spawns [Comment Sicko](../../agents/comment-sicko.md), a reviewer that edits only comments and has a short keep list: license headers, doc comments on a public API, links that explain what code can't, behavior forced by an external dependency you can't reshape. Everything else goes. A surprise in your own code gets no such pass. The comment comes back as a refactor flag, and [no-comments](../../skills/no-comments/SKILL.md) fixes the flags it accepts at the root cause. Comment Sicko traces a comment's claim through the nearby code and its call sites. When the claim needs history to settle, it checks git commits, PR discussions, and ADRs itself, so no handoff is needed. When a comment claims a constraint, "do not remove", the skill offers to encode the claim as a type, test, or lint. Either way, the comment comes out.
 
-The division of labor is worth keeping straight. [deslop](../../skills/deslop/SKILL.md) cleans slop out of the code, [unslop](../../skills/unslop/SKILL.md) cleans it out of prose, and [no-comments](../../skills/no-comments/SKILL.md) hands the comments to a reviewer who didn't write them.
+The division of labor is worth keeping straight. [deslop](../../skills/deslop/SKILL.md) cleans slop out of the code, and [no-comments](../../skills/no-comments/SKILL.md) hands the comments to a reviewer who didn't write them.
 
 **Pitfall:** cleanup is not optional polish. A diff with narrating comments and defensive dead weight reads as unfinished to reviewers, and the extra code is where the next bug hides. If the diff feels padded, say `deslop it` before you commit, not after review calls it out.
 

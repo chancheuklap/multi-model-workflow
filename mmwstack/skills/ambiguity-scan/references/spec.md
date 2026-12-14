@@ -21,4 +21,4 @@ You are reviewing a draft spec produced by [to-spec](../../to-spec/SKILL.md) bef
 
 ## 3. Document clarity
 
-- **Self-explanatory and unslopped prose.** Apply [principle-self-explanatory](../../mmw-mode/references/principles/self-explanatory.md) (consistent glossary names, zero exophoric/anaphoric back-references, concrete observable outcomes instead of vague adjectives or abstract nominalizations) and [unslop](../../unslop/SKILL.md).
+- **Self-explanatory prose.** Apply [principle-self-explanatory](../../mmw-mode/references/principles/self-explanatory.md) (consistent glossary names, zero exophoric/anaphoric back-references, concrete observable outcomes instead of vague adjectives or abstract nominalizations).
