@@ -65,7 +65,6 @@ The meta principles guide recurring corrections and the material you hand to peo
 
 - [principle-encode-lessons-in-structure](../../skills/mmw-mode/references/principles/encode-lessons-in-structure.md) removes the way to make a recurring mistake or enforces the rule in code. [correct](../../skills/correct/SKILL.md) applies it to a whole repo, as shown in [Make it yours](./09-make-it-yours.md#fix-the-environment-with-correct).
 - [principle-self-explanatory](../../skills/mmw-mode/references/principles/self-explanatory.md) makes every claim, reference, and distilled rule stand on its own without shared chat context or mental translation, eliminating exophoric references, unanchored anaphora, unexpanded shorthand, and abstract nominalizations.
-- [principle-everything-at-hand](../../skills/mmw-mode/references/principles/everything-at-hand.md) puts labels beside their marks and keeps the views you are comparing together at the same scale.
 - [principle-files-describe-the-present](../../skills/mmw-mode/references/principles/files-describe-the-present.md) keeps code and working docs about the current system, with change history in decision records, changelogs, and commits.
 
 Don't memorize the list. Skim it now, then come back when you catch the agent doing something a name here would have prevented. That's how the vocabulary sticks.

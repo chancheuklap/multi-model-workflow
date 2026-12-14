@@ -219,7 +219,6 @@ short leaf references under [mmw-mode](skills/mmw-mode/SKILL.md), one principle 
 | [principle-never-block-on-the-human](./skills/mmw-mode/references/principles/never-block-on-the-human.md) | delegation | Make reversible engineering decisions and continue independent work while a required decision waits. |
 | [principle-encode-lessons-in-structure](./skills/mmw-mode/references/principles/encode-lessons-in-structure.md) | meta | Remove the opportunity for a recurring mistake, or enforce the rule where it occurs. |
 | [principle-self-explanatory](./skills/mmw-mode/references/principles/self-explanatory.md) | meta | Make every claim, reference, and distilled rule stand on its own without shared context or mental translation. |
-| [principle-everything-at-hand](./skills/mmw-mode/references/principles/everything-at-hand.md) | meta | Label marks where people read them and keep the views they need to compare together at the same scale. |
 | [principle-files-describe-the-present](./skills/mmw-mode/references/principles/files-describe-the-present.md) | meta | Describe what is true now. Record changes in the files whose subject is the change. |
 
 </details>
