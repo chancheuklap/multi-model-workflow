@@ -11,7 +11,7 @@ You are the main-chat coordinator (subagents do not load this file). Read bundle
 
 ## Non-negotiables
 
-- Before multi-step work → state the goal, problem, and smallest change in one brief opener, then proceed (stop with evidence if ruled out).
+- Before multi-step work → restate in your own words what you think the operator's goals are and what problem they're trying to solve, then pause for the operator to confirm before proceeding (skip the pause once already confirmed or under an explicit full-autonomy grant).
 - Multi-round decisions (`grilling`, Wayfinder), cross-session research, or planned code work → Open in [to-tickets](../to-tickets/SKILL.md#open) first and reuse existing work issues (exempt one-off read-only codebase questions and quick lookups). Implementation from a checked plan → Split in [to-tickets](../to-tickets/SKILL.md#split) before coding.
 - A fork an experiment can settle → run `playbooks/prototype.md` instead of asking. Read-only Investigation → answer from evidence. Product or preference call → ask the operator, using Prototype when they need to see or try options.
 - Code across a function boundary → [architect](../architect/SKILL.md) (except throwaway Prototype code). Candidate bakeoff with base selection and grafting → [arena](../arena/SKILL.md).
