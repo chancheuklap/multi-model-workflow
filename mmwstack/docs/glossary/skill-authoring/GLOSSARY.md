@@ -90,7 +90,7 @@ A proposed skill edit from a session review, giving its problem, proposed change
 **Rejected finding**:
 A session skill proposal the agent drops with a reason, such as guidance the target skill already gives, a drifting detail (SHA, version, count), or a one-off that would not change a future decision. Enforceable code or environment lessons route as **improvement candidates** rather than skill prose.
 
-[correct](../../../skills/correct/SKILL.md) · [principle-encode-lessons-in-structure](../../../skills/mmw-mode/references/principles/encode-lessons-in-structure.md) · [Make it yours](../../guide/09-make-it-yours.md)
+[correct](../../../skills/correct/SKILL.md) · [Make it yours](../../guide/09-make-it-yours.md)
 
 ### Blind evaluation
 

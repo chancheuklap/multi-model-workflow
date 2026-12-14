@@ -84,6 +84,9 @@ test("all relative markdown links resolve and zero retired skill/playbook refere
 		/\banchor-every-reference\b/,
 		/\bwrite-for-where-it-is-read\b/,
 		/\beverything-at-hand\b/,
+		/\bnever-block-on-the-human\b/,
+		/\bencode-lessons-in-structure\b/,
+		/\bmake-operations-idempotent\b/,
 		/\bunslop\b/,
 		/(?:^|[\s`"'(])\/(?:how|why)(?:[\s`"',.)]|$)/m,
 	];
@@ -227,6 +230,9 @@ test("two-tier shared architecture: worker.md, show-me-your-work, and standalone
 	}
 	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/principles/write-for-where-it-is-read.md"))).toBe(false);
 	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/principles/everything-at-hand.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/principles/never-block-on-the-human.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/principles/encode-lessons-in-structure.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/principles/make-operations-idempotent.md"))).toBe(false);
 	expect(existsSync(join(mmwstackRoot, "skills/unslop"))).toBe(false);
 
 	const skillText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/SKILL.md"), "utf8");
@@ -379,6 +385,10 @@ test("self-explanatory principle consolidates clarity rules and writing-for-agen
 	expect(mmwModeText).not.toContain("## Writing the reply");
 	expect(mmwModeText).not.toContain("(no em dashes or connector colons)");
 	expect(mmwModeText).toContain("Never hand the operator a check you could run.");
+	expect(mmwModeText).toContain("While a required decision waits, finish independent work that does not depend on it.");
+
+	const correctText = readFileSync(join(mmwstackRoot, "skills/correct/SKILL.md"), "utf8");
+	expect(correctText).toContain("If the fix is structural, only use the structural fix; the instruction is the symptom.");
 
 	const wfaText = readFileSync(join(mmwstackRoot, "skills/writing-for-agents/SKILL.md"), "utf8");
 	expect(wfaText).toContain("references/principles/self-explanatory.md");
