@@ -1,6 +1,6 @@
 # Steer with principle names
 
-mmwstack ships its principles as leaf references under [mmw-mode](../../skills/mmw-mode/SKILL.md) (`references/principles/`). [mmw-mode](../../skills/mmw-mode/SKILL.md#principles) indexes the counter-default triggers at the start of every task, applies the ones the task triggers, and names each applied principle in its reply along with the decision it changed. Additional baseline engineering leaves (`minimize-reader-load`, `boundary-discipline`, `make-operations-idempotent`, `test-behavior-not-implementation`) stay in `references/principles/` for direct skill links and explicit operator steering.
+mmwstack ships its principles as leaf references under [mmw-mode](../../skills/mmw-mode/SKILL.md) (`references/principles/`). [mmw-mode](../../skills/mmw-mode/SKILL.md#principles) indexes the counter-default triggers at the start of every task, applies the ones the task triggers, and names each applied principle in its reply along with the decision it changed. Additional baseline engineering leaves (`minimize-reader-load`, `boundary-discipline`, `test-behavior-not-implementation`) stay in `references/principles/` for direct skill links and explicit operator steering.
 
 The mode index says when each counter-default rule applies, and this guide catalogs all of them. You can steer with any name here. The agent reads the full leaf reference when the task calls for it, including when another skill links it.
 
@@ -42,7 +42,6 @@ The architecture principles decide where state, validation, and compatibility li
 
 - [principle-model-the-domain](../../skills/mmw-mode/references/principles/model-the-domain.md) encodes repeated rules and types in one structure (branded primitives, exhausted unions, schema-derived types, state machines, registries), not scattered conditionals.
 - [principle-boundary-discipline](../../skills/mmw-mode/references/principles/boundary-discipline.md) parses and validates untyped external input at its boundary, trusts internal domain types, and catches errors where they can be handled or translated for the caller.
-- [principle-make-operations-idempotent](../../skills/mmw-mode/references/principles/make-operations-idempotent.md) converges retries on the same end state.
 - [principle-separate-before-serializing-shared-state](../../skills/mmw-mode/references/principles/separate-before-serializing-shared-state.md) removes the sharing before adding coordination.
 
 The verification principles define what counts as proof:
@@ -59,11 +58,9 @@ The delegation principles keep parallel work sane:
 
 - [principle-guard-the-context-window](../../skills/mmw-mode/references/principles/guard-the-context-window.md) uses a focused excerpt when it answers the question. For a delegated read, the subagent returns only its findings and their sources to its parent agent.
 - [principle-fresh-eyes-beat-self-review](../../skills/mmw-mode/references/principles/fresh-eyes-beat-self-review.md) isolates review, verification, eval grading, and retry or fix rounds in a fresh context to eliminate self-review bias and anchoring.
-- [principle-never-block-on-the-human](../../skills/mmw-mode/references/principles/never-block-on-the-human.md) keeps reversible work moving under the authority you gave the agent. While a required decision waits for you, the agent can finish work that does not depend on it.
 
-The meta principles guide recurring corrections and the material you hand to people or agents.
+The meta principles guide the material you hand to people or agents.
 
-- [principle-encode-lessons-in-structure](../../skills/mmw-mode/references/principles/encode-lessons-in-structure.md) removes the way to make a recurring mistake or enforces the rule in code. [correct](../../skills/correct/SKILL.md) applies it to a whole repo, as shown in [Make it yours](./09-make-it-yours.md#fix-the-environment-with-correct).
 - [principle-self-explanatory](../../skills/mmw-mode/references/principles/self-explanatory.md) makes every claim, reference, and distilled rule stand on its own without shared chat context or mental translation, eliminating exophoric references, unanchored anaphora, unexpanded shorthand, and abstract nominalizations.
 - [principle-files-describe-the-present](../../skills/mmw-mode/references/principles/files-describe-the-present.md) keeps code and working docs about the current system, with change history in decision records, changelogs, and commits.
 
