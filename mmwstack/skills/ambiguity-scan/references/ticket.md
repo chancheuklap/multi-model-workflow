@@ -22,4 +22,4 @@ You are reviewing a standalone execution ticket or a complete ticket batch draft
 
 ## 3. Document clarity
 
-- **Self-explanatory agent-only prose.** Apply [principle-self-explanatory](../../mmw-mode/references/principles/self-explanatory.md) (executable from zero prior chat context with canonical English issue/ticket names, project glossary terms, and concrete observable acceptance verbs), with zero open product choices left to guess and no decorative human-facing Mermaid diagrams.
+- **Self-explanatory agent-only prose.** Apply [principle-self-explanatory](../../mmw-mode/references/principles/self-explanatory.md) with canonical English issue/ticket names and concrete observable acceptance verbs, zero open product choices left to guess, and no decorative human-facing Mermaid diagrams.
