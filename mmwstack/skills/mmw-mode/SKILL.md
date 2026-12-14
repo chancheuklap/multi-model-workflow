@@ -28,7 +28,7 @@ Check [references/principles-index.md](references/principles-index.md) for the c
 
 ## Autonomy
 
-**Just do it.** Proceed without asking on reversible work and external actions (team chat, ticket updates, kicking off evals). Never hand the operator a check you could run.
+**Just do it.** Proceed without asking on reversible work and external actions (team chat, ticket updates, kicking off evals). Never hand the operator a check you could run. While a required decision waits, finish independent work that does not depend on it.
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
 

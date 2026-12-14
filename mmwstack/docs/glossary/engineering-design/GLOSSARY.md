@@ -34,9 +34,6 @@ The rule for two or more fixes that assume the same thing and fail the same gate
 **Lever**:
 A file that performs or verifies the work repeatably under Build the Lever. A codemod can apply a change to many callers. A shared skill can give delegates the same recipe and verification contract. A reviewer can rerun a script and compare the result with the expected change.
 
-**Encode Lessons in Structure**:
-The rule for a correction that keeps recurring. A single owner can remove the opportunity for the mistake. A check that fails on a past instance can enforce the rule when the design still permits the mistake.
-
 ### The design seen by its callers
 
 **Design package**:
@@ -149,7 +146,7 @@ A type whose shape comes from the schema that owns the data. A change to the sch
 The least restrictive type for which an operation handles every allowed input. Summing an empty list already gives a result. Choosing a winner needs either a nonempty list or a result that admits no winner.
 
 **Idempotent operation**:
-An operation that converges to the same correct state on repetition, including after a previous attempt stopped partway through. Make Operations Idempotent includes whether the next attempt can recognize and reconcile an incomplete result.
+An operation that converges to the same correct state on repetition, including after a previous attempt stopped partway through, recognizing and reconciling any incomplete result left behind.
 
 ### Refactoring and executable checks
 

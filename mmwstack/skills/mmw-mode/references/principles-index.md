@@ -29,12 +29,10 @@ Read the linked leaf reference in full when a trigger below fires.
 
 - [principle-guard-the-context-window](principles/guard-the-context-window.md). Large outputs, long files, repeated reads, or fan-out planning.
 - [principle-fresh-eyes-beat-self-review](principles/fresh-eyes-beat-self-review.md). Independent review, verification, eval grading, or resetting a polluted/stuck retry (not routine bounded fix rounds on a session-tier PR owner).
-- [principle-never-block-on-the-human](principles/never-block-on-the-human.md). Tempted to ask before reversible work, or waiting on one step while independent work can proceed.
 
 **Meta**
 
-- [principle-encode-lessons-in-structure](principles/encode-lessons-in-structure.md). Writing the same instruction twice or seeing a recurring correction.
 - [principle-self-explanatory](principles/self-explanatory.md). Writing any reply, page, spec, ticket, PR, report, or distilled skill so every claim and reference stands on its own without shared context or mental translation.
 - [principle-files-describe-the-present](principles/files-describe-the-present.md). Writing or updating durable architecture docs, guides, specs, or repo rules that must describe current state rather than migration history.
 
-Additional baseline engineering leaves (`minimize-reader-load`, `boundary-discipline`, `make-operations-idempotent`, `test-behavior-not-implementation`) stay in `references/principles/` for direct skill links and operator steering; see the [full principles guide](../../../docs/guide/08-principles.md).
+Additional baseline engineering leaves (`minimize-reader-load`, `boundary-discipline`, `test-behavior-not-implementation`) stay in `references/principles/` for direct skill links and operator steering; see the [full principles guide](../../../docs/guide/08-principles.md).
