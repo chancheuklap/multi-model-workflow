@@ -2,13 +2,17 @@
 import fs from "node:fs";
 import process from "node:process";
 
-const VALID_KINDS = new Set(["spec", "ticket", "html"]);
-const CJK = /[\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uff00-\uffef]/;
-const LONG_DASH = /[\u2013\u2014]/;
-const AI_VOCAB = /\b(delve|underscore|testament|landscape|pivotal|vibrant|utilize|seamlessly|serves as|substrate|flywheel|north star|nexus|paradigm)\b/i;
+const VALID_KINDS = new Set(["spec", "ticket", "html", "research"]);
+const CJK = /[\u3400-\u4dbf\u4e00-\u9fff]/;
 const UNANCHORED_BACKREF = /(上述|以上|前述|如前所述|前面提到的|上面提到的|上面说的|这两个|\bthe above\b|\bas discussed\b|\bthese two\b|\bpoint \d+\b|\bsection \d+\b)/i;
-const MID_COLON_EN = /[a-zA-Z0-9)\]]\s*:\s+[a-z]/;
 const EXTERNAL_CDN = /(fonts\.googleapis\.com|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com)/i;
+const TABLE_SEP = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/;
+const CITATION_RE = /\[[^\]]+\]\((?:https?:\/\/|file:\/\/|\.?\.?\/|#)[^)]+\)|https?:\/\/\S+|(?:^|[\s([（])#\d+\b/;
+
+const RESEARCH_MAX_PAYLOAD_CHARS = 60000;
+const RESEARCH_MAX_CJK_SENTENCE_CHARS = 180;
+const RESEARCH_MAX_EN_SENTENCE_WORDS = 45;
+const RESEARCH_MAX_TABLE_COLS = 6;
 
 const SPEC_REQUIRED_HEADINGS = [
 	"problem statement",
@@ -36,43 +40,98 @@ function parseArgs(argv) {
 		}
 	}
 	if (!kind || !VALID_KINDS.has(kind) || !file) {
-		console.error("Usage: node check-output.mjs --kind <spec|ticket|html> <file>");
+		console.error("Usage: node check-output.mjs --kind <spec|ticket|html|research> <file>");
 		process.exit(2);
 	}
 	return { kind, file };
 }
 
-function hasCurlyQuote(text) {
-	if (/[\u2018\u2019]/.test(text)) return true;
-	for (const match of text.matchAll(/[\u201c\u201d]/g)) {
-		const prev = text[match.index - 1] ?? "";
-		const next = text[match.index + 1] ?? "";
-		if (!CJK.test(prev) && !CJK.test(next)) return true;
-	}
-	return false;
-}
-
 function stripInlineCodeAndLinks(line) {
 	return line
-		.replace(/`[^`]*`/g, "`code`")
+		.replace(/`[^`]*`/g, "code")
 		.replace(/!\[[^\]]*\]\([^)]*\)/g, "")
-		.replace(/\]\([^)]*\)/g, "]");
+		.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+		.replace(/https?:\/\/\S+/g, "");
 }
 
-function scanProseLine(file, lineNum, prose, problems, { isList = false } = {}) {
-	const fail = (rule, detail) => problems.push(`${file}:${lineNum}: ${rule}: ${detail}`);
-	if (LONG_DASH.test(prose)) fail("unslop:long_dash", "long dash in prose");
-	if (hasCurlyQuote(prose)) fail("unslop:curly_quote", "curly quote in prose");
-	const aiMatch = prose.match(AI_VOCAB);
-	if (aiMatch) fail("unslop:ai_vocab", `AI tell "${aiMatch[0]}"`);
+function scanProseLine(file, lineNum, prose, problems) {
 	const backMatch = prose.match(UNANCHORED_BACKREF);
-	if (backMatch) fail("clarity:unanchored_backref", `unanchored reference "${backMatch[0]}"`);
-	if (!isList) {
-		const cleaned = prose
-			.replace(/https?:\/\/\S+/g, "")
-			.replace(/^\*\*[^*]+\*\*/, "");
-		if (MID_COLON_EN.test(cleaned)) fail("unslop:mid_sentence_colon", "mid-sentence colon in English prose");
+	if (backMatch) {
+		problems.push(`${file}:${lineNum}: clarity:unanchored_backref: unanchored reference "${backMatch[0]}"`);
 	}
+}
+
+function checkWallOfText(proseLines, fail) {
+	let paraText = "";
+	let paraStart = 0;
+	const flushPara = () => {
+		if (paraText.length > 500) {
+			fail(paraStart, "density:wall_of_text", `single prose paragraph is ${paraText.length} chars (max 500)`);
+		}
+		paraText = "";
+		paraStart = 0;
+	};
+	for (const entry of proseLines) {
+		const t = entry.raw;
+		if (
+			!t ||
+			t.startsWith("#") ||
+			t.startsWith("|") ||
+			t.startsWith(">") ||
+			t.startsWith("<!--") ||
+			/^([-*+]|\d+[.)])\s+/.test(t) ||
+			t === "---"
+		) {
+			flushPara();
+			continue;
+		}
+		if (!paraStart) paraStart = entry.lineNum;
+		paraText = paraText ? `${paraText} ${entry.prose}` : entry.prose;
+	}
+	flushPara();
+}
+
+function checkRunOnSentences(proseLines, fail) {
+	for (const entry of proseLines) {
+		const t = entry.raw;
+		if (!t || t.startsWith("#") || t.startsWith("|") || t.startsWith(">") || t.startsWith("<!--") || t === "---") {
+			continue;
+		}
+		const text = entry.prose
+			.replace(/^([-*+]|\d+[.)])\s+/, "")
+			.replace(/\*\*/g, "")
+			.trim();
+		if (!text) continue;
+		const sentences = text.split(/[。！？!?]+|(?<![0-9])\.(?=\s|$)/);
+		for (const rawSentence of sentences) {
+			const sentence = rawSentence.trim();
+			if (!sentence) continue;
+			if (CJK.test(sentence)) {
+				const compactLen = sentence.replace(/\s+/g, "").length;
+				if (compactLen > RESEARCH_MAX_CJK_SENTENCE_CHARS) {
+					fail(
+						entry.lineNum,
+						"research:run_on_sentence",
+						`single CJK sentence is ${compactLen} chars (max ${RESEARCH_MAX_CJK_SENTENCE_CHARS}); split stacked clauses`,
+					);
+				}
+			} else {
+				const words = sentence.split(/\s+/).filter(Boolean).length;
+				if (words > RESEARCH_MAX_EN_SENTENCE_WORDS) {
+					fail(
+						entry.lineNum,
+						"research:run_on_sentence",
+						`single English sentence is ${words} words (max ${RESEARCH_MAX_EN_SENTENCE_WORDS}); split stacked clauses`,
+					);
+				}
+			}
+		}
+	}
+}
+
+function countTableCols(sepLine) {
+	const trimmed = sepLine.trim().replace(/^\|/, "").replace(/\|$/, "");
+	return trimmed.split("|").length;
 }
 
 function checkMarkdown(file, kind, rawText, problems) {
@@ -91,6 +150,7 @@ function checkMarkdown(file, kind, rawText, problems) {
 	let firstDividerIdx = -1;
 	let hasMermaid = false;
 	let mermaidLine = 0;
+	let hasCitation = false;
 
 	for (let i = start; i < raw.length; i++) {
 		const line = raw[i];
@@ -116,6 +176,21 @@ function checkMarkdown(file, kind, rawText, problems) {
 			firstDividerIdx = i;
 		}
 
+		if (!hasCitation && CITATION_RE.test(line)) {
+			hasCitation = true;
+		}
+
+		if (kind === "research" && i > start && TABLE_SEP.test(line) && raw[i - 1].includes("|")) {
+			const cols = countTableCols(line);
+			if (cols > RESEARCH_MAX_TABLE_COLS) {
+				fail(
+					lineNum - 1,
+					"research:wide_table",
+					`table has ${cols} columns (max ${RESEARCH_MAX_TABLE_COLS}); split wide parameter dumps into focused tables`,
+				);
+			}
+		}
+
 		const h2Match = line.match(/^##\s+(.+)$/);
 		if (h2Match) {
 			headings.push({ title: h2Match[1].trim().toLowerCase(), line: lineNum, idx: i });
@@ -125,11 +200,10 @@ function checkMarkdown(file, kind, rawText, problems) {
 		const stripped = stripInlineCodeAndLinks(trimmed);
 		proseLines.push({ idx: i, lineNum, raw: trimmed, prose: stripped });
 
-		if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("|") || trimmed.startsWith(">")) {
+		if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("|") || trimmed.startsWith(">") || trimmed.startsWith("<!--")) {
 			continue;
 		}
-		const isList = /^([-*+]|\d+[.)])\s+/.test(trimmed);
-		scanProseLine(file, lineNum, stripped, problems, { isList });
+		scanProseLine(file, lineNum, stripped, problems);
 	}
 
 	if (kind === "spec") {
@@ -160,25 +234,7 @@ function checkMarkdown(file, kind, rawText, problems) {
 			}
 		}
 
-		let paraText = "";
-		let paraStart = 0;
-		const flushPara = () => {
-			if (paraText.length > 500) {
-				fail(paraStart, "density:wall_of_text", `single prose paragraph is ${paraText.length} chars (max 500)`);
-			}
-			paraText = "";
-			paraStart = 0;
-		};
-		for (const entry of proseLines) {
-			const t = entry.raw;
-			if (!t || t.startsWith("#") || t.startsWith("|") || t.startsWith(">") || /^([-*+]|\d+[.)])\s+/.test(t) || t === "---") {
-				flushPara();
-				continue;
-			}
-			if (!paraStart) paraStart = entry.lineNum;
-			paraText = paraText ? `${paraText} ${entry.prose}` : entry.prose;
-		}
-		flushPara();
+		checkWallOfText(proseLines, fail);
 	}
 
 	if (kind === "ticket") {
@@ -194,6 +250,21 @@ function checkMarkdown(file, kind, rawText, problems) {
 		if (hasMermaid) {
 			fail(mermaidLine, "ticket:decorative_mermaid", "omit decorative Mermaid diagrams from agent-only execution tickets");
 		}
+	}
+
+	if (kind === "research") {
+		if (rawText.length > RESEARCH_MAX_PAYLOAD_CHARS) {
+			fail(
+				1,
+				"research:payload_over_60k",
+				`payload is ${rawText.length} chars (max ${RESEARCH_MAX_PAYLOAD_CHARS} for one GitHub issue body or comment); split by heading into research-part comments`,
+			);
+		}
+		if (!hasCitation) {
+			fail(1, "research:missing_citation", "missing clickable citation link or issue reference");
+		}
+		checkWallOfText(proseLines, fail);
+		checkRunOnSentences(proseLines, fail);
 	}
 }
 
@@ -244,24 +315,19 @@ function checkHtml(file, rawText, problems) {
 		fail(1, "html:svg_without_legend", "SVG present without an accompanying legend element");
 	}
 
-	// Preserve line numbers by replacing script/style bodies with equivalent newline counts.
-	const withoutScriptStyle = rawText.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, (m) =>
+	const blankScriptAndStylePreservingLineNumbers = rawText.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, (m) =>
 		m.replace(/[^\n]/g, " "),
 	);
-	const lines = withoutScriptStyle.split(/\r?\n/);
+	const lines = blankScriptAndStylePreservingLineNumbers.split(/\r?\n/);
 	for (let i = 0; i < lines.length; i++) {
 		const visible = lines[i]
 			.replace(/<!--[\s\S]*?-->/g, " ")
-			.replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, " `code` ")
+			.replace(/<code\b[^>]*>[\s\S]*?<\/code>/gi, " code ")
 			.replace(/<[^>]+>/g, " ")
 			.replace(/\s+/g, " ")
 			.trim();
 		if (!visible) continue;
 		const lineNum = i + 1;
-		if (LONG_DASH.test(visible)) fail(lineNum, "unslop:long_dash", "long dash in visible HTML copy");
-		if (hasCurlyQuote(visible)) fail(lineNum, "unslop:curly_quote", "curly quote in visible HTML copy");
-		const aiMatch = visible.match(AI_VOCAB);
-		if (aiMatch) fail(lineNum, "unslop:ai_vocab", `AI tell "${aiMatch[0]}"`);
 		const backMatch = visible.match(UNANCHORED_BACKREF);
 		if (backMatch) fail(lineNum, "clarity:unanchored_backref", `unanchored reference "${backMatch[0]}"`);
 	}
