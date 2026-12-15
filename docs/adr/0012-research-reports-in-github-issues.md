@@ -1,4 +1,4 @@
-# ADR 0011: Store Durable Research Reports in GitHub Issues with Chapter Chunking
+# ADR 0012: Store Durable Research Reports in GitHub Issues with Chapter Chunking
 
 - **Status:** Accepted
 - **Date:** 2026-12-15
