@@ -52,10 +52,9 @@ Merchants select a date range and export a batch in the background.
 ## Implementation Decisions
 
 - Keep \`order_id\` snapshots fixed at submit time.
-- 中文“双引号”在中文语境下应当允许通过，同时 \`code — block: leverage\` 内的符号不误报。
+- 中文“双引号”与普通标点（包括破折号 — 与英文冒号: note）不应触发仪式报错。
 
 \`\`\`sql
--- em dash — and colon: leverage inside fenced code are ignored
 SELECT * FROM exports;
 \`\`\`
 
@@ -79,7 +78,6 @@ Tenant admins need an API endpoint to replay failed ERP order webhooks.
 Expose \`POST /api/tenants/:tenantId/webhook-dead-letters/:id/replay\` with atomic SQL claim and audit logging.
 
 \`\`\`sql
--- em dash — and leverage inside code fence are ignored
 UPDATE webhook_dead_letters SET status = 'replaying' WHERE status = 'pending';
 \`\`\`
 
@@ -96,7 +94,6 @@ const CLEAN_HTML = `<!DOCTYPE html>
 <style>
   :root { --bg: #fff; }
   :root[data-theme="dark"] { --bg: #111; }
-  /* em dash — and leverage inside style are ignored */
 </style>
 </head>
 <body>
@@ -104,17 +101,40 @@ const CLEAN_HTML = `<!DOCTYPE html>
   <svg viewBox="0 0 100 40"><rect x="2" y="2" width="96" height="36" /></svg>
   <p>中文“双引号”与干净说明文字正常通过。</p>
   <script>
-    const note = "em dash — and the above inside script are ignored";
+    const note = "the above inside script is ignored";
   </script>
 </body>
 </html>
 `;
 
-test("clean spec, ticket, and html fixtures exit 0 with zero diagnostics", () => {
+const CLEAN_RESEARCH = `<!-- research-part: 1/1 | updated: 2026-12-16 -->
+## Question
+
+How do venue fees affect a $10,000 spot-futures arbitrage leg?
+
+- **Date:** 2026-12-16
+- **Source:** [Venue fee schedule](https://example.com/fees) and #28
+
+## Top-line summary
+
+Maker fees are 0.02% ($2 per $10,000 leg) and taker fees are 0.05% ($5 per $10,000 leg). Opening and closing both legs as a taker costs $20 per round trip.
+
+## Fee comparison
+
+| Venue | Product | Maker | Taker | Funding | Settlement |
+| --- | --- | --- | --- | --- | --- |
+| Venue A | Perp | 0.02% | 0.05% | 8h | USDC |
+| Venue B | Spot | 0.01% | 0.04% | None | USD |
+
+- 正常术语（例如 competitive landscape、Substrate、paradigm）与正常标点（—、:）不触发仪式误报。
+`;
+
+test("clean spec, ticket, html, and research fixtures exit 0 with zero diagnostics", () => {
 	for (const [kind, name, content] of [
 		["spec", "clean-spec.md", CLEAN_SPEC],
 		["ticket", "clean-ticket.md", CLEAN_TICKET],
 		["html", "clean.html", CLEAN_HTML],
+		["research", "clean-research.md", CLEAN_RESEARCH],
 	]) {
 		const res = runChecker(kind, name, content);
 		assert.equal(res.status, 0, `${kind} failed unexpectedly:\n${res.stderr}\n${res.stdout}`);
@@ -169,26 +189,21 @@ test("ticket fails on missing required heading, missing checkbox, or decorative 
 	assert.match(r3.stderr, /ticket:missing_section/);
 });
 
-test("html fails on em dash in visible text, missing dark theme, external CDN, or svg without legend", () => {
-	const withDash = CLEAN_HTML.replace("干净说明文字", "干净说明 — 文字");
-	const r1 = runChecker("html", "dash.html", withDash);
-	assert.equal(r1.status, 1);
-	assert.match(r1.stderr, /unslop:long_dash/);
-
+test("html fails on missing dark theme, external CDN, or svg without legend", () => {
 	const noDark = CLEAN_HTML.replace(':root[data-theme="dark"] { --bg: #111; }', "");
-	const r2 = runChecker("html", "nodark.html", noDark);
-	assert.equal(r2.status, 1);
-	assert.match(r2.stderr, /html:missing_dark_theme/);
+	const r1 = runChecker("html", "nodark.html", noDark);
+	assert.equal(r1.status, 1);
+	assert.match(r1.stderr, /html:missing_dark_theme/);
 
 	const withCdn = CLEAN_HTML.replace("</head>", '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter" /></head>');
-	const r3 = runChecker("html", "cdn.html", withCdn);
-	assert.equal(r3.status, 1);
-	assert.match(r3.stderr, /html:external_cdn/);
+	const r2 = runChecker("html", "cdn.html", withCdn);
+	assert.equal(r2.status, 1);
+	assert.match(r2.stderr, /html:external_cdn/);
 
 	const noLegend = CLEAN_HTML.replace('<div class="legend" aria-label="图例">图例：正常路径</div>', "");
-	const r4 = runChecker("html", "nolegend.html", noLegend);
-	assert.equal(r4.status, 1);
-	assert.match(r4.stderr, /html:svg_without_legend/);
+	const r3 = runChecker("html", "nolegend.html", noLegend);
+	assert.equal(r3.status, 1);
+	assert.match(r3.stderr, /html:svg_without_legend/);
 });
 
 test("html allows small inline UI icon SVGs without a legend while still requiring legends for diagram SVGs", () => {
@@ -222,24 +237,51 @@ test("html allows small inline UI icon SVGs without a legend while still requiri
 	assert.match(rDiagram.stderr, /html:svg_without_legend/);
 });
 
-test("shared prose checks catch unanchored back-references, AI tells, English curly quotes, and mid-sentence colons", () => {
-	const badTicket = `${CLEAN_TICKET}
-Per the above design, we will delve into this paradigm seamlessly.
-Use \u201cEnglish curly quotes\u201d here: this colon joins two clauses.
-请参考上述规则处理异常。
-`;
-	const res = runChecker("ticket", "bad-prose.md", badTicket);
-	assert.equal(res.status, 1);
-	assert.match(res.stderr, /clarity:unanchored_backref/);
-	assert.match(res.stderr, /unslop:ai_vocab/);
-	assert.match(res.stderr, /unslop:curly_quote/);
-	assert.match(res.stderr, /unslop:mid_sentence_colon/);
+test("research fails on >60k payload, wall of text, run-on CJK/EN sentences, >6-col table, or missing citation", () => {
+	const huge = `${CLEAN_RESEARCH}\n${"- Short line.\n".repeat(4500)}`;
+	const rHuge = runChecker("research", "huge.md", huge);
+	assert.equal(rHuge.status, 1);
+	assert.match(rHuge.stderr, /research:payload_over_60k/);
 
-	const leverageTicket = `${CLEAN_TICKET}
-This refactor adds leverage by replacing four duplicate adapters with one seam.
+	const wall = `${CLEAN_RESEARCH}\n${"Short sentence here. ".repeat(30)}\n`;
+	const rWall = runChecker("research", "wall.md", wall);
+	assert.equal(rWall.status, 1);
+	assert.match(rWall.stderr, /density:wall_of_text/);
+
+	const longCjkBullet = `${CLEAN_RESEARCH}\n- ${"资金费率按八小时结算且受盘口深度与标记价格偏差共同影响，".repeat(8)}导致净收益波动。\n`;
+	const rCjk = runChecker("research", "long-cjk.md", longCjkBullet);
+	assert.equal(rCjk.status, 1);
+	assert.match(rCjk.stderr, /research:run_on_sentence/);
+
+	const longEn = `${CLEAN_RESEARCH}\n${"word ".repeat(50).trim()}.\n`;
+	const rEn = runChecker("research", "long-en.md", longEn);
+	assert.equal(rEn.status, 1);
+	assert.match(rEn.stderr, /research:run_on_sentence/);
+
+	const wideTable = `${CLEAN_RESEARCH}\n| C1 | C2 | C3 | C4 | C5 | C6 | C7 |\n| --- | --- | --- | --- | --- | --- | --- |\n| 1 | 2 | 3 | 4 | 5 | 6 | 7 |\n`;
+	const rWide = runChecker("research", "wide-table.md", wideTable);
+	assert.equal(rWide.status, 1);
+	assert.match(rWide.stderr, /research:wide_table/);
+
+	const noCite = "## Question\n\nWhat is the fee?\n\nMaker fee is 0.02%.\n";
+	const rNoCite = runChecker("research", "no-cite.md", noCite);
+	assert.equal(rNoCite.status, 1);
+	assert.match(rNoCite.stderr, /research:missing_citation/);
+});
+
+test("shared prose checks catch unanchored back-references and do not fire retired typography/vocab rituals", () => {
+	const ritualOk = `${CLEAN_TICKET}
+This competitive landscape note — with \u201cEnglish curly quotes\u201d and a colon: paradigm shift — passes cleanly.
 `;
-	const resLeverage = runChecker("ticket", "leverage-ok.md", leverageTicket);
-	assert.equal(resLeverage.status, 0, `expected leverage to be allowed:\n${resLeverage.stderr}`);
+	const resOk = runChecker("ticket", "ritual-ok.md", ritualOk);
+	assert.equal(resOk.status, 0, `retired rituals should not fail:\n${resOk.stderr}`);
+
+	const badRef = `${CLEAN_TICKET}
+Per the above design, please follow this rule.
+`;
+	const resRef = runChecker("ticket", "bad-ref.md", badRef);
+	assert.equal(resRef.status, 1);
+	assert.match(resRef.stderr, /clarity:unanchored_backref/);
 
 	for (const phrase of ["如前所述，缓存会被覆盖。", "前面提到的方案存在竞态。", "上面说的配置需要先同步。"]) {
 		const resZh = runChecker("ticket", "zh-backref.md", `${CLEAN_TICKET}\n${phrase}\n`);
