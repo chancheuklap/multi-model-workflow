@@ -22,7 +22,7 @@ When the cause is unclear, ask for findings, not a fix:
 /research how do we dedupe notifications, and why was the retry limit set to five?
 ```
 
-Ask the question you actually have. For narrow one- or two-file lookups, [research](../../skills/research/SKILL.md) answers directly; for broad subsystems, history, or external docs, it fans out read-only `reader` subagents and synthesizes a cited answer (or saves a report under `docs/research/` when you want a durable reference). For history questions, it cites what authors wrote, marks inferences as inferences, and states what the record does not answer.
+Ask the question you actually have. For narrow one- or two-file lookups, [research](../../skills/research/SKILL.md) answers directly; for broad subsystems, history, or external docs, it fans out read-only `reader` subagents and synthesizes a cited answer (or saves a durable report on a closed GitHub issue when you want a lasting reference). For history questions, it cites what authors wrote, marks inferences as inferences, and states what the record does not answer.
 
 ## Actually understand it with [teach](../../skills/teach/SKILL.md)
 

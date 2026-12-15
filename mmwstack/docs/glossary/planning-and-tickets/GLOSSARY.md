@@ -61,7 +61,7 @@ A **sub-issue** of the map that poses one question small enough for one session.
 _Avoid_: 决策票, 决策子票, 普通决策票, 普通票.
 
 **Research ticket**:
-A **decision ticket** for a fact outside the working directory. A fresh researcher returns a cited report. Independent research tickets can be resolved together.
+A **decision ticket** for a fact outside the working directory. The main chat orchestrates `reader` subagents via [research](../../../skills/research/SKILL.md), saves the cited report on the ticket (body or chapter-chunked comments), and closes it. Independent research tickets can be resolved together.
 _Avoid_: 研究票, research 票.
 
 **Prototype ticket**:
