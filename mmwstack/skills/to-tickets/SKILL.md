@@ -15,7 +15,7 @@ Use **Open** for a new repository task or to publish a checked plan, **Update** 
 
 ## Update
 
-Update the issue body whenever findings, agreed work, or outcomes materially change. On a Wayfinder decision ticket, keep discussion in comments and write the answer under `Result`. On other issues, comment for new evidence, decisions, or direction changes, linking the comment from the body when it holds key reasoning. Use links the next agent and the operator can open. When work changes hands, record who took which assignment and what remained.
+Update the issue body whenever findings, agreed work, or outcomes materially change. On a Wayfinder decision ticket, keep discussion in comments and write the answer under `Result`. For durable [research](../research/SKILL.md) reports stored on a dedicated research issue, keep reports `<= 60,000` characters in the issue body, split longer reports into `research-part` comments edited in place and indexed from the body, and close the research issue on completion. On other issues, comment for new evidence, decisions, or direction changes, linking the comment from the body when it holds key reasoning. Use links the next agent and the operator can open. When work changes hands, record who took which assignment and what remained.
 
 When a standalone problem becomes one independently verifiable deliverable (or its execution scope changes), draft an execution ticket on that same issue, preserving original report and evidence, and publish it as `mmw:ticket` once approved. For multiple deliverables, use [Split](#split).
 

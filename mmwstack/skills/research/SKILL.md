@@ -19,16 +19,22 @@ If another agent assigned you a single track or question directly, investigate o
 
 ## Save and hand over
 
-Use the invoker's explicit path or the repository's established research convention. Otherwise, save to `docs/research/<topic>/README.md`. Look for an existing report on the same question before choosing a new directory. Continue that report when the question is the same.
+Save durable reports to a **GitHub Issue** via `gh` by default (write to a repository file only when the invoker explicitly passes a file path). Search open and closed issues in the target repository for the same question before opening a new one, and update the matching issue in place when the question is the same.
 
-For the default structure:
+Choose the target issue:
 
-- Name `<topic>` with the subject and question keywords, using lowercase English words joined by hyphens, such as `codex-cloud-usage`. Keep dates, ticket numbers, and branch names in the report rather than the directory name.
-- Write the complete report in `README.md`. Create a companion `overview.html` only when the operator explicitly requests a human visual companion, and put necessary small attachments in `assets/` only when needed.
-- Add the report's link to `docs/research/README.md` under the full question. This index holds titles and links. The report holds the findings.
+- For a `wayfinder:research` decision ticket or a standalone research work issue, write directly to that issue.
+- When invoked from an ongoing parent problem or spec whose downstream work remains open, open a dedicated child research issue (`mmw:problem`, attached as a GitHub sub-issue of the parent) so the research issue closes on completion while the parent stays open.
+- For standalone durable research with no supplied issue, open a new `mmw:problem` issue via [to-tickets](../to-tickets/SKILL.md#open).
 
-Keep large logs, media, caches, and temporary downloads in `.scratch/<topic>/` or the OS temporary directory. Retain the safe excerpt or stable controlled-storage link needed to support a conclusion that cannot be reproduced. Keep credentials and raw customer data out of commits.
+Apply the **60,000-character** per-payload safety threshold (under GitHub's 65,536-character hard limit for issue bodies and comments):
 
-Link the saved report from its work issue once the files are accessible there. In a separate checkout, return the files or a pushed commit the invoker can integrate.
+- **Single-body (`<= 60,000` characters total):** write the complete report in the issue body (preserving `## Problem` or `## Question`), including metadata (investigation date, last updated date, relevant versions/commits), the 2-sentence top-line summary, full cited sections, and `## Unresolved` when applicable. Update in place by editing the issue body.
+- **Chapter-chunked (`> 60,000` characters total):** keep the issue body as a cover containing `## Problem` or `## Question`, metadata (`Chunked: N parts`, investigation date, last updated date, relevant versions), the 2-sentence top-line summary, key comparisons or decisions, a linked table of contents pointing to each comment anchor (`#issuecomment-<id>`), and `## Unresolved`. Split the report body cleanly at top-level or second-level headings (never mid-table or mid-code-block) into comments of `<= 60,000` characters each. Start line 1 of every part comment with `<!-- research-part: k/N | updated: YYYY-MM-DD -->` followed by `# Part k/N: <section>`. Read back the posted comment URLs and update the issue body's table of contents immediately.
+- **In-place updates:** when revising a chunked report, edit the matching `research-part` comments in place via `gh api` and refresh the issue body's table of contents and update date rather than appending contradicting follow-up comments. If a revision shrinks the part count, mark removed trailing comments `[SUPERSEDED]` on line 1 and drop them from the table of contents.
 
-Done when the invoker can retrieve the cited report, its necessary attachments, and the index link required by the chosen convention.
+Close every dedicated research issue immediately after writing and reading back the saved report (`gh issue close`). Closed issues stay readable and searchable via `gh issue view` and `gh issue list --search`, and can be edited in place if revisited.
+
+Do not save `overview.html` or `assets/` inside the repository. When the operator explicitly requests a human visual companion, build it with [big-pics-little-words](../big-pics-little-words/SKILL.md) (archiving to the HTML Portfolio when available) and link it from the research issue. Keep large logs, media, caches, and temporary downloads in `.scratch/<topic>/` or the OS temporary directory; retain only safe excerpts or stable controlled-storage links in the issue, and keep credentials and raw customer data out of GitHub issues. When findings establish durable architectural, platform, or business constraints, distill them into the repository's `docs/adr/` or glossary and link the closed research issue as evidence.
+
+Done when the cited report is saved on its GitHub issue (with verified table-of-contents links for any chunked parts), linked from any parent issue or Wayfinder map, and the dedicated research issue is closed.
