@@ -5,7 +5,7 @@ description: "One-shot project branch review on Standards, Spec, and Tests. Use 
 
 # Code review
 
-Three fresh reviewers check a finished project branch, each on one axis, per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md). The review runs once. This skill returns the checked findings to its invoker and changes nothing.
+Three fresh reviewers check a finished project branch, each on one axis. The review runs once. This skill returns the checked findings to its invoker and changes nothing.
 
 ## Frame
 
@@ -23,7 +23,7 @@ Reuse an existing clean checkout already at the reviewed commit, or create one d
 | Spec | [references/spec-reviewer.md](references/spec-reviewer.md) |
 | Tests | [references/tests-reviewer.md](references/tests-reviewer.md) |
 
-Wait for every report; treat any missing report as `not run` per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md).
+Wait for every report; treat any missing report as `not run` per [host-dispatch](../host-dispatch/SKILL.md).
 
 ## Check
 

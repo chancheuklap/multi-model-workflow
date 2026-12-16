@@ -28,7 +28,6 @@ Read the linked leaf reference in full when a trigger below fires.
 **Delegation**
 
 - [principle-guard-the-context-window](principles/guard-the-context-window.md). Large outputs, long files, repeated reads, or fan-out planning.
-- [principle-fresh-eyes-beat-self-review](principles/fresh-eyes-beat-self-review.md). Independent review, verification, eval grading, or resetting a polluted/stuck retry (not routine bounded fix rounds on a session-tier PR owner).
 
 **Meta**
 
