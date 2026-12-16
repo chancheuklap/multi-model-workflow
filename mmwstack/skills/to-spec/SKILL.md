@@ -9,7 +9,7 @@ Unless this is a draft-only request, use Open in [to-tickets](../to-tickets/SKIL
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-A spec is the text the operator checks before agents build from it unattended: whatever it leaves open, the implementing agent decides alone, and whatever it states is built as written, including what nobody decided. So record decisions rather than make them. An engineering call the sources leave open (a module boundary, a data shape) is yours: make it and mark it "this spec's decision". Before publishing, raise any decision only the operator can make. If a new request contradicts a settled goal, architecture, or decision from the sources, do not edit the spec in the same turn; quote both positions in plain text and wait for the operator to resolve the contradiction first. Read a supplied issue with its full body and comments. When the source is a Wayfinder map, follow `Decisions so far` to the relevant decision tickets and read `Result` in their bodies. Read the original report, evidence, approved prototypes and scope exclusions before drafting.
+A spec is the text the operator checks before agents build from it unattended: whatever it leaves open, the implementing agent decides alone, and whatever it states is built as written, including what nobody decided. So record decisions rather than make them. An engineering call the sources leave open (a module boundary, a data shape) is yours: make it and mark it "this spec's decision". Before publishing, raise any decision only the operator can make. Read a supplied issue with its full body and comments. When the source is a Wayfinder map, follow `Decisions so far` to the relevant decision tickets and read `Result` in their bodies. Read the original report, evidence, approved prototypes and scope exclusions before drafting.
 
 ## Process
 
@@ -80,7 +80,7 @@ A complete, unthinned list of implementation decisions (use structured tables fo
 - Schema changes
 - API contracts
 - Specific interactions
-- When applicable, **Cost, Quota & Token Economics** limits, **Migration & Backward Compatibility** steps (including **version skew** and **mid-migration rollbacks**), and **Observability & Operational SRE Debuggability** requirements
+- When applicable, cost or token limits, migration and rollback compatibility, and observability
 
 Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
 
@@ -88,7 +88,7 @@ Exception: if a prototype produced a snippet that encodes a decision more precis
 
 ## Alternatives Considered
 
-Include this optional section when options were rejected. List each rejected option and the concrete technical reason it was ruled out. Never attribute a rejection to a maintainer or teammate without linking the issue, discussion, or PR where they stated it.
+Include this optional section when options were rejected. List each rejected option and the concrete technical reason it was ruled out.
 
 ## Testing Decisions
 

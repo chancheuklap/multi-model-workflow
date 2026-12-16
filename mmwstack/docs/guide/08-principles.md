@@ -30,7 +30,7 @@ Each phrase lands because the rule behind it is specific. The agent still has to
 
 The core principles decide how much to build and when to rethink the design:
 
-- [principle-first-principles-thinking](../../skills/mmw-mode/references/principles/first-principles-thinking.md) keeps the operator's goal fixed while testing assumptions, implicit constants, and decidability, and integrates new requirements cleanly instead of bolting them on.
+- [principle-first-principles-thinking](../../skills/mmw-mode/references/principles/first-principles-thinking.md) separates hard constraints and the desired outcome from conventions and assumed means, separates conflicting requirements before compromising, and integrates new requirements as foundational instead of bolting them on.
 - [principle-baseline-is-the-contract](../../skills/mmw-mode/references/principles/baseline-is-the-contract.md) preserves what an approved spec, prototype, or answer actually settled. A timing prototype can settle a timing decision without setting the UI.
 - [principle-attack-the-premise](../../skills/mmw-mode/references/principles/attack-the-premise.md) tests the shared premise after repeated failed fixes and steps up the escalation ladder when patches or rules stop converging.
 - [principle-subtract-before-you-add](../../skills/mmw-mode/references/principles/subtract-before-you-add.md) removes dead weight first, ships the smallest change with one source of truth, avoids throwaway compatibility shims during planned migrations, and asks which failure or requirement justifies a new guard.

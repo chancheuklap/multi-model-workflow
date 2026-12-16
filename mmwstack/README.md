@@ -196,7 +196,7 @@ short leaf references under [mmw-mode](skills/mmw-mode/SKILL.md), one principle 
 
 | principle | group | rule |
 |---|---|---|
-| [principle-first-principles-thinking](./skills/mmw-mode/references/principles/first-principles-thinking.md) | core | Hold the goal fixed while testing assumptions, implicit constants, and decidability, and integrate new requirements cleanly instead of bolting them on. |
+| [principle-first-principles-thinking](./skills/mmw-mode/references/principles/first-principles-thinking.md) | core | Separate hard constraints and the desired outcome from conventions and assumed means, separate conflicting requirements before compromising, and integrate new requirements as foundational instead of bolting them on. |
 | [principle-baseline-is-the-contract](./skills/mmw-mode/references/principles/baseline-is-the-contract.md) | core | Build from the values, wording, and behavior the decision fixed. A prototype binds the question it settled. |
 | [principle-attack-the-premise](./skills/mmw-mode/references/principles/attack-the-premise.md) | core | Test the shared premise after repeated failed fixes, and step up the escalation ladder when patches or rules stop converging. |
 | [principle-subtract-before-you-add](./skills/mmw-mode/references/principles/subtract-before-you-add.md) | core | Remove dead weight first, ship the smallest change with one source of truth, avoid throwaway compatibility shims during planned migrations, and justify every new guard. |
