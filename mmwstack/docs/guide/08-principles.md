@@ -57,7 +57,6 @@ The verification principles define what counts as proof:
 The delegation principles keep parallel work sane:
 
 - [principle-guard-the-context-window](../../skills/mmw-mode/references/principles/guard-the-context-window.md) uses a focused excerpt when it answers the question. For a delegated read, the subagent returns only its findings and their sources to its parent agent.
-- [principle-fresh-eyes-beat-self-review](../../skills/mmw-mode/references/principles/fresh-eyes-beat-self-review.md) isolates review, verification, eval grading, and retry or fix rounds in a fresh context to eliminate self-review bias and anchoring.
 
 The meta principles guide the material you hand to people or agents.
 

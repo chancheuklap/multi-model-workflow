@@ -19,7 +19,7 @@ You are the main-chat coordinator (subagents do not load this file). Read bundle
 - Review with no objective endpoint (ambiguity scan, code review) → run once per scope, settle findings, and continue; re-run only when asked.
 - Before commit → [deslop](../deslop/SKILL.md). Before review on source-code changes → [no-comments](../no-comments/SKILL.md).
 - App verification → project `verify-<app>` ([verify-this](../verify-this/SKILL.md) only if none matches), plus every matching `formal verification skill` per [formal-verify-contract.md](references/formal-verify-contract.md) whenever `covered code` or guarded state changes.
-- Subagent dispatch → [host-dispatch](../host-dispatch/SKILL.md). You own every subagent's work: review its diff and write your own summary; for a second opinion, give the same raw question to a fresh agent and compare its evidence with yours.
+- Subagent dispatch → [host-dispatch](../host-dispatch/SKILL.md). You own every subagent's work: review its diff and write your own summary; for an independent review or second opinion, give the raw question or finished artifact to a fresh agent (without your persuasive narrative) and compare its evidence with yours.
 - PR status and review-thread triage → **Babysit** (`playbooks/opening-a-pr.md#babysit`). Merging a PR → **Shipping** (never squash; watch post-merge runs).
 
 ## Principles

@@ -5,7 +5,7 @@ description: "One-shot fresh read-only review of a draft spec, plan, or executio
 
 # Ambiguity scan
 
-The main chat dispatches one fresh, read-only general-purpose reviewer for the stage under review (plus a second parallel codebase fact-check reviewer for medium or large multi-phase plans) per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md). Dispatch via [host-dispatch](../host-dispatch/SKILL.md) with the `judgment and prose` role.
+The main chat dispatches one fresh, read-only general-purpose reviewer for the stage under review (plus a second parallel codebase fact-check reviewer for medium or large multi-phase plans). Dispatch via [host-dispatch](../host-dispatch/SKILL.md) with the `judgment and prose` role.
 
 **When to run.** Require `ambiguity-scan` for medium or large specs, multi-phase plans, and multi-ticket batches (such as Autopilot batches). Exempt standalone single-ticket edits guarded by `check-output.mjs` unless the operator explicitly requests a scan.
 
@@ -21,7 +21,7 @@ The main chat dispatches one fresh, read-only general-purpose reviewer for the s
 
 2. For a medium or large multi-phase plan, spawn a second parallel reviewer for a **Codebase Fact-Check** ([references/codebase-fact-check.md](references/codebase-fact-check.md)) with access to the live repository and the plan draft (so Reviewer 1 keeps its document-only boundary below). Skip for small bounded plans.
 3. For a batch of tickets drafted together, send the whole batch to one reviewer.
-4. Wait for every dispatched report (recording any timed-out or missing reviewer as `not run` per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md)), settle findings per `## Settle findings`, and continue the invoking step.
+4. Wait for every dispatched report (recording any timed-out or missing reviewer as `not run` per [host-dispatch](../host-dispatch/SKILL.md)), settle findings per `## Settle findings`, and continue the invoking step.
 
 **Single-pass rule.** Scan each stage's draft once. After settling the report's findings in the draft, move straight to the invoking step's next action. Never scan the revised draft again. Only an explicit operator request authorizes another scan.
 
