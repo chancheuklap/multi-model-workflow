@@ -87,6 +87,7 @@ test("all relative markdown links resolve and zero retired skill/playbook refere
 		/\bnever-block-on-the-human\b/,
 		/\bencode-lessons-in-structure\b/,
 		/\bmake-operations-idempotent\b/,
+		/\bfresh-eyes-beat-self-review\b/,
 		/\bunslop\b/,
 		/\blens-(?:viability-triz|cost-ops|ergonomics-debt)\.md\b/,
 		/\btriz-catalyst\.md\b/,
@@ -207,6 +208,8 @@ test("ticket-bound briefs stay lean routing envelopes and AGY coder model upgrad
 	expect(hostDispatchText).toContain("## Brief rules");
 	expect(hostDispatchText).toContain("Ticket-bound brief");
 	expect(hostDispatchText).toContain("Ticketless brief");
+	expect(hostDispatchText).toContain("omit the author's persuasive narrative");
+	expect(hostDispatchText).toContain("is `not run`, never zero findings");
 
 	const skillText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/SKILL.md"), "utf8");
 	expect(skillText).not.toContain("## Subagents");
@@ -244,6 +247,7 @@ test("two-tier shared architecture: worker.md, show-me-your-work, and standalone
 	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/principles/never-block-on-the-human.md"))).toBe(false);
 	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/principles/encode-lessons-in-structure.md"))).toBe(false);
 	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/principles/make-operations-idempotent.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/mmw-mode/references/principles/fresh-eyes-beat-self-review.md"))).toBe(false);
 	expect(existsSync(join(mmwstackRoot, "skills/unslop"))).toBe(false);
 
 	const skillText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/SKILL.md"), "utf8");

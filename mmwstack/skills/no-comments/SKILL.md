@@ -7,7 +7,7 @@ description: "Spawn Comment Sicko, fix accepted findings, and offer encodings fo
 
 Spawn Comment Sicko. Act on accepted findings.
 
-Defer to Comment Sicko's fresh perspective per [principle-fresh-eyes-beat-self-review](../mmw-mode/references/principles/fresh-eyes-beat-self-review.md).
+Defer to Comment Sicko's fresh perspective.
 
 ## Scope
 
