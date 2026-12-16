@@ -88,6 +88,13 @@ test("all relative markdown links resolve and zero retired skill/playbook refere
 		/\bencode-lessons-in-structure\b/,
 		/\bmake-operations-idempotent\b/,
 		/\bunslop\b/,
+		/\blens-(?:viability-triz|cost-ops|ergonomics-debt)\.md\b/,
+		/\btriz-catalyst\.md\b/,
+		/\bcomprehension-test\.md\b/,
+		/\bAnchored Hypothesis\b/,
+		/\bIdeal Final Result\b/,
+		/\bThe Zero-Decision Rule\b/,
+		/\bTest Infrastructure Neglect\b/,
 		/(?:^|[\s`"'(])\/(?:how|why)(?:[\s`"',.)]|$)/m,
 	];
 
@@ -123,6 +130,10 @@ test("all relative markdown links resolve and zero retired skill/playbook refere
 	expect(existsSync(join(mmwstackRoot, "skills/control-ui"))).toBe(false);
 	expect(existsSync(join(mmwstackRoot, "skills/verify-this/references/control-cli.md"))).toBe(true);
 	expect(existsSync(join(mmwstackRoot, "skills/verify-this/references/control-ui.md"))).toBe(true);
+	expect(existsSync(join(mmwstackRoot, "skills/grilling/references"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/architect/references/triz-catalyst.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/ambiguity-scan/references/comprehension-test.md"))).toBe(false);
+	expect(existsSync(join(mmwstackRoot, "skills/ambiguity-scan/references/codebase-fact-check.md"))).toBe(true);
 });
 
 test("mmw-mode, playbooks, and delegating skills route directly to host-dispatch", () => {

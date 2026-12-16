@@ -35,9 +35,9 @@ Dispatch one fresh, read-only `PR verifier` per `<mmw-mode-dir>/playbooks/shippi
 
 **Depends on.** <Prerequisite result, or None.>
 
-**Files.** Declared scope for this phase. Tag each exact repository-relative path `[Create]`, `[Modify]`, or `[Delete]` (use a directory glob only for generated output whose filenames cannot be known in advance).
+**Files.**
 
-- [ ] `[Create | Modify | Delete]` `<exact repo-relative path>` and why.
+- [ ] `[Create | Modify | Delete]` `<repo-relative path>` and why.
 
 **Build.**
 
