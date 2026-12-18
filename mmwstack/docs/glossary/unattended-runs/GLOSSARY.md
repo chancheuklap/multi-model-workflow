@@ -35,9 +35,6 @@ The chat responsible for the whole program. In Autopilot it schedules the `ticke
 **Kickoff**:
 The assignment that gives a worker its goal, write boundaries, prohibited actions, and the evidence that proves completion. It includes the upstream reports that the worker needs, even when those reports came from sibling agents.
 
-**Shared artifact store**:
-The coordinator's location for records and outputs that other agents can read across sessions and worker replacements.
-
 **Audit tick**:
 One scheduled check of an active Autopilot queue. The coordinator rereads the execution playbook, probes progress through every worker's observable actions, and corrects missing records. Ticks are hourly when the host can wake the coordinator.
 

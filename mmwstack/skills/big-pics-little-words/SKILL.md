@@ -51,7 +51,7 @@ When modeling a UI, match detail to the **review question**:
 
 ## Verify and deliver
 
-1. **Write the file** to `${TMPDIR:-/tmp}/<slug>.html` or the requested path.
+1. **Write the file** to `/tmp/mmw/html/<slug>.html` or the requested path.
 2. **Run deterministic lint** with `node <skill-dir>/../mmw-mode/scripts/check-output.mjs --kind html <file.html>` and fix every reported issue. If `html:svg_without_legend` fires on icon-only or unambiguous single-style SVGs, verify no multi-style diagram lacks a legend rather than adding a dummy legend.
 3. **Verify in a real browser** at portrait desktop (`900 to 1080px`), wide desktop, and mobile in both light and dark themes for console errors, clipping, label collisions, contrast, overflow, and interactive states. Fix every defect, then open or reload the local `.html` file in the host's built-in browser by default when available, instead of a non-annotatable artifact viewer, so the operator can inspect and annotate it directly.
 4. **Archive when approved or requested** using the installed archive skill (`sync-html-artifact`); update already-archived entries directly on later iterations without asking again.
