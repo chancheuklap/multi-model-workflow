@@ -414,3 +414,36 @@ test("self-explanatory principle consolidates clarity rules and writing-for-agen
 	expect(glossaryText).toContain("**Leading word**:");
 	expect(glossaryText).toContain("**Self-explanatory output**:");
 });
+
+test("ephemeral draft and scratch paths unify under /tmp/mmw/<kind>/ and retire legacy stores", () => {
+	const expectedPaths: Array<[string, string]> = [
+		["skills/to-spec/SKILL.md", "/tmp/mmw/spec/<repo>-<slug>.md"],
+		["skills/mmw-mode/playbooks/multi-phase-plan.md", "/tmp/mmw/plan/<repo>-<slug>.md"],
+		["skills/mmw-mode/references/multi-phase-plan/template.md", "/tmp/mmw/plan/<repo>-<slug>.md"],
+		["skills/to-tickets/SKILL.md", "/tmp/mmw/tickets/<repo>-<slug>"],
+		["skills/research/SKILL.md", "/tmp/mmw/research/<repo>-<slug>/"],
+		["skills/big-pics-little-words/SKILL.md", "/tmp/mmw/html/<slug>.html"],
+		["skills/mmw-mode/playbooks/pause-safely.md", "/tmp/mmw/resume/<slug>.md"],
+		["skills/verify-this/SKILL.md", "/tmp/mmw/verify/<claim-slug>/"],
+		["skills/arena/SKILL.md", "/tmp/mmw/arena/<slug>/candidate-<n>/"],
+	];
+	for (const [relPath, expected] of expectedPaths) {
+		const text = readFileSync(join(mmwstackRoot, relPath), "utf8");
+		expect(text).toContain(expected);
+	}
+
+	const allMarkdown = [
+		...walkMarkdownFiles(join(mmwstackRoot, "docs")),
+		...walkMarkdownFiles(join(mmwstackRoot, "skills")),
+	];
+	for (const file of allMarkdown) {
+		const text = readFileSync(file, "utf8");
+		expect(text).not.toContain("shared artifact store");
+		expect(text).not.toContain("Shared artifact store");
+		expect(text).not.toContain("${TMPDIR:-/tmp}");
+		expect(text).not.toContain(".scratch/<topic>");
+		expect(text).not.toContain("/tmp/verify-this/");
+		expect(text).not.toContain("/tmp/arena-");
+		expect(text).not.toContain("/tmp/<slug>-resume.md");
+	}
+});

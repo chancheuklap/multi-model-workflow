@@ -1,6 +1,6 @@
 # Multi-phase plan template
 
-Copy this skeleton under `docs/` in the coordinator's shared artifact store (unless the operator names a path) and fill every placeholder, keeping all headings and sub-blocks in exact order, one section per phase.
+Copy this skeleton to `/tmp/mmw/plan/<repo>-<slug>.md` (unless the operator names a path) and fill every placeholder, keeping all headings and sub-blocks in exact order, one section per phase.
 
 ````markdown
 # <Program> plan
