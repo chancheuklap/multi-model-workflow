@@ -52,7 +52,7 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Do any non-trivial task with rigor | [mmw-mode](../mmw-mode/SKILL.md) |
 | Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [sharpen](../sharpen/SKILL.md) |
 | Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [reframe](../reframe/SKILL.md) |
-| Understand a change or subsystem, explained plainly | [teach](../teach/SKILL.md) |
+| Learn a new skill or concept across sessions, or understand a code change or subsystem plainly | [teach](../teach/SKILL.md) |
 | Catch up on their own recent work on a topic | [recall](../recall/SKILL.md) |
 | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [ketchup](../ketchup/SKILL.md) |
 | Create a standalone HTML visual, diagram, plan, wireframe, mockup, or prototype | [big-pics-little-words](../big-pics-little-words/SKILL.md) |

@@ -447,3 +447,32 @@ test("ephemeral draft and scratch paths unify under /tmp/mmw/<kind>/ and retire 
 		expect(text).not.toContain("/tmp/<slug>-resume.md");
 	}
 });
+
+test("teach combines visual Socratic book workflow with archived codebase-explainer reference", () => {
+	const teachDir = join(mmwstackRoot, "skills/teach");
+	const skillText = readFileSync(join(teachDir, "SKILL.md"), "utf8");
+	expect(skillText).not.toContain("disable-model-invocation: true");
+	expect(skillText).toContain("references/codebase-explainer.md");
+	expect(skillText).toContain("references/socratic-dialogue.md");
+	expect(skillText).toContain("references/socratic-book-guide.md");
+	expect(skillText).toContain("references/MISSION-FORMAT.md");
+	expect(skillText).toContain("references/LEARNING-RECORD-FORMAT.md");
+	expect(skillText).toContain("references/RESOURCES-FORMAT.md");
+
+	for (const refName of [
+		"codebase-explainer.md",
+		"socratic-dialogue.md",
+		"socratic-book-guide.md",
+		"MISSION-FORMAT.md",
+		"LEARNING-RECORD-FORMAT.md",
+		"RESOURCES-FORMAT.md",
+	]) {
+		const refPath = join(teachDir, "references", refName);
+		expect(existsSync(refPath)).toBe(true);
+		expect(readFileSync(refPath, "utf8").trim().length).toBeGreaterThan(0);
+	}
+
+	const guideText = readFileSync(join(teachDir, "references/socratic-book-guide.md"), "utf8");
+	expect(guideText).toContain("window.__pfState");
+	expect(guideText).toContain("assets/lessons/");
+});
