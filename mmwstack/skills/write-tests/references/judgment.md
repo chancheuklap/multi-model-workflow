@@ -3,6 +3,7 @@
 Read [principle-test-behavior-not-implementation](../../mmw-mode/references/principles/test-behavior-not-implementation.md) in full and apply it to every test you write or keep.
 
 - Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.
+- **Mock drift**: a boundary mock returns, raises or writes something the real dependency never would, so the test passes against behavior that doesn't exist. Take the mock's behavior from an independent source of truth too: a recorded response, the dependency's docs or types, a contract test.
 - Reuse existing proof that catches the same regression. Add coverage for a distinct risk.
 - Do not change tests merely to match a wrong implementation.
 - Do not weaken existing assertions unless the expected behavior has genuinely changed and the reason is clear.

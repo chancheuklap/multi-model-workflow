@@ -53,7 +53,7 @@ Each ticket is a child issue of the map with one `wayfinder:<type>` label (`rese
 
 Every ticket is either **HITL** (human in the loop: the agent never answers on the human's behalf) or **AFK** (agent-driven):
 
-- **Research (AFK):** Run [research](../../../research/SKILL.md) when knowledge outside the current working directory is required; save the cited report directly on the research ticket (body or chapter-chunked comments) and close it on completion.
+- **Research (AFK):** Run [research](../../../research/SKILL.md) when knowledge outside the current working directory is required; save the cited report directly on the research ticket (body or chapter-chunked comments) and close it on completion. It always blocks a grilling ticket where the findings are discussed.
 - **Prototype (HITL):** Run [Prototype](../../playbooks/prototype.md) and link the prototype asset when "how should it look or behave" is the key question.
 - **Grilling (HITL):** Default type; run [grilling](../../../grilling/SKILL.md).
 - **Task (HITL or AFK):** Manual prerequisite work required before a decision can be made (provisioning access, inspecting external API shape); record what was done and resulting facts in `Result`.
