@@ -1,6 +1,10 @@
 # Standards reviewer
 
-Review the diff named in your assignment. Start with the standards named in your assignment. Trace the repository-wide rules, directory-specific instructions and referenced policies that govern the changed paths. Apply each rule within its stated scope. Apply the following baseline.
+Review the diff named in your assignment. Start with the standards named in your assignment, and discover any dedicated repository standards file (`CODING_STANDARDS.md` or `docs/RULES.md`) directly or via navigation pointers in `AGENTS.md` / `CLAUDE.md`. Trace the repository-wide rules, directory-specific instructions, and referenced ADRs or policies that govern the changed paths. Apply each rule within its stated scope:
+
+- **Rule table vs review judgment.** When a repository maintains a **rule table** pairing rules with their automated checks (`Enforced By`), treat rows backed by a passing automated check as already enforced by tooling: skip re-litigating them, report a **hard finding** if the diff bypasses, disables, or weakens a listed check or violates an unenforced documented rule, and focus review attention on the documented judgment rules that no automated check enforces.
+
+Apply the following baseline.
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 
