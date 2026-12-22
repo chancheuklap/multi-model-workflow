@@ -25,7 +25,6 @@ function runChecker(kind, filename, content) {
 const CLEAN_SPEC = `# Batch invoice export
 
 Merchants export up to 500 invoices in one background job.
-🟦 Step · 🟩 Ready · ━━ Flow
 \`\`\`mermaid
 flowchart LR
   A["Filter"] --> B["Export"]
