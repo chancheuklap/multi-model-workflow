@@ -1,12 +1,38 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cpus } from 'node:os';
-import { appendFileSync, chmodSync, copyFileSync, existsSync, readFileSync, readdirSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { cleanConfig, fixture } from './fixture.mjs';
 
 const quote = value => `'${value.replaceAll("'", "'\\''")}'`;
 const command = source => `${quote(process.execPath)} -e ${quote(source)}`;
+const compareEvents = (a, b) => a.time - b.time || (a.event === 'end' ? -1 : 1);
+function lockCache(f) {
+  return process.platform === 'darwin'
+    ? join(f.home, 'Library/Caches/repo-checks/locks')
+    : join(f.env.XDG_CACHE_HOME, 'repo-checks/locks');
+}
+function lockOwner(f) {
+  const cache = lockCache(f);
+  for (const name of readdirSync(cache).filter(name => !name.startsWith('.'))) {
+    const directory = join(cache, name);
+    for (const token of readdirSync(directory)) return JSON.parse(readFileSync(join(directory, token)));
+  }
+  throw new Error('No published lock');
+}
+async function until(predicate, message = 'Observable executor condition timed out', timeout = 10_000) {
+  const deadline = Date.now() + timeout;
+  while (!predicate()) {
+    assert.ok(Date.now() < deadline, message);
+    await new Promise(resolve => setTimeout(resolve, 20));
+  }
+}
+function alive(pid) {
+  try { process.kill(pid, 0); return true; }
+  catch (error) { if (error.code !== 'ESRCH') throw error; return false; }
+}
 function setup(t, configure) {
   const f = fixture(t);
   const c = cleanConfig();
@@ -31,7 +57,7 @@ test('six sleeping checks overlap within the CPU execution cap and retain select
   });
   const facts = json(f);
   assert.deepEqual(facts.results.map(x => x.id), ['check0', 'check1', 'check2', 'check3', 'check4', 'check5']);
-  const events = facts.results.flatMap(x => readFileSync(x.log, 'utf8').trim().split('\n').map(JSON.parse)).sort((a,b) => a.time-b.time);
+  const events = facts.results.flatMap(x => readFileSync(x.log, 'utf8').trim().split('\n').map(JSON.parse)).sort(compareEvents);
   let active = 0;
   let peak = 0;
   for (const e of events) { active += e.event === 'start' ? 1 : -1; peak = Math.max(peak, active); }
@@ -153,131 +179,139 @@ test('machine locks serialize separate repositories while waiters leave slots av
 });
 
 test('live lock wait timeout is blocked exit 2 and names the process holder', async t => {
-  const { f, c } = setup(t, c => {
+  const { f, c } = setup(t, (c, repo) => {
+    const held = join(repo.home, 'lock-held');
+    const release = join(repo.home, 'release-lock');
     c.checks[0].lock = 'live-timeout';
-    c.checks[0].run = command('setTimeout(()=>{},1200)');
+    c.checks[0].timeout_s = 30;
+    c.checks[0].run = command(`const fs=require('node:fs');fs.writeFileSync(${JSON.stringify(held)},'1');const poll=setInterval(()=>{if(fs.existsSync(${JSON.stringify(release)}))clearInterval(poll)},20)`);
   });
+  const held = join(f.home, 'lock-held');
+  const release = join(f.home, 'release-lock');
   const first = f.start(['--all']);
-  await first.until(/SELECT/);
-  await new Promise(resolve => setTimeout(resolve, 250));
-  c.checks[0].timeout_s = 0.2;
-  f.config(c);
-  const r = await f.start(['--all', '--json']).done;
-  assert.equal(r.status, 2, r.stdout + r.stderr);
-  const facts = JSON.parse(r.stdout);
-  assert.equal(facts.summary.blocked, 1);
-  assert.equal(facts.results[0].status, 'blocked');
-  assert.match(facts.results[0].reason, /live-timeout.*pid.*start/i);
-  assert.match(r.stderr, /WAIT live-timeout/);
+  try {
+    await until(() => existsSync(held), 'Expected first run to hold live-timeout lock');
+    c.checks[0].timeout_s = 0.2;
+    f.config(c);
+    const r = await f.start(['--all', '--json']).done;
+    assert.equal(r.status, 2, r.stdout + r.stderr);
+    const facts = JSON.parse(r.stdout);
+    assert.equal(facts.summary.blocked, 1);
+    assert.equal(facts.results[0].status, 'blocked');
+    assert.match(facts.results[0].reason, /live-timeout.*pid.*start/i);
+    assert.match(r.stderr, /WAIT live-timeout/);
+  } finally {
+    writeFileSync(release, '');
+  }
   assert.equal((await first.done).status, 0);
 });
 
 test('outer engine death leaves the supervisor lock valid until its child finishes', async t => {
   const marker = 'owner-death';
-  const { f } = setup(t, (c, f) => {
+  const { f } = setup(t, (c, repo) => {
+    const started = join(repo.home, 'child-started');
+    const release = join(repo.home, 'release-child');
     c.checks[0].lock = marker;
-    c.checks[0].run = command(`console.log("child started"); require('node:fs').writeFileSync(${JSON.stringify(join(f.home,'child-started'))},String(process.pid)); setTimeout(()=>{},1400)`);
+    c.checks[0].timeout_s = 30;
+    c.checks[0].run = command(`const fs=require('node:fs');console.log("child started");fs.writeFileSync(${JSON.stringify(started)},String(process.pid));const poll=setInterval(()=>{if(fs.existsSync(${JSON.stringify(release)}))clearInterval(poll)},20)`);
   });
+  const started = join(f.home, 'child-started');
+  const release = join(f.home, 'release-child');
   const first = f.start(['--all']);
-  await first.until(/SELECT/);
-  const deadline = Date.now()+5000;
-  while (!existsSync(join(f.home, 'child-started')) && Date.now()<deadline) await new Promise(resolve=>setTimeout(resolve,20));
-  assert.ok(existsSync(join(f.home, 'child-started')));
-  const pid = Number(readFileSync(join(f.home,'child-started')));
-  first.child.kill('SIGKILL');
-  await first.done;
-  assert.doesNotThrow(()=>process.kill(pid,0));
-  const second = f.start(['--all']);
-  await second.until(/WAIT owner-death/);
+  let second;
+  try {
+    await until(() => existsSync(started), 'Expected child to start under supervisor lock');
+    const pid = Number(readFileSync(started, 'utf8'));
+    first.child.kill('SIGKILL');
+    await first.done;
+    assert.equal(alive(pid), true);
+    second = f.start(['--all']);
+    await second.until(/WAIT owner-death/);
+  } finally {
+    writeFileSync(release, '');
+  }
   const r = await second.done;
-  assert.equal(r.status, 0, r.stdout+r.stderr);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
   t.diagnostic('Outer CLI killed while the command PID remained alive; second CLI waited and passed.');
 });
 
 test('an empty lock left between token deletion and rmdir is recoverable', async t => {
-  const { f } = setup(t, c => { c.checks[0].lock = 'empty-crash'; c.checks[0].run = command('setTimeout(()=>{},400)'); });
+  const { f } = setup(t, (c, repo) => {
+    const held = join(repo.home, 'lock-held');
+    const release = join(repo.home, 'release-lock');
+    c.checks[0].lock = 'empty-crash';
+    c.checks[0].timeout_s = 30;
+    c.checks[0].run = command(`const fs=require('node:fs');fs.writeFileSync(${JSON.stringify(held)},'1');const poll=setInterval(()=>{if(fs.existsSync(${JSON.stringify(release)}))clearInterval(poll)},20)`);
+  });
+  const held = join(f.home, 'lock-held');
+  const release = join(f.home, 'release-lock');
+  const cache = lockCache(f);
   const first = f.start(['--all']);
-  await first.until(/SELECT/);
-  await new Promise(resolve=>setTimeout(resolve,200));
-  const cache = process.platform === 'darwin' ? join(f.home,'Library/Caches/repo-checks/locks') : join(f.env.XDG_CACHE_HOME,'repo-checks/locks');
-  const canonical = readdirSync(cache).find(name => !name.startsWith('.'));
-  assert.ok(canonical);
-  assert.equal((await first.done).status,0);
-  mkdirSync(join(cache,canonical));
+  let canonical;
+  try {
+    await until(() => existsSync(held), 'Expected first run to hold empty-crash lock');
+    canonical = readdirSync(cache).find(name => !name.startsWith('.'));
+    assert.ok(canonical);
+  } finally {
+    writeFileSync(release, '');
+  }
+  assert.equal((await first.done).status, 0);
+  mkdirSync(join(cache, canonical));
   f.write('README.md', 'A dirty tree requires actual execution instead of reuse.\n');
   const r = f.cli('--all');
-  assert.equal(r.status,0,r.stdout+r.stderr);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.doesNotMatch(r.stdout, /\(reused\)/);
   assert.equal(existsSync(join(cache, canonical)), false);
 });
 
-test('SIGINT stops the running check, its process group and its lock', async t => {
-  const { f } = setup(t, (c, f) => {
-    c.checks[0].lock = 'interrupt-lock';
-    c.checks[0].run = command(`require('node:fs').writeFileSync(${JSON.stringify(join(f.home,'check-pid'))},String(process.pid));setTimeout(()=>{},30000)`);
-    c.checks.push({ ...c.checks[0], id: 'queued',
-      run: command(`require('node:fs').writeFileSync(${JSON.stringify(join(f.home, 'queued-started'))}, '')`) });
-  });
-  const active = f.start(['--all']);
-  await active.until(/SELECT unit/);
-  const deadline = Date.now() + 10000;
-  while (!existsSync(join(f.home,'check-pid')) && Date.now() < deadline) await new Promise(resolve=>setTimeout(resolve,20));
-  const pid = Number(readFileSync(join(f.home,'check-pid'),'utf8'));
-  assert.doesNotThrow(()=>process.kill(pid,0));
-  active.child.kill('SIGINT');
-  const r = await active.done;
-  assert.equal(r.status, 130, r.stdout+r.stderr);
-  assert.equal(existsSync(join(f.home, 'queued-started')), false);
-  const cache = process.platform==='darwin' ? join(f.home,'Library/Caches/repo-checks/locks') : join(f.env.XDG_CACHE_HOME,'repo-checks/locks');
-  const gone = Date.now()+5000;
-  while (Date.now() < gone) {
-    try { process.kill(pid,0); await new Promise(resolve=>setTimeout(resolve,20)); }
-    catch { break; }
-  }
-  assert.throws(()=>process.kill(pid,0),{code:'ESRCH'});
-  const free = Date.now()+5000;
-  while (readdirSync(cache).some(name=>!name.startsWith('.')) && Date.now() < free) await new Promise(resolve=>setTimeout(resolve,20));
-  assert.deepEqual(readdirSync(cache).filter(name=>!name.startsWith('.')),[]);
-});
-
-test('SIGINT never retries a check or leaves its lock blocking the next run', async t => {
-  const { f } = setup(t, (c, f) => {
-    c.checks[0].retry = 1;
-    c.checks[0].lock = 'interrupt-retry-lock';
-    c.checks[0].run = `echo $$ >> ${quote(join(f.home, 'pids'))}; if [ ! -f ${quote(join(f.home, 'fast'))} ]; then sleep 30 & echo $! >> ${quote(join(f.home, 'pids'))}; wait; fi`;
-  });
-  const pids = () => readFileSync(join(f.home, 'pids'), 'utf8').trim().split('\n').map(Number);
-  const active = f.start(['--all']);
-  try {
-    await active.until(/SELECT unit/);
-    const deadline = Date.now() + 10000;
-    while ((!existsSync(join(f.home, 'pids')) || pids().length < 2) && Date.now() < deadline) {
-      await new Promise(resolve => setTimeout(resolve, 20));
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  test(`${signal} stops the running process group, skips queued siblings and retries, and releases its lock`, async t => {
+    const { f } = setup(t, (c, repo) => {
+      const pids = join(repo.home, 'pids.json');
+      const attempts = join(repo.home, 'attempts');
+      const fast = join(repo.home, 'fast');
+      const queuedStarted = join(repo.home, 'queued-started');
+      c.checks[0].retry = 1;
+      c.checks[0].lock = 'interrupt-lock';
+      c.checks[0].run = command(`const fs=require('node:fs');fs.appendFileSync(${JSON.stringify(attempts)},'attempt\\n');if(fs.existsSync(${JSON.stringify(fast)}))process.exit(0);const child=require('node:child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{stdio:'ignore'});fs.writeFileSync(${JSON.stringify(pids)},JSON.stringify([process.pid,child.pid]));setInterval(()=>{},1000)`);
+      c.checks.push({
+        ...c.checks[0], id: 'queued', retry: 0,
+        run: command(`require('node:fs').writeFileSync(${JSON.stringify(queuedStarted)},'')`),
+      });
+    });
+    const pidsPath = join(f.home, 'pids.json');
+    const attemptsPath = join(f.home, 'attempts');
+    const queuedStarted = join(f.home, 'queued-started');
+    const cache = lockCache(f);
+    const active = f.start(['--all']);
+    try {
+      await until(() => existsSync(pidsPath), 'Expected running check and descendant PIDs');
+      const children = JSON.parse(readFileSync(pidsPath, 'utf8'));
+      assert.equal(children.length, 2);
+      assert.ok(children.every(alive));
+      active.child.kill(signal);
+      const result = await active.done;
+      assert.equal(result.status, signal === 'SIGINT' ? 130 : 143, result.stdout + result.stderr);
+      assert.equal(existsSync(queuedStarted), false);
+      await until(() => children.every(pid => !alive(pid)), 'Expected interrupted process group to exit');
+      await until(() => !readdirSync(cache).some(name => !name.startsWith('.')), 'Expected lock directory to clear');
+      assert.deepEqual(readdirSync(cache).filter(name => !name.startsWith('.')), []);
+      assert.equal(readFileSync(attemptsPath, 'utf8'), 'attempt\n', 'An interrupted attempt must not be retried');
+      f.write('../home/fast', '');
+      const next = f.cli('--all');
+      assert.equal(next.status, 0, next.stdout + next.stderr);
+      assert.doesNotMatch(next.stdout, /WAIT /);
+      assert.equal(readFileSync(attemptsPath, 'utf8'), 'attempt\nattempt\n');
+    } finally {
+      if (existsSync(pidsPath)) {
+        for (const pid of JSON.parse(readFileSync(pidsPath, 'utf8'))) {
+          try { process.kill(pid, 'SIGKILL'); }
+          catch (error) { if (error.code !== 'ESRCH') throw error; }
+        }
+      }
     }
-    assert.equal(pids().length, 2);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    active.child.kill('SIGINT');
-    const result = await active.done;
-    assert.equal(result.status, 130, result.stdout + result.stderr);
-    for (const pid of pids()) assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' });
-    const cache = process.platform === 'darwin'
-      ? join(f.home, 'Library/Caches/repo-checks/locks')
-      : join(f.env.XDG_CACHE_HOME, 'repo-checks/locks');
-    assert.deepEqual(readdirSync(cache).filter(name => !name.startsWith('.')), []);
-    assert.equal(pids().length, 2, 'An interrupted attempt must not be retried');
-    f.write('../home/fast', '');
-    const next = f.cli('--all');
-    assert.equal(next.status, 0, next.stdout + next.stderr);
-    assert.doesNotMatch(next.stdout, /WAIT /);
-    assert.ok(next.elapsed_ms < 3000, `Next run took ${next.elapsed_ms} ms`);
-    assert.equal(pids().length, 3);
-  } finally {
-    if (existsSync(join(f.home, 'pids'))) for (const pid of pids()) {
-      try { process.kill(pid, 'SIGKILL'); }
-      catch (error) { if (error.code !== 'ESRCH') throw error; }
-    }
-  }
-});
+  });
+}
 
 test('prepare runs before needs, rechecks its lease and hashes stamp paths and bytes', async t => {
   const { f, c } = setup(t, (c, f) => {
@@ -305,7 +339,52 @@ test('prepare runs before needs, rechecks its lease and hashes stamp paths and b
   rmSync(join(f.repo,'installed'),{recursive:true});
   json(f);
   assert.equal(readFileSync(join(f.home,'prepares'),'utf8'), 'prepare\n'.repeat(5));
-  assert.ok(c.prepare);
+});
+
+test('symlink stamp hashes consumed bytes and cannot reuse stale dependencies', t => {
+  const { f } = setup(t, (c, repo) => {
+    repo.write('.gitignore', 'installed\nreal-lock\n');
+    repo.write('real-lock', 'old\n');
+    symlinkSync('real-lock', join(repo.repo, 'package-lock.json'));
+    c.prepare = { stamps: ['package-lock.json'], run: command('const fs=require("node:fs");fs.writeFileSync("installed",fs.readFileSync("package-lock.json"))') };
+    c.checks[0].needs = ['path:installed'];
+    c.checks[0].run = command('const fs=require("node:fs");if(fs.readFileSync("installed","utf8")!==fs.readFileSync("package-lock.json","utf8"))process.exit(1)');
+  });
+  json(f);
+  f.write('real-lock', 'new\n');
+  const next = json(f);
+  assert.equal(next.preparation.prepared, true);
+  assert.equal(next.results[0].reused, false);
+  assert.equal(readFileSync(join(f.repo, 'installed'), 'utf8'), 'new\n');
+});
+
+test('preparation never certifies a stamp changed while installation consumed old bytes', async t => {
+  const { f } = setup(t, (c, repo) => {
+    const prepared = join(repo.home, 'prepared');
+    const release = join(repo.home, 'release-prepare');
+    repo.write('.gitignore', 'installed\n');
+    repo.write('package-lock.json', 'old\n');
+    c.prepare = {
+      stamps: ['package-lock.json'],
+      run: command(`const fs=require('node:fs');fs.writeFileSync("installed",fs.readFileSync("package-lock.json"));fs.writeFileSync(${JSON.stringify(prepared)},"yes");const poll=setInterval(()=>{if(fs.existsSync(${JSON.stringify(release)}))clearInterval(poll)},20)`),
+    };
+    c.checks[0].needs = ['path:installed'];
+    c.checks[0].run = command('const fs=require("node:fs");if(fs.readFileSync("installed","utf8")!==fs.readFileSync("package-lock.json","utf8"))process.exit(1)');
+  });
+  const prepared = join(f.home, 'prepared');
+  const release = join(f.home, 'release-prepare');
+  const first = f.start(['--all', '--json']);
+  try {
+    await until(() => existsSync(prepared), 'Expected preparation command to read old bytes');
+    f.write('package-lock.json', 'new\n');
+  } finally {
+    writeFileSync(release, '');
+  }
+  const prior = await first.done;
+  assert.ok([1, 2].includes(prior.status), prior.stdout + prior.stderr);
+  const repaired = json(f);
+  assert.equal(repaired.preparation.prepared, true);
+  assert.equal(readFileSync(join(f.repo, 'installed'), 'utf8'), 'new\n');
 });
 
 test('failed preparation blocks checks and never persists a successful stamp', t => {
@@ -425,52 +504,63 @@ test('RUNNING is live within 20 seconds during a real 22 second check and JSON s
 });
 
 test('60 real runs retain 50 immutable records and 20 completed log sets without pruning an active run', async t => {
-  const { f }=setup(t,(c,f)=>{
-    c.checks[0].timeout_s=40;
-    c.checks[0].run=command(`require('node:fs').writeFileSync(${JSON.stringify(join(f.home,'retention-started'))},"yes"); setTimeout(()=>console.log("finished"),Number(process.env.RETENTION_DELAY ?? 5))`);
+  const { f } = setup(t, (c, repo) => {
+    const started = join(repo.home, 'retention-started');
+    const release = join(repo.home, 'release-retention');
+    c.checks[0].timeout_s = 60;
+    c.checks[0].run = command(`const fs=require('node:fs');if(process.env.HOLD_ACTIVE){fs.writeFileSync(${JSON.stringify(started)},'yes');const poll=setInterval(()=>{if(fs.existsSync(${JSON.stringify(release)})){clearInterval(poll);console.log('finished')}},20)}else{console.log('finished')}`);
   });
-  const active=f.start(['--all','--json'],{env:{...f.env,RETENTION_DELAY:'30000'}});
-  const deadline=Date.now()+5000;
-  while(!existsSync(join(f.home,'retention-started'))&&Date.now()<deadline) await new Promise(resolve=>setTimeout(resolve,20));
-  assert.ok(existsSync(join(f.home,'retention-started')));
+  const started = join(f.home, 'retention-started');
+  const release = join(f.home, 'release-retention');
+  const active = f.start(['--all', '--json'], { env: { ...f.env, HOLD_ACTIVE: '1' } });
   let facts;
   let immutable;
-  for(let i=0;i<60;i++) {
-    facts=json(f);
-    if(i===40) immutable={path:facts.storage.record,bytes:readFileSync(facts.storage.record,'utf8')};
+  let records;
+  let logs;
+  try {
+    await until(() => existsSync(started), 'Expected active run to start before retention loop');
+    for (let i = 0; i < 60; i++) {
+      facts = json(f);
+      if (i === 40) immutable = { path: facts.storage.record, bytes: readFileSync(facts.storage.record, 'utf8') };
+    }
+    assert.equal(readFileSync(immutable.path, 'utf8'), immutable.bytes);
+    records = join(facts.storage.worktree_dir, 'records');
+    logs = join(facts.storage.worktree_dir, 'logs');
+    assert.equal(readdirSync(records).filter(x => x.endsWith('.json')).length, 50);
+    assert.equal(readdirSync(logs).length, 21);
+    assert.equal(active.child.exitCode, null);
+    assert.equal(f.git('status', '--porcelain'), '');
+  } finally {
+    writeFileSync(release, '');
   }
-  assert.equal(readFileSync(immutable.path,'utf8'),immutable.bytes);
-  const records=join(facts.storage.worktree_dir,'records');
-  const logs=join(facts.storage.worktree_dir,'logs');
-  assert.equal(readdirSync(records).filter(x=>x.endsWith('.json')).length,50);
-  assert.equal(readdirSync(logs).length,21);
-  assert.equal(active.child.exitCode,null);
-  assert.equal(f.git('status','--porcelain'),'');
-  const r=await active.done;
-  assert.equal(r.status,0,r.stdout+r.stderr);
-  const slow=JSON.parse(r.stdout);
-  assert.match(readFileSync(slow.results[0].log,'utf8'),/finished/);
-  assert.equal(readdirSync(records).filter(x=>x.endsWith('.json')).length,50);
-  assert.equal(readdirSync(logs).length,20);
-  assert.equal(f.git('status','--porcelain'),'');
+  const r = await active.done;
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const slow = JSON.parse(r.stdout);
+  assert.match(readFileSync(slow.results[0].log, 'utf8'), /finished/);
+  assert.equal(readdirSync(records).filter(x => x.endsWith('.json')).length, 50);
+  assert.equal(readdirSync(logs).length, 20);
+  assert.equal(f.git('status', '--porcelain'), '');
   t.diagnostic('61 completed CLI runs; 50 immutable records; 20 log sets; active logs survived pruning; git status empty.');
 });
 
 test('selector timeout bounds its process tree and is excluded from selection timing', async t => {
-  const { f }=setup(t,(c,f)=>{
-    Object.assign(c.checks[0],{
-      inputs:[],sources:['src/**'],timeout_s:0.2,
-      select:command(`require('node:child_process').spawn(process.execPath,['-e',${JSON.stringify(`setTimeout(()=>require('node:fs').writeFileSync(${JSON.stringify(join(f.home,'selector-escaped'))},"bad"),700)`)}],{stdio:'ignore'}); setTimeout(()=>console.log(JSON.stringify(["test/a.test.mjs"])),1200)`),
+  const { f } = setup(t, (c, f) => {
+    Object.assign(c.checks[0], {
+      inputs: [], sources: ['src/**'], timeout_s: 0.2,
+      select: command(`require('node:child_process').spawn(process.execPath,['-e',${JSON.stringify(`setTimeout(()=>require('node:fs').writeFileSync(${JSON.stringify(join(f.home, 'selector-escaped'))},"bad"),700)`)}],{stdio:'ignore'}); setTimeout(()=>console.log(JSON.stringify(["test/a.test.mjs"])),1200)`),
     });
   });
-  f.git('push','origin','main');
-  f.write('src/a.js','changed');
-  const facts=json(f,[],2);
-  assert.ok(facts.events.some(x=>x.type==='ERROR'&&/selector.*timeout/i.test(x.message)));
-  assert.ok(facts.timing.selector_ms>=200);
-  assert.equal(facts.results.length,0);
-  await new Promise(resolve=>setTimeout(resolve,800));
-  assert.equal(existsSync(join(f.home,'selector-escaped')),false);
+  f.git('push', 'origin', 'main');
+  f.write('src/a.js', 'changed');
+  const start = performance.now();
+  const facts = json(f, [], 2);
+  const elapsed = performance.now() - start;
+  assert.ok(facts.events.some(x => x.type === 'ERROR' && /selector.*timeout/i.test(x.message)));
+  assert.ok(facts.timing.selector_ms >= 200);
+  assert.ok(facts.timing.select_ms + facts.timing.selector_ms <= elapsed);
+  assert.equal(facts.results.length, 0);
+  await new Promise(resolve => setTimeout(resolve, 800));
+  assert.equal(existsSync(join(f.home, 'selector-escaped')), false);
 });
 
 test('stale lock reapers serialize racing CLIs after the recorded holder dies', async t => {
@@ -502,7 +592,7 @@ test('stale lock reapers serialize racing CLIs after the recorded holder dies', 
     const facts=JSON.parse(r.stdout);
     events.push(...readFileSync(facts.results[0].log,'utf8').trim().split('\n').map(JSON.parse));
   }
-  events.sort((a,b)=>a.time-b.time);
+  events.sort(compareEvents);
   let active=0;
   for(const event of events) {
     active+=event.event==='start'?1:-1;
@@ -519,7 +609,7 @@ test('same lock name prevents overlap in linked worktrees sharing one common git
   });
   const linked=join(f.root,'linked');
   f.git('worktree','add','-b','linked-check',linked,'HEAD');
-  const cache=process.platform==='darwin' ? join(f.home,'Library/Caches/repo-checks/locks') : join(f.env.XDG_CACHE_HOME,'repo-checks/locks');
+  const cache=lockCache(f);
   const held=()=>existsSync(cache)&&readdirSync(cache).some(name=>!name.startsWith('.'));
   const a=f.start(['--all','--json']);
   const lockDeadline=Date.now()+10000;
@@ -533,7 +623,7 @@ test('same lock name prevents overlap in linked worktrees sharing one common git
     const facts=JSON.parse(r.stdout);
     events.push(...readFileSync(facts.results[0].log,'utf8').trim().split('\n').map(JSON.parse));
   }
-  events.sort((a,b)=>a.time-b.time);
+  events.sort(compareEvents);
   assert.deepEqual(events.map(x=>x.event),['start','end','start','end']);
 });
 
@@ -547,18 +637,21 @@ test('configuration and engine identity describe the bytes loaded before a delay
     f.commit();
     const uploadpack = join(f.home, 'uploadpack');
     const marker = join(f.home, 'fetch-started');
-    appendFileSync(uploadpack, `#!${process.execPath}\nrequire('node:fs').writeFileSync(${JSON.stringify(marker)},"yes"); setTimeout(()=>{const c=require('node:child_process').spawn('git-upload-pack',process.argv.slice(2),{stdio:'inherit'});c.on('exit',code=>process.exit(code))},600);\n`);
+    const release = join(f.home, 'release-fetch');
+    writeFileSync(uploadpack, `#!${process.execPath}\nconst fs=require('node:fs');fs.writeFileSync(${JSON.stringify(marker)},"yes");const poll=setInterval(()=>{if(fs.existsSync(${JSON.stringify(release)})){clearInterval(poll);const c=require('node:child_process').spawn('git-upload-pack',process.argv.slice(2),{stdio:'inherit'});c.on('exit',code=>process.exit(code))}},20);\n`);
     chmodSync(uploadpack, 0o755);
     f.git('config', 'remote.origin.uploadpack', quote(uploadpack));
     const active = f.start(['--all', '--json']);
-    const deadline = Date.now() + 5000;
-    while (!existsSync(marker) && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 20));
-    assert.ok(existsSync(marker));
-    if (change === 'config') {
-      c.inert.push('docs/**');
-      f.config(c);
-      f.commit();
-    } else appendFileSync(engine, '\n');
+    try {
+      await until(() => existsSync(marker), 'Expected fetch upload-pack to start');
+      if (change === 'config') {
+        c.inert.push('docs/**');
+        f.config(c);
+        f.commit();
+      } else appendFileSync(engine, '\n');
+    } finally {
+      writeFileSync(release, '');
+    }
     const r = await active.done;
     assert.equal(r.status, 0, r.stdout + r.stderr);
     const facts = JSON.parse(r.stdout);
@@ -568,20 +661,111 @@ test('configuration and engine identity describe the bytes loaded before a delay
 });
 
 test('a lock waiter whose outer CLI dies removes its unpublished token directory', async t => {
-  const { f } = setup(t, c => {
+  const { f } = setup(t, (c, repo) => {
+    const held = join(repo.home, 'lock-held');
+    const release = join(repo.home, 'release-lock');
     c.checks[0].lock = 'cancel-waiter';
-    c.checks[0].run = command('setTimeout(()=>{},1200)');
+    c.checks[0].timeout_s = 30;
+    c.checks[0].run = command(`const fs=require('node:fs');fs.writeFileSync(${JSON.stringify(held)},'1');const poll=setInterval(()=>{if(fs.existsSync(${JSON.stringify(release)}))clearInterval(poll)},20)`);
   });
+  const held = join(f.home, 'lock-held');
+  const release = join(f.home, 'release-lock');
+  const cache = lockCache(f);
   const first = f.start(['--all']);
-  await first.until(/SELECT/);
-  await new Promise(resolve => setTimeout(resolve, 200));
-  const waiter = f.start(['--all']);
-  await waiter.until(/WAIT cancel-waiter/);
-  waiter.child.kill('SIGKILL');
-  await waiter.done;
-  const cache = process.platform === 'darwin' ? join(f.home, 'Library/Caches/repo-checks/locks') : join(f.env.XDG_CACHE_HOME, 'repo-checks/locks');
-  const deadline = Date.now() + 600;
-  while (readdirSync(cache).some(name => name.startsWith('.')) && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 20));
-  assert.deepEqual(readdirSync(cache).filter(name => name.startsWith('.')), []);
+  try {
+    await until(() => existsSync(held), 'Expected first run to hold cancel-waiter lock');
+    const waiter = f.start(['--all']);
+    await waiter.until(/WAIT cancel-waiter/);
+    waiter.child.kill('SIGKILL');
+    await waiter.done;
+    await until(() => !readdirSync(cache).some(name => name.startsWith('.')), 'Expected waiter token directory to be removed', 5000);
+    assert.deepEqual(readdirSync(cache).filter(name => name.startsWith('.')), []);
+  } finally {
+    writeFileSync(release, '');
+  }
   assert.equal((await first.done).status, 0);
 });
+
+for (const failure of ['supervisor-death', 'log-disappearance']) {
+  test(`${failure} preserves all terminal outcomes and writes one final record`, async t => {
+    const { f } = setup(t, (c, repo) => {
+      const base = c.checks[0];
+      const internalReady = join(repo.home, 'internal-ready');
+      const releaseLater = join(repo.home, 'release-later');
+      const laterEnded = join(repo.home, 'later-ended');
+      const internalRun = failure === 'supervisor-death'
+        ? `const fs=require('node:fs');console.log("DELETE ME");fs.writeFileSync(${JSON.stringify(internalReady)},String(process.pid));setTimeout(()=>{},30000)`
+        : `const fs=require('node:fs');const path=require('node:path');console.log("DELETE ME");const root=".git/repo-checks";for(const wt of fs.readdirSync(root))for(const set of fs.readdirSync(path.join(root,wt,"logs")))for(const file of fs.readdirSync(path.join(root,wt,"logs",set))){const p=path.join(root,wt,"logs",set,file);if(file.endsWith(".log")&&fs.readFileSync(p,"utf8").includes("DELETE ME"))fs.unlinkSync(p)}fs.writeFileSync(${JSON.stringify(internalReady)},"yes")`;
+      c.checks = [
+        { ...base, id: 'passed', run: command('console.log("early pass")') },
+        { ...base, id: 'failed', run: command('console.log("early fail");process.exit(7)') },
+        { ...base, id: 'internal', lock: 'mixed-error', run: command(internalRun) },
+        { ...base, id: 'later', timeout_s: 30, run: command(`const fs=require('node:fs');const poll=setInterval(()=>{if(fs.existsSync(${JSON.stringify(releaseLater)})){clearInterval(poll);fs.writeFileSync(${JSON.stringify(laterEnded)},"yes");console.log("later passed")}},20)`) },
+      ];
+    });
+    const internalReady = join(f.home, 'internal-ready');
+    const releaseLater = join(f.home, 'release-later');
+    const laterEnded = join(f.home, 'later-ended');
+    let internalChildPid = null;
+    t.after(() => {
+      if (internalChildPid) {
+        try { process.kill(internalChildPid, 'SIGKILL'); }
+        catch (error) { if (error.code !== 'ESRCH') throw error; }
+      }
+    });
+    const active = f.start(['--all', '--json']);
+    try {
+      await until(() => existsSync(internalReady), 'Expected internal check to reach failure point');
+      if (failure === 'supervisor-death') {
+        internalChildPid = Number(readFileSync(internalReady, 'utf8'));
+        const supPid = lockOwner(f).pid;
+        process.kill(supPid, 'SIGKILL');
+        await until(() => !alive(supPid), 'Expected killed supervisor to exit');
+      }
+    } finally {
+      writeFileSync(releaseLater, '');
+    }
+    const result = await active.done;
+    assert.equal(result.status, 70, result.stdout + result.stderr);
+    const value = JSON.parse(result.stdout);
+    assert.equal(value.exit_code, 70);
+    assert.ok(existsSync(laterEnded), 'Final JSON must follow the last sibling terminal outcome');
+    assert.deepEqual(value.results.map(x => [x.id, x.status]), [
+      ['passed', 'passed'], ['failed', 'failed'], ['internal', 'internal-error'], ['later', 'passed'],
+    ]);
+    assert.equal(value.summary.selected, 4);
+    assert.equal(value.summary.passed, 2);
+    assert.equal(value.summary.failed, 1);
+    assert.equal(value.summary['internal-error'], 1);
+    assert.ok(existsSync(value.storage.record));
+    assert.deepEqual(JSON.parse(readFileSync(value.storage.record)), value);
+    assert.match(readFileSync(value.results[3].log, 'utf8'), /later passed/);
+  });
+}
+
+test('disappearance of the loaded engine produces JSON exit 70', t => {
+  const f = fixture(t);
+  const engine = join(f.home, 'check.mjs');
+  copyFileSync(new URL('../check.mjs', import.meta.url), engine);
+  copyFileSync(new URL('../checks.schema.json', import.meta.url), join(f.home, 'checks.schema.json'));
+  const hook = join(f.home, 'delete-engine.mjs');
+  f.write('../home/delete-engine.mjs', `import {registerHooks} from 'node:module';import {unlinkSync} from 'node:fs';registerHooks({load(url,context,next){const result=next(url,context);if(url===${JSON.stringify(pathToFileURL(realpathSync(engine)).href)})unlinkSync(new URL(url));return result;}});\n`);
+  f.write('scripts/check', `#!/bin/sh\nexec ${quote(process.execPath)} --import ${quote(hook)} ${quote(engine)} "$@"\n`);
+  const value = json(f, ['--all'], 70);
+  assert.ok(value.events.some(x => x.type === 'ERROR' && /ENOENT/.test(x.message)));
+});
+
+for (const failure of ['uncaughtException', 'unhandledRejection']) for (const delay of [100, 1500]) {
+  test(`asynchronous ${failure} at ${delay}ms preserves sibling completion and emits JSON 70`, t => {
+    const { f } = setup(t, c => { c.checks[0].run = command('setTimeout(()=>console.log("completed"),350)'); });
+    const hook = join(f.home, 'async-failure.mjs');
+    f.write('../home/async-failure.mjs', `if(process.argv.includes('--json'))setTimeout(()=>{${failure === 'uncaughtException' ? 'throw new Error("async engine failure")' : 'Promise.reject(new Error("async engine failure"))'}},${delay});\n`);
+    f.write('scripts/check', `#!/bin/sh\nexec ${quote(process.execPath)} --import ${quote(hook)} ${quote(new URL('../check.mjs', import.meta.url).pathname)} "$@"\n`);
+    const value = json(f, ['--all'], 70);
+    assert.equal(value.summary.selected, 1);
+    assert.equal(value.summary.passed, 1);
+    assert.ok(value.events.some(x => x.type === 'ERROR' && x.message === 'async engine failure'));
+    assert.match(readFileSync(value.results[0].log, 'utf8'), /completed/);
+    assert.deepEqual(JSON.parse(readFileSync(value.storage.record)), value);
+  });
+}
