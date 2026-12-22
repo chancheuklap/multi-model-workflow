@@ -325,6 +325,31 @@ test('renames keep old and new names across committed, staged and unstaged chang
   assert.ok(facts.changed_paths.includes(final));
 });
 
+test('gitlink changes and dirty submodules cannot be hidden by git configuration', t => {
+  const f = fixture(t);
+  const c = cleanConfig();
+  c.inert.push('.gitmodules');
+  c.checks[0].run = command('console.log("checked")');
+  c.checks[0].inputs = ['vendor/**'];
+  f.git('-c', 'protocol.file.allow=always', 'submodule', 'add', join(f.root, 'origin.git'), 'vendor/lib');
+  f.config(c);
+  f.commit('Configure submodule fixture');
+  f.git('push', 'origin', 'main');
+  f.git('-C', 'vendor/lib', 'fetch', 'origin', 'main');
+  f.git('-C', 'vendor/lib', 'checkout', 'FETCH_HEAD');
+  f.commit('Advance tracked gitlink');
+  f.git('config', 'diff.ignoreSubmodules', 'all');
+  f.git('config', 'submodule.vendor/lib.ignore', 'all');
+  const selected = runJson(f);
+  assert.deepEqual(selected.selection.map(x => x.check.id), ['unit']);
+  assert.equal(runJson(f, ['--all']).results[0].reused, true);
+  f.write('vendor/lib/README.md', 'Dirty tracked submodule bytes.\n');
+  const dirty = runJson(f);
+  assert.equal(dirty.identity.dirty, true);
+  assert.equal(dirty.identity_after.dirty, true);
+  assert.equal(dirty.results[0].reused, false);
+});
+
 test('selector subprocess waits are excluded from timing.select_ms', t => {
   const { f } = setup(t, c => Object.assign(c.checks[0], {
     inputs: [], sources: ['src/unit/**'],
@@ -411,6 +436,20 @@ test('invalid run configuration exits 2 before executing a check or protected la
     assert.ok(facts.events.some(x => x.type === 'ERROR'));
   }
 });
+
+for (const kind of ['owner-only', 'device']) {
+  test(`protected ${kind} selector is rejected before execution`, t => {
+    const { f } = setup(t, (c, repo) => {
+      const marker = join(repo.home, 'protected-ran');
+      const run = command(`require('node:fs').writeFileSync(${JSON.stringify(marker)},"bad");console.log("[]")`);
+      Object.assign(c.checks[0], { inputs: [], sources: ['src/unit/**'], select: run });
+      c.lanes = [{ id: 'protected', kind, reason: 'Requires the owner.', run_by: 'owner', tests: [], command: run }];
+    });
+    f.write('src/unit/a.js', 'Changed source.\n');
+    runJson(f, [], 2);
+    assert.equal(existsSync(join(f.home, 'protected-ran')), false);
+  });
+}
 
 function setupStacked(t) {
   const { f, c } = setup(t);

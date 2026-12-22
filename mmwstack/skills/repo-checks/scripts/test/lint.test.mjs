@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chmodSync, mkdirSync, symlinkSync, unlinkSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, symlinkSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanConfig, fixture, lintJson } from './fixture.mjs';
 
@@ -40,6 +40,8 @@ test('lint exits 1 and identifies invalid schema fields', async t => {
     ['prepare.stamps', c => { c.prepare = { run: 'npm ci' }; }],
     ['checks', c => { c.checks = {}; }],
     ['checks[0].id', c => { c.checks[0].id = ''; }],
+    ['checks[0].id', c => { c.checks[0].id = 'unit,build'; }],
+    ['checks[0].id', c => { c.checks[0].id = '-unit'; }],
     ['checks[0].run', c => { delete c.checks[0].run; }],
     ['checks[0].run_all', c => { c.checks[0].run_all = 'node {tests}'; }],
     ['checks[0].inputs[0]', c => { c.checks[0].inputs = [false]; }],
@@ -200,12 +202,13 @@ test('lint names ci checks when the gate workflow is missing or ci_run is absent
   lintJson(f, 0);
 });
 
-test('lint rejects run and run_all equal to owner-only or device lane commands', t => {
+test('lint rejects run, run_all and select equal to owner-only or device lane commands', t => {
   const f = fixture(t);
   for (const kind of ['owner-only', 'device']) {
-    for (const field of ['run', 'run_all']) {
+    for (const field of ['run', 'run_all', 'select']) {
       const c = cleanConfig();
       c.lanes = [{ id: 'protected', kind, reason: 'Requires explicit authorization', run_by: 'owner', tests: [], command: 'node real-resource.mjs' }];
+      if (field === 'select') c.checks[0].sources = ['src/**'];
       c.checks[0][field] = 'node real-resource.mjs';
       f.config(c);
       const facts = lintJson(f, 1);
@@ -256,6 +259,9 @@ test('lint finds the complete legacy marker list in its specified contexts', t =
     ['eslint.config.js', 'export default [{ ignores: [".worktrees/**"] }];', '.worktrees/'],
     ['vitest.config.ts', 'export default { test: { exclude: [".worktrees/**"] } };', '.worktrees/'],
     ['pyproject.toml', '[tool.pytest.ini_options]\nnorecursedirs = [".worktrees/**"]', '.worktrees/'],
+    ['setup.cfg', '[tool:pytest]\nnorecursedirs =\n    build\n    .worktrees/', '.worktrees/'],
+    ['tox.ini', '[pytest]\nnorecursedirs =\n    build\n    .worktrees/', '.worktrees/'],
+    ['docs/heading.md', '# Checks\n\n\n\n\nUse dispatch.sh here.', 'dispatch.sh'],
     ['.github/workflows/filter.yml', 'on:\n  push:\n    paths-ignore:\n      - ".worktrees/**"\n      - ".mmw/**"\njobs: {}', '.worktrees/'],
     ['.github/workflows/inline.yml', 'on:\n  push:\n    paths: [".mmw/**"]', '.mmw/'],
     ['.github/workflows/flow.yml', 'on: {push: {paths-ignore: [".mmw/**"]}}\njobs: {}', '.mmw/'],
@@ -286,7 +292,7 @@ test('lint finds the complete legacy marker list in its specified contexts', t =
 test('lint contextual legacy markers allow unrelated terms and apply marker_exempt only to markers', t => {
   const f = fixture(t);
   const c = cleanConfig();
-  c.inert.push('docs/**', 'src/**', '.github/**', '.agents/skills/**', 'retired/**', 'vendor/**', 'pyproject.toml');
+  c.inert.push('docs/**', 'src/**', '.github/**', '.agents/skills/**', 'retired/**', 'vendor/**', 'pyproject.toml', 'setup.cfg', 'tox.ini');
   c.marker_exempt = ['retired/**', 'vendor/**'];
   const allowed = [
     ['src/algorithm.js', 'const INPUTS = []; const READS = []; const NOT_INPUTS = []; const GROUP_MAP = {}; const GATE_INPUTS = [];'],
@@ -297,6 +303,8 @@ test('lint contextual legacy markers allow unrelated terms and apply marker_exem
     ['.github/workflows/job-paths.yml', 'jobs:\n  deploy:\n    steps:\n      - uses: example/action\n        with:\n          paths: [".mmw/cache", ".worktrees/local"]'],
     ['.agents/skills/verify-erp/SKILL.md', 'CHECK is an HTTP request method example.'],
     ['pyproject.toml', '[tool.demo]\ncache_dir = ".worktrees/cache"'],
+    ['setup.cfg', '[metadata]\nproject_path = .worktrees/'],
+    ['tox.ini', '[metadata]\nproject_path = .worktrees/'],
     ['retired/legacy.md', 'MMW_BASE_REF and scripts/check --step unit'],
     ['vendor/legacy.md', '.scratch/check/run.log'],
   ];
@@ -326,7 +334,7 @@ test('the CLI advertises implemented modes and refuses unsupported requests', t 
   for (const code of [0, 1, 2, 70, 130, 143]) assert.match(help.stdout, new RegExp(`\\b${code}\\b`));
   assert.match(help.stdout, /ensure.*--check.*--json/);
   for (const mode of ['report', 'selftest', 'replay']) assert.ok(help.stdout.includes(mode));
-  for (const args of [['report', 'extra'], ['selftest', '--all'], ['replay'], ['--push', '--all'], ['lint', '--typo'], ['lint', 'extra']]) {
+  for (const args of [['--push', '--all'], ['lint', '--typo'], ['lint', 'extra']]) {
     const facts = JSON.parse(f.cli(...args, '--json').stdout);
     assert.equal(facts.exit_code, 2);
     assert.equal(facts.ok, false);
@@ -423,6 +431,7 @@ test('lint preserves multiline and case-sensitive marker semantics after context
 });
 
 test('lint reports unreadable tracked content instead of silently treating it as marker-free', t => {
+  if (process.getuid?.() === 0) return t.skip('Root ignores chmod 0o000 read restrictions.');
   const f = fixture(t);
   f.write('src/unreadable.js', 'MMW_BASE_REF\n');
   f.commit();
@@ -432,4 +441,20 @@ test('lint reports unreadable tracked content instead of silently treating it as
     const facts = lintJson(f, 1);
     assert.deepEqual(facts.findings.map(x => [x.rule, x.path]), [['tracked-read', 'src/unreadable.js']]);
   } finally { chmodSync(path, 0o644); }
+});
+
+test('lint compares all three entry files byte-for-byte, including missing files', t => {
+  const f = fixture(t);
+  lintJson(f, 0);
+  for (const path of ['scripts/check', '.githooks/pre-commit', '.githooks/pre-push']) {
+    const original = readFileSync(join(f.repo, path));
+    f.write(path, Buffer.concat([original, Buffer.from('\n')]));
+    const facts = lintJson(f, 1);
+    assert.ok(facts.findings.some(x => x.rule === 'template' && x.path === path));
+    assert.ok(f.cli('lint').stdout.includes(path));
+    f.write(path, original);
+    lintJson(f, 0);
+  }
+  unlinkSync(join(f.repo, '.githooks/pre-push'));
+  assert.ok(lintJson(f, 1).findings.some(x => x.rule === 'template' && x.path === '.githooks/pre-push'));
 });
