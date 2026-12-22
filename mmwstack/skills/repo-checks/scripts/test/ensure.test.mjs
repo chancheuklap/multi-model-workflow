@@ -39,11 +39,7 @@ function facts(result, status, check = false) {
     assert.deepEqual(Object.keys(item), ['kind', 'path', 'message']);
     for (const value of Object.values(item)) assert.equal(typeof value, 'string');
   }
-  for (const item of data.retained) {
-    assert.deepEqual(Object.keys(item), ['path', 'reason']);
-    assert.equal(typeof item.path, 'string');
-    assert.equal(typeof item.reason, 'string');
-  }
+  assert.deepEqual(data.retained, []);
   for (const item of data.findings) {
     assert.equal(typeof item.rule, 'string');
     assert.equal(typeof item.message, 'string');

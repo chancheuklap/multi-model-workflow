@@ -276,30 +276,8 @@ test('range replay runs source selection but not the selected test command', t =
   assert.equal(existsSync(join(f.repo, '.git/repo-checks')), false);
 });
 
-for (const kind of ['squash', 'merge', 'rebase']) test(`PR replay selects the full ${kind} PR files, not the advanced integration tip`, t => {
+test('PR replay assembles paginated PR files with renames using current config and no side effects', t => {
   const { f } = setup(t);
-  f.write('src/unit/old.js', 'rename contents\n');
-  f.commit();
-  f.git('push', 'origin', 'main');
-  f.git('switch', '-c', 'topic');
-  f.write('src/unit/pr.js', 'PR input\n');
-  f.commit('First PR commit');
-  mkdirSync(join(f.repo, 'src/build'), { recursive: true });
-  f.git('mv', 'src/unit/old.js', 'src/build/renamed.js');
-  f.commit('Last PR commit');
-  f.git('switch', 'main');
-  if (kind === 'squash') {
-    f.git('merge', '--squash', 'topic');
-    f.git('commit', '-m', 'Squash topic');
-  } else if (kind === 'merge') f.git('merge', '--no-ff', 'topic', '-m', 'Merge topic');
-  else {
-    f.write('README.md', 'advance before rebase\n');
-    f.commit();
-    f.git('switch', 'topic');
-    f.git('rebase', 'main');
-    f.git('switch', 'main');
-    f.git('merge', '--ff-only', 'topic');
-  }
   f.write('integration-only.txt', 'later integration change must not widen\n');
   f.commit();
   f.git('push', 'origin', 'main');
@@ -332,7 +310,7 @@ esac
   assert.match(f.cli('replay', '42').stdout, /^SELECT unit inputs src\/unit\/pr.js$/m);
 });
 
-test('replay rejects invalid ranges, unmerged PRs and invalid current config with request exit 2', t => {
+test('replay rejects invalid ranges, unmerged or unreadable PRs, and invalid current config with request exit 2', t => {
   const { f } = setup(t);
   for (const args of [[], ['--range'], ['--range', 'HEAD...HEAD'], ['--range', 'HEAD..'], ['--range', 'missing..HEAD'], ['0'], ['--all']]) {
     const result = f.cli('replay', ...args);
@@ -341,11 +319,24 @@ test('replay rejects invalid ranges, unmerged PRs and invalid current config wit
     assert.doesNotMatch(result.stdout, /SUMMARY/);
   }
   const gh = join(f.home, 'gh');
-  writeFileSync(gh, '#!/bin/sh\nprintf \'%s\\n\' \'{"state":"OPEN","mergeCommit":null}\'\n');
+  writeFileSync(gh, '#!/bin/sh\nprintf \'%s\\n\' \'{"state":"OPEN"}\'\n');
   chmodSync(gh, 0o755);
   let result = f.cli('replay', '42');
   assert.equal(result.status, 2, result.stdout + result.stderr);
   assert.match(result.stdout, /PR 42 is not merged/);
+  writeFileSync(gh, '#!/bin/sh\nprintf \'%s\\n\' \'not-json\'\n');
+  result = f.cli('replay', '42');
+  assert.equal(result.status, 2, result.stdout + result.stderr);
+  assert.match(result.stdout, /Cannot read merged PR 42/);
+  writeFileSync(gh, `#!/bin/sh
+case "$*" in
+  'pr view 42 --json state') printf '%s\\n' '{"state":"MERGED"}' ;;
+  *) echo "gh api error" >&2; exit 1 ;;
+esac
+`);
+  result = f.cli('replay', '42');
+  assert.equal(result.status, 2, result.stdout + result.stderr);
+  assert.match(result.stdout, /Cannot read merged PR 42 files/);
   f.write('.agents/checks.json', 'bad JSON');
   result = f.cli('replay', '--range', 'HEAD..HEAD');
   assert.equal(result.status, 2, result.stdout + result.stderr);
@@ -371,19 +362,18 @@ test('selftest runs the installed engine through its canonical entry outside git
   assert.equal(existsSync(join(f.repo, '.git/repo-checks')), false);
 });
 
-test('selftest names a failed selection assertion on a mutated engine with no test fixtures installed', t => {
+test('selftest names a failed selection assertion when the entry template returns wrong selection', t => {
   const f = fixture(t);
   const scripts = join(f.home, 'installed/scripts');
   const templates = join(f.home, 'installed/templates');
   mkdirSync(scripts, { recursive: true });
   mkdirSync(templates);
-  const original = readFileSync(engine, 'utf8');
-  const broken = original.replace('const path = facts.changed_paths.find(match);', 'const path = undefined;');
-  assert.notEqual(broken, original);
   const copy = join(scripts, 'check.mjs');
-  writeFileSync(copy, broken);
+  copyFileSync(engine, copy);
   copyFileSync(new URL('../checks.schema.json', import.meta.url), join(scripts, 'checks.schema.json'));
-  copyFileSync(new URL('../../templates/check', import.meta.url), join(templates, 'check'));
+  const stubTemplate = join(templates, 'check');
+  writeFileSync(stubTemplate, '#!/bin/sh\nprintf \'%s\\n\' \'{"selection":[],"results":[],"summary":{"passed":0}}\'\n');
+  chmodSync(stubTemplate, 0o755);
   f.env.MMW_REPO_CHECKS_ENGINE = copy;
   const facts = json(f, ['selftest'], 1, { cwd: f.home });
   assert.equal(facts.mode, 'selftest');

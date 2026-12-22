@@ -7,6 +7,7 @@ import { cleanConfig, fixture } from './fixture.mjs';
 
 const quote = value => `'${value.replaceAll("'", "'\\''")}'`;
 const command = source => `${quote(process.execPath)} -e ${quote(source)}`;
+const compareEvents = (a, b) => a.time - b.time || (a.event === 'end' ? -1 : 1);
 const cpuCap = Math.max(1, Math.min(4, Math.floor(cpus().length / 2)));
 
 function cacheDir(f) {
@@ -50,7 +51,7 @@ test('omitted perRunMax defaults to max and caps same-run and cross-run concurre
   assert.equal(facts.summary.passed, 4);
   const events = facts.results
     .flatMap(item => readFileSync(item.log, 'utf8').trim().split('\n').map(JSON.parse))
-    .sort((a, b) => a.time - b.time);
+    .sort(compareEvents);
   let active = 0;
   let peak = 0;
   for (const event of events) {
@@ -61,23 +62,25 @@ test('omitted perRunMax defaults to max and caps same-run and cross-run concurre
   assert.equal(peak, expectedPeak, JSON.stringify({ peak, expectedPeak, events }));
   assert.equal(active, 0);
 
-  const blocker = setup(t, (c, bf) => {
+  const makeHolder = index => setup(t, c => {
     c.slots = { [slotName]: { max: 2 } };
-    c.checks = Array.from({ length: 2 }, (_, i) => ({
+    c.checks = [{
       ...c.checks[0],
-      id: `hold${i}`,
+      id: `hold${index}`,
       slot: slotName,
       timeout_s: 30,
       run: command(`
         const fs = require('node:fs');
-        fs.writeFileSync(${JSON.stringify(join(bf.home, `held-${i}`))}, '1');
+        const path = require('node:path');
+        fs.writeFileSync(path.join(process.env.HOME, 'held-${index}'), '1');
         const poll = setInterval(() => {
-          if (fs.existsSync(${JSON.stringify(join(bf.home, 'release-default'))})) clearInterval(poll);
+          if (fs.existsSync(path.join(process.env.HOME, 'release-default'))) clearInterval(poll);
         }, 20);
       `),
-    }));
+    }];
   }).f;
-
+  const holder0 = makeHolder(0);
+  const holder1 = makeHolder(1);
   const contender = setup(t, c => {
     c.slots = { [slotName]: { max: 2 } };
     c.checks = [{
@@ -89,29 +92,28 @@ test('omitted perRunMax defaults to max and caps same-run and cross-run concurre
     }];
   }).f;
 
-  const expectedHeld = Math.min(2, cpuCap);
-  const holdRun = blocker.start(['--all']);
+  const hold0 = holder0.start(['--all']);
+  const hold1 = holder1.start(['--all'], {
+    env: { ...holder1.env, HOME: holder0.home, XDG_CACHE_HOME: holder0.env.XDG_CACHE_HOME },
+  });
+  let waitRun;
   try {
     await waitUntil(
-      () => Array.from({ length: 2 }, (_, i) => existsSync(join(blocker.home, `held-${i}`))).filter(Boolean).length === expectedHeld,
-      'Expected blocker to hold counting slots',
+      () => existsSync(join(holder0.home, 'held-0')) && existsSync(join(holder0.home, 'held-1')),
+      'Expected two holders to occupy all counting slots',
     );
-    if (expectedHeld === 2) {
-      const waitRun = contender.start(['--all'], {
-        env: { ...contender.env, HOME: blocker.home, XDG_CACHE_HOME: blocker.env.XDG_CACHE_HOME },
-      });
-      await waitRun.until(new RegExp(`WAIT ${slotName}`), 10_000);
-      writeFileSync(join(blocker.home, 'release-default'), '1');
-      const done = await waitRun.done;
-      assert.equal(done.status, 0, done.stdout + done.stderr);
-      assert.ok(done.stdout.indexOf(`WAIT ${slotName}`) < done.stdout.indexOf('PASS waiter'));
-    } else {
-      writeFileSync(join(blocker.home, 'release-default'), '1');
-    }
+    waitRun = contender.start(['--all'], {
+      env: { ...contender.env, HOME: holder0.home, XDG_CACHE_HOME: holder0.env.XDG_CACHE_HOME },
+    });
+    await waitRun.until(new RegExp(`WAIT ${slotName}`), 10_000);
   } finally {
-    writeFileSync(join(blocker.home, 'release-default'), '1');
+    writeFileSync(join(holder0.home, 'release-default'), '1');
   }
-  assert.equal((await holdRun.done).status, 0);
+  const done = await waitRun.done;
+  assert.equal(done.status, 0, done.stdout + done.stderr);
+  assert.ok(done.stdout.indexOf(`WAIT ${slotName}`) < done.stdout.indexOf('PASS waiter'));
+  assert.equal((await hold0.done).status, 0);
+  assert.equal((await hold1.done).status, 0);
 });
 
 test('max 4 with perRunMax 2 holds at most 2 slots in Process A while Process B enters immediately', async t => {
@@ -178,7 +180,7 @@ test('max 4 with perRunMax 2 holds at most 2 slots in Process A while Process B 
   assert.equal(aFacts.summary.passed, 4);
   const aEvents = aFacts.results
     .flatMap(item => readFileSync(item.log, 'utf8').trim().split('\n').map(JSON.parse))
-    .sort((a, b) => a.time - b.time);
+    .sort(compareEvents);
   let active = 0;
   let peak = 0;
   for (const event of aEvents) {
@@ -350,7 +352,7 @@ test('stale counting-slot leases from killed holders are reclaimed without excee
     const facts = JSON.parse(r.stdout);
     events.push(...readFileSync(facts.results[0].log, 'utf8').trim().split('\n').map(JSON.parse));
   }
-  events.sort((a, b) => a.time - b.time);
+  events.sort(compareEvents);
   let active = 0;
   let peak = 0;
   for (const event of events) {
