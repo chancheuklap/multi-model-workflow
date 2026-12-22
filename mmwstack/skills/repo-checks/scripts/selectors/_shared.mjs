@@ -95,14 +95,11 @@ export function walkRepoFiles(root, dirs, ignoreDirs) {
   return results;
 }
 
-export function loadSelectorMap(mapInput, root) {
-  if (!mapInput) return { edges: new Map(), prefixes: [] };
-  let raw = mapInput;
-  if (typeof mapInput === 'string') {
-    const candidate = isAbsolute(mapInput) ? mapInput
-      : existsSync(resolve(mapInput)) ? resolve(mapInput) : resolve(root, mapInput);
-    raw = JSON.parse(readFileSync(candidate, 'utf8'));
-  }
+export function loadSelectorMap(mapPath, root) {
+  if (!mapPath) return { edges: new Map(), prefixes: [] };
+  const candidate = isAbsolute(mapPath) ? mapPath
+    : existsSync(resolve(mapPath)) ? resolve(mapPath) : resolve(root, mapPath);
+  const raw = JSON.parse(readFileSync(candidate, 'utf8'));
   const edges = new Map();
   for (const [key, targets] of Object.entries(raw.edges ?? {})) {
     const normKey = normalizeRelPath(key, root);

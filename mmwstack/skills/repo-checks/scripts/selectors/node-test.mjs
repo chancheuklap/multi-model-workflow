@@ -223,7 +223,7 @@ function resolveRelativeTarget(root, importerRel, spec) {
   return null;
 }
 
-export function selectNodeTests(files, options = {}) {
+function selectNodeTests(files, options = {}) {
   const rawRoot = resolve(options.root ?? process.cwd());
   const root = existsSync(rawRoot) ? realpathSync(rawRoot) : rawRoot;
   const testGlobs = options.testGlobs?.length ? options.testGlobs : ['**/*.test.mjs'];
