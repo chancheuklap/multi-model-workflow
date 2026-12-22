@@ -122,6 +122,7 @@ to keep [mmw-mode](./skills/mmw-mode/SKILL.md) active across turns, use the sess
 | [ambiguity-scan](./skills/ambiguity-scan/SKILL.md) | review a draft spec, plan, or execution ticket batch once with a fresh read-only reviewer before implementation. |
 | [big-pics-little-words](./skills/big-pics-little-words/SKILL.md) | standalone offline HTML artifacts for visual explanations, diagrams, comparisons, plans, wireframes, mockups, and interactive prototypes. |
 | [correct](./skills/correct/SKILL.md) | stop agents from repeating mistakes in a repo, run a session retro, or reflect durable learnings into existing skills. routes repository environment fixes (architecture, types, lint, ci, tests, standards, navigation, tooling) and skill edits through one enforcement ladder. |
+| [no-prose](./skills/no-prose/SKILL.md) | cut agent-facing markdown bloat. inventories docs, rules, and skills, replaces enforceable claims with code, types, lints, or tests, deletes dead prose, and drops surviving text that fails blinded ablation. |
 | [teach](./skills/teach/SKILL.md) | teach a new skill or concept across sessions in a visual learning workspace (Matt Pocock `teach`), or explain a code change or subsystem plainly with step-by-step diagrams without creating workspace files. |
 | [write-tests](./skills/write-tests/SKILL.md) | you are landing code and want its tests written well. failing test first for a specified behavior or a cheap bug regression, and a green run before and after a behavior-preserving move. |
 | [benchmark-checklist](./skills/benchmark-checklist/SKILL.md) | you ran a benchmark or measured a speedup or regression. vets the number (limiter, tuning, errors, repeat runs, end-to-end relevance) before you report or act on it. |
@@ -174,6 +175,7 @@ arena:             /arena take my prompt to the arena verbatim. i want to compar
 code-review:       /code-review project/billing
 write-tests:       /write-tests implement
 correct:           /correct retro on this session. capture durable lessons in skills or repo checks.
+no-prose:          /no-prose
 help:              /mmw-help which skill should i use to review this branch?
 ```
 
@@ -242,7 +244,7 @@ for a standalone problem with one outcome, reuse the original issue as the ticke
 
 ## make it yours
 
-[mmw-mode](skills/mmw-mode/SKILL.md) is one starting point. Use [writing-for-agents](./skills/writing-for-agents/SKILL.md) to author or refine skills, and [correct](./skills/correct/SKILL.md) to harden a repo or reflect durable session lessons into existing skills.
+[mmw-mode](skills/mmw-mode/SKILL.md) is one starting point. Use [writing-for-agents](./skills/writing-for-agents/SKILL.md) to author or refine skills, [correct](./skills/correct/SKILL.md) to harden a repo or reflect durable session lessons into existing skills, and [no-prose](./skills/no-prose/SKILL.md) to audit and prune agent-facing markdown bloat.
 
 models are configurable too. the current host's section in the user-level rule maps each role (code, judgment, the review panels) to a model. skills read it when assigning those roles.
 

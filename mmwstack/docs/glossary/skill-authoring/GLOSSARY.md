@@ -95,7 +95,10 @@ A session skill proposal the agent drops with a reason, such as guidance the tar
 ### Blind evaluation
 
 **Eval**:
-The playbook for testing how a change to a skill, prompt, or project structure affects agent behavior in a blind trial. The main chat reads every candidate's output and compares its own assessment with the judge's verdict before recommending whether to promote the variant.
+The playbook for testing how a change to a skill, prompt, or project structure affects agent behavior in a blind trial. Controls scale to the change: preregistered checks and thresholds, paired unmodified control and negative-control tasks, ablation, deterministic grading before cross-vendor judging with swapped-order and verbosity-bias checks, repeat trials when variance could flip the verdict, transcript adherence and zero-contamination audits with intention-to-treat totals, and blinded baseline-vs-variant pairs when prose or judgment matters. The main chat reads every candidate's output and compares its own assessment with the judge's verdict before recommending whether to promote, trim, or reject the variant.
+
+**Blinded ablation**:
+A controlled comparison that measures whether surviving agent-facing prose improves task outcomes over smaller instruction sets (for example full instructions, domain-only instructions, and minimal root instructions) under a pre-registered prune threshold, after enforceable rules have already moved into code, types, lints, or tests. [no-prose](../../../skills/no-prose/SKILL.md)
 
 **Eval variant**:
 The version of the skill, prompt, or structure that a candidate receives for the trial. Candidates work independently on the same task, so differences in their outputs can be assessed against the same criteria.

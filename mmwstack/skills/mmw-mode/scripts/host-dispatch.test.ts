@@ -476,3 +476,47 @@ test("teach combines visual Socratic book workflow with archived codebase-explai
 	expect(guideText).toContain("window.__pfState");
 	expect(guideText).toContain("assets/lessons/");
 });
+
+test("no-prose skill and Eval playbook controls port pstack 0.15.51 without retired references", () => {
+	const noProsePath = join(mmwstackRoot, "skills/no-prose/SKILL.md");
+	expect(existsSync(noProsePath)).toBe(true);
+	const noProseText = readFileSync(noProsePath, "utf8");
+	expect(noProseText).toMatch(/^---\r?\n[\s\S]*name:\s*no-prose\r?\n[\s\S]*description:\s*"?.+"?\r?\n---/);
+	expect(noProseText).not.toContain("disable-model-invocation");
+	expect(noProseText).not.toContain("encode-lessons-in-structure");
+	expect(noProseText).not.toContain("poteto-mode");
+	expect(noProseText).toContain("../correct/SKILL.md#core-rule");
+	expect(noProseText).toContain("../mmw-mode/playbooks/eval.md");
+
+	const evalText = readFileSync(join(mmwstackRoot, "skills/mmw-mode/playbooks/eval.md"), "utf8");
+	for (const required of [
+		"Frame and preregister",
+		"negative-control",
+		"leave-one-out",
+		"verbosity bias",
+		"k >= 2",
+		"intention-to-treat",
+		"blinded baseline-vs-variant pairs",
+		"promote, trim, or reject",
+		"host-dispatch/SKILL.md",
+		"explain-the-number.md",
+	]) {
+		expect(evalText).toContain(required);
+	}
+	expect(evalText).not.toContain("agent-transcripts/");
+	expect(evalText).not.toContain("claude-opus-5-5-medium-fast");
+
+	const helpText = readFileSync(join(mmwstackRoot, "skills/mmw-help/SKILL.md"), "utf8");
+	expect(helpText).toContain("../no-prose/SKILL.md");
+	const recipesText = readFileSync(join(mmwstackRoot, "skills/mmw-help/references/recipes.md"), "utf8");
+	expect(recipesText).toContain("/no-prose");
+	const guideText = readFileSync(join(mmwstackRoot, "docs/guide/09-make-it-yours.md"), "utf8");
+	expect(guideText).toContain("../../skills/no-prose/SKILL.md");
+	const readmeText = readFileSync(join(mmwstackRoot, "README.md"), "utf8");
+	expect(readmeText).toContain("./skills/no-prose/SKILL.md");
+
+	const pluginJson = JSON.parse(readFileSync(join(mmwstackRoot, "plugin.json"), "utf8"));
+	const cursorPluginJson = JSON.parse(readFileSync(join(mmwstackRoot, ".cursor-plugin/plugin.json"), "utf8"));
+	expect(pluginJson.version).toBe("0.15.51");
+	expect(cursorPluginJson.version).toBe("0.15.51");
+});

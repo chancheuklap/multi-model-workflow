@@ -1,6 +1,6 @@
 # Make it yours
 
-[mmw-mode](../../skills/mmw-mode/SKILL.md) is one person's style. The playbooks, routing, and model roles underneath it work just as well with yours. This page covers capturing lessons from a session, fixing the repo so agents stop repeating mistakes, authoring a focused skill, and testing a skill change before you trust it.
+[mmw-mode](../../skills/mmw-mode/SKILL.md) is one person's style. The playbooks, routing, and model roles underneath it work just as well with yours. This page covers capturing lessons from a session, fixing the repo so agents stop repeating mistakes, pruning agent-facing prose, authoring a focused skill, and testing a skill change before you trust it.
 
 Start smaller than you think. You don't need many skills on day one, or even this whole plugin. Prompt plainly, watch where agents fail, and add a skill or a check when the same failure shows up twice.
 
@@ -30,6 +30,16 @@ For a rough session, ask for a retro or tell it to reflect lessons into skills:
 In a session retro, [correct](../../skills/correct/SKILL.md) reads the transcript and audits both repository environment friction (navigation pointers, unwired or missing guardrails, coding standards, bloated agent instruction files, tool economy, no-ops, and information access) and existing skills (six-month durability filter, body edits, and missed-trigger description tuning). Anything a check can enforce routes as a repository improvement candidate rather than skill prose. Single-session candidates and all skill edits wait for your approval before anything changes.
 
 Pair [correct](../../skills/correct/SKILL.md) with [architect](../../skills/architect/SKILL.md) when the fix is a new boundary. Use [repo-checks](../../skills/repo-checks/SKILL.md) when the change is installing or maintaining `.agents/checks.json` and repository hooks. [Run many projects in parallel](./07-overnight.md#run-many-projects-in-parallel) has a prompt that runs [correct](../../skills/correct/SKILL.md) and [architect](../../skills/architect/SKILL.md) across a whole repo.
+
+## Prune agent-facing prose with [no-prose](../../skills/no-prose/SKILL.md)
+
+```text
+/no-prose
+```
+
+[no-prose](../../skills/no-prose/SKILL.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, `.agents/skills/**`, `.cursor/rules/**`, `.cursor/skills/**`, and architecture docs), encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. If prose survives, it runs a 3-arm blinded ablation following the [Eval playbook](../../skills/mmw-mode/playbooks/eval.md) and deletes any text that misses the pre-registered prune bar.
+
+[correct](../../skills/correct/SKILL.md) and [no-prose](../../skills/no-prose/SKILL.md) split the work. [correct](../../skills/correct/SKILL.md) starts from recurring agent mistakes and encodes fixes. [no-prose](../../skills/no-prose/SKILL.md) audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
 ## Author a focused skill
 
