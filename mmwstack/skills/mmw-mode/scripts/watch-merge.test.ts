@@ -1,4 +1,4 @@
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -8,16 +8,30 @@ const script = join(import.meta.dir, "watch-merge.mjs");
 const root = mkdtempSync(join(tmpdir(), "watch-merge-test-"));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
 
-function makeFakeGh(name, body) {
+function makeFakeGh(name: string, body: string) {
 	const binDir = join(root, name);
 	const ghPath = join(binDir, "gh");
-	spawnSync("mkdir", ["-p", binDir]);
-	writeFileSync(ghPath, `#!/usr/bin/env node\n${body}\n`);
+	mkdirSync(binDir, { recursive: true });
+	const helpers = `
+const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+const failUnexpected = (args) => {
+	process.stderr.write("unexpected gh args: " + JSON.stringify(args) + "\\n");
+	process.exit(99);
+};
+const expectApi = (args, repo) => eq(args, ["api", \`repos/\${repo}/actions/workflows\`]);
+const expectRunList = (args, repo, sha) => eq(args, [
+	"run", "list", "--repo", repo, "--commit", sha, "--limit", "50", "--json", "databaseId,name,status,conclusion,url",
+]);
+const expectRunViewLog = (args, repo, runId) => eq(args, [
+	"run", "view", String(runId), "--repo", repo, "--log-failed",
+]);
+`;
+	writeFileSync(ghPath, `#!/usr/bin/env node\n${helpers}\n${body}\n`);
 	chmodSync(ghPath, 0o755);
 	return binDir;
 }
 
-function runWatch(binDir, args) {
+function runWatch(binDir: string, args: string[]) {
 	return spawnSync("node", [script, ...args], {
 		encoding: "utf8",
 		env: { ...process.env, PATH: `${binDir}:${process.env.PATH}` },
@@ -29,11 +43,11 @@ test("exits 0 with NO_WORKFLOWS when repository has no active workflows", () => 
 		"no-wf",
 		`
 		const args = process.argv.slice(2);
-		if (args[0] === "api") {
+		if (expectApi(args, "org/repo")) {
 			process.stdout.write(JSON.stringify({ workflows: [{ state: "disabled_manually" }] }));
 			process.exit(0);
 		}
-		process.exit(99);
+		failUnexpected(args);
 		`,
 	);
 	const res = runWatch(bin, ["org/repo", "abc1234", "--grace-seconds", "0", "--interval", "0"]);
@@ -49,11 +63,11 @@ test("waits grace window once when first run list is empty, then tracks all conc
 		`
 		const fs = require("node:fs");
 		const args = process.argv.slice(2);
-		if (args[0] === "api") {
+		if (expectApi(args, "org/repo")) {
 			process.stdout.write(JSON.stringify({ workflows: [{ state: "active" }] }));
 			process.exit(0);
 		}
-		if (args[0] === "run" && args[1] === "list") {
+		if (expectRunList(args, "org/repo", "def5678")) {
 			const n = Number(fs.readFileSync(${JSON.stringify(stateFile)}, "utf8")) + 1;
 			fs.writeFileSync(${JSON.stringify(stateFile)}, String(n));
 			if (n === 1) {
@@ -72,7 +86,7 @@ test("waits grace window once when first run list is empty, then tracks all conc
 			}
 			process.exit(0);
 		}
-		process.exit(99);
+		failUnexpected(args);
 		`,
 	);
 	const res = runWatch(bin, ["org/repo", "def5678", "--grace-seconds", "0.05", "--interval", "0.02"]);
@@ -88,22 +102,22 @@ test("exits 1 and prints --log-failed when any run concludes with action_require
 		"fail-run",
 		`
 		const args = process.argv.slice(2);
-		if (args[0] === "api") {
+		if (expectApi(args, "org/repo")) {
 			process.stdout.write(JSON.stringify({ workflows: [{ state: "active" }] }));
 			process.exit(0);
 		}
-		if (args[0] === "run" && args[1] === "list") {
+		if (expectRunList(args, "org/repo", "bad9999")) {
 			process.stdout.write(JSON.stringify([
 				{ databaseId: 201, name: "capybara-cd", status: "completed", conclusion: "action_required", url: "https://example.test/201" },
 				{ databaseId: 202, name: "desktop-release", status: "in_progress", conclusion: "", url: "https://example.test/202" }
 			]));
 			process.exit(0);
 		}
-		if (args[0] === "run" && args[1] === "view" && args[2] === "201" && args.includes("--log-failed")) {
+		if (expectRunViewLog(args, "org/repo", 201)) {
 			process.stdout.write("ERR: deployment approval missing");
 			process.exit(0);
 		}
-		process.exit(99);
+		failUnexpected(args);
 		`,
 	);
 	const res = runWatch(bin, ["org/repo", "bad9999", "--grace-seconds", "0", "--interval", "0"]);
@@ -112,23 +126,215 @@ test("exits 1 and prints --log-failed when any run concludes with action_require
 	expect(res.stdout).toContain("ERR: deployment approval missing");
 });
 
+test("truncates long --log-failed output to last 120 lines and prints placeholder when empty", () => {
+	const longBin = makeFakeGh(
+		"fail-long-log",
+		`
+		const args = process.argv.slice(2);
+		if (expectApi(args, "org/repo")) {
+			process.stdout.write(JSON.stringify({ workflows: [{ state: "active" }] }));
+			process.exit(0);
+		}
+		if (expectRunList(args, "org/repo", "long111")) {
+			process.stdout.write(JSON.stringify([
+				{ databaseId: 301, name: "deploy", status: "completed", conclusion: "failure", url: "https://example.test/301" }
+			]));
+			process.exit(0);
+		}
+		if (expectRunViewLog(args, "org/repo", 301)) {
+			const lines = Array.from({ length: 140 }, (_, i) => "line-" + (i + 1));
+			process.stdout.write(lines.join("\\n"));
+			process.exit(0);
+		}
+		failUnexpected(args);
+		`,
+	);
+	const longRes = runWatch(longBin, ["org/repo", "long111", "--grace-seconds", "0", "--interval", "0"]);
+	expect(longRes.status).toBe(1);
+	expect(longRes.stdout).toContain("...(truncated to last 120 lines)");
+	expect(longRes.stdout).not.toContain("line-1\n");
+	expect(longRes.stdout).toContain("line-21\n");
+	expect(longRes.stdout).toContain("line-140");
+
+	const emptyBin = makeFakeGh(
+		"fail-empty-log",
+		`
+		const args = process.argv.slice(2);
+		if (expectApi(args, "org/repo")) {
+			process.stdout.write(JSON.stringify({ workflows: [{ state: "active" }] }));
+			process.exit(0);
+		}
+		if (expectRunList(args, "org/repo", "empty222")) {
+			process.stdout.write(JSON.stringify([
+				{ databaseId: 302, name: "deploy", status: "completed", conclusion: "failure", url: "https://example.test/302" }
+			]));
+			process.exit(0);
+		}
+		if (expectRunViewLog(args, "org/repo", 302)) {
+			process.exit(0);
+		}
+		failUnexpected(args);
+		`,
+	);
+	const emptyRes = runWatch(emptyBin, ["org/repo", "empty222", "--grace-seconds", "0", "--interval", "0"]);
+	expect(emptyRes.status).toBe(1);
+	expect(emptyRes.stdout).toContain("(no failed log output)");
+});
+
 test("exits 0 with NO_RUNS when active workflows exist but commit triggers none", () => {
 	const bin = makeFakeGh(
 		"no-runs",
 		`
 		const args = process.argv.slice(2);
-		if (args[0] === "api") {
+		if (expectApi(args, "org/repo")) {
 			process.stdout.write(JSON.stringify({ workflows: [{ state: "active" }] }));
 			process.exit(0);
 		}
-		if (args[0] === "run" && args[1] === "list") {
+		if (expectRunList(args, "org/repo", "0001111")) {
 			process.stdout.write("[]");
 			process.exit(0);
 		}
-		process.exit(99);
+		failUnexpected(args);
 		`,
 	);
 	const res = runWatch(bin, ["org/repo", "0001111", "--grace-seconds", "0.02", "--interval", "0"]);
 	expect(res.status).toBe(0);
 	expect(res.stdout).toContain("NO_RUNS org/repo 0001111");
+});
+
+test("exits 2 with TIMEOUT when runs remain pending past --timeout", () => {
+	const bin = makeFakeGh(
+		"timeout-run",
+		`
+		const args = process.argv.slice(2);
+		if (expectApi(args, "org/repo")) {
+			process.stdout.write(JSON.stringify({ workflows: [{ state: "active" }] }));
+			process.exit(0);
+		}
+		if (expectRunList(args, "org/repo", "slow123")) {
+			process.stdout.write(JSON.stringify([
+				{ databaseId: 401, name: "build", status: "in_progress", conclusion: "", url: "https://example.test/401" }
+			]));
+			process.exit(0);
+		}
+		failUnexpected(args);
+		`,
+	);
+	const res = runWatch(bin, ["org/repo", "slow123", "--grace-seconds", "0", "--interval", "0.02", "--timeout", "0.05"]);
+	expect(res.status).toBe(2);
+	expect(res.stdout).toContain("TIMEOUT org/repo slow123 (1 pending)");
+	expect(res.stdout).toContain("build [in_progress] https://example.test/401");
+});
+
+test("recovers from two transient poll failures before succeeding with PASS", () => {
+	const stateFile = join(root, "transient-count.txt");
+	writeFileSync(stateFile, "0");
+	const bin = makeFakeGh(
+		"transient-recover",
+		`
+		const fs = require("node:fs");
+		const args = process.argv.slice(2);
+		if (expectApi(args, "org/repo")) {
+			process.stdout.write(JSON.stringify({ workflows: [{ state: "active" }] }));
+			process.exit(0);
+		}
+		if (expectRunList(args, "org/repo", "flaky77")) {
+			const n = Number(fs.readFileSync(${JSON.stringify(stateFile)}, "utf8")) + 1;
+			fs.writeFileSync(${JSON.stringify(stateFile)}, String(n));
+			if (n === 1) {
+				process.stdout.write(JSON.stringify([
+					{ databaseId: 501, name: "ci", status: "in_progress", conclusion: "", url: "https://example.test/501" }
+				]));
+				process.exit(0);
+			}
+			if (n === 2 || n === 3) {
+				process.stderr.write("HTTP 502 Bad Gateway\\n");
+				process.exit(1);
+			}
+			process.stdout.write(JSON.stringify([
+				{ databaseId: 501, name: "ci", status: "completed", conclusion: "success", url: "https://example.test/501" }
+			]));
+			process.exit(0);
+		}
+		failUnexpected(args);
+		`,
+	);
+	const res = runWatch(bin, ["org/repo", "flaky77", "--grace-seconds", "0", "--interval", "0"]);
+	expect(res.status).toBe(0);
+	expect(res.stdout).toContain("PASS org/repo flaky77 (1 runs)");
+	expect(Number(readFileSync(stateFile, "utf8"))).toBe(4);
+});
+
+test("exits 3 on gh api failure, non-array run list JSON, 3 consecutive poll failures, and invalid CLI args", () => {
+	const apiFailBin = makeFakeGh(
+		"api-fail",
+		`
+		const args = process.argv.slice(2);
+		if (expectApi(args, "org/repo")) {
+			process.stderr.write("gh: authentication required\\n");
+			process.exit(1);
+		}
+		failUnexpected(args);
+		`,
+	);
+	const apiFail = runWatch(apiFailBin, ["org/repo", "err0001", "--grace-seconds", "0", "--interval", "0"]);
+	expect(apiFail.status).toBe(3);
+	expect(apiFail.stderr).toContain("ERROR org/repo err0001");
+	expect(apiFail.stderr).toContain("gh api workflows failed");
+
+	const nonArrayBin = makeFakeGh(
+		"non-array",
+		`
+		const args = process.argv.slice(2);
+		if (expectApi(args, "org/repo")) {
+			process.stdout.write(JSON.stringify({ workflows: [{ state: "active" }] }));
+			process.exit(0);
+		}
+		if (expectRunList(args, "org/repo", "err0002")) {
+			process.stdout.write("{}");
+			process.exit(0);
+		}
+		failUnexpected(args);
+		`,
+	);
+	const nonArray = runWatch(nonArrayBin, ["org/repo", "err0002", "--grace-seconds", "0", "--interval", "0"]);
+	expect(nonArray.status).toBe(3);
+	expect(nonArray.stderr).toContain("gh run list returned non-array JSON");
+
+	const stateFile = join(root, "three-errors.txt");
+	writeFileSync(stateFile, "0");
+	const threeErrorsBin = makeFakeGh(
+		"three-errors",
+		`
+		const fs = require("node:fs");
+		const args = process.argv.slice(2);
+		if (expectApi(args, "org/repo")) {
+			process.stdout.write(JSON.stringify({ workflows: [{ state: "active" }] }));
+			process.exit(0);
+		}
+		if (expectRunList(args, "org/repo", "err0003")) {
+			const n = Number(fs.readFileSync(${JSON.stringify(stateFile)}, "utf8")) + 1;
+			fs.writeFileSync(${JSON.stringify(stateFile)}, String(n));
+			if (n === 1) {
+				process.stdout.write(JSON.stringify([
+					{ databaseId: 601, name: "ci", status: "in_progress", conclusion: "", url: "https://example.test/601" }
+				]));
+				process.exit(0);
+			}
+			process.stderr.write("network timeout\\n");
+			process.exit(1);
+		}
+		failUnexpected(args);
+		`,
+	);
+	const threeErrors = runWatch(threeErrorsBin, ["org/repo", "err0003", "--grace-seconds", "0", "--interval", "0"]);
+	expect(threeErrors.status).toBe(3);
+	expect(threeErrors.stderr).toContain("ERROR org/repo err0003");
+	expect(Number(readFileSync(stateFile, "utf8"))).toBe(4);
+
+	for (const badArgs of [["org/repo"], ["org/repo", "abc", "--unknown"], ["org/repo", "abc", "--timeout", "-1"]]) {
+		const bad = runWatch(apiFailBin, badArgs);
+		expect(bad.status).toBe(3);
+		expect(bad.stderr).toContain("Usage: watch-merge.mjs");
+	}
 });
