@@ -32,7 +32,7 @@ Use Update in [to-tickets](../to-tickets/SKILL.md#update) to publish the spec on
 <!-- Layer 1: Owner Decision Brief (strictly <= 25 non-empty lines above the --- divider; omit this comment when publishing) -->
 <One plain sentence stating the business goal and who benefits.>
 
-<One-row inline symbol legend (`🟦 Step · 🟨 Check · 🟥 Failure · 🟩 Ready · ━━ Main path · ┄┄ Failure path`) followed by one compact Mermaid diagram of the end-to-end flow and failure branches.>
+<One compact diagram of the end-to-end flow and failure branches that renders cleanly in GitHub Markdown, using structure and visual channels to separate normal and failure paths; add an adjacent legend only for marks that actually render.>
 
 | In scope | Out of scope | Hard limits |
 | --- | --- | --- |
