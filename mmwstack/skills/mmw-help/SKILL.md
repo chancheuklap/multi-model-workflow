@@ -87,6 +87,7 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Open or update a work issue, or split a spec or plan into execution tickets | [to-tickets](../to-tickets/SKILL.md) |
 | Pick a model for each role and a reasoning budget | [setup-mmwstack](../setup-mmwstack/SKILL.md) or [Pick your models](../../docs/guide/01-setup.md#pick-your-models) |
 | Harden a repo against repeat mistakes, run a retro, or turn lessons into skill edits | [correct](../correct/SKILL.md) |
+| Audit agent-facing prose, replace enforceable rules with code and checks, and prune the rest by blinded ablation | [no-prose](../no-prose/SKILL.md) |
 | Find their way around mmwstack | [mmw-help](SKILL.md) |
 
 For a task the table does not cover, read the matching skill's frontmatter and route by its description. Principles live under [mmw-mode](../mmw-mode/SKILL.md#principles) (`references/principles/`) and are covered below.
@@ -100,6 +101,7 @@ Close calls:
 - [recall](../recall/SKILL.md) rebuilds context across recent chats. [ketchup](../ketchup/SKILL.md) covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
 - [reframe](../reframe/SKILL.md) introduces expert vocabulary; [sharpen](../sharpen/SKILL.md) deepens an already-named prompt; [domain-modeling](../domain-modeling/SKILL.md) persists settled terms in the glossary.
 - [bro](../bro/SKILL.md) routes to clarity skills ([ketchup](../ketchup/SKILL.md), [ketchup-video](../ketchup-video/SKILL.md), [recall](../recall/SKILL.md), [teach](../teach/SKILL.md), [big-pics-little-words](../big-pics-little-words/SKILL.md), [reframe](../reframe/SKILL.md), [sharpen](../sharpen/SKILL.md)); each also works standalone.
+- [correct](../correct/SKILL.md) starts from recurring agent mistakes and encodes fixes. [no-prose](../no-prose/SKILL.md) audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
 Other skill providers:
 
@@ -144,6 +146,7 @@ For a run that drifts, [`references/prompting.md`](references/prompting.md) has 
 ## Make mmwstack my own
 
 - [correct](../correct/SKILL.md) hardens a repo against repeated mistake classes, audits a session's environment friction, and turns durable session lessons into skill edits the operator approves.
+- [no-prose](../no-prose/SKILL.md) audits unstructured agent-facing markdown top-down, encodes enforceable claims as checks, and prunes surviving prose by blinded ablation.
 - Author or edit skills directly with [writing-for-agents](../writing-for-agents/SKILL.md) and open a PR with the Opening a PR playbook. The eval playbook tests a skill change blind.
 - Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
 
