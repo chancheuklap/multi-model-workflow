@@ -104,7 +104,7 @@ A concrete implementation that satisfies an **interface** at a **seam**. One ada
 The distinction that determines how a deepened **module** can be tested. An **in-process** dependency needs no **adapter**. A **local-substitutable** dependency has a local stand-in. A **remote but owned** service uses a transport **adapter**. A **true external** service is outside the project's control and uses a mock **adapter** in tests.
 
 **Design red flag**:
-A property of a candidate design that warrants revision or rejection. The canonical eight flags are shallow module, **information leakage**, **temporal decomposition**, pass-through method, **split ownership**, two ways to do one task, importable internals, and hand-synced list. Importable internals let callers import private implementation details, and a hand-synced list keeps copies that drift when edited separately.
+A property of a candidate design that warrants revision or rejection. The canonical nine flags are shallow module, **information leakage**, **temporal decomposition**, pass-through method, **split ownership**, two ways to do one task, importable internals, hand-synced list, and frozen open-world snapshot. Importable internals let callers import private implementation details, a hand-synced list keeps copies that drift when edited separately, and a frozen open-world snapshot encodes time-varying external catalogs or registries as static code literals instead of querying an authoritative source (as distinct from closed policy constants).
 
 **Information leakage**:
 One implementation decision that several **modules** must know. Exposing a transport representation to callers, for example, makes a protocol change require edits outside the **module** that handles the protocol.
