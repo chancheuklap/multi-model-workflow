@@ -9,28 +9,19 @@
   ],
   "inert": [
     ".gitignore",
-    ".agents/plugins/marketplace.json",
-    ".cursor-plugin/marketplace.json",
-    "AGENTS.md",
     "CLAUDE.md",
-    "README.md",
     "archive/**",
     "deprecated/**",
     "docs/adr/**",
     "docs/research/**",
     "upstream/**",
-    "mmwstack/.cursor-plugin/plugin.json",
     "mmwstack/.gitignore",
     "mmwstack/LICENSE",
-    "mmwstack/README.md",
-    "mmwstack/plugin.json",
     "mmwstack/assets/*.png",
     "mmwstack/automations/**",
-    "mmwstack/docs/**",
+    "mmwstack/docs/guide/images/**",
     "mmwstack/licenses/**",
-    "mmwstack/skills/*/LICENSE",
-    "mmwstack/skills/mmw-mode/playbooks/*.md",
-    "mmwstack/skills/{advisor,ambiguity-scan,architect,code-review,codebase-dic,correct,create-verification-skill,design-artifact,domain-modeling,host-dispatch,html,mmw-help,mmw-mode,repo-checks,to-tickets,typescript-best-practices,verify-this,write-tests,writing-for-agents}/references/**/*.md"
+    "mmwstack/skills/*/LICENSE"
   ],
   "affects_all": [
     ".agents/checks.json",
@@ -100,6 +91,16 @@
       "id": "mmw-mode",
       "run": "cd mmwstack/skills/mmw-mode/scripts && bun test check-plan.test.ts check-pr-links.test.ts host-dispatch.test.ts watch-merge.test.ts",
       "inputs": [
+        "AGENTS.md",
+        "README.md",
+        ".agents/plugins/marketplace.json",
+        ".cursor-plugin/marketplace.json",
+        "mmwstack/README.md",
+        "mmwstack/plugin.json",
+        "mmwstack/.cursor-plugin/plugin.json",
+        "mmwstack/agents/*.md",
+        "mmwstack/docs/**/*.md",
+        "mmwstack/skills/**/*.md",
         "mmwstack/skills/mmw-mode/scripts/**"
       ],
       "tests": [

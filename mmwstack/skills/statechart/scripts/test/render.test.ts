@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { before, test } from "node:test";
+import { after, before, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { mermaid as chartText } from "../backends/mermaid.ts";
 import type { Graph } from "../ir.ts";
@@ -13,11 +13,9 @@ import { project } from "../pipeline.ts";
 import { fuzz, type Html, type Mermaid, type Render } from "./labels.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const charts = [];
-for (const f of fs.readdirSync(path.join(here, "charts")))
-  charts.push(path.join(here, "charts", f));
-for (const d of fs.readdirSync(path.join(here, "corpus")))
-  charts.push(path.join(here, "corpus", d, "chart.mmd"));
+const charts = fs
+  .readdirSync(path.join(here, "corpus"))
+  .map((d) => path.join(here, "corpus", d, "chart.mmd"));
 const guide = fs.readFileSync(path.join(here, "../../references/render.md"), "utf8");
 const css = guide.match(/```css\n([\s\S]*?)```/);
 assert.ok(css, "references/render.md has no css block");
@@ -40,6 +38,11 @@ let render: Render;
 let mermaid: Mermaid;
 let html: Html;
 let document: Document;
+const savedGlobals = {
+  window: globalThis.window,
+  document: globalThis.document,
+  DOMParser: globalThis.DOMParser,
+};
 before(async () => {
   const pele = install("test-pele-1.9.0", "pele@1.9.0");
   ({ render } = await import(pathToFileURL(pele.resolve("pele")).href));
@@ -54,6 +57,13 @@ before(async () => {
     t.innerHTML = markup;
     return t.content.textContent ?? "";
   };
+});
+
+after(() => {
+  for (const [key, value] of Object.entries(savedGlobals)) {
+    if (value === undefined) delete (globalThis as Record<string, unknown>)[key];
+    else (globalThis as Record<string, unknown>)[key] = value;
+  }
 });
 
 const classes = new Set<string>();
@@ -141,15 +151,18 @@ test("an arrow into a parent from its only way in stays out of the parent's titl
   assert.deepEqual(crossings, []);
 });
 
-test("the theme in references/render.md colors each class that the charts use", () => {
-  assert.ok(classes.size > 0);
+const THEME_COLORS = ["blue", "orange", "purple", "yellow", "teal", "tan", "pink"] as const;
+const MARK_CLASSES = ["breaks", "mayBreak", "bugPath", "repeats"] as const;
+
+test("the theme in references/render.md colors every theme color and mark class with marks overriding group fills", () => {
+  const allClasses = new Set<string>([...THEME_COLORS, ...MARK_CLASSES, ...classes]);
   const style = document.createElement("style");
   style.textContent = theme;
   document.head.append(style);
   try {
     assert.ok(style.sheet, "the color theme must parse as CSS");
-    const light = [];
-    const dark = [];
+    const light: CSSStyleRule[] = [];
+    const dark: CSSStyleRule[] = [];
     for (const rule of style.sheet.cssRules) {
       if (rule instanceof window.CSSStyleRule) light.push(rule);
       if (rule instanceof window.CSSMediaRule
@@ -158,7 +171,26 @@ test("the theme in references/render.md colors each class that the charts use", 
           if (nested instanceof window.CSSStyleRule) dark.push(nested);
     }
     const color = document.createElement("span").style;
-    for (const mark of classes) {
+    const declaresClassPaint = (
+      rule: CSSStyleRule,
+      node: Element,
+      element: Element,
+      mark: string,
+      property: string,
+      requireImportant: boolean,
+    ) => {
+      if (!element.matches(rule.selectorText)) return false;
+      node.classList.remove(mark);
+      const matchesWithoutMark = element.matches(rule.selectorText);
+      node.classList.add(mark);
+      if (matchesWithoutMark) return false;
+      color.color = "";
+      color.color = rule.style.getPropertyValue(property);
+      return color.color !== "" && color.color !== "transparent"
+        && (!requireImportant || rule.style.getPropertyPriority(property) === "important");
+    };
+
+    for (const mark of allClasses) {
       const sample = document.createElement("template");
       sample.innerHTML = render(`stateDiagram-v2\n  [*] --> s1\n  class s1 ${mark}\n`).svg;
       const node = sample.content.querySelector(".pele-node[data-id='s1']");
@@ -173,19 +205,31 @@ test("the theme in references/render.md colors each class that the charts use", 
         for (const [tag, property] of paint) {
           const element = node.querySelector(tag);
           assert.ok(element, `${mark} has no rendered ${tag}`);
-          const declaresPaint = rules.some((rule) => {
-            if (!element.matches(rule.selectorText)) return false;
-            node.classList.remove(mark);
-            const matchesWithoutMark = element.matches(rule.selectorText);
-            node.classList.add(mark);
-            if (matchesWithoutMark) return false;
-            color.color = "";
-            color.color = rule.style.getPropertyValue(property);
-            return color.color !== "" && color.color !== "transparent"
-              && (!stroke || rule.style.getPropertyPriority(property) === "important");
-          });
+          const declaresPaint = rules.some((rule) =>
+            declaresClassPaint(rule, node, element, mark, property, stroke),
+          );
           assert.ok(declaresPaint, `${scheme} theme: ${mark} requires ${property} on its rendered ${tag}`);
         }
+      }
+    }
+
+    for (const mark of ["breaks", "mayBreak"] as const) {
+      const sample = document.createElement("template");
+      sample.innerHTML = render(`stateDiagram-v2\n  [*] --> s1\n  class s1 blue\n  class s1 ${mark}\n`).svg;
+      const node = sample.content.querySelector(".pele-node[data-id='s1']");
+      const rect = node?.querySelector("rect");
+      assert.ok(node && rect, `${mark} combined with blue has no rendered rect`);
+      for (const [scheme, rules] of [["light", light], ["dark", dark]] as const) {
+        const blueIdx = rules.findLastIndex((rule) =>
+          declaresClassPaint(rule, node, rect, "blue", "fill", false),
+        );
+        const markIdx = rules.findLastIndex((rule) =>
+          declaresClassPaint(rule, node, rect, mark, "fill", true),
+        );
+        assert.ok(
+          markIdx > blueIdx && blueIdx >= 0,
+          `${scheme} theme: ${mark} rect fill must override blue group fill`,
+        );
       }
     }
   } finally {

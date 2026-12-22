@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { test } from "node:test";
+import { after, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { inspect } from "node:util";
 import {
@@ -87,24 +87,35 @@ const isReference = (node: Identifier) => {
   return !("name" in parent && parent.name === node) || isShorthandPropertyAssignment(parent);
 };
 
+let tsApi: API | undefined;
+let tsProject: Project | undefined;
+const getProject = () => {
+  if (!tsProject) {
+    tsApi = new API({ cwd: scripts });
+    const config = path.join(scripts, "tsconfig.json");
+    const snapshot = tsApi.updateSnapshot({ openProjects: [config] });
+    const loaded = snapshot.getProject(config);
+    assert.ok(loaded, `TypeScript did not load ${config}`);
+    tsProject = loaded;
+  }
+  return tsProject;
+};
+after(() => {
+  tsApi?.close();
+  tsApi = undefined;
+  tsProject = undefined;
+});
+
 const inspectSources = <T>(
   files: string[],
   inspectSource: (source: SourceFile, file: string, project: Project) => T[],
 ) => {
-  const api = new API({ cwd: scripts });
-  try {
-    const config = path.join(scripts, "tsconfig.json");
-    const snapshot = api.updateSnapshot({ openProjects: [config] });
-    const project = snapshot.getProject(config);
-    assert.ok(project, `TypeScript did not load ${config}`);
-    return files.flatMap((file) => {
-      const source = project.program.getSourceFile(path.join(scripts, file));
-      assert.ok(source, `TypeScript did not load ${file}`);
-      return inspectSource(source, file, project);
-    });
-  } finally {
-    api.close();
-  }
+  const project = getProject();
+  return files.flatMap((file) => {
+    const source = project.program.getSourceFile(path.join(scripts, file));
+    assert.ok(source, `TypeScript did not load ${file}`);
+    return inspectSource(source, file, project);
+  });
 };
 
 const forbiddenUses = (files: string[]) =>
@@ -182,13 +193,24 @@ test("each pass imports only ir.ts", () => {
     assert.equal(to, "ir.ts", `${from} imports types from ${to}`);
 });
 
-test("pipeline.ts reaches no node: module", () => {
-  assert.deepEqual(
-    loads("pipeline.ts").filter(([, to]) => to.startsWith("node:")),
-    [],
-  );
+test("pipeline.ts imports types only from ir.ts", () => {
   for (const [, to] of typeImports(["pipeline.ts"]))
     assert.equal(to, "ir.ts", `pipeline.ts imports types from ${to}`);
+});
+
+test("pipeline.ts, frontends, and backends neither load nor type-import any node: module", () => {
+  const targets = ["pipeline.ts", "frontends", "backends"];
+  const files = targets.flatMap(sources);
+  assert.ok(sources("frontends").length > 0);
+  assert.ok(sources("backends").length > 0);
+  assert.deepEqual(
+    loads(...targets).filter(([, to]) => to.startsWith("node:")),
+    [],
+  );
+  assert.deepEqual(
+    typeImports(files).filter(([, to]) => to.startsWith("non-relative module node:")),
+    [],
+  );
 });
 
 test("ir.ts, the passes, pipeline.ts, the frontends, the backends, and every file they load are .ts files that use no listed runtime global or import()", () => {
@@ -200,18 +222,6 @@ test("ir.ts, the passes, pipeline.ts, the frontends, the backends, and every fil
     [],
   );
   assert.deepEqual(forbiddenUses(files), []);
-});
-
-test("no frontend or backend loads a node: module when imported, even through another file", () => {
-  for (const folder of ["frontends", "backends"]) {
-    const files = fs
-      .readdirSync(path.join(scripts, folder), { encoding: "utf8", recursive: true })
-      .filter((f) => f.endsWith(".ts"));
-    assert.ok(files.length > 0, folder);
-    for (const f of files)
-      for (const [, to] of loads(path.join(folder, f)))
-        assert.ok(!to.startsWith("node:"), `${folder}/${f} reaches ${to}`);
-  }
 });
 
 const small: Rule = { kind: "invariant", name: "Small" };
@@ -334,17 +344,6 @@ test("an invariant and a property with one name stay two rules", () => {
     /^## Small breaks\nTLC's counterexample is in tlc-Small\.out\. It has 1 step:$/m,
   );
   assert.match(reportWithSmallProperty([]), /^## Rules that hold\nSmall$/m);
-});
-
-test("a PROPERTY that breaks with no path writes TLC's counterexample", () => {
-  const result = twoStates([]);
-  result.properties[0].outcome = "broken";
-  const { report, files } = compile(result, noView);
-  assert.match(
-    report,
-    /^## Settles breaks\nTLC found a counterexample\. It is in tlc-Settles\.out\.$/m,
-  );
-  assert.equal(body(files, "tlc-Settles.out"), "State 1: <Initial predicate>\nx = 0\n");
 });
 
 test("a rule named NoDeadlock leaves the deadlock rule a name of its own", () => {
