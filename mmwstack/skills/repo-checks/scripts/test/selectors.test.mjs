@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-import { chmodSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { cleanConfig, fixture } from './fixture.mjs';
-import { selectNodeTests } from '../selectors/node-test.mjs';
-import { selectVitestTests } from '../selectors/vitest.mjs';
 
+const nodeSelectorCli = fileURLToPath(new URL('../selectors/node-test.mjs', import.meta.url));
+const vitestSelectorCli = fileURLToPath(new URL('../selectors/vitest.mjs', import.meta.url));
 const quote = value => `'${value.replaceAll("'", "'\\''")}'`;
 const command = source => `${quote(process.execPath)} -e ${quote(source)}`;
 
@@ -15,6 +17,13 @@ function writeTree(root, files) {
     mkdirSync(join(full, '..'), { recursive: true });
     writeFileSync(full, body);
   }
+}
+
+function runSelector(cliPath, args, expectedStatus = 0) {
+  const res = spawnSync(process.execPath, [cliPath, ...args], { encoding: 'utf8', timeout: 15_000 });
+  assert.ifError(res.error);
+  assert.equal(res.status, expectedStatus, res.stdout + res.stderr);
+  return expectedStatus === 0 ? JSON.parse(res.stdout) : res;
 }
 
 test('MMW_REPO_CHECKS_DIR is passed to check.select and node-test selector narrows inside engine', t => {
@@ -49,7 +58,7 @@ test('MMW_REPO_CHECKS_DIR is passed to check.select and node-test selector narro
   ]);
 });
 
-test('selectNodeTests resolves static, re-export, dynamic, new URL, --map, ignores comments/strings, and falls back', t => {
+test('node-test selector CLI resolves static, re-export, dynamic, new URL, --map, ignores comments/strings, falls back, and rejects unknown flags', t => {
   const root = realpathSync(fixture(t).repo);
   writeTree(root, {
     'bin/cli': '#!/usr/bin/env node\nimport { helper } from "../lib/helper.mjs";\nconsole.log(helper());\n',
@@ -63,44 +72,58 @@ test('selectNodeTests resolves static, re-export, dynamic, new URL, --map, ignor
       'export const tpl = new URL("../templates/tpl.txt", import.meta.url);',
       'export function helper() { return fake + re.source; }',
     ].join('\n'),
+    'lib/ignored-comment.mjs': 'export const c = 1;\n',
+    'lib/ignored-block.mjs': 'export const b = 2;\n',
+    'lib/ignored-string.mjs': 'export const s = 3;\n',
     'lib/leaf.mjs': 'export const leaf = 1;\n',
     'lib/dyn.mjs': 'export const dyn = 2;\n',
     'lib/orphan.mjs': 'export const orphan = 3;\n',
+    'lib/special.txt': 'special\n',
     'templates/tpl.txt': 'hello\n',
     'docs/readme.md': 'docs\n',
     'data/rules/r1.json': '{}\n',
+    'selector-map.json': JSON.stringify({
+      edges: { 'lib/special.txt': ['test/other.test.mjs'] },
+      prefixes: [{ prefix: 'data/rules/', tests: ['test/other.test.mjs'] }],
+    }),
     'test/cli.test.mjs': 'import { readFileSync } from "node:fs";\nconst u = new URL("../bin/cli", import.meta.url);\nconsole.log(u, readFileSync);\n',
+    'test/ignored.test.mjs': 'import "../lib/ignored-comment.mjs";\nimport "../lib/ignored-block.mjs";\nimport "../lib/ignored-string.mjs";\n',
     'test/other.test.mjs': 'export const ok = true;\n',
     'test/skip.e2e.mjs': 'export const e2e = true;\n',
   });
   chmodSync(join(root, 'bin/cli'), 0o755);
 
-  const map = {
-    edges: { 'lib/special.txt': ['test/other.test.mjs'] },
-    prefixes: [{ prefix: 'data/rules/', tests: ['test/other.test.mjs'] }],
-  };
-  writeFileSync(join(root, 'lib/special.txt'), 'special\n');
+  const baseArgs = [
+    '--root', root,
+    '--scan-dir', 'bin',
+    '--scan-dir', 'lib',
+    '--scan-dir', 'test',
+    '--test-glob', 'test/*.test.mjs',
+    '--ignore-glob', '**/*.e2e.mjs',
+    '--ignore-glob', 'docs/**',
+    '--map', 'selector-map.json',
+    '--',
+  ];
+  const select = (...files) => runSelector(nodeSelectorCli, [...baseArgs, ...files]);
 
-  const opts = {
-    root,
-    scanDirs: ['bin', 'lib', 'test'],
-    testGlobs: ['test/*.test.mjs'],
-    ignoreGlobs: ['**/*.e2e.mjs', 'docs/**'],
-    map,
-  };
+  assert.deepEqual(select('test/other.test.mjs'), ['test/other.test.mjs']);
+  assert.deepEqual(select('test/deleted.test.mjs'), []);
+  assert.deepEqual(select('test/skip.e2e.mjs', 'docs/readme.md'), []);
+  assert.deepEqual(select('lib/leaf.mjs'), ['test/cli.test.mjs']);
+  assert.deepEqual(select('lib/dyn.mjs'), ['test/cli.test.mjs']);
+  assert.deepEqual(select('templates/tpl.txt'), ['test/cli.test.mjs']);
+  assert.deepEqual(select('lib/special.txt'), ['test/other.test.mjs']);
+  assert.deepEqual(select('data/rules/r1.json'), ['test/other.test.mjs']);
+  assert.deepEqual(select('lib/ignored-comment.mjs'), ['test/ignored.test.mjs']);
+  assert.deepEqual(select('lib/ignored-block.mjs'), ['test/ignored.test.mjs']);
+  assert.deepEqual(select('lib/ignored-string.mjs'), ['test/ignored.test.mjs']);
+  assert.deepEqual(select('lib/orphan.mjs'), ['test/cli.test.mjs', 'test/ignored.test.mjs', 'test/other.test.mjs']);
 
-  assert.deepEqual(selectNodeTests(['test/other.test.mjs'], opts), ['test/other.test.mjs']);
-  assert.deepEqual(selectNodeTests(['test/deleted.test.mjs'], opts), []);
-  assert.deepEqual(selectNodeTests(['test/skip.e2e.mjs', 'docs/readme.md'], opts), []);
-  assert.deepEqual(selectNodeTests(['lib/leaf.mjs'], opts), ['test/cli.test.mjs']);
-  assert.deepEqual(selectNodeTests(['lib/dyn.mjs'], opts), ['test/cli.test.mjs']);
-  assert.deepEqual(selectNodeTests(['templates/tpl.txt'], opts), ['test/cli.test.mjs']);
-  assert.deepEqual(selectNodeTests(['lib/special.txt'], opts), ['test/other.test.mjs']);
-  assert.deepEqual(selectNodeTests(['data/rules/r1.json'], opts), ['test/other.test.mjs']);
-  assert.deepEqual(selectNodeTests(['lib/orphan.mjs'], opts), ['test/cli.test.mjs', 'test/other.test.mjs']);
+  const badFlag = runSelector(nodeSelectorCli, ['--root', root, '--bogus', 'value', '--', 'lib/leaf.mjs'], 2);
+  assert.match(badFlag.stderr, /Unknown flag --bogus/);
 });
 
-test('selectVitestTests handles vitest v4/v2 APIs, missing vitest fallback, exclusions, --map, and stdout noise', async t => {
+test('vitest selector CLI handles v4/v2 APIs, missing or throwing vitest fallback, --config, exclusions, --map, stdout noise, and unknown flags', t => {
   const root = realpathSync(fixture(t).repo);
   writeTree(root, {
     'src/unit.ts': 'export const u = 1;\n',
@@ -109,23 +132,33 @@ test('selectVitestTests handles vitest v4/v2 APIs, missing vitest fallback, excl
     'src/other.test.ts': 'export const ok = 1;\n',
     'src/api.integration.spec.ts': 'export const api = 1;\n',
     'config/rules.json': '{}\n',
+    'config/extra/rule.json': '{}\n',
+    'vitest.unit.config.ts': 'export default {};\n',
+    'selector-map.json': JSON.stringify({
+      edges: { 'config/rules.json': ['src/other.test.ts'] },
+      prefixes: [{ prefix: 'config/extra/', tests: ['src/other.test.ts'] }],
+    }),
     'README.txt': 'ignored\n',
     'dist/built.test.ts': 'ignored\n',
   });
 
-  const opts = {
-    root,
-    include: ['**/*.{test,spec}.{ts,tsx,js,mjs}'],
-    exclude: ['**/*.integration.spec.ts'],
-    ignoreGlobs: ['README.txt'],
-    map: { edges: { 'config/rules.json': ['src/other.test.ts'] }, prefixes: [] },
-  };
+  const baseArgs = [
+    '--root', root,
+    '--include', '**/*.{test,spec}.{ts,tsx,js,mjs}',
+    '--exclude', '**/*.integration.spec.ts',
+    '--ignore-glob', 'README.txt',
+    '--map', 'selector-map.json',
+    '--config', 'vitest.unit.config.ts',
+    '--',
+  ];
+  const select = (...files) => runSelector(vitestSelectorCli, [...baseArgs, ...files]);
 
-  assert.deepEqual(await selectVitestTests(['src/unit.ts'], opts), ['src/other.test.ts', 'src/unit.test.ts']);
-  assert.deepEqual(await selectVitestTests(['README.txt'], opts), []);
-  assert.deepEqual(await selectVitestTests(['src/api.integration.spec.ts'], opts), []);
-  assert.deepEqual(await selectVitestTests(['src/deleted.test.ts'], opts), []);
+  assert.deepEqual(select('src/unit.ts'), ['src/other.test.ts', 'src/unit.test.ts']);
+  assert.deepEqual(select('README.txt'), []);
+  assert.deepEqual(select('src/api.integration.spec.ts'), []);
+  assert.deepEqual(select('src/deleted.test.ts'), []);
 
+  const callRecord = join(root, '.vitest-call.json');
   writeTree(root, {
     'node_modules/vitest/package.json': JSON.stringify({
       name: 'vitest',
@@ -133,8 +166,10 @@ test('selectVitestTests handles vitest v4/v2 APIs, missing vitest fallback, excl
       exports: { './node': './node.mjs' },
     }),
     'node_modules/vitest/node.mjs': [
+      'import { writeFileSync } from "node:fs";',
       'import { join } from "node:path";',
       'export async function createVitest(mode, options) {',
+      `  writeFileSync(${JSON.stringify(callRecord)}, JSON.stringify({ mode, config: options.config }));`,
       '  console.log("noisy vitest banner");',
       '  return {',
       '    async getRelevantTestSpecifications() {',
@@ -149,35 +184,36 @@ test('selectVitestTests handles vitest v4/v2 APIs, missing vitest fallback, excl
     ].join('\n'),
   });
 
-  assert.deepEqual(await selectVitestTests(['src/unit.ts'], opts), ['src/unit.test.ts']);
-  assert.deepEqual(await selectVitestTests(['src/unused.ts'], opts), []);
-  assert.deepEqual(await selectVitestTests(['config/rules.json'], opts), ['src/other.test.ts']);
-  assert.deepEqual(await selectVitestTests(['src/other.test.ts'], opts), ['src/other.test.ts']);
+  assert.deepEqual(select('src/unit.ts'), ['src/unit.test.ts']);
+  assert.deepEqual(JSON.parse(readFileSync(callRecord, 'utf8')), {
+    mode: 'test',
+    config: join(root, 'vitest.unit.config.ts'),
+  });
+  assert.deepEqual(select('src/unused.ts'), []);
+  assert.deepEqual(select('config/rules.json'), ['src/other.test.ts']);
+  assert.deepEqual(select('config/extra/rule.json'), ['src/other.test.ts']);
+  assert.deepEqual(select('src/other.test.ts'), ['src/other.test.ts']);
 
   writeFileSync(join(root, 'node_modules/vitest/node.mjs'), [
     'import { join } from "node:path";',
     'export async function createVitest(mode, options) {',
+    '  console.log("noisy vitest v2 banner");',
     '  return {',
     '    async listFiles() {',
-    '      return [{ moduleId: join(options.root, "src/unit.test.ts") }];',
+    '      return [',
+    '        [{ name: "unit" }, join(options.root, "src/unit.test.ts")],',
+    '        [{ name: "integration" }, join(options.root, "src/api.integration.spec.ts")],',
+    '      ];',
     '    },',
     '    async close() {},',
     '  };',
     '}',
   ].join('\n'));
-  // Note: ESM module cache in same process caches URL; test v2 and throwing fallback via CLI subprocess!
-  const { spawnSync } = await import('node:child_process');
-  const selectorCli = new URL('../selectors/vitest.mjs', import.meta.url).pathname;
-  const v2Res = spawnSync(process.execPath, [
-    selectorCli, '--root', root, '--exclude', '**/*.integration.spec.ts', '--', 'src/unit.ts',
-  ], { encoding: 'utf8' });
-  assert.equal(v2Res.status, 0, v2Res.stderr);
-  assert.deepEqual(JSON.parse(v2Res.stdout), ['src/unit.test.ts']);
+  assert.deepEqual(select('src/unit.ts'), ['src/unit.test.ts']);
 
   writeFileSync(join(root, 'node_modules/vitest/node.mjs'), 'export async function createVitest() { throw new Error("boom"); }\n');
-  const errRes = spawnSync(process.execPath, [
-    selectorCli, '--root', root, '--exclude', '**/*.integration.spec.ts', '--', 'src/unit.ts',
-  ], { encoding: 'utf8' });
-  assert.equal(errRes.status, 0, errRes.stderr);
-  assert.deepEqual(JSON.parse(errRes.stdout), ['src/other.test.ts', 'src/unit.test.ts']);
+  assert.deepEqual(select('src/unit.ts'), ['src/other.test.ts', 'src/unit.test.ts']);
+
+  const badFlag = runSelector(vitestSelectorCli, ['--root', root, '--bogus', 'value', '--', 'src/unit.ts'], 2);
+  assert.match(badFlag.stderr, /Unknown flag --bogus/);
 });

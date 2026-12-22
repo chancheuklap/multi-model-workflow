@@ -137,6 +137,8 @@ test("clean spec, ticket, html, and research fixtures exit 0 with zero diagnosti
 	]) {
 		const res = runChecker(kind, name, content);
 		assert.equal(res.status, 0, `${kind} failed unexpectedly:\n${res.stderr}\n${res.stdout}`);
+		assert.equal(res.stderr, "");
+		assert.match(res.stdout, new RegExp(`^${kind}: 0 problems`));
 	}
 });
 
@@ -286,5 +288,22 @@ Per the above design, please follow this rule.
 		const resZh = runChecker("ticket", "zh-backref.md", `${CLEAN_TICKET}\n${phrase}\n`);
 		assert.equal(resZh.status, 1, `expected Chinese unanchored backref to fail: ${phrase}`);
 		assert.match(resZh.stderr, /clarity:unanchored_backref/);
+	}
+
+	const htmlExemptions = CLEAN_HTML.replace(
+		"</head>",
+		"<style>/* the above inside style is ignored */</style>\n</head>",
+	).replace(
+		"</body>",
+		"<!-- 如前所述 inside comment is ignored -->\n<code>the above inside code is ignored</code>\n</body>",
+	);
+	const resHtmlClean = runChecker("html", "exempt-backref.html", htmlExemptions);
+	assert.equal(resHtmlClean.status, 0, `exempt HTML backrefs should pass:\n${resHtmlClean.stderr}`);
+	assert.equal(resHtmlClean.stderr, "");
+
+	for (const visible of ["<p>Per the above summary, retry fails.</p>", "<p>如前所述，缓存会被覆盖。</p>"]) {
+		const resHtmlBad = runChecker("html", "visible-backref.html", CLEAN_HTML.replace("</body>", `${visible}\n</body>`));
+		assert.equal(resHtmlBad.status, 1, `expected visible HTML backref to fail: ${visible}`);
+		assert.match(resHtmlBad.stderr, /clarity:unanchored_backref/);
 	}
 });

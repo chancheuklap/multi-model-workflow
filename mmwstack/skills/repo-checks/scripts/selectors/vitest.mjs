@@ -20,7 +20,7 @@ function resolveVitestNode(root) {
   return req.resolve('vitest/node');
 }
 
-export async function selectVitestTests(files, options = {}) {
+async function selectVitestTests(files, options = {}) {
   const rawRoot = resolve(options.root ?? process.cwd());
   const root = existsSync(rawRoot) ? realpathSync(rawRoot) : rawRoot;
   const includeGlobs = options.include?.length ? options.include : defaultInclude;

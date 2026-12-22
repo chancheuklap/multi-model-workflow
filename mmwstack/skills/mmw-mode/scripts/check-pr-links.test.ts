@@ -25,16 +25,13 @@ const initRepo = (dir: string, remote: string) => {
 const registeredRepo = join(root, "registered");
 initRepo(registeredRepo, "https://github.com/owner/other.git");
 
-// The home repository is registered too; its entry exercises the ssh remote form.
 const homeRepo = join(root, "home");
 initRepo(homeRepo, "git@github.com:owner/home.git");
 
-// The checked-out branch carries ticket 7 and the remote is the repository the command targets.
 const ticketedRepo = join(root, "ticketed");
 initRepo(ticketedRepo, "git@github.com:owner/ticketed.git");
 execFileSync("git", ["-C", ticketedRepo, "symbolic-ref", "HEAD", "refs/heads/feat/7-x"]);
 
-// The registry writes some paths as `~/...`; the checker runs with HOME set to the fixture root so they resolve here.
 const tildeRepo = join(root, "tilde-repo");
 initRepo(tildeRepo, "https://github.com/owner/tilde.git");
 
@@ -50,22 +47,49 @@ writeFileSync(registryFile, JSON.stringify(registry));
 mkdirSync(join(root, ".agents", "repos"), { recursive: true });
 writeFileSync(join(root, ".agents", "repos", "registry.json"), JSON.stringify(registry));
 
-// A stand-in for `gh` that logs its arguments and prints the reply file of the directory FAKE_GH_DIR names,
-// after the seconds its `delay` file holds. Without a reply file it fails, as `gh` does when the PR cannot be read.
 const fakeBin = join(root, "bin");
 mkdirSync(fakeBin);
 writeFileSync(
 	join(fakeBin, "gh"),
-	'#!/bin/sh\necho "$*" >> "$FAKE_GH_DIR/calls"\n[ -f "$FAKE_GH_DIR/delay" ] && sleep "$(cat "$FAKE_GH_DIR/delay")"\nif [ "$1" = "pr" ] && [ "$2" = "list" ]; then\n  [ -f "$FAKE_GH_DIR/list.json" ] || exit 1\n  cat "$FAKE_GH_DIR/list.json"\n  exit 0\nfi\n[ -f "$FAKE_GH_DIR/reply.json" ] || exit 1\ncat "$FAKE_GH_DIR/reply.json"\n',
+	[
+		"#!/bin/sh",
+		'echo "$*" >> "$FAKE_GH_DIR/calls"',
+		'[ -f "$FAKE_GH_DIR/delay" ] && sleep "$(cat "$FAKE_GH_DIR/delay")"',
+		'if [ "$1" = "pr" ] && [ "$2" = "list" ]; then',
+		'  [ -f "$FAKE_GH_DIR/list.json" ] || exit 1',
+		'  cat "$FAKE_GH_DIR/list.json"',
+		"  exit 0",
+		"fi",
+		'if [ "$1" = "pr" ] && [ "$2" = "view" ] && [ -n "$3" ] && [ "${3#-}" = "$3" ] && [ -f "$FAKE_GH_DIR/reply-$3.json" ]; then',
+		'  cat "$FAKE_GH_DIR/reply-$3.json"',
+		"  exit 0",
+		"fi",
+		'[ -f "$FAKE_GH_DIR/reply.json" ] || exit 1',
+		'cat "$FAKE_GH_DIR/reply.json"',
+		"",
+	].join("\n"),
 );
 chmodSync(join(fakeBin, "gh"), 0o755);
 
 type PullRequestReply = { body: string; baseRefName: string; headRefName: string; url?: string; state?: string };
+type FakeGhOptions = {
+	bySelector?: Record<string, PullRequestReply>;
+	rawReply?: string;
+	rawList?: string;
+};
 
-const fakeGh = (reply?: PullRequestReply, listReply?: PullRequestReply[]) => {
+const withDefaultUrl = (reply: PullRequestReply): PullRequestReply =>
+	Object.hasOwn(reply, "url") ? reply : { ...reply, url: "https://github.com/owner/ticketed/pull/7" };
+
+const fakeGh = (reply?: PullRequestReply, listReply?: PullRequestReply[], options: FakeGhOptions = {}) => {
 	const dir = mkdtempSync(join(root, "gh-"));
-	if (reply) writeFileSync(join(dir, "reply.json"), JSON.stringify(reply));
-	if (listReply) writeFileSync(join(dir, "list.json"), JSON.stringify(listReply));
+	if (options.rawReply !== undefined) writeFileSync(join(dir, "reply.json"), options.rawReply);
+	else if (reply) writeFileSync(join(dir, "reply.json"), JSON.stringify(withDefaultUrl(reply)));
+	if (options.rawList !== undefined) writeFileSync(join(dir, "list.json"), options.rawList);
+	else if (listReply) writeFileSync(join(dir, "list.json"), JSON.stringify(listReply.map(withDefaultUrl)));
+	for (const [selector, entry] of Object.entries(options.bySelector ?? {})) {
+		writeFileSync(join(dir, `reply-${selector}.json`), JSON.stringify(withDefaultUrl(entry)));
+	}
 	const calls = () => (existsSync(join(dir, "calls")) ? readFileSync(join(dir, "calls"), "utf8").trim().split("\n") : []);
 	return { dir, calls };
 };
@@ -94,12 +118,8 @@ const shell = (command: string, cwd = repo, phase?: "before" | "after", gh?: Ret
 
 const heredoc = (text: string) => `gh pr create --title t --body "$(cat <<'EOF'\n${text}\nEOF\n)"`;
 
-test("allows a body that closes an issue", () => {
-	expect(shell('gh pr create --title t --body "Closes #12"').decision).toBe("allow");
-});
-
 test("accepts each closing keyword form", () => {
-	for (const body of ["fixes owner/repo#3", "closes #12", "Closes: #5", "Resolved #7"]) {
+	for (const body of ["Closes #12", "fixes owner/repo#3", "closes #12", "Closes: #5", "Resolved #7"]) {
 		expect(shell(`gh pr create --title t --body "${body}"`).decision).toBe("allow");
 	}
 });
@@ -317,14 +337,26 @@ test("treats an event without a phase, or with an unknown one, as before", () =>
 });
 
 test("reads the PR after the command when the command does not carry the body", () => {
-	const unlinked = { body: "no link", baseRefName: "main", headRefName: "feat/7-x" };
+	const prUrl = "https://github.com/owner/ticketed/pull/7";
+	const unlinked = { body: "no link", baseRefName: "main", headRefName: "feat/7-x", url: prUrl };
 	for (const flags of ["--fill", "--web", "--editor", '--body "$(cat notes.md)"', "--body-file -"]) {
 		const gh = fakeGh(unlinked);
 		const result = shell(`gh pr create ${flags}`, ticketedRepo, "after", gh);
 		expect(result.decision).toBe("deny");
-		if (result.decision === "deny") expect(result.fix).toContain("gh pr edit feat/7-x --body-file");
+		if (result.decision === "deny") {
+			expect(result.fix).toContain(`gh pr edit ${prUrl} --body-file`);
+			expect(result.retry).toEqual({ kind: "pr", cwd: ticketedRepo, repo: "owner/ticketed", selector: prUrl });
+		}
 		expect(gh.calls()).toEqual(["pr view feat/7-x --json body,baseRefName,headRefName,url"]);
 		expect(shell(`gh pr create ${flags}`, ticketedRepo, "after", fakeGh({ ...unlinked, body: "Closes #7" })).decision).toBe("allow");
+	}
+
+	const withoutUrl = fakeGh({ body: "no link", baseRefName: "main", headRefName: "feat/7-x", url: undefined });
+	const fallback = shell("gh pr create --fill", ticketedRepo, "after", withoutUrl);
+	expect(fallback.decision).toBe("deny");
+	if (fallback.decision === "deny") {
+		expect(fallback.fix).toContain("gh pr edit feat/7-x --body-file");
+		expect(fallback.retry).toEqual({ kind: "pr", cwd: ticketedRepo, repo: "owner/ticketed", selector: "feat/7-x" });
 	}
 });
 
@@ -342,13 +374,37 @@ test("reads the PR of a registered repository by its head branch and slug", () =
 });
 
 test("keeps the saved PR pending when it cannot be read", () => {
-	expect(shell("gh pr create --fill", ticketedRepo, "after").decision).toBe("deny");
+	const result = shell("gh pr create --fill", ticketedRepo, "after");
+	expect(result.decision).toBe("deny");
+	if (result.decision !== "deny") return;
+	expect(result.reason).toContain("could not be verified");
+	expect(result.retry).toEqual({ kind: "pr", cwd: ticketedRepo, repo: "owner/ticketed", selector: "feat/7-x" });
 });
 
 test("keeps a timed-out read pending", () => {
-	const gh = fakeGh({ body: "no link", baseRefName: "main", headRefName: "feat/7-x" });
+	const gh = fakeGh({ body: "Closes #7", baseRefName: "main", headRefName: "feat/7-x", url: "https://github.com/owner/ticketed/pull/7" });
 	writeFileSync(join(gh.dir, "delay"), "4");
-	expect(shell("gh pr create --fill", ticketedRepo, "after", gh).decision).toBe("deny");
+	const result = shell("gh pr create --fill", ticketedRepo, "after", gh);
+	expect(result.decision).toBe("deny");
+	if (result.decision !== "deny") return;
+	expect(result.reason).toContain("could not be verified");
+	expect(result.retry).toEqual({ kind: "pr", cwd: ticketedRepo, repo: "owner/ticketed", selector: "feat/7-x" });
+});
+
+test("fails closed and preserves retry when gh returns malformed, incomplete, or empty payloads", () => {
+	const malformedCases = [
+		fakeGh(undefined, undefined, { rawReply: JSON.stringify({ body: null, baseRefName: "main", headRefName: "feat/7-x", url: "https://github.com/owner/ticketed/pull/7" }) }),
+		fakeGh(undefined, undefined, { rawReply: JSON.stringify({ body: "Closes #7", headRefName: "feat/7-x" }) }),
+		fakeGh(undefined, undefined, { rawReply: "not json" }),
+		fakeGh(undefined, []),
+	];
+	for (const gh of malformedCases) {
+		const result = shell("gh pr create --fill", ticketedRepo, "after", gh);
+		expect(result.decision).toBe("deny");
+		if (result.decision !== "deny") return;
+		expect(result.reason).toContain("could not be verified");
+		expect(result.retry).toEqual({ kind: "pr", cwd: ticketedRepo, repo: "owner/ticketed", selector: "feat/7-x" });
+	}
 });
 
 test("allows after the command when the PR it opened does not merge into the default branch", () => {
@@ -362,7 +418,12 @@ test("judges the saved body even when the command supplied another body", () => 
 	expect(gh.calls().length).toBe(1);
 });
 
-const viewing = (body: string, headRefName = "feat/7-x", baseRefName = "feat/parent") => fakeGh({ body, baseRefName, headRefName });
+const viewing = (
+	body: string,
+	headRefName = "feat/7-x",
+	baseRefName = "feat/parent",
+	url = "https://github.com/owner/other/pull/5",
+) => fakeGh({ body, baseRefName, headRefName, url });
 const VIEW = "--json body,baseRefName,headRefName,url";
 
 test("denies retargeting a PR onto the default branch when its current body does not close the branch ticket", () => {
@@ -470,8 +531,20 @@ test("checks a saved body-only correction, including an Origin write and a nativ
 
 test("keeps both failed PRs from a compound write for independent rechecks", () => {
 	const event = { kind: "shell", phase: "after", cwd: repo, command: "gh pr edit 5 --body x && gh pr edit 6 --body y" };
-	const result = decide(JSON.stringify(event), viewing("Closes #8", "feat/7-x", "main"));
-	expect(result).toMatchObject({ decision: "deny", retries: [{ selector: "5" }, { selector: "6" }] });
+	const gh = fakeGh(undefined, undefined, {
+		bySelector: {
+			"5": { body: "Closes #8", baseRefName: "main", headRefName: "feat/7-x", url: "https://github.com/owner/repo/pull/5" },
+			"6": { body: "Closes #8", baseRefName: "main", headRefName: "feat/7-x", url: "https://github.com/owner/repo/pull/6" },
+		},
+	});
+	const result = decide(JSON.stringify(event), gh);
+	expect(result).toMatchObject({
+		decision: "deny",
+		retries: [
+			{ selector: "https://github.com/owner/repo/pull/5" },
+			{ selector: "https://github.com/owner/repo/pull/6" },
+		],
+	});
 });
 
 test("reads the saved PR before merge and allows a non-default base", () => {
@@ -503,7 +576,7 @@ test("denies once without saving an un-clearable retry when the selector cannot 
 	}
 
 	const compound = shell('gh pr edit 5 --body x && gh pr edit "$PR" --body y', repo, "after", viewing("Closes #8", "feat/7-x", "main"));
-	expect(compound).toMatchObject({ decision: "deny", retries: [{ selector: "5" }] });
+	expect(compound).toMatchObject({ decision: "deny", retries: [{ selector: "https://github.com/owner/other/pull/5" }] });
 });
 
 test("self-heals persisted Stop-hook retry records with missing or flag selectors while still denying live PR tool events", () => {
@@ -512,16 +585,25 @@ test("self-heals persisted Stop-hook retry records with missing or flag selector
 		expect(decide(JSON.stringify(savedRetry)).decision).toBe("allow");
 	}
 
+	const afterGh = viewing("Closes #7", "feat/7-x", "main");
 	const liveAfter = { harness: "agy", phase: "after", kind: "pr", cwd: plainDirectory, repo: "owner/other", selector: null };
-	const liveAfterResult = decide(JSON.stringify(liveAfter));
+	const liveAfterResult = decide(JSON.stringify(liveAfter), afterGh);
 	expect(liveAfterResult.decision).toBe("deny");
+	expect(afterGh.calls()).toEqual([]);
 	if (liveAfterResult.decision === "deny") {
+		expect(liveAfterResult.reason).toContain("(unknown)");
 		expect(liveAfterResult.retry).toBeUndefined();
 		expect(liveAfterResult.retries).toEqual([]);
 	}
 
+	const beforeGh = viewing("Closes #7", "feat/7-x", "main");
 	const liveBefore = { harness: "agy", kind: "pr", cwd: plainDirectory, repo: "owner/other", selector: null };
-	expect(decide(JSON.stringify(liveBefore)).decision).toBe("deny");
+	const liveBeforeResult = decide(JSON.stringify(liveBefore), beforeGh);
+	expect(liveBeforeResult.decision).toBe("deny");
+	expect(beforeGh.calls()).toEqual([]);
+	if (liveBeforeResult.decision === "deny") {
+		expect(liveBeforeResult.reason).toContain("(unknown)");
+	}
 });
 
 test("verifies a persisted retry record after its original worktree cwd has been removed", () => {
