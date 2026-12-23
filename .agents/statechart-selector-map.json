@@ -19,6 +19,24 @@
   },
   "prefixes": [
     {
+      "prefix": "mmwstack/skills/statechart/scripts/passes/",
+      "tests": [
+        "mmwstack/skills/statechart/scripts/test/pipeline.test.ts"
+      ]
+    },
+    {
+      "prefix": "mmwstack/skills/statechart/scripts/frontends/",
+      "tests": [
+        "mmwstack/skills/statechart/scripts/test/pipeline.test.ts"
+      ]
+    },
+    {
+      "prefix": "mmwstack/skills/statechart/scripts/backends/",
+      "tests": [
+        "mmwstack/skills/statechart/scripts/test/pipeline.test.ts"
+      ]
+    },
+    {
       "prefix": "mmwstack/skills/statechart/scripts/test/grid/",
       "tests": [
         "mmwstack/skills/statechart/scripts/test/cli.test.ts"
