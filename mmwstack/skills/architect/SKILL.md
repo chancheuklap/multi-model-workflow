@@ -26,7 +26,7 @@ Each **design package** contains:
 - A short **design rationale** covering trade-offs and rejected alternatives.
 - A module map for larger changes.
 
-Screen every shape against these **design red flags** and [principle-minimize-reader-load](../mmw-mode/references/principles/minimize-reader-load.md): shallow module, information leakage, temporal decomposition, pass-through method, split ownership, two ways to do one task, importable internals, and hand-synced list. Pick the shape where each piece of state has one owner, each task has one way to do it, and callers need to know least.
+Screen every shape against these **design red flags** and [principle-minimize-reader-load](../mmw-mode/references/principles/minimize-reader-load.md): shallow module, information leakage, temporal decomposition, pass-through method, split ownership, two ways to do one task, importable internals, hand-synced list, and frozen open-world snapshot (encoding time-varying external catalogs or registries as static code literals instead of querying an authoritative source, as distinct from closed policy constants). Pick the shape where each piece of state has one owner, each task has one way to do it, and callers need to know least.
 
 When [arena](../arena/SKILL.md) runs before code, verify the synthesized design package in Phase F against the real call sites, invariants, dependencies, and settled constraints.
 
