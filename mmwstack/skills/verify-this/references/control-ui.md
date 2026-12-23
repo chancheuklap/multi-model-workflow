@@ -28,12 +28,15 @@ Use the repo's installed browser tooling when possible. If the repo already has 
 ```javascript
 import { chromium } from "playwright";
 
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-await page.goto("http://127.0.0.1:<port>");
-await page.getByRole("button", { name: /submit/i }).click();
-await page.screenshot({ path: "/tmp/mmw/verify/ui-harness-after.png", fullPage: true });
-await browser.close();
+const browser = await chromium.launch({ headless: true });
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await page.goto("http://127.0.0.1:<port>");
+  await page.getByRole("button", { name: /submit/i }).click();
+  await page.screenshot({ path: "/tmp/mmw/verify/ui-harness-after.png", fullPage: true });
+} finally {
+  await browser.close();
+}
 ```
 
 Do not add Playwright as a project dependency just for this probe unless the user asks. Prefer existing dev dependencies or external browser tools already available in the environment.
@@ -103,4 +106,5 @@ When multiple app windows/tabs share a debug port:
 - Keep test data local and disposable.
 - Do not store screenshots or heap snapshots from privacy-sensitive workspaces unless the user explicitly agrees.
 - Do not hard-code selectors, ports, or script paths from another repository. Discover the current repo's local app markers.
-- Clean up dev servers, debug sessions, and temp profiles when done.
+- Run automated verification browsers headless by default; use headed mode only when interactive human login or visual debugging explicitly requires a visible window.
+- Always tear down temporary browser handles (`try`/`finally` `browser.close()`) and named CLI browser sessions (`close` on exit or error), along with dev servers, debug sessions, and temp profiles, so no browser windows or daemon processes linger.
