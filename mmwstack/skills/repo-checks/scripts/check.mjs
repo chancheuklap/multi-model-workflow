@@ -814,10 +814,15 @@ function report(facts) {
           widenPathCounts.set(path, (widenPathCounts.get(path) ?? 0) + 1);
         }
       }
+      const reusedIds = new Set(
+        (record.results ?? []).filter(result => result?.reused).map(result => result.id),
+      );
       for (const item of record.selection ?? []) {
         const id = item?.check?.id ?? item?.id;
         const kind = item?.scope?.kind;
-        if (!id || (kind !== 'whole' && kind !== 'narrowed')) continue;
+        const hadSelect = typeof item?.check?.run === 'string' ? Boolean(item.check.select) : true;
+        const isConfigEdit = typeof item?.reason === 'string' && item.reason.startsWith('config ');
+        if (!id || !hadSelect || isConfigEdit || reusedIds.has(id) || (kind !== 'whole' && kind !== 'narrowed')) continue;
         const tally = selectionTallies.get(id) ?? { whole: 0, narrowed: 0 };
         tally[kind]++;
         selectionTallies.set(id, tally);

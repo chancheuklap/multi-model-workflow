@@ -16,7 +16,7 @@ const statementBoundaryIds = new Set([
 ]);
 
 function isNodeScript(absPath, relPath) {
-  if (relPath.endsWith('.mjs') || relPath.endsWith('.js')) return true;
+  if (relPath.endsWith('.mjs') || relPath.endsWith('.js') || relPath.endsWith('.ts') || relPath.endsWith('.mts')) return true;
   if (posix.basename(relPath).includes('.')) return false;
   let fd;
   try {
@@ -217,7 +217,17 @@ function isRegularFile(path) {
 function resolveRelativeTarget(root, importerRel, spec) {
   const base = posix.normalize(posix.join(posix.dirname(importerRel), spec));
   if (!base || base === '..' || base.startsWith('../')) return null;
-  for (const candidate of [base, `${base}.mjs`, `${base}.js`, `${base}/index.mjs`, `${base}/index.js`]) {
+  for (const candidate of [
+    base,
+    `${base}.mjs`,
+    `${base}.js`,
+    `${base}.ts`,
+    `${base}.mts`,
+    `${base}/index.mjs`,
+    `${base}/index.js`,
+    `${base}/index.ts`,
+    `${base}/index.mts`,
+  ]) {
     if (isRegularFile(join(root, candidate))) return candidate;
   }
   return null;
