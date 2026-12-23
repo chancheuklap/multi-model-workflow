@@ -552,3 +552,41 @@ test('report ignores pre-select whole run snapshots when computing whole_degrade
   assert.deepEqual(facts.selection_health.whole_degraded_checks, []);
   assert.deepEqual(facts.selection_health.heavy_whole_only_checks, []);
 });
+
+test('report ignores config-triggered and reused whole runs when computing whole_degraded_checks', t => {
+  const f = fixture(t);
+  const c = cleanConfig();
+  c.checks = [
+    {
+      id: 'narrowed',
+      run: command('console.log("narrowed")'),
+      run_all: command('console.log("whole")'),
+      inputs: ['cfg/**'],
+      sources: ['src/**'],
+      tests: ['test/*.test.mjs'],
+      select: command('console.log("[]")'),
+      ci: false,
+      ci_reason: 'Local check.',
+    },
+  ];
+  f.config(c);
+
+  const activeCheck = c.checks[0];
+  const configWhole = { check: activeCheck, reason: 'config .agents/checks.json', scope: { kind: 'whole' } };
+  const inputWhole = { check: activeCheck, reason: 'inputs cfg/a.json', scope: { kind: 'whole' } };
+  const reusedResult = { id: 'narrowed', ok: true, reused: true, seconds: 0, timeout_s: 600, attempts: [] };
+
+  records(f, 'main', [
+    runRecord({ request: { scope: 'changed', only: null, base: null }, selection: [configWhole], results: [execution('narrowed', 2)] }),
+    runRecord({ request: { scope: 'changed', only: null, base: null }, selection: [configWhole], results: [reusedResult] }),
+    runRecord({ request: { scope: 'changed', only: null, base: null }, selection: [configWhole], results: [reusedResult] }),
+    runRecord({ request: { scope: 'changed', only: null, base: null }, selection: [configWhole], results: [reusedResult] }),
+    runRecord({ request: { scope: 'changed', only: null, base: null }, selection: [inputWhole], results: [execution('narrowed', 2)] }),
+    runRecord({ request: { scope: 'changed', only: null, base: null }, selection: [inputWhole], results: [reusedResult] }),
+    runRecord({ request: { scope: 'changed', only: null, base: null }, selection: [inputWhole], results: [reusedResult] }),
+    runRecord({ request: { scope: 'changed', only: null, base: null }, selection: [inputWhole], results: [reusedResult] }),
+  ]);
+
+  const facts = json(f, ['report']);
+  assert.deepEqual(facts.selection_health.whole_degraded_checks, []);
+});
