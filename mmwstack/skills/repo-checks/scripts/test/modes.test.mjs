@@ -510,3 +510,45 @@ test('report computes selection_health over 14-day non-all runs and current conf
   assert.deepEqual(degraded.selection_health.whole_degraded_checks, []);
   assert.deepEqual(degraded.selection_health.heavy_whole_only_checks, []);
 });
+
+test('report ignores pre-select whole run snapshots when computing whole_degraded_checks', t => {
+  const f = fixture(t);
+  const c = cleanConfig();
+  c.checks = [
+    {
+      id: 'migrated',
+      run: command('console.log("narrowed")'),
+      run_all: command('console.log("whole")'),
+      inputs: ['cfg/**'],
+      sources: ['src/**'],
+      tests: ['test/*.test.mjs'],
+      select: command('console.log("[]")'),
+      ci: false,
+      ci_reason: 'Local check.',
+    },
+  ];
+  f.config(c);
+
+  const preSelectWhole = {
+    check: {
+      id: 'migrated',
+      run: command('console.log("whole")'),
+      inputs: ['src/**'],
+      tests: ['test/*.test.mjs'],
+      ci: false,
+      ci_reason: 'Local check.',
+    },
+    reason: 'inputs src/a.mjs',
+    scope: { kind: 'whole' },
+  };
+  records(f, 'main', [
+    runRecord({ request: { scope: 'changed', only: null, base: null }, selection: [preSelectWhole] }),
+    runRecord({ request: { scope: 'changed', only: null, base: null }, selection: [preSelectWhole] }),
+    runRecord({ request: { scope: 'changed', only: null, base: null }, selection: [preSelectWhole] }),
+    runRecord({ request: { scope: 'changed', only: null, base: null }, selection: [preSelectWhole] }),
+  ]);
+
+  const facts = json(f, ['report']);
+  assert.deepEqual(facts.selection_health.whole_degraded_checks, []);
+  assert.deepEqual(facts.selection_health.heavy_whole_only_checks, []);
+});

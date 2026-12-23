@@ -817,7 +817,8 @@ function report(facts) {
       for (const item of record.selection ?? []) {
         const id = item?.check?.id ?? item?.id;
         const kind = item?.scope?.kind;
-        if (!id || (kind !== 'whole' && kind !== 'narrowed')) continue;
+        const hadSelect = typeof item?.check?.run === 'string' ? Boolean(item.check.select) : true;
+        if (!id || !hadSelect || (kind !== 'whole' && kind !== 'narrowed')) continue;
         const tally = selectionTallies.get(id) ?? { whole: 0, narrowed: 0 };
         tally[kind]++;
         selectionTallies.set(id, tally);

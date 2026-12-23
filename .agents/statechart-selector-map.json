@@ -1,0 +1,39 @@
+{
+  "edges": {
+    "mmwstack/skills/statechart/scripts/worker.ts": [
+      "mmwstack/skills/statechart/scripts/statechart.ts"
+    ],
+    "mmwstack/skills/statechart/scripts/statechart.ts": [
+      "mmwstack/skills/statechart/scripts/test/cli.test.ts",
+      "mmwstack/skills/statechart/scripts/test/corpus.test.ts",
+      "mmwstack/skills/statechart/scripts/test/differential.test.ts",
+      "mmwstack/skills/statechart/scripts/test/tlc-out.test.ts",
+      "mmwstack/skills/statechart/scripts/test/tlc.ts"
+    ],
+    "mmwstack/skills/statechart/scripts/statechart": [
+      "mmwstack/skills/statechart/scripts/test/cli.test.ts"
+    ],
+    "mmwstack/skills/statechart/scripts/test/ConfigOracle.java": [
+      "mmwstack/skills/statechart/scripts/test/config-fuzz.test.ts"
+    ]
+  },
+  "prefixes": [
+    {
+      "prefix": "mmwstack/skills/statechart/scripts/test/grid/",
+      "tests": [
+        "mmwstack/skills/statechart/scripts/test/cli.test.ts"
+      ]
+    },
+    {
+      "prefix": "mmwstack/skills/statechart/scripts/test/corpus/",
+      "tests": [
+        "mmwstack/skills/statechart/scripts/test/chart.test.ts",
+        "mmwstack/skills/statechart/scripts/test/cli.test.ts",
+        "mmwstack/skills/statechart/scripts/test/corpus.test.ts",
+        "mmwstack/skills/statechart/scripts/test/messages.test.ts",
+        "mmwstack/skills/statechart/scripts/test/render.test.ts",
+        "mmwstack/skills/statechart/scripts/test/tlc-out.test.ts"
+      ]
+    }
+  ]
+}
