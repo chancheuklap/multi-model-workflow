@@ -123,6 +123,35 @@ test('node-test selector CLI resolves static, re-export, dynamic, new URL, --map
   assert.match(badFlag.stderr, /Unknown flag --bogus/);
 });
 
+test('node-test selector CLI scans and resolves TypeScript .ts and .mts modules and falls back on orphan .ts files', t => {
+  const root = realpathSync(fixture(t).repo);
+  writeTree(root, {
+    'src/types.ts': 'export type Node = { id: string };\n',
+    'src/dir/index.ts': 'export const tag = "dir";\n',
+    'src/core.ts': 'import type { Node } from "./types";\nimport { tag } from "./dir";\nexport function make(id: string): Node { return { id: id + tag }; }\n',
+    'src/helper.mts': 'export { make } from "./core.ts";\n',
+    'src/orphan.ts': 'export const unused = 1;\n',
+    'test/core.test.ts': 'import { make } from "../src/helper.mts";\nconsole.log(make("a"));\n',
+    'test/other.test.ts': 'export const ok = true;\n',
+  });
+
+  const baseArgs = [
+    '--root', root,
+    '--scan-dir', 'src',
+    '--scan-dir', 'test',
+    '--test-glob', 'test/*.test.ts',
+    '--',
+  ];
+  const select = (...files) => runSelector(nodeSelectorCli, [...baseArgs, ...files]);
+
+  assert.deepEqual(select('test/other.test.ts'), ['test/other.test.ts']);
+  assert.deepEqual(select('src/types.ts'), ['test/core.test.ts']);
+  assert.deepEqual(select('src/dir/index.ts'), ['test/core.test.ts']);
+  assert.deepEqual(select('src/core.ts'), ['test/core.test.ts']);
+  assert.deepEqual(select('src/helper.mts'), ['test/core.test.ts']);
+  assert.deepEqual(select('src/orphan.ts'), ['test/core.test.ts', 'test/other.test.ts']);
+});
+
 test('vitest selector CLI handles v4/v2 APIs, missing or throwing vitest fallback, --config, exclusions, --map, stdout noise, and unknown flags', t => {
   const root = realpathSync(fixture(t).repo);
   writeTree(root, {

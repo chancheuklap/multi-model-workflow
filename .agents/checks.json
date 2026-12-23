@@ -128,11 +128,18 @@
     },
     {
       "id": "statechart",
-      "run": "npm --prefix mmwstack/skills/statechart/scripts test",
+      "run": "node --disable-warning=ExperimentalWarning --test {tests}",
+      "run_all": "npm --prefix mmwstack/skills/statechart/scripts test",
       "inputs": [
-        "mmwstack/skills/statechart/scripts/**",
-        "mmwstack/skills/statechart/references/render.md"
+        "mmwstack/skills/statechart/scripts/package.json",
+        "mmwstack/skills/statechart/scripts/tsconfig.json",
+        "mmwstack/skills/statechart/references/render.md",
+        ".agents/statechart-selector-map.json"
       ],
+      "sources": [
+        "mmwstack/skills/statechart/scripts/**"
+      ],
+      "select": "node \"$MMW_REPO_CHECKS_DIR/selectors/node-test.mjs\" --scan-dir mmwstack/skills/statechart/scripts --test-glob 'mmwstack/skills/statechart/scripts/test/*.test.ts' --map .agents/statechart-selector-map.json -- {files}",
       "tests": [
         "mmwstack/skills/statechart/scripts/test/**/*.test.ts"
       ],
