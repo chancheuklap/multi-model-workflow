@@ -335,7 +335,7 @@ function denial(judgment, { action, phase, branch, ticket, head, selector }) {
 
 function projectLinkDenial(body, { base, ticket, target, phase, head, selector }) {
 	if (ticket === null) return null;
-	const prose = body.replace(/<!--[\s\S]*?(?:-->|$)|^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|(`+)[^\n]*?\2/gm, " ");
+	const prose = body.replace(/<!--[\s\S]*?(?:-->|(?![\s\S]))|^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|(`+)[\s\S]*?\2/gm, " ");
 	const references = [...prose.matchAll(PROJECT_REFERENCE)]
 		.filter(([, , shortRepo, shortNumber, urlRepo, urlNumber]) => {
 			if (Number(shortNumber ?? urlNumber) !== ticket) return false;

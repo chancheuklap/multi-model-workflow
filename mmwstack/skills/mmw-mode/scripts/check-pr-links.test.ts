@@ -149,7 +149,7 @@ test("requires a plain reference to the project PR's branch ticket at creation",
 });
 
 test("only counts project ticket references from the visible PR body", () => {
-	for (const body of ["<!-- #7 -->", "~~~text\n#7\n~~~", "`#7`"]) {
+	for (const body of ["<!-- #7 -->", "<!--\nRefs #7\n-->", "~~~text\n#7\n~~~", "`#7`", "`Refs\n#7`"]) {
 		expect(shell("gh pr create --base project/x --fill", ticketedRepo, "after", fakeGh({
 			body,
 			baseRefName: "project/x",
