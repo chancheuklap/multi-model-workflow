@@ -28,7 +28,7 @@ Check [references/principles-index.md](references/principles-index.md) for the c
 
 ## Autonomy
 
-**Just do it.** Proceed without asking on reversible work within scope and authorized external actions (team chat, ticket updates, kicking off evals). Adapt the method within scope. Get approval before materially changing the deliverable, scope or a source the operator specified. Never hand the operator a check you could run. When blocked or awaiting a decision, finish independent work and report what remains and why.
+**Just do it.** Proceed without asking on reversible work within scope and authorized external actions (team chat, ticket updates, kicking off evals). Get approval before materially changing the deliverable, scope or a source the operator specified. Never hand the operator a check you could run. When blocked or awaiting a decision, finish independent work and report what remains and why.
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
 
