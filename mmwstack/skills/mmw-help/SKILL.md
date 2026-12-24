@@ -71,7 +71,7 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Write or edit agent docs (skills, `AGENTS.md`, `CLAUDE.md`, pointers) | [writing-for-agents](../writing-for-agents/SKILL.md) |
 | Generate a bash wizard for human-only steps (credentials, secrets, cutovers) | [wizard](../wizard/SKILL.md) |
 | Align understanding and route to the matching clarity skill | [bro](../bro/SKILL.md) |
-| Verify a falsifiable claim against a fresh local baseline when no `verify-<app>` skill matches | [verify-this](../verify-this/SKILL.md) |
+| Verify a falsifiable claim about current behavior or a change using local evidence when no `verify-<app>` skill matches | [verify-this](../verify-this/SKILL.md) |
 | Give agents a scripted way to drive the app and prove behavior | [create-verification-skill](../create-verification-skill/SKILL.md) |
 | Bring a verification skill and its feature map back in line with the app | [maintain-verification-skill](../maintain-verification-skill/SKILL.md) |
 | Formally verify a race, invariant, or other property that tests rarely reach | [create-formal-verification-skill](../create-formal-verification-skill/SKILL.md) |
@@ -87,7 +87,7 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Open or update a work issue, or split a spec or plan into execution tickets | [to-tickets](../to-tickets/SKILL.md) |
 | Pick a model for each role and a reasoning budget | [setup-mmwstack](../setup-mmwstack/SKILL.md) or [Pick your models](../../docs/guide/01-setup.md#pick-your-models) |
 | Harden a repo against repeat mistakes, run a retro, or turn lessons into skill edits | [correct](../correct/SKILL.md) |
-| Audit agent-facing prose, replace enforceable rules with code and checks, and prune the rest by blinded ablation | [no-prose](../no-prose/SKILL.md) |
+| Audit agent-facing prose, apply approved edits or run a requested blinded ablation | [no-prose](../no-prose/SKILL.md) |
 | Find their way around mmwstack | [mmw-help](SKILL.md) |
 
 For a task the table does not cover, read the matching skill's frontmatter and route by its description. Principles live under [mmw-mode](../mmw-mode/SKILL.md#principles) (`references/principles/`) and are covered below.
@@ -101,7 +101,7 @@ Close calls:
 - [recall](../recall/SKILL.md) rebuilds context across recent chats. [ketchup](../ketchup/SKILL.md) covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
 - [reframe](../reframe/SKILL.md) introduces expert vocabulary; [sharpen](../sharpen/SKILL.md) deepens an already-named prompt; [domain-modeling](../domain-modeling/SKILL.md) persists settled terms in the glossary.
 - [bro](../bro/SKILL.md) routes to clarity skills ([ketchup](../ketchup/SKILL.md), [ketchup-video](../ketchup-video/SKILL.md), [recall](../recall/SKILL.md), [teach](../teach/SKILL.md), [big-pics-little-words](../big-pics-little-words/SKILL.md), [reframe](../reframe/SKILL.md), [sharpen](../sharpen/SKILL.md)); each also works standalone.
-- [correct](../correct/SKILL.md) starts from recurring agent mistakes and encodes fixes. [no-prose](../no-prose/SKILL.md) audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
+- [correct](../correct/SKILL.md) starts from recurring agent mistakes and encodes fixes. [no-prose](../no-prose/SKILL.md) audits existing docs, rules, and skills top-down and proposes changes for approval.
 
 Other skill providers:
 
@@ -136,7 +136,7 @@ Principles are one-rule leaf references under [mmw-mode](../mmw-mode/SKILL.md#pr
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
 | A new model choice had no effect | Start a new chat. On Factory Droid, [sync the native registrations](../setup-mmwstack/SKILL.md#5-write-the-rule) before launch if a Factory tier binding or the `advisor` or `judgment and prose` tier changed. On Antigravity (AGY), confirm `## agy` uses exact IDs from `agy models` and dispatch runs through `scripts/agy-delegate --role <role>` on the default agent. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
-| A skill didn't load on its own | The agent picks a skill from its description. Name the skill, or use a playbook that calls it. |
+| A skill didn't load on its own | Selection depends on the visible name, caller instructions and description when shown. Name the skill, or use a playbook that calls it. |
 | Parallel agents overwrote each other | Give concurrent writers separate worktrees. |
 | An overnight run moved but finished nothing | The run needs a check that can pass or fail, not a duration. See [guide page 7](../../docs/guide/07-overnight.md). |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
@@ -146,7 +146,7 @@ For a run that drifts, [`references/prompting.md`](references/prompting.md) has 
 ## Make mmwstack my own
 
 - [correct](../correct/SKILL.md) hardens a repo against repeated mistake classes, audits a session's environment friction, and turns durable session lessons into skill edits the operator approves.
-- [no-prose](../no-prose/SKILL.md) audits unstructured agent-facing markdown top-down, encodes enforceable claims as checks, and prunes surviving prose by blinded ablation.
+- [no-prose](../no-prose/SKILL.md) audits unstructured agent-facing markdown top-down, encodes enforceable claims as checks when authorized, and runs blinded ablation on explicit request.
 - Author or edit skills directly with [writing-for-agents](../writing-for-agents/SKILL.md) and open a PR with the Opening a PR playbook. The eval playbook tests a skill change blind.
 - Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
 

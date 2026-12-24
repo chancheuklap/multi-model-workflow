@@ -35,7 +35,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 
 ## Review and ship
 
-- `/no-prose <dir or repo>` audits agent-facing markdown, encodes enforceable rules in code and lints, and prunes the rest by blinded ablation.
+- `/no-prose <dir or repo>` audits agent-facing markdown, applies authorized changes to code and lints, and runs blinded ablation on explicit request.
 - `/create-formal-verification-skill prove <property> holds in <module>, even when <steps> interleave or retry.` After merges or refactors in that code: `/maintain-formal-verification-skill`.
 - `Check every package under <dir> against its check script. one worker per package. one report.`
 - `/mmw-mode open the pr. small ordered commits, evidence in the description.`

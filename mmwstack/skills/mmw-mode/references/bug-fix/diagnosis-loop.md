@@ -25,7 +25,7 @@ Raise the reproduction rate until it is debuggable: loop the trigger 100x, paral
 
 ### When you genuinely cannot build a loop
 
-Stop and say so explicitly. List what you tried and report what you need from the user: (a) access to the environment that reproduces it, (b) a redacted captured artifact (HAR file, log dump, core dump, screen recording with timestamps), or (c) permission to add temporary production instrumentation. Do not proceed to hypothesize without a loop.
+Stop and say so explicitly. List what you tried, the redacted observations, what they rule out and what evidence is missing. Report what you need from the user: (a) access to the environment that reproduces it, (b) a redacted captured artifact (HAR file, log dump, core dump, screen recording with timestamps), or (c) permission to add temporary production instrumentation. Do not proceed to hypothesize without a loop.
 
 ## Completion criterion: a tight red loop
 

@@ -28,7 +28,7 @@ After all Phase B candidates have finished and settled their output or been reco
 
 ## Phase D: Pick a base
 
-Read every candidate end to end before picking. Score each against the rubric criterion by criterion, not on holistic feel, and compare with the judge when Phase C ran one. Agreement on the base confirms the pick. Disagreement means one of you is biased or the rubric was ambiguous. Read both rationales before deciding.
+Read every candidate end to end before picking. Score each against the rubric criterion by criterion, not on holistic feel, and compare with the judge when Phase C ran one. Agreement on the base supports the pick. Read both rationales before deciding and check disagreements against the evidence and rubric.
 
 Pick the base a future maintainer can extend most easily without breaking invariants. When two feel tied, prefer the cleaner boundary or smaller API, per [principle-subtract-before-you-add](../mmw-mode/references/principles/subtract-before-you-add.md).
 
@@ -36,11 +36,11 @@ Pick the base a future maintainer can extend most easily without breaking invari
 
 Walk each losing candidate once more for what is worth porting into the base, usually one or two things per candidate, not most of it. Fold each graft in by hand, per the [principle-first-principles-thinking](../mmw-mode/references/principles/first-principles-thinking.md) principle skill, so the result stays coherent under one mental model. Don't paste mechanically.
 
-If the candidates converge on one shape, that is strong agreement. Note it and ship the consensus shape. No graft is needed. If they wildly diverge without assigned directions, Phase A was under-specified. Reframe and re-run rather than averaging the divergence.
+If the candidates converge on one shape, that is strong agreement. Note it and ship the consensus shape. No graft is needed. If they wildly diverge without assigned directions, check whether Phase A omitted a deciding constraint. If so, reframe and re-run. Otherwise use the rubric to choose between the alternatives.
 
 ## Phase F: Verify
 
-Verify the synthesized artifact like any other output, per the [principle-prove-it-works](../mmw-mode/references/principles/prove-it-works.md) principle skill. If verification finds a problem the arena missed, either Phase A was wrong (re-frame and re-run) or a candidate caught it and you missed the graft (go back to Phase E). Don't paper over it.
+Verify the synthesized artifact like any other output, per the [principle-prove-it-works](../mmw-mode/references/principles/prove-it-works.md) principle skill. If verification finds a problem the arena missed, possible causes include a missing constraint in Phase A (re-frame and re-run) or a missed graft from a candidate (go back to Phase E). Don't paper over it.
 
 ## Outputs
 

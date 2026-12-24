@@ -28,14 +28,14 @@ For a session retro or open-ended audit, look for **improvement candidates** in 
 
 ## Propose vs fix and prove
 
-- **Propose and wait for approval**: an **improvement candidate** with no repeated **mistake class** behind it (whether seen once in a session or a standing gap such as a missing **guardrail**), and any **improvement candidate** outside this repo (such as global instructions), is reported in severity order and left unchanged until the operator picks it.
-- **Fix and prove now**: fix the most frequent confirmed **mistake classes** (two or more occurrences, or an operator-approved **improvement candidate**) now, one commit each. Run [deslop](../../deslop/SKILL.md) on each code diff before committing. Prove each new check fails on a real past mistake. Run the same command locally and in CI. Put any **rule exception** on the offending line with a reason, an expiry date, and a human's approval.
+- **Propose and wait for approval**: a pending **improvement candidate** with no repeated **mistake class** behind it (whether seen once in a session or a standing gap such as a missing **guardrail**), and any pending **improvement candidate** outside this repo (such as global instructions), is reported in severity order and left unchanged until the operator picks it.
+- **Fix and prove now**: among fixes authorized under [Action posture](../SKILL.md#action-posture), prioritize the most frequent confirmed **mistake classes**. Make one commit per fix. Run [deslop](../../deslop/SKILL.md) on each code diff before committing. Prove each new check fails on a real past mistake. Run the same command locally and in CI. Put any **rule exception** on the offending line with a reason, an expiry date, and a human's approval.
 
 ## Keep the rule table
 
 Keep a **rule table** in a dedicated repository standards or rules document (such as `CODING_STANDARDS.md` or `docs/RULES.md`) that pairs each rule with what enforces it, and point to it with one **navigation pointer** in the **agent instruction file** (`AGENTS.md` or `CLAUDE.md`) rather than inlining the table there.
 
-When the operator corrects you, fix the mistake and add the rule. If the rule was already in the **rule table** and nothing enforces it, that is a repeat, so fix it at the highest **level of enforcement** in the same change. Drop a rule once its mistake cannot happen.
+For corrections authorized under [Action posture](../SKILL.md#action-posture), fix the mistake and add the rule. If the rule was already in the **rule table** and nothing enforces it, that is a repeat, so fix it at the highest **level of enforcement** in the same change. Drop a rule once its mistake cannot happen.
 
 ## Where rules live
 
@@ -52,4 +52,4 @@ Therefore the **review agent** enforces coding standards, not the **implementati
 - **Agent instruction file** (`CLAUDE.md` / `AGENTS.md`): loaded into the context window of every agent working in this repo. Use it sparingly, mainly for **navigation pointers** to other files (including the **rule table**).
 - `CODING_STANDARDS.md`: read during review, not implementation. Add **navigation pointers** to docs folders if it grows past 1,000 lines.
 - **Docs**: reference files pointed to by other files. Look for existing docs before writing new ones.
-- **Skills**: reusable docs (their description enters the agent's context window) or operator-invoked workflows. Route durable skill edits through [Skill evolution](skill-evolution.md) and follow [writing-for-agents](../../writing-for-agents/SKILL.md).
+- **Skills**: reusable docs (only displayed catalog fields occupy the initial context) or operator-invoked workflows. Route durable skill edits through [Skill evolution](skill-evolution.md) and follow [writing-for-agents](../../writing-for-agents/SKILL.md).
