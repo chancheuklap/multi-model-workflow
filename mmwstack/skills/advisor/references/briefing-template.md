@@ -2,7 +2,7 @@
 
 Fill every section. Quote evidence verbatim and summarize only narrative. Redact secrets. A stranger with only this brief and the repository must be able to reconstruct the decision. For a problem that resisted repeated attempts, each attempt and what it produced is the core of the evidence.
 
-Your framing is what the advisor checks, so leave the advisor's work to the advisor. Write no list of what to check, no file it should skip and no conclusion for it to confirm. Keep a "which option" question about the options, not one option's details.
+Your framing is what the advisor checks, so leave the advisor's work to the advisor. Pass on explicit access limits verbatim. Leave the choice of evidence within those limits and the conclusion to the advisor. Keep a "which option" question about the options, not one option's details.
 
 ```markdown
 ## Checkpoint
@@ -33,7 +33,7 @@ Your framing is what the advisor checks, so leave the advisor's work to the advi
 
 ## Options and your leaning
 
-<For a decision: the options with the tradeoffs as you see them, and your current leaning with reasons.
+<For a decision: the options and their tradeoffs. Include your current leaning with reasons only when the reasoning itself is under review.
 For stuck: what you expected vs. what you observed, and the hypotheses you have ruled out.>
 
 ## Questions for the advisor

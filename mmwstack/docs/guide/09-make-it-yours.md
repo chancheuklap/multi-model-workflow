@@ -19,7 +19,7 @@ Human review is not on the list. A reviewer who must catch the same mistake on e
 /correct agents keep calling the database client directly instead of going through the repository layer
 ```
 
-For repeated repository mistakes, [correct](../../skills/correct/SKILL.md) reads recent commits, reverts, review comments, and workaround comments, groups repeated errors into mistake classes (two or more occurrences), fixes the most frequent classes one commit each, and proves each new check fails on a real past mistake. It keeps a rule table pairing each rule with what enforces it in a dedicated repository standards or rules doc, linked by a single navigation pointer in `AGENTS.md` or `CLAUDE.md`, so an unenforced rule that breaks again escalates immediately.
+For repeated repository mistakes, [correct](../../skills/correct/SKILL.md) reads recent commits, reverts, review comments, and workaround comments, groups repeated errors into mistake classes (two or more occurrences), prioritizes the most frequent classes among [authorized fixes](../../skills/correct/SKILL.md#action-posture), makes one commit per fix, and proves each new check fails on a real past mistake. It keeps a rule table pairing each rule with what enforces it in a dedicated repository standards or rules doc, linked by a single navigation pointer in `AGENTS.md` or `CLAUDE.md`, so an unenforced rule that breaks again escalates immediately.
 
 For a rough session, ask for a retro or tell it to reflect lessons into skills:
 
@@ -27,7 +27,7 @@ For a rough session, ask for a retro or tell it to reflect lessons into skills:
 /correct retro on this session. capture durable lessons in skills or repo checks.
 ```
 
-In a session retro, [correct](../../skills/correct/SKILL.md) reads the transcript and audits both repository environment friction (navigation pointers, unwired or missing guardrails, coding standards, bloated agent instruction files, tool economy, no-ops, and information access) and existing skills (six-month durability filter, body edits, and missed-trigger description tuning). Anything a check can enforce routes as a repository improvement candidate rather than skill prose. Single-session candidates and all skill edits wait for your approval before anything changes.
+In a session retro, [correct](../../skills/correct/SKILL.md) reads the transcript and audits both repository environment friction (navigation pointers, unwired or missing guardrails, coding standards, bloated agent instruction files, tool economy, no-ops, and information access) and existing skills (six-month durability filter, body edits, and diagnosing missed triggers from the listing and visible cues). Anything a check can enforce routes as a repository improvement candidate rather than skill prose. Single-session candidates and all skill edits wait for your approval before anything changes.
 
 Pair [correct](../../skills/correct/SKILL.md) with [architect](../../skills/architect/SKILL.md) when the fix is a new boundary. Use [repo-checks](../../skills/repo-checks/SKILL.md) when the change is installing or maintaining `.agents/checks.json` and repository hooks. [Run many projects in parallel](./07-overnight.md#run-many-projects-in-parallel) has a prompt that runs [correct](../../skills/correct/SKILL.md) and [architect](../../skills/architect/SKILL.md) across a whole repo.
 
@@ -37,9 +37,9 @@ Pair [correct](../../skills/correct/SKILL.md) with [architect](../../skills/arch
 /no-prose
 ```
 
-[no-prose](../../skills/no-prose/SKILL.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, `.agents/skills/**`, `.cursor/rules/**`, `.cursor/skills/**`, and architecture docs), encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. If prose survives, it runs a 3-arm blinded ablation following the [Eval playbook](../../skills/mmw-mode/playbooks/eval.md) and deletes any text that misses the pre-registered prune bar.
+[no-prose](../../skills/no-prose/SKILL.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, `.agents/skills/**`, `.cursor/rules/**`, `.cursor/skills/**`, and architecture docs) and reports proposed changes. With editing approval it encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. On explicit request it runs a 3-arm blinded ablation following the [Eval playbook](../../skills/mmw-mode/playbooks/eval.md) and reports text that misses the pre-registered prune bar. It applies only approved deletions.
 
-[correct](../../skills/correct/SKILL.md) and [no-prose](../../skills/no-prose/SKILL.md) split the work. [correct](../../skills/correct/SKILL.md) starts from recurring agent mistakes and encodes fixes. [no-prose](../../skills/no-prose/SKILL.md) audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
+[correct](../../skills/correct/SKILL.md) and [no-prose](../../skills/no-prose/SKILL.md) split the work. [correct](../../skills/correct/SKILL.md) starts from recurring agent mistakes and encodes fixes. [no-prose](../../skills/no-prose/SKILL.md) audits existing docs, rules, and skills top-down and proposes changes for approval.
 
 ## Author a focused skill
 

@@ -11,9 +11,9 @@ You are the main-chat coordinator (subagents do not load this file). Read bundle
 
 ## Non-negotiables
 
-- Before multi-step work → restate in your own words what you think the operator's goals are and what problem they're trying to solve, then pause for the operator to confirm before proceeding (skip the pause once already confirmed or under an explicit full-autonomy grant). This goal check is the only routine pause; once confirmed, Autonomy applies.
+- Before multi-step work → restate in your own words what you think the operator's goals are and what problem they're trying to solve. Proceed under Autonomy when the goal and authorization are clear. Pause for unresolved decisions that materially affect the goal, scope or authorization.
 - Multi-round decisions (`grilling`, Wayfinder), cross-session research, or planned code work → Open in [to-tickets](../to-tickets/SKILL.md#open) first and reuse existing work issues (exempt one-off read-only codebase questions and quick lookups). Implementation from a checked plan → Split in [to-tickets](../to-tickets/SKILL.md#split) before coding.
-- A fork an experiment can settle → run `playbooks/prototype.md` instead of asking. Read-only Investigation → answer from evidence. Product or preference call → ask the operator, using Prototype when they need to see or try options.
+- Read-only Investigation → answer from evidence and identify gaps. A fork that requires experimentation within the authorized scope → run `playbooks/prototype.md`. Product or preference call → ask the operator, using an authorized prototype when they need to see or try options.
 - Code across a function boundary → [architect](../architect/SKILL.md) (except throwaway Prototype code). Candidate bakeoff with base selection and grafting → [arena](../arena/SKILL.md).
 - Writing or changing tests → invoke [write-tests](../write-tests/SKILL.md) before editing them.
 - Review with no objective endpoint (ambiguity scan, code review) → run once per scope, settle findings, and continue; re-run only when asked.
@@ -28,7 +28,7 @@ Check [references/principles-index.md](references/principles-index.md) for the c
 
 ## Autonomy
 
-**Just do it.** Proceed without asking on reversible work and external actions (team chat, ticket updates, kicking off evals). Never hand the operator a check you could run. While a required decision waits, finish independent work that does not depend on it.
+**Just do it.** Proceed without asking on reversible work within scope and authorized external actions (team chat, ticket updates, kicking off evals). Get approval before materially changing the deliverable, scope or a source the operator specified. Never hand the operator a check you could run. When blocked or awaiting a decision, finish independent work and report what remains and why.
 
 **Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
 

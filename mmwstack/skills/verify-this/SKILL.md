@@ -1,6 +1,6 @@
 ---
 name: verify-this
-description: "Verify a falsifiable claim against a fresh local baseline when no verify-<app> skill applies."
+description: "Verify a falsifiable claim about current behavior or a change using local evidence when no verify-<app> skill applies."
 ---
 
 # Verify This
@@ -18,9 +18,9 @@ Do not use this for vague claims like "the code is cleaner". Ask for a measurabl
 
 ## Workflow
 
-1. Restate the claim in falsifiable form: condition, metric, and threshold.
+1. Restate the claim in falsifiable form: condition and expected behavior, or metric and threshold for a measurable change.
 2. Pick the smallest local surface that can disprove it.
-3. Capture a baseline from the old state: merge base, parent commit, failing branch, or current broken repro.
+3. For a current-state claim, capture the observation, compare it with the stated expectation and continue at step 6. For a change, capture a baseline from the old state: merge base, parent commit, failing branch, or current broken repro.
 4. Capture treatment from the changed state with the same command, data, warmup, and environment.
 5. Compare raw artifacts: numbers, screenshots, terminal transcripts, HTTP responses, profiles, heap snapshots, or test output.
 6. Tear down every ad-hoc server, background process, and disposable container spawned for the run (use `docker rm -f -v` for containers so anonymous volumes do not leak), leaving `/tmp/mmw/verify/<claim-slug>/` evidence intact.
@@ -37,7 +37,7 @@ Do not use this for vague claims like "the code is cleaner". Ask for a measurabl
 
 ## Artifact Layout
 
-When safe to write artifacts:
+When safe to write artifacts, use the comparison directories only for changes:
 
 ```text
 /tmp/mmw/verify/<claim-slug>/
@@ -53,13 +53,13 @@ If artifacts may contain sensitive code, prompts, screenshots, HTTP bodies, or h
 
 ## Verdict Rules
 
-- `VERIFIED`: baseline and treatment differ in the predicted direction, by the claimed threshold, with no obvious confound.
-- `NOT VERIFIED`: the behavior is unchanged, moves the wrong way, or misses the threshold.
-- `INCONCLUSIVE`: no valid baseline, noisy signal, failed measurement, or an environment difference invalidates the comparison.
+- `VERIFIED`: the current state meets the stated expectation. For a change, baseline and treatment differ in the predicted direction, by the claimed threshold, with no obvious confound.
+- `NOT VERIFIED`: a valid observation contradicts the stated expectation. For a change, the behavior is unchanged, moves the wrong way, or misses the threshold.
+- `INCONCLUSIVE`: missing required evidence (including a baseline for changes), noisy signal, failed measurement, or an environment difference invalidates the comparison.
 
 ## Output
 
-Use this shape:
+Use this shape. For current state, replace the comparison fields with `expected=<...>, observed=<...>`.
 
 ```text
 VERIFIED | NOT VERIFIED | INCONCLUSIVE

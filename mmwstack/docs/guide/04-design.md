@@ -112,7 +112,7 @@ You might be wondering whether every change needs this. No. Most changes need no
 - A change that crosses function boundaries or moves ownership earns [architect](../../skills/architect/SKILL.md), which brings [arena](../../skills/arena/SKILL.md) with it when the design is large or contested.
 - A standalone decision where independent attempts would help, like naming, formats, or an algorithm, is [arena](../../skills/arena/SKILL.md) directly.
 - For independent research directions, use [research](../../skills/research/SKILL.md).
-- An open question you could answer by running something, like a layout, a timing, or an approach, gets a prototype, not a debate.
+- Use a prototype when an open question requires an experiment and the experiment is authorized. For read-only investigation, report the evidence and what remains open.
 - A finished project branch gets one [code-review](../../skills/code-review/SKILL.md) pass on Standards, Spec, and Tests when you ask for it.
 - Work that spans several phases gets a plan, written after the design settles.
 
