@@ -65,7 +65,7 @@ Include every **Must have** field; include **Optional** sections only when their
 
 ## Acceptance criteria
 
-Give each observable result its own criterion and name how to prove it.
+**Must have for an execution ticket; optional otherwise.** Give each observable result its own criterion and name how to prove it.
 
 - [ ] <Action or check and its expected result.>
 
