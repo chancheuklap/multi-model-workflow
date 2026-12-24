@@ -45,7 +45,7 @@ _Avoid_: baseline alone when the comparison might instead refer to an approved d
 The observed result on the changed state under the same command, data, warmup, and environment as the **verification baseline**. The difference between the two results is the delta.
 
 **Verification verdict**:
-The conclusion about one **falsifiable claim**. `VERIFIED` means the result moved in the predicted direction by the claimed threshold, with no evident confounding factor. `NOT VERIFIED` means a valid comparison showed no change, the wrong direction, or a result below the threshold. `INCONCLUSIVE` means the comparison could not settle the claim, for example because the baseline was missing, the signal was noisy, or the environments differed.
+The conclusion about one **falsifiable claim**. `VERIFIED` means the observation met the stated expectation or, for a change, the result moved in the predicted direction by the claimed threshold, with no evident confounding factor. `NOT VERIFIED` means a valid observation contradicted the stated expectation or a valid comparison showed no change, the wrong direction, or a result below the threshold. `INCONCLUSIVE` means the evidence could not settle the claim, for example because a required observation or comparison baseline was missing, the signal was noisy, or the environments differed.
 _Avoid_: using a claim verdict as the merge verdict on a PR.
 
 The claim verdicts come from [verify-this](../../../skills/verify-this/SKILL.md).

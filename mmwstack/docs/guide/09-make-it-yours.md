@@ -37,9 +37,9 @@ Pair [correct](../../skills/correct/SKILL.md) with [architect](../../skills/arch
 /no-prose
 ```
 
-[no-prose](../../skills/no-prose/SKILL.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, `.agents/skills/**`, `.cursor/rules/**`, `.cursor/skills/**`, and architecture docs), encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. If prose survives, it runs a 3-arm blinded ablation following the [Eval playbook](../../skills/mmw-mode/playbooks/eval.md) and deletes any text that misses the pre-registered prune bar.
+[no-prose](../../skills/no-prose/SKILL.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, `.agents/skills/**`, `.cursor/rules/**`, `.cursor/skills/**`, and architecture docs) and reports proposed changes. With editing approval it encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. On explicit request it runs a 3-arm blinded ablation following the [Eval playbook](../../skills/mmw-mode/playbooks/eval.md) and reports text that misses the pre-registered prune bar. It applies only approved deletions.
 
-[correct](../../skills/correct/SKILL.md) and [no-prose](../../skills/no-prose/SKILL.md) split the work. [correct](../../skills/correct/SKILL.md) starts from recurring agent mistakes and encodes fixes. [no-prose](../../skills/no-prose/SKILL.md) audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
+[correct](../../skills/correct/SKILL.md) and [no-prose](../../skills/no-prose/SKILL.md) split the work. [correct](../../skills/correct/SKILL.md) starts from recurring agent mistakes and encodes fixes. [no-prose](../../skills/no-prose/SKILL.md) audits existing docs, rules, and skills top-down and proposes changes for approval.
 
 ## Author a focused skill
 
