@@ -5,24 +5,34 @@ description: "Dispatch, resume, and close subagents on the active host. Internal
 
 # Host dispatch
 
-Start a fresh subagent with no parent conversation turns so independent reviews and verifications avoid self-review bias and anchoring. Give new work, independent reviews/verifications, retries after a stuck or polluted session, and the next queue item to a fresh subagent with the original brief and every later directive. For replacements include the prior agent's report and branch. Resume an existing `session`-tier `PR owner` for bounded coordinator-ordered fix rounds or rebases unless it is stuck or polluted; otherwise resume only for a bounded follow-up on the same retained assignment or when the work needs state costly to move (uncommitted changes or a running process). On resume, send only the delta. A stop or hold order to a running agent is not reuse.
-A read-only review, verification, or grading delegate that times out, fails, or returns no report is `not run`, never zero findings: retry once with a fresh subagent, and if it still fails or no fresh subagent is available, follow the invoking skill's fallback instead of counting a missing check as a pass. On Codex, pause the affected assignment instead if the selected model or effort cannot run per [Native dispatch](references/native.md#codex-app).
+Start a fresh agent without parent turns for new assignments, queue items, independent reviews and verifications. This protects independent checks from self-review bias and anchoring. Replace stuck or contaminated agents the same way. Pass the original brief and all later directives. For replacements include the prior report and branch.
+
+Resume a healthy `session`-tier `PR owner` for coordinator-ordered fixes or rebases within scope. Otherwise resume only for a bounded follow-up on the same retained assignment or to preserve costly state (uncommitted changes or a running process). Send only the delta. `Stop` and `Hold` are control messages, not resumes.
+
+## Not run
+
+Use `not run` for a failed, timed-out or missing read-only review, verification or grading report. On Codex this rule also covers every assignment that cannot start with its specified model and effort in a fresh context.
+
+Retry once with a fresh agent using the same assignment and model settings. If the retry fails or is unavailable, report the unfinished assignment and reason, follow the caller's fallback and continue independent work. A missing report never counts as a pass or zero findings.
+
+## Dispatch context
+
 Keep each delegate's session root in the Home Repo workspace and pass target worktrees as absolute paths so hooks, skills, and role definitions stay active.
-Verify that the chosen host route runs in the task's `local` or `cloud` execution environment, including for replacements and nested dispatch. Resolve each new assignment once. Record the host, local or cloud environment, parent, assignment, selected model entry, effective model and effort, project access, lifecycle, fixed instruction sources and task brief. Attach the native child identity on launch. Replacements and nested dispatch inherit the execution environment.
+Resolve each assignment once. Verify that the host supports the task's `local` or `cloud` environment and keep it for replacements and nested work. Use only existing dispatch records.
 
 For Eval, use a judge from a vendor other than yours unless the active host requires the configured GPT judge.
 
 ## Brief rules
 
-- **Ticket-bound brief (routing envelope only).** Keep requirements, acceptance criteria, upstream contracts, and post-gate decisions in the execution ticket (update it via [to-tickets](../to-tickets/SKILL.md#update) when decisions change; open a dedicated ticket via [to-tickets](../to-tickets/SKILL.md#open) for review repairs). Do not restate ticket specs, file lists, or static role-doc rules in the brief. Pass only dynamic authorization (including the stopping point) and ephemeral runtime fences (such as file ownership or fix-round failures); static role docs and routing pointers (`Execution environment`, `Ticket`, `Worktree`, `Branch`, `Base branch`, `PR`) are supplied automatically by `scripts/agy-delegate` on local AGY and passed per the active host reference on other hosts. Give the child the execution ticket URL, optional PR URL, absolute worktree, branch, base, task scope and stopping point once. The child reads the ticket and parent spec.
-- **Ticketless brief.** Without a standalone execution ticket (ad-hoc research, `advisor`, `Arena`, playbook sub-slices), include goal, scope, evidence, expected behavior, completion condition, parent issue URL when present, and authorization.
-- **Review, verification, and grading briefs.** Pass only the finished artifact, its upstream sources or baseline, and the explicit check or rubric; omit the author's persuasive narrative and intermediate dead ends.
+- **Ticket-bound.** Pass the execution environment, ticket URL, existing PR URL if any, absolute worktree, branch, base branch, authorized scope, stopping point and temporary constraints once. The delegate reads the ticket and parent spec. Keep requirements, file lists, acceptance criteria and decisions in the [ticket](../to-tickets/SKILL.md#update). [Open a separate ticket](../to-tickets/SKILL.md#open) for review repairs.
+- **Ticketless.** Give the execution environment, goal, scope, evidence, expected result, completion condition, authorization and parent issue URL if any.
+- **Independent review, verification or grading.** Supply only the finished artifact, its sources or baseline and the rubric or check. Omit the author's rationale and dead ends.
 
 Read-only assignments may inspect and test and keep evidence in external scratch space. Redirect test writes outside the project or use a disposable copy. The invoking workflow defines write scope and GitHub duties.
 
 ## Mission-scoped lifecycle
 
-For long delegated work, attended or unattended, the root schedules one hourly audit wake until no delegated work is left. Reuse an existing audit. If the host cannot wake you, report it. At each tick check descendants against observable progress and their `stuck-after runtime`, answer pending input and reconcile active slots, writes and handoffs. Follow the invoking workflow’s supervision rules. Cancel pending audits on Stop.
+For long delegated runs, attended or unattended, the root schedules or reuses one audit every 30 minutes. Report unavailable wake support. At each tick check descendants' observable progress against their `stuck-after runtime`, answer pending input and reconcile slots, writes and handoffs under the calling workflow. Cancel the audit on `Stop` or when delegated work ends.
 
 Track work as queued, running, waiting, reported and released. A report is distinct from release.
 
@@ -32,13 +42,13 @@ Track work as queued, running, waiting, reported and released. A report is disti
 - Nested `ephemeral` and `gated` children under a `session`-tier parent close under their own lifecycle rules without waiting for the parent to close.
 - Never force-close a `working`, human-blocked, or pinned delegate outside operator `Stop`, `Pause safely`, or stuck-agent replacement.
 
-For a correction, send it through the active host or relay from the parent when direct child input is unavailable. Identify each affected descendant, branch and result, confirm who received the correction, and reconcile writes and task records before accepting a result. Route durable policy changes to [correct](../correct/SKILL.md).
+Send corrections directly or through the parent. Confirm receipt by affected descendants and reconcile their branches, writes, results and task records before accepting work. Route durable policy changes to [correct](../correct/SKILL.md).
 
-On confirmed stall or context contamination, stop the previous writer and confirm it cannot write, then reconcile its local changes, remote head and outstanding operations. Only then grant a fresh replacement write ownership. Include the verified checkpoint and predecessor state in the replacement brief.
+Stop a stalled or contaminated writer and confirm it can no longer write. Reconcile local changes, the remote head and outstanding operations before granting write access. Pass the verified checkpoint and predecessor state to the replacement.
 
 ## Host references
 
-Read only your own host reference below and skip the others. Non-AGY hosts read the active host's section of `~/.agents/mmwstack-models.md` before spawning; AGY's `scripts/agy-delegate` resolves `## agy` automatically.
+Read only your host reference. Codex and AGY resolve model settings through their Home Repo commands. On Claude Code, Cursor and Factory Droid, read the active host's section of `~/.agents/mmwstack-models.md` before spawning.
 
 | Host | Reference |
 | --- | --- |

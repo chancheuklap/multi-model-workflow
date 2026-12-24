@@ -24,7 +24,7 @@ If a candidate produces no output, continue with the remaining candidate and not
 
 ## Phase C: Judge
 
-After all Phase B candidates have finished and settled their output or been recorded as dropouts, spawn one fresh read-only judge via [host-dispatch](../host-dispatch/SKILL.md) using the single fixed `arena judge` role entry for the active host (including an explicitly inherited model). Candidates queued for capacity or paused for model choice are still pending. Give the judge the finished artifacts by path label and the rubric. If the judge cannot run after [host-dispatch](../host-dispatch/SKILL.md) recovery and is not queued or paused, pick the base yourself in Phase D and say the judge did not run. While you read in Phase D, the judge scores each candidate by path label on each rubric criterion and recommends a base with rationale. Never spawn the judge while candidates are still writing.
+After all Phase B candidates have finished and settled their output or been recorded as dropouts, spawn one fresh read-only judge via [host-dispatch](../host-dispatch/SKILL.md) using the single fixed `arena judge` role entry for the active host (including an explicitly inherited model). Candidates queued for capacity are still pending. Give the judge the finished artifacts by path label and the rubric. If the judge cannot run after [host-dispatch](../host-dispatch/SKILL.md) recovery and is not queued, pick the base yourself in Phase D and say the judge did not run. While you read in Phase D, the judge scores each candidate by path label on each rubric criterion and recommends a base with rationale. Never spawn the judge while candidates are still writing.
 
 ## Phase D: Pick a base
 

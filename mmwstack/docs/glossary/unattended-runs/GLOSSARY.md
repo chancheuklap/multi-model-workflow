@@ -36,7 +36,7 @@ The chat responsible for the whole program. In Autopilot it schedules the `ticke
 The assignment that gives a worker its goal, write boundaries, prohibited actions, and the evidence that proves completion. It includes the upstream reports that the worker needs, even when those reports came from sibling agents.
 
 **Audit tick**:
-One scheduled check of an active Autopilot queue. The coordinator rereads the execution playbook, probes progress through every worker's observable actions, and corrects missing records. Ticks are hourly for long attended and unattended runs when the host can wake the coordinator.
+One scheduled check of an active Autopilot queue. The coordinator rereads the execution playbook, probes progress through every worker's observable actions, and corrects missing records. For long attended and unattended runs, [host-dispatch](../../../skills/host-dispatch/SKILL.md#mission-scoped-lifecycle) sets the schedule.
 
 **Stuck-after runtime**:
 The expected time to observable progress, drawn from earlier runs of the same kind. An agent with no new effects past that time needs inspection for a stall. An owner that has neither pushed nor produced observable work by the first audit also needs inspection. Replace confirmed stalls only after reconciling prior writes. An agent waiting for a decision needs an answer.

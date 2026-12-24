@@ -15,8 +15,7 @@ EOF
 ```
 
 - When `prepare` returns `dispatch_mode: "native"`, call `invoke_subagent(TypeName="self", Model=<native_model>, Role=<role_title>, Prompt=<prompt>)`. For roles with a hook marker, the prompt embeds `- Hook role: <hook_role>` in `## Dispatch context` so `PreToolUse` checks project access. Keep the prepared dispatch metadata intact. On quota/capacity errors, fall back through `fallback_native_models`. For Arena and Eval select the ordered seat with `--seat` or the explicit model under test when Eval requires one.
-- For `ephemeral` roles (`verifier`, `code review`, `reader`, `judgment and prose`, `comment-sicko`, `arena runners`, `arena judge`), terminate with `manage_subagents(Action="kill", ConversationIds=[id])` once you have collected and preserved their report.
-- For `gated` (`coder`, `advisor`) and `session` (`PR owner`, optionally a multi-phase `coder`) roles, leave the subagent idle in the Subagents panel, inspect live/idle children with `manage_subagents(Action="list")`, send bounded follow-ups or corrections with `send_message(Recipient=<id>, Message=...)`, and kill explicitly at checkpoint or mission end. Set `--lifecycle session` when starting a multi-phase `coder`.
+- Use the `lifecycle` returned by `prepare`. Request `--lifecycle session` for a multi-phase `coder`. For `ephemeral`, save the report before calling `manage_subagents(Action="kill", ConversationIds=[id])`. Keep `gated` and `session` children available for follow-ups via `send_message(Recipient=<id>, Message=...)`. Check status with `manage_subagents(Action="list")` and close at the [appropriate checkpoint or mission end](../SKILL.md#mission-scoped-lifecycle).
 - When `prepare` returns `dispatch_mode: "cli"` (such as `# app-dispatch: cli` in `mmwstack-models.md` or `MMW_AGY_APP_DISPATCH=cli`), or when `invoke_subagent` only exposes coarse tiers (such as a Claude main conversation), use **Local CLI / Herdr dispatch** below.
 
 ## Local CLI / Herdr dispatch
