@@ -132,8 +132,30 @@ test("denies a body with no closing keyword when the PR merges into the default 
 	expect(result.fix).toContain("Closes #<issue>");
 });
 
-test("allows a PR whose base is not the default branch", () => {
-	expect(shell('gh pr create --base project/x --body "no link"').decision).toBe("allow");
+test("leaves issue identity to the caller when the project PR head has no ticket prefix", () => {
+	expect(shell('gh pr create --base project/x --head feat/report-v7 --body "Refs #9"').decision).toBe("allow");
+});
+
+test("requires a plain reference to the project PR's branch ticket at creation", () => {
+	const command = (body: string) => `gh pr create --base project/x --body "${body}"`;
+	for (const body of ["no link", "Refs #8", "Refs #70", "Refs #7abc", "Refs external/unregistered#7", "https://example.com/page#7", "Closes #7", "Refs #7. Fixes #7", "Fixes https://github.com/owner/ticketed/issues/7"]) {
+		const result = shell(command(body), ticketedRepo);
+		expect(result.decision).toBe("deny");
+		if (result.decision === "deny") expect(result.fix).toContain("#7");
+	}
+	for (const body of ["Refs #7", "Refs owner/ticketed#7", "Refs owner/other#7", "Refs #7. Closes #8", "https://github.com/owner/ticketed/issues/7"]) {
+		expect(shell(command(body), ticketedRepo).decision).toBe("allow");
+	}
+});
+
+test("only counts project ticket references from the visible PR body", () => {
+	for (const body of ["<!-- #7 -->", "~~~text\n#7\n~~~", "`#7`"]) {
+		expect(shell("gh pr create --base project/x --fill", ticketedRepo, "after", fakeGh({
+			body,
+			baseRefName: "project/x",
+			headRefName: "feat/7-x",
+		})).decision).toBe("deny");
+	}
 });
 
 test("denies when the base is the default branch, however it is written", () => {
@@ -452,7 +474,29 @@ test("denies retargeting when the current body closes only another ticket", () =
 	expect(result.reason).toContain("names a different ticket");
 });
 
-test("allows retargeting onto any base that is not the default branch without reading the PR", () => {
+test("uses the current or replacement body when retargeting into a project branch", () => {
+	for (const body of ["no link", "Refs #8", "Closes #7", "Fixes owner/home#7"]) {
+		expect(shell("gh pr edit 5 --base project/x", repo, "before", viewing(body)).decision).toBe("deny");
+	}
+	expect(shell("gh pr edit 5 --base project/x", repo, "before", viewing("Refs #7")).decision).toBe("allow");
+	expect(shell('gh pr edit 5 --base project/x --body "Refs #7"', repo, "before", viewing("Closes #7")).decision).toBe("allow");
+});
+
+test("checks the saved project body for creates, edits and registered cross-repo PRs", () => {
+	for (const body of ["no link", "Refs #8", "Closes #7", "Refs #7. Resolves owner/home#7"]) {
+		const gh = viewing(body, "feat/7-x", "project/x");
+		expect(shell("gh pr create --base project/x --fill", ticketedRepo, "after", gh).decision).toBe("deny");
+		const saved = shell("gh pr edit 5 --body 'Refs #7'", repo, "after", gh);
+		expect(saved).toMatchObject({ decision: "deny", retry: { selector: "https://github.com/owner/other/pull/5" } });
+	}
+	const gh = viewing("Refs owner/home#7", "feat/7-x", "project/x");
+	const event = { kind: "pr", cwd: plainDirectory, repo: "owner/other", selector: "5" };
+	expect(decide(JSON.stringify(event), gh).decision).toBe("allow");
+	expect(gh.calls()).toEqual([`pr view 5 --repo owner/other ${VIEW}`]);
+	expect(decide(JSON.stringify(event), viewing("Closes owner/home#7", "feat/7-x", "project/x")).decision).toBe("deny");
+});
+
+test("allows unrelated retargeting and edits without an explicit base before the write", () => {
 	for (const command of ["gh pr edit 5 --base feat/parent", "gh pr edit 5 --title t", "gh pr edit 5 --body 'no link'"]) {
 		const gh = viewing("no link");
 		expect(shell(command, repo, undefined, gh).decision).toBe("allow");

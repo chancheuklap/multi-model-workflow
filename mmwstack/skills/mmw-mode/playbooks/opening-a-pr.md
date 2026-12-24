@@ -16,7 +16,7 @@ Shared PR delivery workflow used by both main-chat playbooks and delegated `PR o
      - `## Verification`: before/after runs, `scripts/check` `SUMMARY`, and screenshots or video when proving UI claims. When reporting performance or eval numbers, apply [principle-explain-the-number](../references/principles/explain-the-number.md).
 5. **Ticket links and readback.**
    - Default-branch PR: write `Closes #<issue>` (or `Closes owner/repo#<issue>`) for each completed ticket.
-   - Project-branch (`project/<slug>`) or release-branch PR (`dev`/`development` into `main`): write plain `#<issue>` (or `owner/repo#<issue>`) without a closing keyword. When opening the summary PR from `project/<slug>` into the default branch, add `Closes #<issue>` for completed tickets.
+   - When the PR link checker cannot establish the full issue set or cannot run, verify every intended issue against the assignment. Use plain issue references for project and release PRs, and closing keywords for completed tickets on project summary PRs into the default branch.
    - Apply [principle-prove-it-works](../references/principles/prove-it-works.md): on non-default-branch PRs and any retarget or body edit, read back `gh pr view <pr> --json baseRefName,headRefName,body` and fix any missing or wrong link while preserving the PR text.
 
 ### Babysit
