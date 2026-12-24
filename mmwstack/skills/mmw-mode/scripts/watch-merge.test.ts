@@ -425,3 +425,26 @@ test("exits 3 on gh api failure, non-array run list JSON, 3 consecutive poll fai
 		expect(bad.stderr).toContain("Usage: watch-merge.mjs");
 	}
 });
+
+test("reports a failed run beyond the first 50 results", () => {
+	const bin = makeFakeGh("many-runs", `
+		const args = process.argv.slice(2);
+		if (expectApi(args, "org/repo")) {
+			console.log(JSON.stringify({ workflows: [{ state: "active" }] }));
+		} else if (args[0] === "run" && args[1] === "list") {
+			const limit = Number(args[args.indexOf("--limit") + 1]);
+			const runs = Array.from({ length: 51 }, (_, i) => ({
+				databaseId: i + 1, name: "job-" + (i + 1), status: "completed",
+				conclusion: i === 50 ? "failure" : "success"
+			}));
+			console.log(JSON.stringify(runs.slice(0, limit)));
+		} else if (expectRunViewLog(args, "org/repo", 51)) {
+			console.log("last job failed");
+		} else failUnexpected(args);
+	`);
+	const res = runWatch(bin, ["org/repo", "abc1234", "--grace-seconds", "0"]);
+	expect(res.status).toBe(1);
+	expect(res.stdout.match(/^- job-/gm)).toHaveLength(51);
+	expect(res.stdout).toContain("job-51 [failure]");
+	expect(res.stdout).toContain("last job failed");
+});

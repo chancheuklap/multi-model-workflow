@@ -68,7 +68,7 @@ function hasActiveWorkflows(repo) {
 	return workflows.some((wf) => wf && wf.state === "active");
 }
 
-function listCommitRuns(repo, sha) {
+function listCommitRuns(repo, sha, limit = 50) {
 	const res = runGh([
 		"run",
 		"list",
@@ -77,7 +77,7 @@ function listCommitRuns(repo, sha) {
 		"--commit",
 		sha,
 		"--limit",
-		"50",
+		String(limit),
 		"--json",
 		"databaseId,name,status,conclusion,url",
 	]);
@@ -87,6 +87,10 @@ function listCommitRuns(repo, sha) {
 	const parsed = JSON.parse(res.stdout || "[]");
 	if (!Array.isArray(parsed)) {
 		throw new Error("gh run list returned non-array JSON");
+	}
+	if (parsed.length === limit) {
+		if (limit >= 1000) throw new Error("Cannot confirm complete GitHub run listing at 1000 results");
+		return listCommitRuns(repo, sha, Math.min(limit * 2, 1000));
 	}
 	return parsed;
 }
