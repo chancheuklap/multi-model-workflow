@@ -150,10 +150,20 @@ function checkMarkdown(file, kind, rawText, problems) {
 	let firstDividerIdx = -1;
 	let hasMermaid = false;
 	let mermaidLine = 0;
+	let acceptanceLine = 0;
+	let inAcceptance = false;
+	let hasAcceptanceCheckbox = false;
+	let ticketComment = false;
 	let hasCitation = false;
 
 	for (let i = start; i < raw.length; i++) {
-		const line = raw[i];
+		let line = raw[i];
+		if (ticketComment) {
+			const end = line.indexOf("-->");
+			if (end === -1) continue;
+			ticketComment = false;
+			line = line.slice(end + 3);
+		}
 		const lineNum = i + 1;
 		const fenceMatch = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
 		if (fence) {
@@ -170,6 +180,21 @@ function checkMarkdown(file, kind, rawText, problems) {
 			}
 			fence = { char: fenceMatch[1][0], len: fenceMatch[1].length };
 			continue;
+		}
+
+		if (kind === "ticket") {
+			line = line.replace(/<!--.*?(?:-->|$)/g, (comment) => {
+				ticketComment = !comment.endsWith("-->");
+				return "";
+			});
+			const section = /^ {0,3}(#{1,2})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
+			if (section) {
+				inAcceptance = section[1] === "##" && section[2].toLowerCase() === "acceptance criteria";
+				if (inAcceptance) acceptanceLine = lineNum;
+			}
+			if (inAcceptance && /^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+\[[ xX]\][ \t]+\S/.test(line)) {
+				hasAcceptanceCheckbox = true;
+			}
 		}
 
 		if (firstDividerIdx === -1 && /^\s*---\s*$/.test(line)) {
@@ -239,13 +264,12 @@ function checkMarkdown(file, kind, rawText, problems) {
 
 	if (kind === "ticket") {
 		for (const req of TICKET_REQUIRED_HEADINGS) {
-			if (!headings.some((h) => h.title.includes(req))) {
+			if (req === "acceptance criteria" ? !acceptanceLine : !headings.some((h) => h.title.includes(req))) {
 				fail(1, "ticket:missing_section", `missing required section "## ${req}"`);
 			}
 		}
-		const hasCheckbox = raw.some((l) => /^\s*- \[[ x]\] /.test(l));
-		if (!hasCheckbox) {
-			fail(1, "ticket:no_checkbox", "missing observable - [ ] acceptance criterion checkbox");
+		if (!hasAcceptanceCheckbox) {
+			fail(acceptanceLine || 1, "ticket:no_checkbox", "add a nonempty - [ ] criterion under ## Acceptance criteria outside code examples");
 		}
 		if (hasMermaid) {
 			fail(mermaidLine, "ticket:decorative_mermaid", "omit decorative Mermaid diagrams from agent-only execution tickets");
