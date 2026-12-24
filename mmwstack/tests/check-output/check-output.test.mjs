@@ -195,6 +195,8 @@ test("ticket requires a nonempty task item within Acceptance criteria", () => {
 	for (const [name, before, criteria] of [
 		["earlier section", "- [ ] Replay manually.\n", ""],
 		["later section", "", "## Handoff\n\n- [ ] Replay manually."],
+		["underlined Handoff section", "", "Handoff\n-------\n\n- [ ] Replay manually."],
+		["underlined top-level heading", "", "Notes\n=====\n\n- [ ] Replay manually."],
 		["top-level heading", "", "# Notes\n\n- [ ] Replay manually."],
 		["fenced example", "", "```markdown\n- [ ] Replay manually.\n```"],
 		["empty item", "", "- [ ]    "],
@@ -206,6 +208,14 @@ test("ticket requires a nonempty task item within Acceptance criteria", () => {
 
 	for (const item of ["- [ ] Replay returns HTTP 200.", "- [x] Replay returns HTTP 200.", "- [X] Replay returns HTTP 200."]) {
 		const result = runChecker("ticket", "criterion.md", `${prefix}## Acceptance criteria\n\n${item}\n`);
+		assert.equal(result.status, 0, result.stderr);
+	}
+});
+
+test("recognizes underlined acceptance headings and a divider after a criterion", () => {
+	const underlined = CLEAN_TICKET.replace("## Acceptance criteria", "Acceptance criteria\n-------------------");
+	for (const body of [underlined, CLEAN_TICKET + "\n---\n", CLEAN_TICKET.replace("- [ ] Concurrent", "### Parallel requests\n\n- [ ] Concurrent")]) {
+		const result = runChecker("ticket", "criterion.md", body);
 		assert.equal(result.status, 0, result.stderr);
 	}
 });

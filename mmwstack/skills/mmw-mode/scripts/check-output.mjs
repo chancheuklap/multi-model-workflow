@@ -154,6 +154,7 @@ function checkMarkdown(file, kind, rawText, problems) {
 	let inAcceptance = false;
 	let hasAcceptanceCheckbox = false;
 	let ticketComment = false;
+	let ticketParagraph = null;
 	let hasCitation = false;
 
 	for (let i = start; i < raw.length; i++) {
@@ -187,10 +188,26 @@ function checkMarkdown(file, kind, rawText, problems) {
 				ticketComment = !comment.endsWith("-->");
 				return "";
 			});
-			const section = /^ {0,3}(#{1,2})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
-			if (section) {
-				inAcceptance = section[1] === "##" && section[2].toLowerCase() === "acceptance criteria";
-				if (inAcceptance) acceptanceLine = lineNum;
+			const atx = /^ {0,3}(#{1,6})(?:[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*)?$/.exec(line);
+			const underline = /^ {0,3}(=+|-+)[ \t]*$/.exec(line);
+			const previousParagraph = ticketParagraph?.last === i - 1 ? ticketParagraph : null;
+			const setext = underline && previousParagraph;
+			if (atx || setext) {
+				const level = atx ? atx[1].length : underline[1][0] === "=" ? 1 : 2;
+				const title = atx ? (atx[2] ?? "") : setext.text;
+				if (level <= 2) {
+					inAcceptance = level === 2 && title.toLowerCase() === "acceptance criteria";
+					if (inAcceptance) acceptanceLine = atx ? lineNum : setext.first + 1;
+				}
+				ticketParagraph = null;
+			} else if (!underline && /^ {0,3}(?![><|]|(?:[-+*]|\d{1,9}[.)])[ \t])\S/.test(line)) {
+				ticketParagraph = {
+					first: previousParagraph?.first ?? i,
+					last: i,
+					text: previousParagraph ? previousParagraph.text + " " + line.trim() : line.trim(),
+				};
+			} else {
+				ticketParagraph = null;
 			}
 			if (inAcceptance && /^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+\[[ xX]\][ \t]+\S/.test(line)) {
 				hasAcceptanceCheckbox = true;
