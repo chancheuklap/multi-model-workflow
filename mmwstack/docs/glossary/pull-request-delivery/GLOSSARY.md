@@ -61,7 +61,7 @@ An independent verifier's judgment on a particular PR patch. `PASS` and `PASS+NO
 Autopilot's independent verification of the **merge-ready** head (or an early `code-ready` head in a separate workspace on slow-CI repositories). One independent verifier reruns the required repository checks, exercises the product, and runs matching formal verification skills where relevant. Diff-wide code review stays out of per-PR verification and runs once via Code review after the spec's PRs land on the **project branch**.
 
 **Clean verdict**:
-The **root coordinator**'s Autopilot judgment after the required live verification and receipt check of the **PR owner**'s evidence. A demonstrated user-facing bug, failed gate or formal verification block, or shipped documentation made wrong by the PR can block. A base defect blocks when the PR copies it or newly reaches it.
+In Autopilot, a passing **Shipping verdict** with the **PR owner**'s receipts checked against the verifier's evidence by the **root coordinator**.
 
 ### Babysitting and review
 
@@ -80,7 +80,7 @@ The disposition of a human or automated review comment per [Babysit](../../../sk
 ### Post-merge CI/CD watch
 
 **Post-merge watch (`watch-merge.mjs`)**:
-The zero-dependency background script ([watch-merge.mjs](../../../skills/mmw-mode/scripts/watch-merge.mjs)) invoked by [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) step 3 after every merge commit. It checks for active repository workflows, waits a 15-second registration grace window even if a run appears immediately, follows every GitHub Actions workflow triggered on the merge commit until completion, accepts only `success`, `skipped`, or `neutral`, and prints `gh run view --log-failed` on any failing conclusion.
+The background check for GitHub Actions runs triggered by a merge commit. [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) step 3 uses [watch-merge.mjs](../../../skills/mmw-mode/scripts/watch-merge.mjs) for this check.
 
 **CI failure classification**:
 The explanation for a failed check during Babysit. A suspected flake or infrastructure failure permits one fresh build. The same failure again needs a diagnosis. A stale base calls for a rebase. A failure caused by the change calls for a fix to the patch.
