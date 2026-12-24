@@ -71,7 +71,7 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Write or edit agent docs (skills, `AGENTS.md`, `CLAUDE.md`, pointers) | [writing-for-agents](../writing-for-agents/SKILL.md) |
 | Generate a bash wizard for human-only steps (credentials, secrets, cutovers) | [wizard](../wizard/SKILL.md) |
 | Align understanding and route to the matching clarity skill | [bro](../bro/SKILL.md) |
-| Verify a falsifiable claim against a fresh local baseline when no `verify-<app>` skill matches | [verify-this](../verify-this/SKILL.md) |
+| Verify a falsifiable claim about current behavior or a change using local evidence when no `verify-<app>` skill matches | [verify-this](../verify-this/SKILL.md) |
 | Give agents a scripted way to drive the app and prove behavior | [create-verification-skill](../create-verification-skill/SKILL.md) |
 | Bring a verification skill and its feature map back in line with the app | [maintain-verification-skill](../maintain-verification-skill/SKILL.md) |
 | Formally verify a race, invariant, or other property that tests rarely reach | [create-formal-verification-skill](../create-formal-verification-skill/SKILL.md) |

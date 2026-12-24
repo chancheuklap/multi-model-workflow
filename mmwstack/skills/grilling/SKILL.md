@@ -29,7 +29,7 @@ Each round the user answers reshapes the tree: settled decisions push the fronti
 
 Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), give a fresh general-purpose subagent the lookup, its context and the work issue URL. Dispatch via [host-dispatch](../host-dispatch/SKILL.md) with the `judgment and prose` role. Ask for the fact and its source. Don't ask the user for anything you could look up yourself. The _decisions_ are the user's: put each to them and wait.
 
-If a decision you need in this round depends on the operator trying the options, run the [Prototype playbook](../mmw-mode/playbooks/prototype.md) in this chat. Resume the interview with their answer.
+If a decision in this round requires the operator to try the options and prototyping is authorized, run the [Prototype playbook](../mmw-mode/playbooks/prototype.md) in this chat. Resume the interview with their answer.
 
 Use [principle-first-principles-thinking](../mmw-mode/references/principles/first-principles-thinking.md) and think through it when forming each recommended answer. For an unsettled design, apply [principle-start-from-what-exists](../mmw-mode/references/principles/start-from-what-exists.md) before proposing options. Neither adds rounds or changes the question format.
 
