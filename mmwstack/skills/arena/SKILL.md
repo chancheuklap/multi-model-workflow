@@ -18,13 +18,13 @@ Every candidate gets the same prompt, so the prompt is the contract. When the ta
 
 ## Phase B: Fan out
 
-Dispatch both runners concurrently in fresh contexts via [host-dispatch](../host-dispatch/SKILL.md). Give each only the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected. Keep candidate work local for the parent to review.
+Spawn both runners in parallel, each in a fresh context. Follow [host-dispatch](../host-dispatch/SKILL.md). Give each only the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected. Keep candidate work local for the parent to review.
 
 If a candidate produces no output, continue with the remaining candidate and note the dropout.
 
 ## Phase C: Judge
 
-After each candidate has either finished and settled its output or been recorded as a dropout, dispatch one fresh read-only judge via [host-dispatch](../host-dispatch/SKILL.md) using the single fixed `arena judge` entry for the active host (including an explicitly inherited model). Candidates queued for capacity or paused for model choice are still pending. Give the judge the finished artifacts by path label and the rubric. The judge scores each criterion and recommends a base with reasons. If the report remains missing after dispatch recovery, pick the base in Phase D and say the judge did not run.
+After all Phase B candidates have finished and settled their output or been recorded as dropouts, spawn one fresh read-only judge via [host-dispatch](../host-dispatch/SKILL.md) using the single fixed `arena judge` role entry for the active host (including an explicitly inherited model). Candidates queued for capacity or paused for model choice are still pending. Give the judge the finished artifacts by path label and the rubric. If the judge cannot run after [host-dispatch](../host-dispatch/SKILL.md) recovery and is not queued or paused, pick the base yourself in Phase D and say the judge did not run. While you read in Phase D, the judge scores each candidate by path label on each rubric criterion and recommends a base with rationale. Never spawn the judge while candidates are still writing.
 
 ## Phase D: Pick a base
 

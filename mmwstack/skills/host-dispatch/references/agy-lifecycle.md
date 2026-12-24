@@ -31,7 +31,7 @@ Pass `--lifecycle auto` by default or `--lifecycle ephemeral|gated|session` to o
 4. Resolved assignment (`PR owner` maps to `session`; `coder` and `advisor` map to `gated`; `verifier`, `reader`, `code review`, `judgment and prose`, `arena runners`, and `arena judge` map to `ephemeral`). A retained pre-migration conversation keeps its original assignment and class.
 5. `--role` fallback (`none` or unrecognized maps to `ephemeral`).
 
-Override with `--lifecycle session` for a tightly coupled multi-phase `coder`, or `--lifecycle ephemeral` for one-shot helpers.
+Override with `--lifecycle session` for non-`PR owner` multi-turn owners (such as a `Feature` multi-phase single owner using `coder`), or `--lifecycle ephemeral` for one-shot helpers.
 
 ## Per-turn `turn_token` and settlement
 

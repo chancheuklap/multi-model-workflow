@@ -1,8 +1,12 @@
-# Native dispatch
+# Codex, Claude Code, and Cursor dispatch
 
-Read the active host section in Home Repo's `mmwstack-models.md` or the operator's supplied model rule. Keep the assignment, model entry and native agent type distinct.
+Read the active host's section in `~/.agents/mmwstack-models.md` (or the supplied model rule file) before spawning.
+
+Keep the assignment, model entry and native agent type distinct.
 
 ## Codex App
+
+Native role registration lives in `.codex/agents/` for Codex.
 
 From the active Home Repo, run `scripts/sync-native-agents --host codex --check` before the session's first fresh launch and after relevant model rule or role source changes. Confirm the active host registers `pr-owner` and `reader` alongside `advisor` and `comment-sicko`. Stop affected launches on drift or an ambiguous legacy assignment. Use matching Home Repo and mmwstack versions before granting write ownership.
 
@@ -32,6 +36,11 @@ Use the same route from nested sessions. If the selected model or effort is unav
 
 ## Claude Code and Cursor
 
-Use the [existing model entry](droid.md#existing-model-entries) for `PR owner` and scoped `coder`. Use the registered `advisor` or `comment-sicko` where available and a fresh native subagent for other assignments. Give read-only roles the shared project access boundary and keep their existing model selection.
+Use the [existing model entries](droid.md#existing-model-entries).
 
-On a host without role instruction injection, give `PR owner` one pointer each to the [owner instructions](../../mmw-mode/references/autopilot-owner.md) and [principles index](../../mmw-mode/references/principles-index.md). Give scoped `coder` the principles index only. For unregistered specialists, give one pointer to the applicable [Advisor](../../../agents/advisor.md) or [Comment Sicko](../../../agents/comment-sicko.md) role file.
+| Role | Dispatch target | Notes |
+| --- | --- | --- |
+| `advisor` and `comment-sicko` | Native `advisor` or `comment-sicko` | Pass the role's configured model and settings. |
+| Playbook and general-purpose delegates (coders, readers, reviewers, runners, judges) | Fresh subagent | Pass the role or seat model and settings. |
+
+Native role registration lives in `.claude/agents/` for Claude Code, or `.cursor/agents/` for Cursor. Give read-only assignments the shared project access boundary. On hosts without script auto-injection, prepend `Read <mmw-mode-dir>/references/autopilot-owner.md` and `Read <mmw-mode-dir>/references/principles-index.md` for `PR owner`, `Read <mmw-mode-dir>/references/principles-index.md` for scoped `coder`, and the dynamic routing fields (`Execution environment`, `Ticket URL`, `PR URL`, `Worktree`, `Branch`, `Base branch`) for ticket-bound assignments.

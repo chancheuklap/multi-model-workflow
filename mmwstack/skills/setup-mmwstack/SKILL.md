@@ -13,7 +13,7 @@ Identify the current host (ask once if unclear) and list the models, reasoning l
 
 ### 2. Load current state
 
-Read the current host section's budget, `# fallback:` rules, and role assignments in `~/.agents/mmwstack-models.md` (or the supplied rule file). Offer older unsectioned assignments for confirmation against this host's inventory, start from the step 5 roles on first setup, migrate `# budget: unlimited` to `large (xhigh)`, `how explorer` to `reader`, and `swarm workers` to `verifier`, and use the entry names in step 5 for Codex and AGY. Migrate a legacy delivery `coder` entry to `PR owner` before setting the scoped `coder` entry. Keep other hosts' existing entries.
+Read the current host section's budget, `# fallback:` rules, and role assignments in `~/.agents/mmwstack-models.md` (or the supplied rule file). Offer older unsectioned assignments for confirmation against this host's inventory, start from the step 5 roles on first setup, migrate `# budget: unlimited` to `large (xhigh)`, `how explorer` to `reader`, and `swarm workers` to `verifier`, and use the entry names in step 5 for Codex and AGY. Migrate a legacy delivery `coder` entry to `PR owner` before setting the scoped `coder` entry. For these two hosts, drop any other role not listed in step 5 after migration. Keep other hosts' existing entries.
 
 ### 3. Budget, map, and confirm
 
@@ -35,7 +35,7 @@ Confirm every selected tier (Droid) or concrete model, fallback target, and sett
 
 ### 5. Write the rule
 
-Update only the current host section in `~/.agents/mmwstack-models.md` (or the supplied file), preserving other sections, unsectioned host choices, and existing `# fallback:` lines unless asked to change them. Write budget, `# fallback: <pattern> -> <target>[, <target>...]` lines, and one line per role:
+Update only the current host section in `~/.agents/mmwstack-models.md` (or the supplied file), preserving other sections, unsectioned host choices, and existing `# fallback:` lines unless asked to change them. Write budget, `# fallback: <pattern> -> <target>[, <target>...]` lines, and one line per role. For Claude Code and Cursor, replace the two coding entries below with the original model entries in [Existing model entries](../host-dispatch/references/droid.md#existing-model-entries).
 
 ```
 ## <host>
@@ -56,7 +56,7 @@ On Factory Droid, sync `.factory/droids/` before starting the next session. Bind
 
 On Codex App, check generated registrations against the approved sources before dispatch per [Codex dispatch](../host-dispatch/references/native.md#codex-app).
 
-On Antigravity (AGY), install `skills/` and hooks (`.agents/skills.json`, `.agents/hooks.json`). [AGY dispatch](../host-dispatch/references/agy.md) runs on the default agent, reads `## agy` and `# fallback:`, injects `agents/` prompts, and enforces tool boundaries via `PreToolUse` hooks. Keep `mmwstack/agents/*.md` intact as the canonical role-prompt source across all hosts.
+On Antigravity (AGY), install `skills/` and hooks (`.agents/skills.json`, `.agents/hooks.json`). `scripts/agy-delegate --role <role>` with the flags in [AGY dispatch](../host-dispatch/references/agy.md) runs on the default agent, reads `## agy` and `# fallback:`, injects `agents/` prompts, and enforces tool boundaries via `PreToolUse` hooks. Keep `mmwstack/agents/*.md` intact as the canonical role-prompt source across all hosts.
 
 ### 6. Confirm
 
