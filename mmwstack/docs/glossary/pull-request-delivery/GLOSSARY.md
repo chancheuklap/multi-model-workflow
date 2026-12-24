@@ -61,7 +61,7 @@ An independent verifier's judgment on a particular PR patch. `PASS` and `PASS+NO
 Autopilot's independent verification of the **merge-ready** head (or an early `code-ready` head in a separate workspace on slow-CI repositories). One independent verifier reruns the required repository checks, exercises the product, and runs matching formal verification skills where relevant. Diff-wide code review stays out of per-PR verification and runs once via Code review after the spec's PRs land on the **project branch**.
 
 **Clean verdict**:
-The **root coordinator**'s Autopilot judgment after the required live verification and receipt check of the **PR owner**'s evidence. A demonstrated user-facing bug, failed gate or formal verification block, or shipped documentation made wrong by the PR can block. A base defect blocks when the PR copies it or newly reaches it.
+In Autopilot, a passing **Shipping verdict** with the **PR owner**'s receipts checked against the verifier's evidence by the **root coordinator**.
 
 ### Babysitting and review
 

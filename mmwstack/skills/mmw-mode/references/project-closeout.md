@@ -7,6 +7,6 @@
    - For new uncovered surfaces or high-risk invariants, use [create-verification-skill](../../create-verification-skill/SKILL.md) or [create-formal-verification-skill](../../create-formal-verification-skill/SKILL.md) as appropriate.
    - If domain terms changed, check the glossary via [domain-modeling](../../domain-modeling/SKILL.md).
 4. If the integration branch advanced, merge `origin/<integration>` into `project/<slug>`. Never rebase or force-push the project branch.
-5. Open the summary PR into the integration branch per [Opening a PR](../playbooks/opening-a-pr.md). Run `scripts/check` on the merge result. This suffices because the child PRs were independently verified and the project branch was reviewed as a whole. **Wait for the operator's go in chat.** Then follow [Shipping](../playbooks/shipping.md) steps 2 and 3.
+5. Open the summary PR into the integration branch per [Opening a PR](../playbooks/opening-a-pr.md). Run `scripts/check` on the merge result and retain the exact summary PR head SHA that passed. This suffices because the child PRs were independently verified and the project branch was reviewed as a whole. **Wait for the operator's go in chat.** Then follow [Shipping](../playbooks/shipping.md) steps 2 and 3.
 
 Report the reviewed commit, findings, judgment calls, repairs, upkeep outcomes (`verify`, `formal-verify`, `domain-modeling` or `n/a`) and summary PR link.

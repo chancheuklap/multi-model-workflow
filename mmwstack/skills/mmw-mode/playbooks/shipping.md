@@ -2,7 +2,7 @@
 
 **You own every merge into trunk and every post-merge deployment watch. Verify independently, merge with `--merge` only after authorization, watch all triggered GitHub Actions runs to completion, and close out project branches cleanly.**
 
-1. **Verify the PR against its agreed scope.** For a `project/<slug>` summary PR, use the merge-result check in step 4 and skip the per-PR verification below.
+1. **Verify the PR against its agreed scope.** For a `project/<slug>` summary PR, use the head SHA from the passing merge-result check in step 4. Repeat that check for any new head. Skip the per-PR verification below.
 
    Reuse an independent `PASS` or `PASS+NOTES` if it covers the current acceptance criteria and head. After a rebase, reuse requires the same criteria, unchanged `git patch-id` and passing `scripts/check`. If the new base touched `covered code` or guarded state, rerun every matching `formal-verify-*` skill before reuse.
 
