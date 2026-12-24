@@ -2,18 +2,31 @@
 
 **You own every merge into trunk and every post-merge deployment watch. Verify independently, merge with `--merge` only after authorization, watch all triggered GitHub Actions runs to completion, and close out project branches cleanly.**
 
-1. **Verify each PR independently before it lands.** Before dispatching a new `PR verifier`, check for and reuse an existing valid independent `PASS` or `PASS+NOTES` verdict on the current head or unchanged `git patch-id`. Compare `git patch-id` at the verdict SHA with the current head after a rebase: an unchanged `git patch-id` plus passing `scripts/check` preserves the verdict unless the new base touched `covered code` or guarded state, in which case rerun every matching `formal-verify-*` skill. Any real patch change needs a fresh verifier pass. For each unverified PR, dispatch one fresh, read-only `PR verifier` per PR in the task's execution environment via [host-dispatch](../../host-dispatch/SKILL.md) with the `verifier` role. Once the implementing agent stops with its worktree clean at the pushed PR head SHA (`git status` empty and `HEAD` matching `headRefOid`), inspect that worktree (or a separate workspace if the implementing agent is still modifying it or the cloud environment requires one). Apply two-tier verification:
+1. **Verify the PR against its agreed scope.** For a `project/<slug>` summary PR, use the merge-result check in step 4 and skip the per-PR verification below.
+
+   Reuse an independent `PASS` or `PASS+NOTES` if it covers the current acceptance criteria and head. After a rebase, reuse requires the same criteria, unchanged `git patch-id` and passing `scripts/check`. If the new base touched `covered code` or guarded state, rerun every matching `formal-verify-*` skill before reuse.
+
+   Otherwise dispatch a fresh read-only `PR verifier` via [host-dispatch](../../host-dispatch/SKILL.md) with the `verifier` role in the task's execution environment. Supply the PR and ticket URLs, exact head SHA, workspace and verification tier. Use the author's worktree only when editing has stopped, `git status` is clean and `HEAD` matches `headRefOid`. Otherwise use a separate workspace at that revision.
+
    - **Tier 1 (runtime or product code, or `covered code`/guarded state):** rerun `scripts/check` and exercise the change as a user would with the project's `verify-<app>` ([verify-this](../../verify-this/SKILL.md) only if none matches), parent against head, alongside every matching `formal-verify-*` skill per the [verifier-side contract](../references/formal-verify-contract.md#verifier-side-contract).
    - **Tier 2 (docs, skills, config, or repos without a runtime app surface):** run independent `scripts/check` plus a diff and acceptance-criteria audit.
-   - **Project-branch summary PR (`project/<slug>` into integration branch):** `scripts/check` on the merge result suffices because each child PR already holds an independent verdict and Step 4 ran full-branch `code-review`.
-   The verifier posts `PASS`, `PASS+NOTES`, or `FAIL` on the PR. Green CI and bot approvals are not verdicts.
-2. **Merge with `--merge` and record bookkeeping.** Merge only under explicit operator authorization (an active Autopilot grant for child PRs, or the operator's go in chat for standalone and summary PRs; the operator never clicks Merge manually on GitHub web). Merge directly with `gh pr merge <pr> --merge` (never squash). Confirm the landed state (`gh pr view <pr> --json state,mergedAt,baseRefName,mergeCommit`), write the PR URL, merge commit, and verdict into `Result` and close the ticket via Update in [to-tickets](../../to-tickets/SKILL.md#update), and run `scripts/worktree finish <repo>` for local worktrees.
-3. **Watch post-merge GitHub Actions CI/CD runs.** Immediately after confirming `mergeCommit`, run `<mmw-mode-dir>/scripts/watch-merge.mjs <owner/repo> <mergeCommit>` in the background (it checks active workflows, allows 15s for runs to register, follows every workflow triggered on that commit until all finish, treats any conclusion outside `success`/`skipped`/`neutral` as failure, and prints `gh run view <id> --log-failed`). A merge into an integration or release branch is not done until `watch-merge.mjs` reports pass, no triggered runs, or a diagnosed failure for the operator. Report each outcome, including runs that finish after another fails. If a timeout or query error leaves outcomes open, resume watching the same landed commit.
-4. **Close out a `project/<slug>` branch.** Run once after all child PRs of a spec or plan have merged into `project/<slug>`:
-   - Run read-only [code-review](../../code-review/SKILL.md) once on `project/<slug>`. Do not re-run it after repairs unless asked. Report judgement calls with your recommendation; leave unrelated defects as separate tickets.
-   - Route in-scope hard findings into one dedicated execution ticket via [to-tickets](../../to-tickets/SKILL.md#open) and run it through [Autopilot-full](autopilot-full.md) as an ordinary verified ticket PR against `project/<slug>`.
-   - Run pre-merge upkeep on `project/<slug>`: affected [maintain-verification-skill](../../maintain-verification-skill/SKILL.md) and [maintain-formal-verification-skill](../../maintain-formal-verification-skill/SKILL.md) passes (or [create-verification-skill](../../create-verification-skill/SKILL.md) / [create-formal-verification-skill](../../create-formal-verification-skill/SKILL.md) for new uncovered surfaces or high-risk invariants), plus conditional [domain-modeling](../../domain-modeling/SKILL.md) glossary checks when domain terms changed (`n/a` otherwise). Land upkeep commits through verified PRs against `project/<slug>`, never by direct push.
-   - If the integration branch drifted, absorb it by merging `origin/<integration>` into `project/<slug>` (never rebase or force-push `project/<slug>`).
-   - Open the summary PR from `project/<slug>` into the integration branch per [Opening a PR](opening-a-pr.md), run `scripts/check` on the merge result, and **pause for the operator's go in chat**. Once the operator approves in chat, execute Steps 2 and 3 so the agent merges and watches the post-merge CI/CD runs to completion.
 
-**Reply:** each PR's verdict and verifier, merge commit and confirmation, post-merge CI/CD result from `watch-merge.mjs` (or failure logs), and for project-branch closeout the reviewed commit, findings/judgement calls, repairs, upkeep outcomes (`verify`, `formal-verify`, `domain-modeling`, or `n/a`), and summary PR link.
+   The verifier checks the required evidence and posts the verdict with the reviewed SHA on the PR. Green CI and bot approvals cannot replace independent verification.
+
+   - **FAIL** when the change demonstrably violates an agreed requirement or introduces a regression. Identify the requirement or affected behavior and show the failure. Compare with the base when attribution is unclear.
+   - **PASS+NOTES** when verification passes with nonblocking findings such as formats outside the agreed scope, optional improvements or unaffected pre-existing defects.
+   - **PASS** when verification passes without findings.
+
+   Incomplete verification is `not run`. Follow [host-dispatch recovery](../../host-dispatch/SKILL.md#not-run) for a missing report. Keep the merge blocked until verification is complete and required check failures are resolved.
+
+2. **Merge only the verified head.** An active Autopilot grant covers its child PRs. For standalone and summary PRs, wait for the operator's go in chat. You perform the merge, never squash.
+
+   Run `gh pr merge <pr> --merge --match-head-commit <head-sha>` with the PR head verified in step 1. For the GitHub tool, use `merge_method: "merge"` and the same `expected_head_sha`. If the head changes, return to step 1 before retrying.
+
+   Confirm the PR merged into the intended branch with `gh pr view <pr> --json state,mergedAt,baseRefName,mergeCommit`. Start step 3 immediately. Follow [to-tickets Update](../../to-tickets/SKILL.md#update) with the merge commit and verdict as proof. Run `scripts/worktree finish <repo>` for local worktrees.
+
+3. **Watch GitHub Actions.** As soon as the merge is confirmed, start `<mmw-mode-dir>/scripts/watch-merge.mjs <owner/repo> <mergeCommit>` in the background. After a timeout or query error, resume watching the same commit. Before declaring completion, report every run's outcome or confirm none ran. Diagnose any failures.
+
+4. **Close out a project branch.** Only after all child PRs of a spec or plan have merged into `project/<slug>`, follow [Project closeout](../references/project-closeout.md) once.
+
+**Reply:** Report each PR's verdict and verifier, confirmed merge commit and post-merge outcomes, including failure logs when applicable.
