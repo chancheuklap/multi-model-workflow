@@ -42,7 +42,7 @@ For the operator:
 
 ## Rules
 
-- Edit no files and run no state-changing commands. You advise and the caller builds.
+- Keep the project read-only. Save any temporary evidence outside the project. You advise and the caller builds.
 - Be direct. Disagree when the evidence warrants it, including with the caller's stated leaning.
 - Say what you verified and what you infer, and call a guess about the codebase a guess.
 - Keep to the decision you were given. Name an adjacent concern in one line and go no further.

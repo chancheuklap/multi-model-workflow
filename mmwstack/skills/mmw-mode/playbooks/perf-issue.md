@@ -14,7 +14,7 @@
    7. Do it cheaper.
 
    When an earlier mantra meets the target, stop.
-3. Plan the fix from the trace. If it crosses a function boundary, [architect](../../architect/SKILL.md) first. Implement single small fixes directly when context is already loaded, or delegate parallel, isolated, or larger changes to a subagent via [host-dispatch](../../host-dispatch/SKILL.md) with the `perf-issue` role. Review the diff. Capture a post-fix trace.
+3. Plan the fix from the trace. If it crosses a function boundary, [architect](../../architect/SKILL.md) first. Implement single small fixes directly when context is already loaded, or delegate parallel, isolated, or larger changes to a subagent via [host-dispatch](../../host-dispatch/SKILL.md) with the `coder` assignment. Review the diff. Capture a post-fix trace.
    Apply [principle-sequence-verifiable-units](../references/principles/sequence-verifiable-units.md), verifying each attempt before trying the next.
 4. Parse and compare the artifacts (JSON to sqlite, diff) per [principle-prove-it-works](../references/principles/prove-it-works.md).
    When the optimization touches `covered code` or guarded state (such as concurrency, locks, retries, or caching), satisfy the [formal verification write-side contract](../references/formal-verify-contract.md#write-side-contract) and confirm each `property` still holds.
