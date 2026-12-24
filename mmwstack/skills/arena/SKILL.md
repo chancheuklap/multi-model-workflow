@@ -24,7 +24,7 @@ If a candidate produces no output, continue with the remaining candidate and not
 
 ## Phase C: Judge
 
-After every admitted candidate finishes and settles its output, dispatch one fresh read-only judge via [host-dispatch](../host-dispatch/SKILL.md) using the single fixed `arena judge` entry for the active host (including an explicitly inherited model). Give the judge the finished artifacts by path label and the rubric. The judge scores each criterion and recommends a base with reasons. If the report remains missing after dispatch recovery, pick the base in Phase D and say the judge did not run.
+After both candidates have finished or a dropout has been recorded in Phase B, dispatch one fresh read-only judge via [host-dispatch](../host-dispatch/SKILL.md) using the single fixed `arena judge` entry for the active host (including an explicitly inherited model). A queued candidate is still pending. Give the judge the finished artifacts by path label and the rubric. The judge scores each criterion and recommends a base with reasons. If the report remains missing after dispatch recovery, pick the base in Phase D and say the judge did not run.
 
 ## Phase D: Pick a base
 
