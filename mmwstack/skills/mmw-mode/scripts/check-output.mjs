@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import process from "node:process";
-import { HIDDEN_MARKUP, markdownContent } from "./markdown-content.mjs";
 
 const VALID_KINDS = new Set(["spec", "ticket", "html", "research"]);
 const CJK = /[\u3400-\u4dbf\u4e00-\u9fff]/;
@@ -154,20 +153,19 @@ function checkMarkdown(file, kind, rawText, problems) {
 	let acceptanceLine = 0;
 	let inAcceptance = false;
 	let hasAcceptanceCheckbox = false;
-	let ticketParagraph = null;
+	let ticketComment = false;
 	let hasCitation = false;
-	const ticketLines = kind === "ticket" ? markdownContent(raw.slice(start)) : null;
 
 	for (let i = start; i < raw.length; i++) {
-		const ticketLine = ticketLines?.[i - start];
-		const lineNum = i + 1;
-		if (ticketLine?.fenceInfo?.toLowerCase() === "mermaid") {
-			hasMermaid = true;
-			if (!mermaidLine) mermaidLine = lineNum;
+		let line = raw[i];
+		if (ticketComment) {
+			const end = line.indexOf("-->");
+			if (end === -1) continue;
+			ticketComment = false;
+			line = line.slice(end + 3);
 		}
-		if (ticketLine?.text === null) continue;
-		const line = ticketLine ? (ticketLine.text.replaceAll(HIDDEN_MARKUP, "").trim() ? ticketLine.text : "") : raw[i];
-		const fenceMatch = ticketLine ? null : line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+		const lineNum = i + 1;
+		const fenceMatch = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
 		if (fence) {
 			if (fenceMatch && fenceMatch[1][0] === fence.char && fenceMatch[1].length >= fence.len && !fenceMatch[2].trim()) {
 				fence = null;
@@ -185,29 +183,18 @@ function checkMarkdown(file, kind, rawText, problems) {
 		}
 
 		if (kind === "ticket") {
-			const atx = /^ {0,3}(#{1,6})(?:[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*)?$/.exec(line);
-			const underline = /^ {0,3}(=+|-+)[ \t]*$/.exec(line);
-			const previousParagraph = ticketParagraph?.last === i - 1 ? ticketParagraph : null;
-			const setext = underline && previousParagraph;
-			if (atx || setext) {
-				const level = atx ? atx[1].length : underline[1][0] === "=" ? 1 : 2;
-				const title = atx ? (atx[2] ?? "") : setext.text;
-				if (level <= 2) {
-					inAcceptance = level === 2 && title.toLowerCase() === "acceptance criteria";
-					if (inAcceptance) acceptanceLine = atx ? lineNum : setext.first + 1;
-				}
-				ticketParagraph = null;
-			} else if (!underline && /^ {0,3}(?![><|]|(?:[-+*]|\d{1,9}[.)])[ \t])\S/.test(line)) {
-				ticketParagraph = {
-					first: previousParagraph?.first ?? i,
-					last: i,
-					text: previousParagraph ? previousParagraph.text + " " + line.trim() : line.trim(),
-				};
-			} else {
-				ticketParagraph = null;
+			line = line.replace(/<!--.*?(?:-->|$)/g, (comment) => {
+				ticketComment = !comment.endsWith("-->");
+				return "";
+			});
+			const section = /^ {0,3}(#{1,2})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
+			if (section) {
+				inAcceptance = section[1] === "##" && section[2].toLowerCase() === "acceptance criteria";
+				if (inAcceptance) acceptanceLine = lineNum;
 			}
-			const item = inAcceptance && /^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+\[[ xX]\][ \t]+(.+)$/.exec(line);
-			if (item && item[1].replaceAll(HIDDEN_MARKUP, "").trim()) hasAcceptanceCheckbox = true;
+			if (inAcceptance && /^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+\[[ xX]\][ \t]+\S/.test(line)) {
+				hasAcceptanceCheckbox = true;
+			}
 		}
 
 		if (firstDividerIdx === -1 && /^\s*---\s*$/.test(line)) {

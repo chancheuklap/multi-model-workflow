@@ -4,12 +4,10 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { execFileSync } from "node:child_process";
-import { HIDDEN_MARKUP, markdownContent } from "./markdown-content.mjs";
 
 const ALLOW = { decision: "allow" };
 const REFERENCE = /(?:\b(close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+)?(?:([\w.-]+\/[\w.-]+))?#(\d+)/gi;
 const PROJECT_REFERENCE = /(?<![\w./#-])(?:(close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+)?(?:(?:([\w.-]+\/[\w.-]+))?#(\d+)|https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/issues\/(\d+))(?![\w/-])/gi;
-const ISSUE_DESTINATION = /^(?:https:\/\/github\.com)?(\/[\w.-]+\/[\w.-]+\/issues\/\d+)\/?(?:[?#][^\s<>]*)?$/i;
 const BRANCH_TICKET = /^(?:feat|fix|docs|chore|refactor|test|ci|perf|revert)\/(\d+)-/;
 const PR_URL = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/pull\/\d+$/i;
 const REMOTE_SLUG = /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/;
@@ -335,94 +333,9 @@ function denial(judgment, { action, phase, branch, ticket, head, selector }) {
 	return { decision: "deny", reason, fix };
 }
 
-function closingLinkParenthesis(text, start) {
-	let depth = 1;
-	for (let i = start + 1; i < text.length; i++) {
-		if (text[i] === "\\") i++;
-		else if (text[i] === "(") depth++;
-		else if (text[i] === ")" && --depth === 0) return i;
-	}
-	return -1;
-}
-
-const linkLabel = (text) => text.trim().replace(/\s+/g, " ").toLowerCase();
-function linkDestination(text) {
-	const match = /^\s*(?:<([^<>]*)>|(\S+))/.exec(text);
-	return match?.[1] ?? match?.[2] ?? "";
-}
-
-function issueDestination(destination) {
-	const issue = ISSUE_DESTINATION.exec(destination);
-	return issue ? `https://github.com${issue[1]}` : HIDDEN_MARKUP;
-}
-
-function replaceMarkdownLinks(line, definitions) {
-	const segments = [];
-	const opens = [];
-	const closes = new Map();
-	for (const { index, 0: token } of line.matchAll(/\\.|[\[\]]/g)) {
-		if (token === "[") opens.push(index);
-		if (token === "]" && opens.length) closes.set(opens.pop(), index);
-	}
-	let rest = 0;
-	for (const match of line.matchAll(/(?<!\\)!?\[/g)) {
-		if (match.index < rest) continue;
-		const open = match.index + match[0].length - 1;
-		const close = closes.get(open);
-		if (close === undefined) continue;
-		const next = line[close + 1];
-		let end = close;
-		let destination;
-		if (next === "(") {
-			end = closingLinkParenthesis(line, close + 1);
-			if (end === -1) continue;
-			destination = linkDestination(line.slice(close + 2, end));
-		} else {
-			if (next === "[") {
-				end = closes.get(close + 1);
-				if (end === undefined) continue;
-			}
-			const hasReferenceLabel = end > close + 2;
-			const referenceStart = hasReferenceLabel ? close + 2 : open + 1;
-			const referenceEnd = hasReferenceLabel ? end : close;
-			if (referenceEnd - referenceStart > 999) continue;
-			destination = definitions.get(linkLabel(line.slice(referenceStart, referenceEnd)));
-			if (destination === undefined) continue;
-		}
-		const reference = match[0].startsWith("!") ? HIDDEN_MARKUP : issueDestination(destination);
-		segments.push(line.slice(rest, match.index), " ", reference, " ");
-		rest = end + 1;
-	}
-	return segments.join("") + line.slice(rest);
-}
-
-function projectReferenceText(body) {
-	const definitions = new Map();
-	const lines = markdownContent(body.split(/\r?\n/)).map(({ text }) => {
-		if (text === null) return HIDDEN_MARKUP;
-		const definition = /^ {0,3}\[([^\]]+)\]:[ \t]*(.+)$/.exec(text);
-		if (definition) {
-			const label = linkLabel(definition[1]);
-			if (!definitions.has(label)) definitions.set(label, linkDestination(definition[2]));
-			return HIDDEN_MARKUP;
-		}
-		return text;
-	});
-	return lines.join("\n").split(/(\n[ \t]*\n)/).map((paragraph) =>
-		replaceMarkdownLinks(paragraph, definitions)
-		.replace(/<a\b([^>]*)>[\s\S]*?<\/a\s*>/gi, (_, attributes) => {
-			const href = /(?:^|\s)href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+))/i.exec(attributes);
-			return ` ${issueDestination(href?.[1] ?? href?.[2] ?? href?.[3] ?? "")} `;
-		})
-		.replace(/<https?:\/\/[^<>\s]+>|https?:\/\/[^<>\s]+/gi, (url) =>
-			issueDestination(url.startsWith("<") ? url.slice(1, -1) : url.replace(/[.,;:!?)\]]+$/, ""))
-		)
-	).join("");
-}
-
 function projectLinkDenial(body, { base, ticket, target, phase, head, selector }) {
 	if (ticket === null) return null;
-	const prose = projectReferenceText(body);
+	const prose = body.replace(/<!--[\s\S]*?(?:-->|$)|^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|(`+)[^\n]*?\2/gm, " ");
 	const references = [...prose.matchAll(PROJECT_REFERENCE)]
 		.filter(([, , shortRepo, shortNumber, urlRepo, urlNumber]) => {
 			if (Number(shortNumber ?? urlNumber) !== ticket) return false;
