@@ -29,6 +29,6 @@ Keep adjacent workflows in their own skills:
 
 ## Action posture
 
-Whether you propose or edit directly follows evidence and operator intent, not which reference you read. Propose and wait for approval on single-session **improvement candidates**, standing gaps, and all skill edits. Fix and prove directly when hardening confirmed **mistake classes** (two or more occurrences) or fixes the operator approved.
+Whether you propose or edit directly follows evidence and operator intent, not which reference you read. For single-session **improvement candidates**, standing gaps and skill edits, present pending proposals for approval. Directly fix and verify approved changes. For confirmed **mistake classes** (two or more occurrences), also fix and verify non-skill issues within the authorized scope.
 
 **Reply:** present repository **improvement candidates** and **mistake classes** in order of severity (each with its evidence, chosen **level of enforcement**, why a higher level did not work, and whether it was fixed or left unchanged), and present skill proposals as **Accepted** (problem, proposal, skill, editable destination) and **Rejected** (reason). Omit empty sections.

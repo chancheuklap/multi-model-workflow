@@ -19,7 +19,7 @@ A skill in a repository's skills directory, shared with people and agents workin
 The metadata at the start of a skill. The name identifies the skill. The description says what it does and who calls it or when to select it. Under Self-Explanatory, the description must make sense to an agent that can see only the skill listing. The same principle applies to a delegate reading a brief without the main chat. [principle-self-explanatory](../../../skills/mmw-mode/references/principles/self-explanatory.md)
 
 **Trigger scenario**:
-A situation in which the skill should apply. The agent selects a skill from its description, so the description gives the agent enough information to recognize that situation. For a skill that should run only on the user's request, the description identifies the caller.
+A situation in which the skill should apply. The skill name, caller instructions and description when visible help the agent recognize that situation. For a skill that should run only on the user's request, the description identifies the caller.
 
 **Progressive disclosure**:
 The arrangement in which a skill gives its essential instructions in its main file and links directly to detailed references. An agent reads the detail when the task calls for it.
@@ -44,7 +44,7 @@ The closing check in [writing-for-agents](../../../skills/writing-for-agents/SKI
 ### Session reviews and recurring corrections
 
 **Trigger accuracy**:
-How reliably a skill's description causes it to be selected for its intended requests. A skill can express its procedure accurately yet need a description change if it loads at the wrong time or fails to fire.
+How reliably a skill is selected for its intended requests. A skill can express its procedure accurately yet need a clearer invocation cue if it loads at the wrong time or fails to fire.
 
 **Mistake class**:
 A repeated kind of error supported by at least two occurrences in the repository's history. Commits, reverts, review comments, recorded workarounds, and a session the operator names can establish the recurrence.
@@ -82,7 +82,7 @@ A finding from a session transcript that will still hold in six months, would ch
 _Avoid_: durable session lessons.
 
 **Missed trigger**:
-A skill that was available and suited to the task but did not fire. Its finding routes to tuning the skill's `description`. A body edit concerns a skill the transcript shows the agent used, for example by reading its instructions, naming it in a delegation brief, or running its documented commands.
+A skill that was available and suited to the task but did not fire. Its finding routes to checking the listing and visible invocation cues. A body edit concerns a skill the transcript shows the agent used, for example by reading its instructions, naming it in a delegation brief, or running its documented commands.
 
 **Accepted finding**:
 A proposed skill edit from a session review, giving its problem, proposed change, target skill, and editable destination. The operator chooses which accepted proposals to apply.

@@ -19,7 +19,7 @@ Write so a tired engineer understands on the first read. Apply [principle-self-e
 
 ## Pick the mode first (Diátaxis)
 
-One document, one mode. Don't mix modes. Split and link instead.
+Use one mode per document, or per section when a required template serves multiple audiences. Split and link material that needs a different mode.
 
 - **Tutorial: learning by doing.** Say what the learner will build. Every step produces a visible result, and you say what they should see. Explanation gets one clause and a link.
 - **How-to: steps to a goal.** Solve the reader's problem. Assume competence. Action only. Allow forks. Name the guide by the task.
