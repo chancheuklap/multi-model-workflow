@@ -13,11 +13,11 @@ Identify the current host (ask once if unclear) and list the models, reasoning l
 
 ### 2. Load current state
 
-Read the current host section's budget, `# fallback:` rules, and role assignments in `~/.agents/mmwstack-models.md` (or the supplied rule file). Offer older unsectioned assignments for confirmation against this host's inventory, start from the step 5 roles on first setup, migrate `# budget: unlimited` to `large (xhigh)`, `how explorer` to `reader`, and `swarm workers` to `verifier`, and drop any other role not listed in step 5.
+Read the current host section's budget, `# fallback:` rules, and role assignments in `~/.agents/mmwstack-models.md` (or the supplied rule file). Offer older unsectioned assignments for confirmation against this host's inventory, start from the step 5 roles on first setup, migrate `# budget: unlimited` to `large (xhigh)`, `how explorer` to `reader`, and `swarm workers` to `verifier`, and use the entry names in step 5 for Codex and AGY. Migrate a legacy delivery `coder` entry to `PR owner` before setting the scoped `coder` entry. Keep other hosts' existing entries.
 
 ### 3. Budget, map, and confirm
 
-For Droid, confirm tiers instead of a budget or per-role reasoning. When copying another host, translate each source model once via current tier bindings, flag ambiguous matches, save only tier names in `## droid` preserving order and repetitions, leave Droid settings and the source host section unchanged, and skip the template below.
+For Droid, confirm tiers instead of a budget or per-role reasoning. When copying another host, translate each source model once via current tier bindings, flag ambiguous matches, save only tier names in `## droid` preserving order and repetitions, leave Droid settings and the source host section unchanged, and skip the template below. Preserve the entries in [Droid dispatch](../host-dispatch/references/droid.md), including separate scoped coding entries.
 
 **(a) Ask for a budget.** Prefer a structured choice when available. Offer these three options with these exact labels, and name the current budget when the rule records one.
 
@@ -41,11 +41,8 @@ Update only the current host section in `~/.agents/mmwstack-models.md` (or the s
 ## <host>
 # Use inherit-parent or auto for an explicitly inherited model.
 # budget: <chosen budget> (<target effort>)
+PR owner: <model and settings>
 coder: <model and settings>
-feature, refactoring: <model and settings>
-bug-fix: <model and settings>
-perf-issue: <model and settings>
-hillclimb: <model and settings>
 judgment and prose: <model and settings>
 advisor: <model and settings>
 reader: <model and settings>
@@ -57,7 +54,9 @@ verifier: <model and settings>
 
 On Factory Droid, sync `.factory/droids/` before starting the next session. Bind `advisor` and `comment-sicko` to the `advisor` and `judgment and prose` rule tiers. Re-sync whenever tier bindings or a model rule (including a supplied rule file) change a specialist tier.
 
-On Antigravity (AGY), install `skills/` and hooks (`.agents/skills.json`, `.agents/hooks.json`). `scripts/agy-delegate --role <role>` runs on the default agent, reads `## agy` and `# fallback:`, injects `agents/` prompts, and enforces tool boundaries via `PreToolUse` hooks. Keep `mmwstack/agents/*.md` intact as the canonical role-prompt source across all hosts.
+On Codex App, check generated registrations against the approved sources before dispatch per [Codex dispatch](../host-dispatch/references/native.md#codex-app).
+
+On Antigravity (AGY), install `skills/` and hooks (`.agents/skills.json`, `.agents/hooks.json`). [AGY dispatch](../host-dispatch/references/agy.md) runs on the default agent, reads `## agy` and `# fallback:`, injects `agents/` prompts, and enforces tool boundaries via `PreToolUse` hooks. Keep `mmwstack/agents/*.md` intact as the canonical role-prompt source across all hosts.
 
 ### 6. Confirm
 

@@ -97,20 +97,33 @@ test("waits grace window once when first run list is empty, then tracks all conc
 	expect(Number(readFileSync(stateFile, "utf8"))).toBe(3);
 });
 
-test("exits 1 and prints --log-failed when any run concludes with action_required or failure", () => {
+test("reports every terminal outcome when a failure precedes an incomplete run listing", () => {
+	const stateFile = join(root, "failure-count.txt");
+	writeFileSync(stateFile, "0");
 	const bin = makeFakeGh(
 		"fail-run",
 		`
+		const fs = require("node:fs");
 		const args = process.argv.slice(2);
 		if (expectApi(args, "org/repo")) {
 			process.stdout.write(JSON.stringify({ workflows: [{ state: "active" }] }));
 			process.exit(0);
 		}
 		if (expectRunList(args, "org/repo", "bad9999")) {
-			process.stdout.write(JSON.stringify([
-				{ databaseId: 201, name: "capybara-cd", status: "completed", conclusion: "action_required", url: "https://example.test/201" },
-				{ databaseId: 202, name: "desktop-release", status: "in_progress", conclusion: "", url: "https://example.test/202" }
-			]));
+			const count = Number(fs.readFileSync(${JSON.stringify(stateFile)}, "utf8"));
+			fs.writeFileSync(${JSON.stringify(stateFile)}, String(count + 1));
+			if (count === 0) {
+				process.stdout.write(JSON.stringify([
+					{ databaseId: 201, name: "capybara-cd", status: "completed", conclusion: "action_required", url: "https://example.test/201" },
+					{ databaseId: 202, name: "desktop-release", status: "in_progress", conclusion: "", url: "https://example.test/202" }
+				]));
+			} else if (count === 1) {
+				process.stdout.write("[]");
+			} else {
+				process.stdout.write(JSON.stringify([
+					{ databaseId: 202, name: "desktop-release", status: "completed", conclusion: "success", url: "https://example.test/202" }
+				]));
+			}
 			process.exit(0);
 		}
 		if (expectRunViewLog(args, "org/repo", 201)) {
@@ -120,9 +133,11 @@ test("exits 1 and prints --log-failed when any run concludes with action_require
 		failUnexpected(args);
 		`,
 	);
-	const res = runWatch(bin, ["org/repo", "bad9999", "--grace-seconds", "0", "--interval", "0"]);
+	const res = runWatch(bin, ["org/repo", "bad9999", "--grace-seconds", "0", "--interval", "0", "--timeout", "1"]);
 	expect(res.status).toBe(1);
-	expect(res.stdout).toContain("FAIL org/repo bad9999 (1 failed, 1 pending)");
+	expect(res.stdout).toContain("FAIL org/repo bad9999 (1 failed, 0 pending)");
+	expect(res.stdout).toContain("capybara-cd [action_required]");
+	expect(res.stdout).toContain("desktop-release [success]");
 	expect(res.stdout).toContain("ERR: deployment approval missing");
 });
 

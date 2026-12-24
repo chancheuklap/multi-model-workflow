@@ -7,8 +7,8 @@ const MAX_LOG_LINES = 120;
 
 const USAGE = `Usage: watch-merge.mjs <owner/repo> <commit-sha> [options]
 
-Watch all GitHub Actions runs triggered by a merged commit until every run passes
-or any run finishes with a non-passing conclusion (printing --log-failed).
+Watch all GitHub Actions runs triggered by a merged commit until every run
+finishes. Report each conclusion and print --log-failed for failed runs.
 
 Options:
   --grace-seconds <n>   Wait once before concluding no runs started (default: 15)
@@ -155,6 +155,7 @@ async function main() {
 		return 0;
 	}
 
+	const observed = new Map(runs.map((run) => [run.databaseId, run]));
 	let consecutiveErrors = 0;
 	while (true) {
 		const failed = runs.filter(
@@ -162,7 +163,7 @@ async function main() {
 		);
 		const pending = runs.filter((r) => r.status !== "completed");
 
-		if (failed.length > 0) {
+		if (failed.length > 0 && pending.length === 0) {
 			process.stdout.write(`FAIL ${repo} ${sha} (${failed.length} failed, ${pending.length} pending)\n`);
 			for (const run of runs) process.stdout.write(`${formatRun(run)}\n`);
 			for (const run of failed) {
@@ -181,14 +182,15 @@ async function main() {
 		const elapsedSeconds = (Date.now() - startedAt) / 1000;
 		if (timeout > 0 && elapsedSeconds >= timeout) {
 			process.stdout.write(`TIMEOUT ${repo} ${sha} (${pending.length} pending)\n`);
-			for (const run of pending) process.stdout.write(`${formatRun(run)}\n`);
+			for (const run of runs) process.stdout.write(`${formatRun(run)}\n`);
 			return 2;
 		}
 
 		if (interval > 0) await sleep(interval * 1000);
 
 		try {
-			runs = listCommitRuns(repo, sha);
+			for (const run of listCommitRuns(repo, sha)) observed.set(run.databaseId, run);
+			runs = [...observed.values()];
 			consecutiveErrors = 0;
 		} catch (err) {
 			consecutiveErrors += 1;
