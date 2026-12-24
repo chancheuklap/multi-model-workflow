@@ -19,7 +19,7 @@ Human review is not on the list. A reviewer who must catch the same mistake on e
 /correct agents keep calling the database client directly instead of going through the repository layer
 ```
 
-For repeated repository mistakes, [correct](../../skills/correct/SKILL.md) reads recent commits, reverts, review comments, and workaround comments, groups repeated errors into mistake classes (two or more occurrences), fixes the most frequent classes one commit each, and proves each new check fails on a real past mistake. It keeps a rule table pairing each rule with what enforces it in a dedicated repository standards or rules doc, linked by a single navigation pointer in `AGENTS.md` or `CLAUDE.md`, so an unenforced rule that breaks again escalates immediately.
+For repeated repository mistakes, [correct](../../skills/correct/SKILL.md) reads recent commits, reverts, review comments, and workaround comments, groups repeated errors into mistake classes (two or more occurrences), prioritizes the most frequent classes among [authorized fixes](../../skills/correct/SKILL.md#action-posture), makes one commit per fix, and proves each new check fails on a real past mistake. It keeps a rule table pairing each rule with what enforces it in a dedicated repository standards or rules doc, linked by a single navigation pointer in `AGENTS.md` or `CLAUDE.md`, so an unenforced rule that breaks again escalates immediately.
 
 For a rough session, ask for a retro or tell it to reflect lessons into skills:
 
