@@ -21,17 +21,7 @@ Mission-scoped roles follow [host-dispatch](../SKILL.md#mission-scoped-lifecycle
 | `gated` | Stays live for parent review or follow-up; closes via explicit `close` or parent `Stop` hook fallback sweep once settled, consumed, unpinned, unfocused, and `done` or `idle`. |
 | `session` | Survives across parent turns, `Hold`, and `Audit tick` until explicit `close` at mission end, stuck replacement, operator `Stop`, `Pause safely`, or parent exit. |
 
-Nested `ephemeral` and `gated` children under a `session` parent close under their own classes without waiting for the parent.
-
-Pass `--lifecycle auto` by default or `--lifecycle ephemeral|gated|session` to override (invalid values fail fast before launch; headless mode validates and exits on completion). Resolution order for `auto`:
-
-1. Explicit non-`auto` `--lifecycle` wins.
-2. Live-terminal `--resume <id>` keeps the reused terminal's `agy_delegate_lifecycle` label.
-3. Specialist hook or legacy `--agent` overrides (`advisor` maps to `gated`; `comment-sicko` maps to `ephemeral`).
-4. Resolved assignment (`PR owner` maps to `session`; `coder` and `advisor` map to `gated`; `verifier`, `reader`, `code review`, `judgment and prose`, `arena runners`, and `arena judge` map to `ephemeral`). A retained pre-migration conversation keeps its original assignment and class.
-5. `--role` fallback (`none` or unrecognized maps to `ephemeral`).
-
-Override with `--lifecycle session` for non-`PR owner` multi-turn owners (such as a `Feature` multi-phase single owner using `coder`), or `--lifecycle ephemeral` for one-shot helpers.
+Read the resolved `lifecycle` from the command output. A live `--resume` keeps the terminal's class unless explicitly overridden. Preserve the original assignment and class for pre-migration conversations. Use `--lifecycle session` for multi-turn owners and `--lifecycle ephemeral` for one-shot helpers when overriding defaults.
 
 ## Per-turn `turn_token` and settlement
 
