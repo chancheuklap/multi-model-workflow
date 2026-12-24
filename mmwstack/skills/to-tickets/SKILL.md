@@ -23,7 +23,7 @@ Change only workflow labels (creating missing ones on first use). Rely on confir
 
 ## Draft an execution ticket
 
-Omit decorative Mermaid diagrams from execution tickets. Respect local ADRs and apply [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md), [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md), and [technical-writing](../technical-writing/SKILL.md).
+Respect local ADRs and apply [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md), [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md), and [technical-writing](../technical-writing/SKILL.md).
 
 Avoid specific implementation file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 
@@ -65,7 +65,7 @@ Include every **Must have** field; include **Optional** sections only when their
 
 ## Acceptance criteria
 
-**Must have for an execution ticket; optional otherwise.** Checkboxes for each observable result and how to prove it:
+**Must have for an execution ticket; optional otherwise.** Give each observable result its own criterion and name how to prove it.
 
 - [ ] <Action or check and its expected result.>
 

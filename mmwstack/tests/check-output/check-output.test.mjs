@@ -190,6 +190,26 @@ test("ticket fails on missing required heading, missing checkbox, or decorative 
 	assert.match(r3.stderr, /ticket:missing_section/);
 });
 
+test("ticket requires a nonempty task item within Acceptance criteria", () => {
+	const prefix = CLEAN_TICKET.split("## Acceptance criteria")[0];
+	for (const [name, before, criteria] of [
+		["earlier section", "- [ ] Replay manually.\n", ""],
+		["later section", "", "## Handoff\n\n- [ ] Replay manually."],
+		["top-level heading", "", "# Notes\n\n- [ ] Replay manually."],
+		["fenced example", "", "```markdown\n- [ ] Replay manually.\n```"],
+		["empty item", "", "- [ ]    "],
+	]) {
+		const result = runChecker("ticket", "no-criterion.md", `${prefix}${before}\n## Acceptance criteria\n\n${criteria}\n`);
+		assert.equal(result.status, 1, name);
+		assert.match(result.stderr, /ticket:no_checkbox/);
+	}
+
+	for (const item of ["- [ ] Replay returns HTTP 200.", "- [x] Replay returns HTTP 200.", "- [X] Replay returns HTTP 200."]) {
+		const result = runChecker("ticket", "criterion.md", `${prefix}## Acceptance criteria\n\n${item}\n`);
+		assert.equal(result.status, 0, result.stderr);
+	}
+});
+
 test("html fails on missing dark theme, external CDN, or svg without legend", () => {
 	const noDark = CLEAN_HTML.replace(':root[data-theme="dark"] { --bg: #111; }', "");
 	const r1 = runChecker("html", "nodark.html", noDark);
