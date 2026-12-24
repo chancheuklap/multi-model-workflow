@@ -17,7 +17,7 @@ _Avoid_: owner alone when the operator or the author of an individual finding co
 GitHub (`gh`), the code host used for PRs, checks, review threads, and merge state.
 
 **Ready for review**:
-An open, non-draft PR opened with `gh pr create` (never `--draft`) once the branch reaches `code-ready`.
+An open, non-draft PR. Open it ready for review once the branch reaches `code-ready` unless the operator or ticket reserves readiness. In that case, keep it in draft until authorized.
 
 **Door**:
 Whether merging a PR can be walked back. A **two-way door** can be. A **one-way door**, such as a destructive action or a hard-to-reverse decision, cannot. The PR's `Blast Radius` section opens with it.
@@ -80,7 +80,7 @@ The disposition of a human or automated review comment per [Babysit](../../../sk
 ### Post-merge CI/CD watch
 
 **Post-merge watch (`watch-merge.mjs`)**:
-The zero-dependency background script ([watch-merge.mjs](../../../skills/mmw-mode/scripts/watch-merge.mjs)) invoked by [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) step 3 after every merge commit. It checks for active repository workflows, waits a 15-second registration grace window once if no runs appear immediately, follows every GitHub Actions workflow triggered on the merge commit until completion, accepts only `success`, `skipped`, or `neutral`, and prints `gh run view --log-failed` on any failing conclusion.
+The zero-dependency background script ([watch-merge.mjs](../../../skills/mmw-mode/scripts/watch-merge.mjs)) invoked by [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) step 3 after every merge commit. It checks for active repository workflows, waits a 15-second registration grace window even if a run appears immediately, follows every GitHub Actions workflow triggered on the merge commit until completion, accepts only `success`, `skipped`, or `neutral`, and prints `gh run view --log-failed` on any failing conclusion.
 
 **CI failure classification**:
 The explanation for a failed check during Babysit. A suspected flake or infrastructure failure permits one fresh build. The same failure again needs a diagnosis. A stale base calls for a rebase. A failure caused by the change calls for a fix to the patch.

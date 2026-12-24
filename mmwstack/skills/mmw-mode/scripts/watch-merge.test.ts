@@ -97,20 +97,71 @@ test("waits grace window once when first run list is empty, then tracks all conc
 	expect(Number(readFileSync(stateFile, "utf8"))).toBe(3);
 });
 
-test("exits 1 and prints --log-failed when any run concludes with action_required or failure", () => {
+test("checks for late registrations after the grace window even when the first run is already complete", () => {
+	const firstList = join(root, "first-list.txt");
+	const bin = makeFakeGh(
+		"late-run",
+		`
+		const fs = require("node:fs");
+		const args = process.argv.slice(2);
+		if (expectApi(args, "org/repo")) {
+			process.stdout.write(JSON.stringify({ workflows: [{ state: "active" }] }));
+			process.exit(0);
+		}
+		if (expectRunList(args, "org/repo", "late123")) {
+			const runs = [
+				{ databaseId: 701, name: "build", status: "completed", conclusion: "success", url: "https://example.test/701" }
+			];
+			const marker = ${JSON.stringify(firstList)};
+			if (!fs.existsSync(marker)) {
+				fs.writeFileSync(marker, String(Date.now()));
+			} else if (Date.now() - Number(fs.readFileSync(marker, "utf8")) >= 250) {
+				runs.push({ databaseId: 702, name: "release", status: "completed", conclusion: "failure", url: "https://example.test/702" });
+			}
+			process.stdout.write(JSON.stringify(runs));
+			process.exit(0);
+		}
+		if (expectRunViewLog(args, "org/repo", 702)) {
+			process.stdout.write("release failed");
+			process.exit(0);
+		}
+		failUnexpected(args);
+		`,
+	);
+	const res = runWatch(bin, ["org/repo", "late123", "--grace-seconds", "0.25", "--interval", "0", "--timeout", "3"]);
+	expect(res.status).toBe(1);
+	expect(res.stdout).toContain("build [success]");
+	expect(res.stdout).toContain("release [failure]");
+	expect(res.stdout).toContain("release failed");
+});
+
+test("reports every terminal outcome when a failure precedes an incomplete run listing", () => {
+	const stateFile = join(root, "failure-count.txt");
+	writeFileSync(stateFile, "0");
 	const bin = makeFakeGh(
 		"fail-run",
 		`
+		const fs = require("node:fs");
 		const args = process.argv.slice(2);
 		if (expectApi(args, "org/repo")) {
 			process.stdout.write(JSON.stringify({ workflows: [{ state: "active" }] }));
 			process.exit(0);
 		}
 		if (expectRunList(args, "org/repo", "bad9999")) {
-			process.stdout.write(JSON.stringify([
-				{ databaseId: 201, name: "capybara-cd", status: "completed", conclusion: "action_required", url: "https://example.test/201" },
-				{ databaseId: 202, name: "desktop-release", status: "in_progress", conclusion: "", url: "https://example.test/202" }
-			]));
+			const count = Number(fs.readFileSync(${JSON.stringify(stateFile)}, "utf8"));
+			fs.writeFileSync(${JSON.stringify(stateFile)}, String(count + 1));
+			if (count === 0) {
+				process.stdout.write(JSON.stringify([
+					{ databaseId: 201, name: "capybara-cd", status: "completed", conclusion: "action_required", url: "https://example.test/201" },
+					{ databaseId: 202, name: "desktop-release", status: "in_progress", conclusion: "", url: "https://example.test/202" }
+				]));
+			} else if (count === 1) {
+				process.stdout.write("[]");
+			} else {
+				process.stdout.write(JSON.stringify([
+					{ databaseId: 202, name: "desktop-release", status: "completed", conclusion: "success", url: "https://example.test/202" }
+				]));
+			}
 			process.exit(0);
 		}
 		if (expectRunViewLog(args, "org/repo", 201)) {
@@ -120,9 +171,11 @@ test("exits 1 and prints --log-failed when any run concludes with action_require
 		failUnexpected(args);
 		`,
 	);
-	const res = runWatch(bin, ["org/repo", "bad9999", "--grace-seconds", "0", "--interval", "0"]);
+	const res = runWatch(bin, ["org/repo", "bad9999", "--grace-seconds", "0", "--interval", "0", "--timeout", "1"]);
 	expect(res.status).toBe(1);
-	expect(res.stdout).toContain("FAIL org/repo bad9999 (1 failed, 1 pending)");
+	expect(res.stdout).toContain("FAIL org/repo bad9999 (1 failed, 0 pending)");
+	expect(res.stdout).toContain("capybara-cd [action_required]");
+	expect(res.stdout).toContain("desktop-release [success]");
 	expect(res.stdout).toContain("ERR: deployment approval missing");
 });
 
@@ -179,6 +232,40 @@ test("truncates long --log-failed output to last 120 lines and prints placeholde
 	const emptyRes = runWatch(emptyBin, ["org/repo", "empty222", "--grace-seconds", "0", "--interval", "0"]);
 	expect(emptyRes.status).toBe(1);
 	expect(emptyRes.stdout).toContain("(no failed log output)");
+});
+
+test("flushes diagnostics from every failed run when piped output is large", () => {
+	const bin = makeFakeGh(
+		"fail-piped-output",
+		`
+		const args = process.argv.slice(2);
+		if (expectApi(args, "org/repo")) {
+			process.stdout.write(JSON.stringify({ workflows: [{ state: "active" }] }));
+			process.exit(0);
+		}
+		if (expectRunList(args, "org/repo", "pipe123")) {
+			process.stdout.write(JSON.stringify([
+				{ databaseId: 801, name: "build", status: "completed", conclusion: "failure", url: "https://example.test/801" },
+				{ databaseId: 802, name: "release", status: "completed", conclusion: "failure", url: "https://example.test/802" }
+			]));
+			process.exit(0);
+		}
+		if (expectRunViewLog(args, "org/repo", 801) || expectRunViewLog(args, "org/repo", 802)) {
+			const fs = require("node:fs");
+			fs.writeFileSync(1, "x".repeat(150000) + "\\nfinished failed log " + args[2]);
+			process.exit(0);
+		}
+		failUnexpected(args);
+		`,
+	);
+	const res = spawnSync(
+		"bash",
+		["-o", "pipefail", "-c", '"$@" | (sleep 1; cat)', "watch-merge", "node", script, "org/repo", "pipe123", "--grace-seconds", "0"],
+		{ encoding: "utf8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } },
+	);
+	expect(res.status).toBe(1);
+	expect(res.stdout).toContain("finished failed log 801");
+	expect(res.stdout).toContain("finished failed log 802");
 });
 
 test("exits 0 with NO_RUNS when active workflows exist but commit triggers none", () => {
@@ -337,4 +424,27 @@ test("exits 3 on gh api failure, non-array run list JSON, 3 consecutive poll fai
 		expect(bad.status).toBe(3);
 		expect(bad.stderr).toContain("Usage: watch-merge.mjs");
 	}
+});
+
+test("reports a failed run beyond the first 50 results", () => {
+	const bin = makeFakeGh("many-runs", `
+		const args = process.argv.slice(2);
+		if (expectApi(args, "org/repo")) {
+			console.log(JSON.stringify({ workflows: [{ state: "active" }] }));
+		} else if (args[0] === "run" && args[1] === "list") {
+			const limit = Number(args[args.indexOf("--limit") + 1]);
+			const runs = Array.from({ length: 51 }, (_, i) => ({
+				databaseId: i + 1, name: "job-" + (i + 1), status: "completed",
+				conclusion: i === 50 ? "failure" : "success"
+			}));
+			console.log(JSON.stringify(runs.slice(0, limit)));
+		} else if (expectRunViewLog(args, "org/repo", 51)) {
+			console.log("last job failed");
+		} else failUnexpected(args);
+	`);
+	const res = runWatch(bin, ["org/repo", "abc1234", "--grace-seconds", "0"]);
+	expect(res.status).toBe(1);
+	expect(res.stdout.match(/^- job-/gm)).toHaveLength(51);
+	expect(res.stdout).toContain("job-51 [failure]");
+	expect(res.stdout).toContain("last job failed");
 });
