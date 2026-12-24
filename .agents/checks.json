@@ -117,6 +117,7 @@
       "run": "node --test mmwstack/tests/check-output/check-output.test.mjs",
       "inputs": [
         "mmwstack/skills/mmw-mode/scripts/check-output.mjs",
+        "mmwstack/skills/mmw-mode/scripts/markdown-content.mjs",
         "mmwstack/tests/check-output/**"
       ],
       "tests": [

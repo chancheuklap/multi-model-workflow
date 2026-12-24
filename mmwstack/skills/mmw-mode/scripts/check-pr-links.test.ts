@@ -527,6 +527,41 @@ test("checks rendered project ticket destinations during create, saved-body veri
 	}
 });
 
+test("ignores literal and hidden project references across Markdown containers at all PR operations", () => {
+	const examples = [
+		"> \`\`\`\n> Refs #7\n> \`\`\`",
+		"> > ~~~markdown\n> > Refs #7\n> > ~~~",
+		"> - \`\`\`\n>   Refs #7\n>   \`\`\`",
+		"- > ~~~\n  > Refs #7\n  > ~~~",
+		"- Example\n  \`\`\`text\n  Refs #7\n  \`\`\`",
+		">     Refs #7",
+		"<pre>\nRefs #7\n</pre>",
+		"<div>\nRefs #7\n</div>",
+		"<div><pre>\n\nRefs #7\n\n</pre></div>",
+		"<!-- <pre>\nRefs #7\n</pre> -->",
+		"\`\`literal\nRefs #7\`\`",
+	];
+	const valid = [
+		"> Refs #7",
+		"> \`\`\`\n> Refs #8\n\nRefs #7",
+		"- ~~~\n  Refs #8\nRefs #7",
+		"<pre>Refs #8</pre>\n\nRefs #7",
+		"<!-- \`\`\` \`\`\` -->\nRefs #7",
+	];
+	for (const [bodies, expected] of [[examples, "deny"], [valid, "allow"]] as const) {
+		for (const body of bodies) {
+			const saved = viewing(body, "feat/7-x", "project/x");
+			const prior = viewing(body);
+			const decisions = [
+				shell(`gh pr create --base project/x --body '${body}'`, ticketedRepo).decision,
+				shell("gh pr create --base project/x --fill", ticketedRepo, "after", saved).decision,
+				shell("gh pr edit 5 --base project/x", repo, "before", prior).decision,
+			];
+			expect(decisions, body).toEqual([expected, expected, expected]);
+		}
+	}
+});
+
 test("allows unrelated retargeting and edits without an explicit base before the write", () => {
 	for (const command of ["gh pr edit 5 --base feat/parent", "gh pr edit 5 --title t", "gh pr edit 5 --body 'no link'"]) {
 		const gh = viewing("no link");

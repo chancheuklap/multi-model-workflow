@@ -4,12 +4,12 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 import { execFileSync } from "node:child_process";
+import { HIDDEN_MARKUP, markdownContent } from "./markdown-content.mjs";
 
 const ALLOW = { decision: "allow" };
 const REFERENCE = /(?:\b(close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+)?(?:([\w.-]+\/[\w.-]+))?#(\d+)/gi;
 const PROJECT_REFERENCE = /(?<![\w./#-])(?:(close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+)?(?:(?:([\w.-]+\/[\w.-]+))?#(\d+)|https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/issues\/(\d+))(?![\w/-])/gi;
 const ISSUE_DESTINATION = /^(?:https:\/\/github\.com)?(\/[\w.-]+\/[\w.-]+\/issues\/\d+)\/?(?:[?#][^\s<>]*)?$/i;
-const IGNORED_MARKUP = "\0";
 const BRANCH_TICKET = /^(?:feat|fix|docs|chore|refactor|test|ci|perf|revert)\/(\d+)-/;
 const PR_URL = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/pull\/\d+$/i;
 const REMOTE_SLUG = /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/;
@@ -353,7 +353,7 @@ function linkDestination(text) {
 
 function issueDestination(destination) {
 	const issue = ISSUE_DESTINATION.exec(destination);
-	return issue ? `https://github.com${issue[1]}` : IGNORED_MARKUP;
+	return issue ? `https://github.com${issue[1]}` : HIDDEN_MARKUP;
 }
 
 function replaceMarkdownLinks(line, definitions) {
@@ -389,7 +389,7 @@ function replaceMarkdownLinks(line, definitions) {
 			destination = definitions.get(linkLabel(line.slice(referenceStart, referenceEnd)));
 			if (destination === undefined) continue;
 		}
-		const reference = match[0].startsWith("!") ? IGNORED_MARKUP : issueDestination(destination);
+		const reference = match[0].startsWith("!") ? HIDDEN_MARKUP : issueDestination(destination);
 		segments.push(line.slice(rest, match.index), " ", reference, " ");
 		rest = end + 1;
 	}
@@ -397,24 +397,16 @@ function replaceMarkdownLinks(line, definitions) {
 }
 
 function projectReferenceText(body) {
-	const prose = body.replace(/<!--[\s\S]*?(?:-->|$)|<(pre|code)\b[^>]*>[\s\S]*?<\/\1\s*>|^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\2[`~]*[ \t]*\r?$|(?![\s\S]))|(`+)[^\n]*?\3/gim, (part) =>
-		part.includes("\n") ? `\n${IGNORED_MARKUP}\n` : IGNORED_MARKUP);
 	const definitions = new Map();
-	let atBlockStart = true;
-	const lines = prose.split(/\r?\n/).map((line) => {
-		if (!line.trim() || line === IGNORED_MARKUP) {
-			atBlockStart = true;
-			return line;
-		}
-		if (atBlockStart && /^(?: {4}| {0,3}\t)/.test(line)) return IGNORED_MARKUP;
-		const definition = /^ {0,3}\[([^\]]+)\]:[ \t]*(.+)$/.exec(line);
+	const lines = markdownContent(body.split(/\r?\n/)).map(({ text }) => {
+		if (text === null) return HIDDEN_MARKUP;
+		const definition = /^ {0,3}\[([^\]]+)\]:[ \t]*(.+)$/.exec(text);
 		if (definition) {
 			const label = linkLabel(definition[1]);
 			if (!definitions.has(label)) definitions.set(label, linkDestination(definition[2]));
-			return IGNORED_MARKUP;
+			return HIDDEN_MARKUP;
 		}
-		atBlockStart = /^ {0,3}(?:#{1,6}(?:[ \t]|$)|(?:-+|=+)[ \t]*$)/.test(line);
-		return line;
+		return text;
 	});
 	return lines.join("\n").split(/(\n[ \t]*\n)/).map((paragraph) =>
 		replaceMarkdownLinks(paragraph, definitions)

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import process from "node:process";
+import { HIDDEN_MARKUP, markdownContent } from "./markdown-content.mjs";
 
 const VALID_KINDS = new Set(["spec", "ticket", "html", "research"]);
 const CJK = /[\u3400-\u4dbf\u4e00-\u9fff]/;
@@ -153,20 +154,20 @@ function checkMarkdown(file, kind, rawText, problems) {
 	let acceptanceLine = 0;
 	let inAcceptance = false;
 	let hasAcceptanceCheckbox = false;
-	let ticketComment = false;
 	let ticketParagraph = null;
 	let hasCitation = false;
+	const ticketLines = kind === "ticket" ? markdownContent(raw.slice(start)) : null;
 
 	for (let i = start; i < raw.length; i++) {
-		let line = raw[i];
-		if (ticketComment) {
-			const end = line.indexOf("-->");
-			if (end === -1) continue;
-			ticketComment = false;
-			line = line.slice(end + 3);
-		}
+		const ticketLine = ticketLines?.[i - start];
 		const lineNum = i + 1;
-		const fenceMatch = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+		if (ticketLine?.fenceInfo?.toLowerCase() === "mermaid") {
+			hasMermaid = true;
+			if (!mermaidLine) mermaidLine = lineNum;
+		}
+		if (ticketLine?.text === null) continue;
+		const line = ticketLine ? (ticketLine.text.replaceAll(HIDDEN_MARKUP, "").trim() ? ticketLine.text : "") : raw[i];
+		const fenceMatch = ticketLine ? null : line.match(/^\s*(`{3,}|~{3,})(.*)$/);
 		if (fence) {
 			if (fenceMatch && fenceMatch[1][0] === fence.char && fenceMatch[1].length >= fence.len && !fenceMatch[2].trim()) {
 				fence = null;
@@ -184,10 +185,6 @@ function checkMarkdown(file, kind, rawText, problems) {
 		}
 
 		if (kind === "ticket") {
-			line = line.replace(/<!--.*?(?:-->|$)/g, (comment) => {
-				ticketComment = !comment.endsWith("-->");
-				return "";
-			});
 			const atx = /^ {0,3}(#{1,6})(?:[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*)?$/.exec(line);
 			const underline = /^ {0,3}(=+|-+)[ \t]*$/.exec(line);
 			const previousParagraph = ticketParagraph?.last === i - 1 ? ticketParagraph : null;
@@ -209,9 +206,8 @@ function checkMarkdown(file, kind, rawText, problems) {
 			} else {
 				ticketParagraph = null;
 			}
-			if (inAcceptance && /^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+\[[ xX]\][ \t]+\S/.test(line)) {
-				hasAcceptanceCheckbox = true;
-			}
+			const item = inAcceptance && /^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+\[[ xX]\][ \t]+(.+)$/.exec(line);
+			if (item && item[1].replaceAll(HIDDEN_MARKUP, "").trim()) hasAcceptanceCheckbox = true;
 		}
 
 		if (firstDividerIdx === -1 && /^\s*---\s*$/.test(line)) {

@@ -212,6 +212,36 @@ test("ticket requires a nonempty task item within Acceptance criteria", () => {
 	}
 });
 
+test("ticket criteria require rendered tasks outside literal Markdown and HTML blocks", () => {
+	const prefix = CLEAN_TICKET.split("## Acceptance criteria")[0] + "## Acceptance criteria\n\n";
+	const checkbox = "- [ ] Replay returns HTTP 200.";
+	for (const example of [
+		`<pre>\n${checkbox}\n</pre>`,
+		`<pre class="sample"><code>\n\n${checkbox}\n\n</code></pre>`,
+		`<code>\n${checkbox}\n</code>`,
+		`<div>\n${checkbox}\n</div>`,
+		`<div><pre>\n\n${checkbox}\n\n</pre></div>`,
+		`<!--\n${checkbox}\n-->`,
+		`> - ~~~text\n>   ${checkbox}\n>   ~~~`,
+		`- Example\n  ~~~text\n  ${checkbox}\n  ~~~`,
+		`    ${checkbox}`,
+		`- [ ] <!-- hidden -->`,
+	]) {
+		const result = runChecker("ticket", "literal-example.md", prefix + example + "\n");
+		assert.equal(result.status, 1, example);
+		assert.match(result.stderr, /ticket:no_checkbox/);
+	}
+	for (const body of [
+		`<pre>\n- [ ] A literal example.\n</pre>\n\n${checkbox}`,
+		`> \`\`\`text\n> A quoted code example.\n\n${checkbox}`,
+		"- [x] \`npm test\`",
+		`<!-- ~~~ -->\n${checkbox}`,
+	]) {
+		const result = runChecker("ticket", "visible-criterion.md", prefix + body + "\n");
+		assert.equal(result.status, 0, result.stderr);
+	}
+});
+
 test("recognizes underlined acceptance headings and a divider after a criterion", () => {
 	const underlined = CLEAN_TICKET.replace("## Acceptance criteria", "Acceptance criteria\n-------------------");
 	for (const body of [underlined, CLEAN_TICKET + "\n---\n", CLEAN_TICKET.replace("- [ ] Concurrent", "### Parallel requests\n\n- [ ] Concurrent")]) {
