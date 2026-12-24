@@ -7,11 +7,11 @@ const MAX_LOG_LINES = 120;
 
 const USAGE = `Usage: watch-merge.mjs <owner/repo> <commit-sha> [options]
 
-Watch all GitHub Actions runs triggered by a merged commit until every run passes
-or any run finishes with a non-passing conclusion (printing --log-failed).
+Watch all GitHub Actions runs triggered by a merged commit until every run
+finishes. Report each conclusion and print --log-failed for failed runs.
 
 Options:
-  --grace-seconds <n>   Wait once before concluding no runs started (default: 15)
+  --grace-seconds <n>   Allow this long for runs to register (default: 15)
   --interval <n>        Seconds between polls while runs are pending (default: 15)
   --timeout <n>         Max seconds to watch before exiting 2 (default: 1800)
   -h, --help            Show this help
@@ -68,7 +68,7 @@ function hasActiveWorkflows(repo) {
 	return workflows.some((wf) => wf && wf.state === "active");
 }
 
-function listCommitRuns(repo, sha) {
+function listCommitRuns(repo, sha, limit = 50) {
 	const res = runGh([
 		"run",
 		"list",
@@ -77,7 +77,7 @@ function listCommitRuns(repo, sha) {
 		"--commit",
 		sha,
 		"--limit",
-		"50",
+		String(limit),
 		"--json",
 		"databaseId,name,status,conclusion,url",
 	]);
@@ -87,6 +87,10 @@ function listCommitRuns(repo, sha) {
 	const parsed = JSON.parse(res.stdout || "[]");
 	if (!Array.isArray(parsed)) {
 		throw new Error("gh run list returned non-array JSON");
+	}
+	if (parsed.length === limit) {
+		if (limit >= 1000) throw new Error("Cannot confirm complete GitHub run listing at 1000 results");
+		return listCommitRuns(repo, sha, Math.min(limit * 2, 1000));
 	}
 	return parsed;
 }
@@ -139,11 +143,16 @@ async function main() {
 	}
 
 	let runs;
+	let listedAt;
+	let discoveryDeadline;
 	try {
 		runs = listCommitRuns(repo, sha);
+		listedAt = Date.now();
+		discoveryDeadline = listedAt + graceSeconds * 1000;
 		if (runs.length === 0 && graceSeconds > 0) {
 			await sleep(graceSeconds * 1000);
 			runs = listCommitRuns(repo, sha);
+			listedAt = Date.now();
 		}
 	} catch (err) {
 		process.stderr.write(`ERROR ${repo} ${sha}: ${err.message}\n`);
@@ -155,14 +164,16 @@ async function main() {
 		return 0;
 	}
 
+	const observed = new Map(runs.map((run) => [run.databaseId, run]));
 	let consecutiveErrors = 0;
 	while (true) {
 		const failed = runs.filter(
 			(r) => r.status === "completed" && !PASS_CONCLUSIONS.has(String(r.conclusion || "").toLowerCase()),
 		);
 		const pending = runs.filter((r) => r.status !== "completed");
+		const settled = pending.length === 0 && listedAt >= discoveryDeadline;
 
-		if (failed.length > 0) {
+		if (settled && failed.length > 0) {
 			process.stdout.write(`FAIL ${repo} ${sha} (${failed.length} failed, ${pending.length} pending)\n`);
 			for (const run of runs) process.stdout.write(`${formatRun(run)}\n`);
 			for (const run of failed) {
@@ -172,7 +183,7 @@ async function main() {
 			return 1;
 		}
 
-		if (pending.length === 0) {
+		if (settled) {
 			process.stdout.write(`PASS ${repo} ${sha} (${runs.length} runs)\n`);
 			for (const run of runs) process.stdout.write(`${formatRun(run)}\n`);
 			return 0;
@@ -181,14 +192,19 @@ async function main() {
 		const elapsedSeconds = (Date.now() - startedAt) / 1000;
 		if (timeout > 0 && elapsedSeconds >= timeout) {
 			process.stdout.write(`TIMEOUT ${repo} ${sha} (${pending.length} pending)\n`);
-			for (const run of pending) process.stdout.write(`${formatRun(run)}\n`);
+			for (const run of runs) process.stdout.write(`${formatRun(run)}\n`);
 			return 2;
 		}
 
-		if (interval > 0) await sleep(interval * 1000);
+		const discoveryRemaining = discoveryDeadline - Date.now();
+		const wait = pending.length === 0 && discoveryRemaining > 0 ? discoveryRemaining : interval * 1000;
+		if (wait > 0) await sleep(wait);
 
 		try {
-			runs = listCommitRuns(repo, sha);
+			const pollStartedAt = Date.now();
+			for (const run of listCommitRuns(repo, sha)) observed.set(run.databaseId, run);
+			runs = [...observed.values()];
+			listedAt = pollStartedAt;
 			consecutiveErrors = 0;
 		} catch (err) {
 			consecutiveErrors += 1;
@@ -200,5 +216,4 @@ async function main() {
 	}
 }
 
-const code = await main();
-process.exit(code);
+process.exitCode = await main();

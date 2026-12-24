@@ -35,7 +35,7 @@ For a named principle, the [principles guide](guide/08-principles.md) lists the 
 - The [arena](../skills/arena/SKILL.md) skill compares artifacts produced for the same task and picks one as the base for the result. A blind skill eval compares agent behavior to decide whether to promote a variant. A PR base is the branch a change targets.
 - A [deepening opportunity](glossary/engineering-design/GLOSSARY.md#the-design-seen-by-its-callers) is a place the Improve codebase architecture playbook proposes to improve. A candidate is a runner's design package in Arena, or a blinded participant in an Eval. An [improvement candidate](glossary/skill-authoring/GLOSSARY.md#session-reviews-and-recurring-corrections) is a proposed change to a repository's environment surfaced by [correct](../skills/correct/SKILL.md). The operator picks an opportunity, and when the operator asks for alternative interfaces, architect compares candidates for it through Arena.
 - A hillclimb's decision log records the measurement for each attempt and whether the change was kept or reverted. [Hillclimb experiments](glossary/performance/GLOSSARY.md#hillclimb-experiments)
-- In an mmwstack run, a code ticket's PR opens ready for review. [PR readiness](glossary/pull-request-delivery/GLOSSARY.md#the-pr-and-its-owner)
+- In an mmwstack run, a code ticket's PR opens ready for review unless the operator or ticket reserves readiness. [PR readiness](glossary/pull-request-delivery/GLOSSARY.md#the-pr-and-its-owner)
 
 ## What belongs in the glossary
 
