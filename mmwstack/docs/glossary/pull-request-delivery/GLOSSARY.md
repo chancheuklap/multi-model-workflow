@@ -17,7 +17,7 @@ _Avoid_: owner alone when the operator or the author of an individual finding co
 GitHub (`gh`), the code host used for PRs, checks, review threads, and merge state.
 
 **Ready for review**:
-An open, non-draft PR opened with `gh pr create` (never `--draft`) once the branch reaches `code-ready`.
+An open, non-draft PR. Open it ready for review once the branch reaches `code-ready` unless the operator or ticket reserves readiness. In that case, keep it in draft until authorized.
 
 **Door**:
 Whether merging a PR can be walked back. A **two-way door** can be. A **one-way door**, such as a destructive action or a hard-to-reverse decision, cannot. The PR's `Blast Radius` section opens with it.

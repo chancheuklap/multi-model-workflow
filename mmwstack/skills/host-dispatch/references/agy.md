@@ -2,6 +2,8 @@
 
 Do not restate auto-injected role files (`autopilot-owner.md`, `principles-index.md`, `agents/advisor.md`, `agents/comment-sicko.md`) or routing fields (`Execution environment`, `Worktree`, `Branch`, `Base branch`, `Ticket`, `PR`) in the brief; `scripts/agy-delegate` and `scripts/agy-delegate prepare` assemble both automatically. Use isolated subagents or `scripts/agy-delegate` (not `swarm`), and never pass `--agent` to `agy`. Use `--role 'PR owner'` for full delivery or `--role coder` for scoped coding, with `--assignment-version 2` for either fresh assignment. If the installed adapter or model rule rejects the assignment generation, stop affected launches until the paired versions match.
 
+Allow `comment-sicko` to delete comments directly in its assigned scope.
+
 ## AGY Desktop App native dispatch (preferred when available)
 
 Use native `invoke_subagent` when running in AGY Desktop App (`HC_TERMINAL_ID` unset) and your `invoke_subagent` `Model` enum exposes explicit Gemini models (for example `Gemini Neon (High)`):

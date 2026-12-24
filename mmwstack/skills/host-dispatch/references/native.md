@@ -16,14 +16,14 @@ From the active Home Repo, run `scripts/sync-native-agents --host codex --check`
 | `PR owner` | `pr-owner` | `PR owner` | Included in generated profile. |
 | `reader` | `reader` | `reader` | Project read-only. |
 | `judgment and prose` | `reader` | `judgment and prose` | Project read-only. |
-| `comment-sicko` | `comment-sicko` | `judgment and prose` | Included in generated profile. |
+| `comment-sicko` | `comment-sicko` | `judgment and prose` | Included in generated profile. Allow scoped comment deletion. |
 | `advisor` | `advisor` | `advisor` | Included in generated profile. |
 | `verifier` | `reader` | `verifier` | Project read-only. |
 | `code review` | `reader` | `code review` | Project read-only. |
 | `arena runners` | `worker` | `arena runners`, seats 1 and 2 in order | Use the invoking Arena or Eval brief. Eval may name the model under test. |
-| `arena judge` | `reader` | `arena judge` | Project read-only. |
+| `arena judge` | `reader` | `arena judge` | Project read-only. Eval uses the configured GPT judge. |
 
-Check the selected model and reasoning effort against `list_agent_models` where the host exposes it. Use the native spawn tool with `fork_turns="none"`, the resolved agent type, exact model and reasoning effort, and the task brief. Use the assignment name in the activity label when the host exposes one. The generated `pr-owner` already contains the owner instructions and principles index. The generated `advisor` and `comment-sicko` already contain their methods. The generated `reader` carries only the common project read-only instruction. Pass the invoking skill's method or rubric in the brief as needed. The `advisor` has no descendants.
+Check the selected model and reasoning effort against `list_agent_models` where the host exposes it. For ticket-bound work pass the [routing envelope](../SKILL.md#brief-rules) in the brief. Use the native spawn tool with `fork_turns="none"`, the resolved agent type, exact model and reasoning effort, and the task brief. Use the assignment name in the activity label when the host exposes one. The generated `pr-owner` already contains the owner instructions and principles index. The generated `advisor` and `comment-sicko` already contain their methods. The generated `reader` carries only the common project read-only instruction. Pass the invoking skill's method or rubric in the brief as needed. The `advisor` has no descendants.
 
 Use the same route from nested sessions. If the selected model or effort is unavailable, or the host cannot honor it in a fresh context, pause that assignment, tell the operator which model and effort failed, and ask for a decision. Continue unaffected work. Keep the assignment pending even when the invoking skill has a shortcut for a missing report.
 
