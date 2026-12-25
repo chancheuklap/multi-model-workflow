@@ -15,7 +15,7 @@ Shared PR delivery workflow used by both main-chat playbooks and delegated `PR o
      - `## Blast Radius`: open with `**Door:** <one-way or two-way>`, then name who or what the change touches (for risky small diffs whose downstream impact is unclear, trace and prove the safety fact with [blast-radius](../../blast-radius/SKILL.md)).
      - `## Verification`: before/after runs, `scripts/check` `SUMMARY`, and screenshots or video when proving UI claims. When reporting performance or eval numbers, apply [principle-explain-the-number](../references/principles/explain-the-number.md).
 5. **Ticket links and readback.**
-   - Default-branch PR: write `Closes #<issue>` (or `Closes owner/repo#<issue>`) for each completed ticket.
+   - Default-branch PR: write `Closes #<issue>` (or `Closes owner/repo#<issue>`) for each completed ticket. When work remains on the branch ticket, write `Refs #<issue>` and say what remains.
    - When the PR link checker cannot establish the full issue set or cannot run, verify every intended issue against the assignment. Use plain references for project PRs. Release PRs (`dev`/`development` into `main`) also use plain references. Close completed tickets from the project summary PR into the default branch.
    - Apply [principle-prove-it-works](../references/principles/prove-it-works.md): on non-default-branch PRs and any retarget or body edit, read back `gh pr view <pr> --json baseRefName,headRefName,body` and fix any missing or wrong link while preserving the PR text.
 

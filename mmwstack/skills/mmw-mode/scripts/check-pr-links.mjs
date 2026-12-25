@@ -6,8 +6,7 @@ import process from "node:process";
 import { execFileSync } from "node:child_process";
 
 const ALLOW = { decision: "allow" };
-const REFERENCE = /(?:\b(close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+)?(?:([\w.-]+\/[\w.-]+))?#(\d+)/gi;
-const PROJECT_REFERENCE = /(?<![\w./#-])(?:(close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+)?(?:(?:([\w.-]+\/[\w.-]+))?#(\d+)|https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/issues\/(\d+))(?![\w/-])/gi;
+const REFERENCE = /(?<![\w./#-])(?:(?:(close[sd]?|fix(?:e[sd])?|resolve[sd]?)|(refs?|part of))\b:?\s+)?(?:(?:([\w.-]+\/[\w.-]+))?#(\d+)|https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/issues\/(\d+))(?![\w/-])([ \t]*(?:remains open\b|继续开放))?/gi;
 const BRANCH_TICKET = /^(?:feat|fix|docs|chore|refactor|test|ci|perf|revert)\/(\d+)-/;
 const PR_URL = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\/pull\/\d+$/i;
 const REMOTE_SLUG = /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/;
@@ -221,8 +220,7 @@ const currentBranch = (dir) => git(dir, ["branch", "--show-current"]) || null;
 
 const slugOf = (remote) => (typeof remote === "string" ? (REMOTE_SLUG.exec(remote)?.[1].toLowerCase() ?? null) : null);
 
-// A registry that cannot be read registers nothing, so every `--repo` command is then allowed.
-function loadRegistry() {
+function loadRegistryOrEmpty() {
 	const file = process.env.HOOK_REGISTRY || path.join(os.homedir(), ".agents", "repos", "registry.json");
 	try {
 		const { home, repos } = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -236,11 +234,9 @@ function loadRegistry() {
 }
 
 let registered;
-const registry = () => (registered ??= loadRegistry());
+const registry = () => (registered ??= loadRegistryOrEmpty());
 const isRegistered = (slug) => registry().some((entry) => entry.slug === slug);
 
-// The repository a command acts on: the registered one a `--repo` flag names, else the one in `dir`.
-// `repoDir` is where its default branch is read. Null when the flag names an unregistered or unknown repository.
 function resolveTarget(repo, dir) {
 	if (repo === undefined) return { slug: slugOf(git(dir, ["remote", "get-url", "origin"])), repoDir: dir, flagged: false };
 	const slug = typeof repo === "string" ? repo.toLowerCase() : null;
@@ -280,70 +276,65 @@ function readFlags(args) {
 	return given;
 }
 
-// The body the command carries, or null when its text is not known before the command runs.
 const commandBody = (given, dir) => (given.body !== undefined ? given.body : readBodyFile(given.bodyFile, dir));
 
-// The branch a `gh pr create` opens the PR from: `--head`, else the checked-out branch.
 function createHead(given, dir) {
 	if (given.head === undefined) return currentBranch(dir);
 	return given.head === null ? null : given.head.split(":").pop();
 }
 
-// The ticket number a branch named `<type>/<issue>-<slug>` carries, else null.
 function branchTicket(head) {
 	const match = head === null ? null : BRANCH_TICKET.exec(head);
 	return match ? Number(match[1]) : null;
 }
 
-// "linked" when the body completes the ticket, "different" when it closes only other tickets, else "missing".
-// Without a ticket number, any closing keyword counts as linked.
-function judgeBody(body, ticket, target) {
-	const references = [...body.matchAll(REFERENCE)].map(([, keyword, slug, number]) => ({
-		closing: keyword !== undefined,
-		slug: slug?.toLowerCase(),
-		number: Number(number),
+function ticketReferences(body) {
+	const prose = body.replace(/<!--[\s\S]*?(?:-->|(?![\s\S]))|^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|(`+)[\s\S]*?\2/gm, " ");
+	return [...prose.matchAll(REFERENCE)].map(([, closing, partial, shortRepo, shortNumber, urlRepo, urlNumber, open]) => ({
+		closing: Boolean(closing),
+		partial: Boolean(partial || open),
+		slug: (shortRepo ?? urlRepo)?.toLowerCase(),
+		number: Number(shortNumber ?? urlNumber),
 	}));
-	const closesTicket = (ref) => {
-		if (ticket === null) return ref.closing;
-		if (ref.number !== ticket) return false;
-		if (ref.slug === undefined || ref.slug === target.slug) return ref.closing;
-		return isRegistered(ref.slug);
+}
+
+function judgeBody(references, ticket, target) {
+	const linksTicket = (ref) => {
+		if (ticket !== null && ref.number !== ticket) return false;
+		if (ref.slug && ref.slug !== target.slug && ticket !== null) return isRegistered(ref.slug);
+		return ref.closing || ref.partial;
 	};
-	if (references.some(closesTicket)) return "linked";
+	if (references.some(linksTicket)) return "linked";
 	return references.some((ref) => ref.closing) ? "different" : "missing";
 }
 
 function denial(judgment, { action, phase, branch, ticket, head, selector }) {
 	const merge = phase !== "after" && action === "edit" ? "This PR is retargeted onto" : "This PR merges into";
 	const prefix = `${merge} the default branch \`${branch}\``;
-	const line = ticket === null ? "a line `Closes #<issue>` for each issue this PR completes" : `a line \`Closes #${ticket}\``;
-	const elsewhere = ticket === null ? "" : ` (name \`owner/repo#${ticket}\` instead when that ticket lives in another registered repository)`;
-	let where = "to the body and run the command again";
-	if (phase === "after") where = `to the PR body with \`gh pr edit ${selector ?? head ?? "<pr>"} --body-file <file>\`, keeping the PR's current text`;
-	else if (action === "edit") where = "to the body that `--body` or `--body-file` sets, keeping the PR's current text, and run the command again";
-	const fix = `Add ${line} ${where}${elsewhere}; handle this yourself without asking the owner.`;
+	const issue = ticket ?? "<issue>";
+	const line = `\`Closes #${issue}\` only if this PR completes the ticket. For partial work, add \`Refs #${issue}\``;
+	const elsewhere = ticket === null ? "" : ` Use \`owner/repo#${ticket}\` when the ticket lives in another registered repository.`;
+	let where = "Update the proposed body and run the command again.";
+	if (phase === "after") where = `Edit the PR body with \`gh pr edit ${selector ?? head ?? "<pr>"} --body-file <file>\`, keeping the PR's current text.`;
+	else if (action === "edit") where = "Update the body that \`--body\` or \`--body-file\` sets, keeping the PR's current text, and run the command again.";
+	const fix = `${where} Add ${line}.${elsewhere} Follow the assignment without asking the owner.`;
 
 	if (ticket === null) {
-		return { decision: "deny", reason: `${prefix}, where GitHub closes issues from closing keywords, and the body has none.`, fix };
+		return { decision: "deny", reason: `${prefix}, and the body lacks a closing or partial-work reference.`, fix };
 	}
 	const reason =
 		judgment === "different"
 			? `${prefix}, and its body names a different ticket than #${ticket}, which branch \`${head}\` carries.`
-			: `${prefix}, where GitHub closes issues from closing keywords, and the body does not close ticket #${ticket}, which branch \`${head}\` carries.`;
+			: `${prefix}, and the body does not say whether this PR completes ticket #${ticket} from branch \`${head}\` or leaves it open.`;
 	return { decision: "deny", reason, fix };
 }
 
-function projectLinkDenial(body, { base, ticket, target, phase, head, selector }) {
+function projectLinkDenial(references, { base, ticket, target, phase, head, selector }) {
 	if (ticket === null) return null;
-	const prose = body.replace(/<!--[\s\S]*?(?:-->|(?![\s\S]))|^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|(`+)[\s\S]*?\2/gm, " ");
-	const references = [...prose.matchAll(PROJECT_REFERENCE)]
-		.filter(([, , shortRepo, shortNumber, urlRepo, urlNumber]) => {
-			if (Number(shortNumber ?? urlNumber) !== ticket) return false;
-			const slug = (shortRepo ?? urlRepo)?.toLowerCase();
-			return slug === undefined || slug === target.slug || isRegistered(slug);
-		});
-	const closes = references.some(([, keyword]) => keyword !== undefined);
-	if (!closes && references.length > 0) return null;
+	const matches = references.filter(({ number, slug }) =>
+		number === ticket && (slug === undefined || slug === target.slug || isRegistered(slug)));
+	const closes = matches.some((ref) => ref.closing);
+	if (!closes && matches.length > 0) return null;
 
 	const fixAt = phase === "after"
 		? `Edit the saved body with \`gh pr edit ${selector} --body-file <file>\`.`
@@ -362,8 +353,9 @@ function isProjectBranch(branch) {
 }
 
 function linkDenial(body, details) {
-	if (details.base !== details.branch) return projectLinkDenial(body, details);
-	const judgment = judgeBody(body, details.ticket, details.target);
+	const references = ticketReferences(body);
+	if (details.base !== details.branch) return projectLinkDenial(references, details);
+	const judgment = judgeBody(references, details.ticket, details.target);
 	return judgment === "linked" ? null : denial(judgment, details);
 }
 
@@ -379,7 +371,6 @@ function parsePullRequest(value) {
 
 const GH_READ_TIMEOUT_MS = 3000;
 
-// The PR as GitHub holds it, or null when it cannot be read within the hook's budget.
 // For branch selectors, `gh pr view <branch>` finds only open PRs, so a non-timeout miss falls back to `gh pr list --state all`.
 function readPullRequest(selector, target, dir) {
 	const existingDir = dir && fs.existsSync(dir) ? dir : null;
@@ -455,7 +446,6 @@ function checkPr(action, args, { dir, phase, prUrl }) {
 
 	let head = edit ? null : createHead(given, dir);
 	let body = given.fill ? null : commandBody(given, dir);
-	// An edit that sets no body leaves the PR's current body in force, so that is the body to check.
 	const keepsBody = edit && given.body === undefined && given.bodyFile === undefined;
 	if (body === null && !keepsBody) return ALLOW;
 	if (body === null || edit) {
