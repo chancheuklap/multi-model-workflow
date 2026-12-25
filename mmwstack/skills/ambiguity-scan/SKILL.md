@@ -1,43 +1,44 @@
 ---
 name: ambiguity-scan
-description: "One-shot fresh read-only review of a draft spec, plan, or execution ticket batch."
+description: "Review a draft spec, multi-phase plan, or execution ticket batch once for compliance with current authoring rules and gaps in decisions, delivery, or proof."
 ---
 
 # Ambiguity scan
 
-The main chat dispatches one fresh, read-only general-purpose reviewer for the stage under review (plus a second parallel codebase fact-check reviewer for medium or large multi-phase plans). Dispatch via [host-dispatch](../host-dispatch/SKILL.md) with the `judgment and prose` role.
-
-**When to run.** Require `ambiguity-scan` for medium or large specs, multi-phase plans, and multi-ticket batches (such as Autopilot batches). Exempt standalone single-ticket edits guarded by `check-output.mjs` unless the operator explicitly requests a scan.
+Run once on each complete spec (including draft-only requests), multi-phase plan, and batch of execution tickets after the stage's automatic check passes. Standalone single execution tickets use the automatic check alone unless the operator requests a scan.
 
 ## Dispatch
 
-1. Match the stage to its single reference below. Give the reviewer the operator's goal, the work issue, the draft, its upstream sources, the path to `## Reviewer contract` in this file, and only the matching stage reference. Do not send the other two stage references.
+The main chat dispatches one fresh, read-only document reviewer via [host-dispatch](../host-dispatch/SKILL.md) with the `judgment and prose` role. Give the reviewer the operator's goal, the complete draft with any proposed issue metadata, the work issue if one exists, the [Reviewer contract](#reviewer-contract), and only the matching stage reference with its sources. Include the applicable decisions, evidence, constraints and approved prototypes. Supply the original materials so the reviewer can judge them independently.
 
-| Stage | Reference | Inputs to pass |
+| Stage | Reference | Sources for this draft |
 | --- | --- | --- |
-| Spec | [references/spec.md](references/spec.md) | Operator's goal, work issue, complete spec draft, and upstream sources (discussion, Wayfinder map and decision ticket `Result`s, approved plan, approved prototypes) |
-| Plan | [references/plan.md](references/plan.md) | Operator's goal, work issue, complete plan draft after `check-plan.mjs`, and upstream sources (agreed spec or design, decision comments, approved prototypes) |
-| Ticket | [references/ticket.md](references/ticket.md) | Operator's goal, work issue, the entire ticket batch together (or a single ticket when explicitly requested), and upstream sources (checked plan, spec, original work issue, discussion, approved prototypes) |
+| Spec | [Spec review](references/spec.md) | Discussion, original report, Wayfinder map and decision ticket `Result`s, any approved plan |
+| Plan | [Plan review](references/plan.md) | Agreed spec or design, decision comments, evidence of existing behavior |
+| Ticket | [Ticket review](references/ticket.md) | Checked plan, spec or original request as applicable, discussion, existing tickets and proof of completed work. Send the entire batch together. |
 
-2. For a medium or large multi-phase plan, spawn a second parallel reviewer for a **Codebase Fact-Check** ([references/codebase-fact-check.md](references/codebase-fact-check.md)) with access to the live repository and the plan draft (so Reviewer 1 keeps its document-only boundary below). Skip for small bounded plans.
-3. For a batch of tickets drafted together, send the whole batch to one reviewer.
-4. Wait for every dispatched report (recording any timed-out or missing reviewer as `not run` per [host-dispatch](../host-dispatch/SKILL.md)), settle findings per `## Settle findings`, and continue the invoking step.
+For a medium or large multi-phase plan, use the same role to dispatch a second fresh, read-only [Codebase Fact-Check](references/codebase-fact-check.md) reviewer in parallel with the plan and live repository. Only this reviewer checks the code. Skip the extra reviewer for small bounded plans.
 
-**Single-pass rule.** Scan each stage's draft once. After settling the report's findings in the draft, move straight to the invoking step's next action. Never scan the revised draft again. Only an explicit operator request authorizes another scan.
+Wait for each report. Follow [host-dispatch recovery](../host-dispatch/SKILL.md#not-run) for missing reports. Report any incomplete review as `not run`. A missing report cannot establish that the draft passed.
 
 ## Settle findings
 
-Check each finding against the draft, its upstream sources, and the stage rules before continuing. Apply valid fixes directly to the draft, drop a finding only when checkable upstream evidence or a documented rule refutes it ("this was intentional" is not evidence), and flag any newly exposed open product decision with `❓` for the operator rather than deciding it silently.
+Check each finding against the draft, sources and applicable rules. Apply valid fixes to the draft. Drop a finding only when evidence or a documented rule refutes it. Raise newly exposed product decisions with `❓` for the operator.
+
+If the draft changed, rerun the stage's automatic check and fix any errors before returning to the caller. Only an explicit operator request authorizes another scan.
 
 ## Reviewer contract
 
-You are a fresh, read-only document reviewer. Read this contract and only the stage reference named in your brief. Write nothing to files or the issue tracker.
+You are the independent document reviewer. Use the stage reference named in your brief to complete both layers in one read-only review.
 
-**Document-only boundary.** Judge only whether the draft inherits its upstream sources without loss or drift, follows the stage's writing rules, and reads clearly to a fresh reader. Leave design optimality, architecture choices, codebase feasibility, and speculative out-of-scope edge cases outside this review.
+1. **Compliance.** Read the current authoring rules and template linked in the stage reference. Apply each requirement whose conditions hold for this draft. Use those documents only as criteria. Do not execute their workflows, dispatch reviewers, edit files or publish anything. Leave mechanical checks already enforced by the script to the script.
+2. **Substance.** Even when every field is present, use the stage questions to challenge what the draft promises, omits or assumes. Trace decisions to their sources and test whether the proposed evidence could pass while the promised result fails. Stay within the agreed scope and supplied documents. Leave architecture preferences and codebase feasibility outside this review.
 
-**Report format.** Return findings to the main chat grouped into two sections, omitting empty sections:
+If a required source is unavailable, identify the missing source and the judgment it prevents. Never report a clean review for an unchecked requirement.
 
-- `## Blocking` for defects the author must settle before publishing or handoff (dropped or drifted upstream content, missing required stage elements, unflagged open product choices, broken slicing or dependencies, or ambiguity that forces a fresh reader to guess).
-- `## Clarity` for high-signal writing fixes the author can polish quickly (vague acceptance terms, glossary or canonical issue/ticket name mismatches, unanchored pronouns or back-references such as "the above" or "this", em dashes, mid-sentence colons, AI filler, or uncalibrated capability claims and actionless disclaimers per [technical-writing](../technical-writing/SKILL.md)). Keep these brief and never promote style nitpicks to `Blocking`.
+Return one report for both layers. Report each defect once and omit empty sections.
 
-For each finding, quote the draft passage (or name the missing item), cite the upstream source line or stage rule it violates, state what breaks for the next reader, and give the direct fix. If no real defect exists, return `No findings.`
+- `## Blocking` for defects that prevent publication or handoff, including a lost decision, an unmet requirement, or ambiguity that forces the next person to guess what to deliver or how to prove it.
+- `## Clarity` for wording or terminology that slows a fresh reader without changing the decision, work or proof. Apply [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md) and [technical-writing](../technical-writing/SKILL.md). Keep style findings brief.
+
+For each finding, quote the passage or name the omission, cite the source decision or rule, explain what breaks and give a direct fix. For an unresolved product choice, state the decision needed. If both layers are complete and neither reveals a defect, return `No findings.`
