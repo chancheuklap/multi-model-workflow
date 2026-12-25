@@ -1,23 +1,13 @@
-# Spec stage review
+# Spec review
 
-You are reviewing a draft spec produced by [to-spec](../../to-spec/SKILL.md) before publication or handoff. Follow [Reviewer contract](../SKILL.md#reviewer-contract), then check the draft against its upstream sources across the three areas below.
+Follow the [Reviewer contract](../SKILL.md#reviewer-contract) for the complete draft.
 
-## 1. Upstream inheritance and drift
+## Compliance
 
-- **Original problem and evidence.** `Problem Statement` preserves the user's original report and evidence without silently narrowing or reframing the problem.
-- **Settled decisions.** Every settled decision from the discussion, Wayfinder `Decisions so far` and decision ticket `Result`s, linked approved plan, and `approved prototype` appears intact without silent alteration.
-- **Scope exclusions.** Explicit `Out of Scope` items from the discussion or Wayfinder map stay excluded and do not reappear inside `User Stories` or `Implementation Decisions`.
-- **Decision ownership.** Any open product or operator choice left unsettled by the sources stays flagged as open instead of being presented as settled. Engineering choices the author made while drafting carry the marker `"this spec's decision"`.
-- **Alternatives Considered.** When upstream sources ruled out viable options, `Alternatives Considered` preserves each rejection with its technical reason.
+Read [to-spec](../../to-spec/SKILL.md), including its process and both layers of the spec template. Apply the [formal verification spec requirements](../../mmw-mode/references/formal-verify-contract.md#planning-and-ticket-contract) when relevant. Judge the draft at its current stage. A draft-only request can have no work issue.
 
-## 2. Spec process and contract
+## Substance
 
-- **Two-layer structure and non-thinning contract.** Above `---`, the draft opens with an Owner Decision Brief of at most 25 non-empty lines containing a one-sentence goal, a compact flow diagram (with an adjacent legend matching rendered marks whenever multiple marks need decoding), a Scope and Boundary table (`In scope | Out of scope | Hard limits`), and every unsettled product choice prefixed with `❓`. Below `---`, the draft preserves full unthinned depth across `Problem Statement`, `Solution`, `User Stories`, `Implementation Decisions`, `Testing Decisions`, and `Out of Scope` (plus `Alternatives Considered` and `Further Notes` when applicable), never summarizing away engineering detail for human readability and never promising or requiring an auto-generated HTML page to restate the spec. `Problem Statement` and `Solution` describe the problem and solution from the user's perspective.
-- **User stories and expected results.** `User Stories` cover every agreed outcome in `As an <actor>, I want <feature>, so that <benefit>` form. Whenever a story states a user-observable outcome, that `expected result` stands as its own standalone sentence that a plan, execution ticket, or verification script can copy unchanged.
-- **Decision-level implementation notes.** `Implementation Decisions` name modules, interfaces, schemas, API contracts, and architectural decisions without volatile file paths or raw code snippets. An inline snippet is valid only when trimmed to decision-rich parts (such as a state machine, schema, or type shape) and explicitly noted as coming from a prototype.
-- **Observable testing decisions.** `Testing Decisions` specify conditions, expected results, tested modules, prior art, and any `intended change to a promise` on `covered code` rather than generic test placeholders.
-- **Verification boundary.** The spec obeys the [formal verification spec contract](../../mmw-mode/references/formal-verify-contract.md#planning-and-ticket-contract) and does not claim to create or edit verification skills, `features/` maps, models, or harnesses.
-
-## 3. Document clarity
-
-- **Self-explanatory prose.** Apply [principle-self-explanatory](../../mmw-mode/references/principles/self-explanatory.md) with concrete observable outcomes instead of vague adjectives.
+- **Decision ownership.** Compare the original problem, evidence, discussion, decision records and approved prototypes with the draft. What did the author drop, narrow, or introduce? Distinguish an engineering choice made while drafting from a product choice only the operator can settle. Flag a rejected option or exclusion that reappears as promised behavior.
+- **Agreement across sections.** Would the operator reading the brief and the implementer reading the full spec expect the same scope, limits and failure behavior? Trace each agreed outcome through the stories, implementation decisions and testing decisions. Identify any condition under which those sections imply different results.
+- **Proof.** Could a test satisfy the written expectation while the user still experiences the reported problem? Apply [principle-name-the-silent-failure](../../mmw-mode/references/principles/name-the-silent-failure.md). For example, a success message after a payment cannot establish that the recipient received the money.
