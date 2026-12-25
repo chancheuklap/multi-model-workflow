@@ -292,6 +292,10 @@ test("keeps the reminder for a missing or ambiguous branch ticket and explains b
 test("merge ignores ticket examples and hidden markup while retaining visible Markdown", () => {
 	const merge = (body: string) => shell("gh pr merge 5", ticketedRepo, "before", fakeGh({ body, baseRefName: "main", headRefName: "docs/7-first" })).decision;
 	for (const example of [
+		"10. Example\n    ~~~\n    Refs #7\n    ~~~",
+		"- Example\n    ~~~\n    Refs #7\n    ~~~",
+		'<span title="Example >\nRefs #7">Guide</span>',
+		'[Guide](https://example.com "An example \\" in its title\nRefs #7")',
 		"> ~~~\n> Refs #7\n> ~~~",
 		"> Refs #7",
 		"<blockquote>Refs #7</blockquote>",
@@ -313,7 +317,7 @@ test("merge ignores ticket examples and hidden markup while retaining visible Ma
 		expect(merge(example)).toBe("deny");
 		expect(merge(`${example}\n\nRefs #7`)).toBe("allow");
 	}
-	for (const body of ["- Refs #7", "See also:\n    Refs #7", "[Refs #7](https://example.com)", "<strong>Refs #7</strong>"]) {
+	for (const body of ["- Refs #7", "10. Refs #7", "See also:\n    Refs #7", "[Refs #7](https://example.com)", "<strong>Refs #7</strong>"]) {
 		expect(merge(body)).toBe("allow");
 	}
 });
