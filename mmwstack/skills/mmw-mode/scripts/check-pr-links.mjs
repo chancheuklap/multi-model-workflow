@@ -289,7 +289,13 @@ function branchTicket(head) {
 }
 
 function ticketReferences(body) {
-	const prose = body.replace(/<!--[\s\S]*?(?:-->|(?![\s\S]))|^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|(`+)[\s\S]*?\2/gm, " ");
+	const prose = body.replace(/\r\n?/g, "\n")
+		.replace(/(?:^|(?<=\n[ \t]*\n))(?:(?: {4}| {0,3}\t)[^\n]*(?:\n|$))+/g, "\n")
+		.replace(/<!--[\s\S]*?(?:-->|(?![\s\S]))|^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|(`+)[\s\S]*?\2/gm, " ")
+		.replace(/<(code|pre|script|style)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi, " ")
+		.replace(/<\/?[a-z][\w-]*(?:\s[^>]*)?\/?>/gi, " ")
+		.replace(/^ {0,3}\[[^\]\n]+\]:[^\n]*/gm, " ")
+		.replace(/(\]\(\s*\S*)\s+(?:"[^"]*"|'[^']*'|\([^)]*\))\s*\)/g, "$1)");
 	return [...prose.matchAll(REFERENCE)].map(([, closing, partial, shortRepo, shortNumber, urlRepo, urlNumber, open]) => ({
 		closing: Boolean(closing),
 		partial: Boolean(partial || open),

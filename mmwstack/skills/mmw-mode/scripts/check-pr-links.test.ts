@@ -289,6 +289,27 @@ test("keeps the reminder for a missing or ambiguous branch ticket and explains b
 	}
 });
 
+test("merge ignores ticket examples and hidden markup while retaining visible Markdown", () => {
+	const merge = (body: string) => shell("gh pr merge 5", ticketedRepo, "before", fakeGh({ body, baseRefName: "main", headRefName: "docs/7-first" })).decision;
+	for (const example of [
+		"Example:\n\n    Refs #7",
+		"\tRefs #7",
+		"Example:\r\n\r\n    command\r\n    Closes #7",
+		"<code>Refs #7</code>",
+		'<PRE lang="text">\nRefs #7\n</PRE>',
+		'<span title="Refs #7">Guide</span>',
+		'[Guide](https://example.com "Refs #7")',
+		"[Guide](https://example.com 'Refs #7')",
+		'[guide]: https://example.com "Refs #7"',
+	]) {
+		expect(merge(example)).toBe("deny");
+		expect(merge(`${example}\n\nRefs #7`)).toBe("allow");
+	}
+	for (const body of ["- Refs #7", "See also:\n    Refs #7", "[Refs #7](https://example.com)", "<strong>Refs #7</strong>"]) {
+		expect(merge(body)).toBe("allow");
+	}
+});
+
 test("denies a body that closes only another ticket, and says so", () => {
 	const result = shell('gh pr create --body "Closes #8"', ticketedRepo);
 	expect(result.decision).toBe("deny");
