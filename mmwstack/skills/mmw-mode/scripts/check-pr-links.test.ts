@@ -270,6 +270,58 @@ test("takes the ticket from the current branch and requires that ticket to be na
 	expect(create("mentions #7").decision).toBe("deny");
 });
 
+test("accepts explicit partial work from creation through the saved PR and merge", () => {
+	for (const body of ["Refs #7", "Part of owner/ticketed#7", "#7 remains open.", "[Issue #7](https://github.com/owner/ticketed/issues/7)\n#7 继续开放，后续实测尚未进行。"]) {
+		const saved = fakeGh({ body, baseRefName: "main", headRefName: "docs/7-domain-model" });
+		expect(shell(`gh pr create --body "${body}"`, ticketedRepo).decision).toBe("allow");
+		expect(shell("gh pr edit 5 --body-file notes.md", ticketedRepo, "after", saved).decision).toBe("allow");
+		expect(shell("gh pr merge 5", ticketedRepo, "before", saved).decision).toBe("allow");
+	}
+});
+
+test("keeps the reminder for a missing or ambiguous branch ticket and explains both choices", () => {
+	for (const body of ["Refs #8", "Refs #70", "Refs #7abc", "Refs unknown/repo#7", "See #7", "https://github.com/owner/ticketed/issues/7", "<!-- Refs #7 -->", "`Refs #7`", "~~~\nCloses #7\n~~~"]) {
+		const result = shell("gh pr merge 5", ticketedRepo, "before", fakeGh({ body, baseRefName: "main", headRefName: "docs/7-first" }));
+		expect(result.decision).toBe("deny");
+		if (result.decision !== "deny") continue;
+		expect(result.fix).toContain("`Refs #7`");
+		expect(result.fix).toContain("`Closes #7`");
+	}
+});
+
+test("merge ignores ticket examples and hidden markup while retaining visible Markdown", () => {
+	const merge = (body: string) => shell("gh pr merge 5", ticketedRepo, "before", fakeGh({ body, baseRefName: "main", headRefName: "docs/7-first" })).decision;
+	for (const example of [
+		"10. Example\n    ~~~\n    Refs #7\n    ~~~",
+		"- Example\n    ~~~\n    Refs #7\n    ~~~",
+		'<span title="Example >\nRefs #7">Guide</span>',
+		'[Guide](https://example.com "An example \\" in its title\nRefs #7")',
+		"> ~~~\n> Refs #7\n> ~~~",
+		"> Refs #7",
+		"<blockquote>Refs #7</blockquote>",
+		"<q>Refs #7</q>",
+		"> Example\nRefs #7",
+		'[guide]: https://example.com\n  "Refs #7"\n\n[guide]',
+		'[guide]: https://example.com\n  "Example\nRefs #7"',
+		'Example: "Refs #7"',
+		"Example:\n\n    Refs #7",
+		"\tRefs #7",
+		"Example:\r\n\r\n    command\r\n    Closes #7",
+		"<code>Refs #7</code>",
+		'<PRE lang="text">\nRefs #7\n</PRE>',
+		'<span title="Refs #7">Guide</span>',
+		'[Guide](https://example.com "Refs #7")',
+		"[Guide](https://example.com 'Refs #7')",
+		'[guide]: https://example.com "Refs #7"',
+	]) {
+		expect(merge(example)).toBe("deny");
+		expect(merge(`${example}\n\nRefs #7`)).toBe("allow");
+	}
+	for (const body of ["- Refs #7", "10. Refs #7", "See also:\n    Refs #7", "[Refs #7](https://example.com)", "<strong>Refs #7</strong>"]) {
+		expect(merge(body)).toBe("allow");
+	}
+});
+
 test("denies a body that closes only another ticket, and says so", () => {
 	const result = shell('gh pr create --body "Closes #8"', ticketedRepo);
 	expect(result.decision).toBe("deny");
