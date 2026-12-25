@@ -288,20 +288,35 @@ function branchTicket(head) {
 	return match ? Number(match[1]) : null;
 }
 
-function ticketReferences(body) {
-	const prose = body.replace(/\r\n?/g, "\n")
+function authorProse(body) {
+	const text = body.replace(/\r\n?/g, "\n")
 		.replace(/(?:^|(?<=\n[ \t]*\n))(?:(?: {4}| {0,3}\t)[^\n]*(?:\n|$))+/g, "\n")
 		.replace(/<!--[\s\S]*?(?:-->|(?![\s\S]))|^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))|(`+)[\s\S]*?\2/gm, " ")
-		.replace(/<(code|pre|script|style)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi, " ")
+		.replace(/<(blockquote|q|code|pre|script|style)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi, " ")
 		.replace(/<\/?[a-z][\w-]*(?:\s[^>]*)?\/?>/gi, " ")
-		.replace(/^ {0,3}\[[^\]\n]+\]:[^\n]*/gm, " ")
 		.replace(/(\]\(\s*\S*)\s+(?:"[^"]*"|'[^']*'|\([^)]*\))\s*\)/g, "$1)");
-	return [...prose.matchAll(REFERENCE)].map(([, closing, partial, shortRepo, shortNumber, urlRepo, urlNumber, open]) => ({
-		closing: Boolean(closing),
-		partial: Boolean(partial || open),
-		slug: (shortRepo ?? urlRepo)?.toLowerCase(),
-		number: Number(shortNumber ?? urlNumber),
-	}));
+	const prose = [];
+	let quotedOrMetadata = false;
+	for (const line of text.split("\n")) {
+		if (!line.trim()) quotedOrMetadata = false;
+		if (/^\s*(?:>|\[[^\]]+\]:)/.test(line)) quotedOrMetadata = true;
+		if (!quotedOrMetadata) prose.push(line);
+	}
+	return prose.join("\n");
+}
+
+function ticketReferences(body) {
+	const prose = authorProse(body);
+	return [...prose.matchAll(REFERENCE)].map((match) => {
+		const [, closing, partial, shortRepo, shortNumber, urlRepo, urlNumber, open] = match;
+		const startsStatement = /(?:^|[\n.。!?！？])[ \t]*(?:(?:[-*+]|\d+\.)[ \t]+)?\[?$/.test(prose.slice(0, match.index));
+		return {
+			closing: Boolean(closing),
+			partial: startsStatement && Boolean(partial || open),
+			slug: (shortRepo ?? urlRepo)?.toLowerCase(),
+			number: Number(shortNumber ?? urlNumber),
+		};
+	});
 }
 
 function judgeBody(references, ticket, target) {
@@ -318,7 +333,7 @@ function denial(judgment, { action, phase, branch, ticket, head, selector }) {
 	const merge = phase !== "after" && action === "edit" ? "This PR is retargeted onto" : "This PR merges into";
 	const prefix = `${merge} the default branch \`${branch}\``;
 	const issue = ticket ?? "<issue>";
-	const line = `\`Closes #${issue}\` only if this PR completes the ticket. For partial work, add \`Refs #${issue}\``;
+	const line = `\`Closes #${issue}\` only if this PR completes the ticket. For partial work, add \`Refs #${issue}\` on its own line`;
 	const elsewhere = ticket === null ? "" : ` Use \`owner/repo#${ticket}\` when the ticket lives in another registered repository.`;
 	let where = "Update the proposed body and run the command again.";
 	if (phase === "after") where = `Edit the PR body with \`gh pr edit ${selector ?? head ?? "<pr>"} --body-file <file>\`, keeping the PR's current text.`;

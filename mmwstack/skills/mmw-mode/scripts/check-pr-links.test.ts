@@ -292,6 +292,14 @@ test("keeps the reminder for a missing or ambiguous branch ticket and explains b
 test("merge ignores ticket examples and hidden markup while retaining visible Markdown", () => {
 	const merge = (body: string) => shell("gh pr merge 5", ticketedRepo, "before", fakeGh({ body, baseRefName: "main", headRefName: "docs/7-first" })).decision;
 	for (const example of [
+		"> ~~~\n> Refs #7\n> ~~~",
+		"> Refs #7",
+		"<blockquote>Refs #7</blockquote>",
+		"<q>Refs #7</q>",
+		"> Example\nRefs #7",
+		'[guide]: https://example.com\n  "Refs #7"\n\n[guide]',
+		'[guide]: https://example.com\n  "Example\nRefs #7"',
+		'Example: "Refs #7"',
 		"Example:\n\n    Refs #7",
 		"\tRefs #7",
 		"Example:\r\n\r\n    command\r\n    Closes #7",
