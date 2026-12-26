@@ -431,6 +431,61 @@ test('reuse requires clean tree and unchanged command config and engine source',
   assert.equal(json(f).results[0].reused,false);
 });
 
+test('a follow-up commit runs only the affected checks and preserves coverage for push', t => {
+  const record = value => command(`require("node:fs").appendFileSync(process.env.HOME + "/calls", "${value}")`);
+  const { f, c } = setup(t, c => {
+    c.checks[0].run = record('A');
+    c.checks.push({ ...c.checks[0], id: 'docs', inputs: ['docs/**'], tests: [], run: record('B') });
+  });
+  f.git('push', 'origin', 'main');
+  f.write('src/feature.js', 'one');
+  f.commit();
+  const initial = json(f, []);
+  f.write('docs/guide.md', 'one');
+  f.commit();
+  const next = json(f, []);
+  assert.equal(readFileSync(join(f.home, 'calls'), 'utf8'), 'AB');
+  assert.deepEqual(next.results.map(r => [r.id, r.reused]), [['unit', true], ['docs', false]]);
+  assert.equal(next.results[0].reused_from.head, initial.identity.head);
+  assert.equal(next.results[0].reuse_key.tree, next.identity.tree);
+  const push = f.invoke(['--push', '--json'], {
+    input: 'refs/heads/main ' + next.identity.head + ' refs/heads/main ' + f.git('rev-parse', 'origin/main') + '\n',
+  });
+  assert.equal(push.status, 0, push.stderr);
+  assert.deepEqual(JSON.parse(push.stdout).results.map(r => r.reused), [true, true]);
+  f.write('src/feature.js', 'two');
+  f.commit();
+  assert.deepEqual(json(f, []).results.map(r => r.reused), [false, true]);
+  assert.equal(readFileSync(join(f.home, 'calls'), 'utf8'), 'ABA');
+  f.write('README.md', 'pending');
+  assert.deepEqual(json(f, []).results.map(r => r.reused), [false, false]);
+  f.commit();
+  c.inert.push('notes/**');
+  f.config(c);
+  f.commit();
+  assert.deepEqual(json(f, []).results.map(r => r.reused), [false, false]);
+  f.write('unclassified', 'unknown impact');
+  f.commit();
+  assert.deepEqual(json(f, []).results.map(r => r.reused), [false, false]);
+});
+
+test('a later failure prevents carrying an older pass to the next commit', t => {
+  const { f } = setup(t, c => {
+    c.checks[0].run = command('process.exit(require("node:fs").existsSync(process.env.HOME + "/fail") ? 1 : 0)');
+  });
+  f.git('push', 'origin', 'main');
+  f.write('src/main.js', 'one');
+  f.commit();
+  assert.equal(json(f, []).results[0].status, 'passed');
+  writeFileSync(join(f.home, 'fail'), '');
+  f.write('README.md', 'two');
+  f.commit();
+  assert.equal(json(f, ['--all'], 1).results[0].status, 'failed');
+  f.write('README.md', 'three');
+  f.commit();
+  assert.equal(json(f, [], 1).results[0].status, 'failed');
+});
+
 test('whole coverage reuses its current whole command for narrow selection but narrow never covers whole', t => {
   for (const identical of [false,true]) {
     const { f } = setup(t,(c,f)=>{
