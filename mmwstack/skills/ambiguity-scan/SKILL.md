@@ -16,7 +16,7 @@ The main chat dispatches one fresh, read-only document reviewer via [host-dispat
 | Spec | [Spec review](references/spec.md) | Discussion, original report, Wayfinder map and decision ticket `Result`s, approved prototypes |
 | Ticket | [Ticket review](references/ticket.md) | Spec or original request as applicable, discussion, existing tickets and proof of completed work. Send the entire batch together. |
 
-For a medium or large ticket breakdown, dispatch a second fresh, read-only [Codebase Fact-Check](references/codebase-fact-check.md) reviewer in parallel using the same role. Give it the whole batch, source spec, supporting evidence, and live repository. Only this reviewer checks the code.
+For a medium or large ticket breakdown, dispatch a second fresh, read-only [Codebase Fact-Check](references/codebase-fact-check.md) reviewer in parallel using the same role. Give it the whole batch, source spec, supporting evidence, and read access to every affected repository. Only this reviewer checks the code.
 
 Wait for each report. Follow [host-dispatch recovery](../host-dispatch/SKILL.md#not-run) for missing reports. Report any incomplete review as `not run`. A missing report cannot establish that the draft passed.
 

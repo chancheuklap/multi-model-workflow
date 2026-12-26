@@ -93,7 +93,7 @@ An in-scope question the session cannot yet phrase precisely enough to put on a 
 A decision reserved for the operator. The affected **execution ticket** names the decision, when to pause, and the evidence to present. For an interaction change, this includes screenshots and video.
 
 **Ambiguity scan**:
-A fresh, read-only review of a complete **spec** or batch of **execution tickets** against its sources. One reviewer sees the entire draft once. For a medium or large breakdown, a second reviewer checks the tickets against the live repository in parallel.
+A fresh, read-only review of a complete **spec** or batch of **execution tickets** against its sources. One reviewer sees the entire draft once. For a medium or large breakdown, a second reviewer checks the tickets against all affected repositories in parallel.
 
 ### Assignments and dependencies
 
