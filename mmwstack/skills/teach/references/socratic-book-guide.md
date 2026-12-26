@@ -6,7 +6,19 @@ For a new course or a change in sequence, follow [Curriculum design](curriculum-
 
 **Select the output.** A disposable pilot needs a working preview of the requested material with temporary interactions. Use one obvious starting point. Keep the explanation readable without a submission. End at the agreed boundary. For a continuing course use the workspace layout below. Both share the design and preview checks.
 
+## Find your way through the book
+
+Use the [course outline](curriculum-design.md#shape-the-whole-course) for both the overview and nearby navigation. Distinguish available material from future plans. Show the purpose of the current chapter, which lesson is open and how to continue or return. Label a page count by what it counts. At the last step say whether the lesson, chapter or course ends here.
+
+A page carries as much of a lesson as the reader can follow. Several steps can share one page. A longer example can run across pages. Keep enough explanation in the book to follow the example without the original conversation. Use chat for individual questions and coaching. Let a reader look up a fact and return without losing their place.
+
+## Present a lesson
+
+For a compact book with one lesson per chapter, use this layout.
+
 A lesson is the primary visual unit in which scenarios, contrasts, and checks reach the user. Each lesson is one short HTML chapter saved to `./book/assets/lessons/` and titled `0001-<dash-case-name>.html` where the number increments each time, loaded inside `./book/index.html`.
+
+For a chapter with several lessons, group their pages under the shared outcome in the outline. Keep each lesson independently reachable. Use stable destinations for steps that need a direct link.
 
 A lesson should be **beautiful**, with clean, readable typography and layout, since the user will return to these later to review. Think Tufte.
 
@@ -18,9 +30,9 @@ Each lesson should contain a reminder to ask followup questions to the agent. Th
 
 Use shared navigation for recurring links and the follow-up invitation. Place additional source detail beside the claim it supports or in a linked reference.
 
-## Book layout (one course = one multi-chapter book)
+## Book layout (one course = one book)
 
-Keep every chapter short enough to complete in one sitting without scrolling through a long monologue. The tutor edits the book in the course workspace. Only `book/` belongs in the preview. Keep the mission, resources, notes, skill map, learning records and saved answers outside the served tree.
+Keep every lesson short enough to complete in one sitting without scrolling through a long monologue. The tutor edits the book in the course workspace. Only `book/` belongs in the preview. Keep the mission, resources, notes, skill map, learning records and saved answers outside the served tree.
 
 ```text
 <course-workspace>/
@@ -36,7 +48,7 @@ Keep every chapter short enough to complete in one sitting without scrolling thr
       ├─ style.css                # Shared dual-theme typography and layout
       ├─ book.js                  # Chapter router, state-bridge adapter, quiz shuffler
       ├─ lessons/
-      │  ├─ 0001-<slug>.html      # Short chapter subpage (1 subskill micro-loop)
+      │  ├─ 0001-<slug>.html      # Lesson page
       │  └─ 0001b-<slug>.html     # Optional counterexample follow-up subpage
       └─ reference/
          └─ glossary.html         # Compressed quick-reference sheet

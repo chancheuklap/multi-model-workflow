@@ -2,6 +2,8 @@
 
 Choose an entry point for one observable outcome. Use the same outcome in chat and in the book.
 
+In a course, locate this outcome in the outline. Start from something the learner can recognize. At the end, make clear what the lesson resolved, what remains open and where to use the result next. A lesson may finish before the chapter does. If the session breaks off, leave a [usable return](course-continuity.md#leave-a-usable-return).
+
 **Choose the method.** A learner may want to understand a mechanism, recognize a distinction, perform an action or justify a decision. Use the smallest experience that would make the outcome possible. A clear explanation can complete a lesson. Treat the rows as alternative entry points.
 
 | What the learner can do | Start here | What counts as evidence |

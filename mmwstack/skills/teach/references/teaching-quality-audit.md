@@ -4,6 +4,12 @@ Run this on the changed route before sharing a course or lesson. Use the actual 
 
 **Test the intended outcome.** Separate the teaching walkthrough from delivery checks. Use the branches present in the requested material. For a standalone explanation, follow the account from the starting point to the promised insight. For a demonstration, reproduce the action and inspect the effect. For practice, try a different case where copying the example would fail. A missing optional activity is not a failed check.
 
+## Check a continuing course
+
+Read the outline from the learner's starting point to the mission. For each transition, identify where the learner gets the ability the next task assumes. Try the final use with the planned outcomes. Flag missing links and material with no use. Check planned and available work separately.
+
+Open a middle lesson directly. Can a reader tell where they are, what this lesson settles, what remains in the chapter and how to continue? Interrupt a draft. Follow a reference into an earlier example, then reopen the book. Verify the return destination and the draft separately. Deliberately switch lessons and check that the new choice sticks when saving is enabled. In a tracked book, verify the distinction between material available, work attempted and ability demonstrated.
+
 ## Walk through as a beginner
 
 - Open the first lesson with no saved state, prior chat or glossary. Can a reader locate the goal, see a complete example and reach the explanation without inventing an answer?
@@ -31,6 +37,8 @@ For revised exercises use the following checks. Replay earlier attempts only whe
 ## Check a teaching method across subjects
 
 When validating the skill itself, give fresh authors only the intended learner, goal, constraints and trusted sources. Withhold old lessons, prior answers and the scoring criteria. Include contrasting outcomes such as explaining a mechanism and completing a procedure. Check if the method changes with the outcome. Test an ordinary question for unwanted tutoring and an explicit Socratic exchange for one question followed by a pause. Trace failures to the relevant branch. Keep subject-specific fixes with that subject.
+
+For changes to course planning or continuity, run contrasting courses beyond the opening lesson. Interrupt a task with a question, expose a prerequisite gap and request a skip. Give a fresh tutor only the course workspace and a request to continue. Compare its next move with the actual unfinished work and help given. Try a return with no saved evidence. Test a chapter transition and an unfamiliar application. Record failures separately from what a learner has yet to demonstrate.
 
 ## Report the boundary of the evidence
 
