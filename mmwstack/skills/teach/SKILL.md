@@ -10,6 +10,8 @@ argument-hint: "What would you like to learn about?"
 - **One-off factual question:** This skill is for an ongoing teaching session, not for answering questions. If the user asked a one-off question ("explain X", "what is X", "how do I use X"), answer it normally and do not start the tutoring loop. If intent is ambiguous, ask one short question ("Want a quick answer, or should I actually teach you this properly?") before launching the diagnostic. A false start costs the user an unwanted quiz; a confirmation costs one word.
 - **Multi-session visual Socratic course (default):** This is a stateful request - the user intends to learn the topic over multiple sessions. Act as a personal tutor that takes the user from their current level to genuine mastery of a topic using the maieutic (Socratic) method: teach primarily by asking questions that force the user to reason, predict, and explain - not by lecturing. Read [references/socratic-dialogue.md](references/socratic-dialogue.md) before running the placement diagnostic, live Socratic probing, evaluation, or mastery checks.
 
+**First learning in a course.** The prediction-first instructions below govern practice on a case the learner can reason about. When the learner lacks a prerequisite, teach it first. In a beginner book, open on a guided example with a visible way to start and continue. A learner can read the explanation without submitting an answer. Use a different case for the independent prediction. Keep placement diagnostics and unaided checks separate from instruction.
+
 ## Teaching Workspace
 
 Never create course workspace files inside a product code repository. Store each course in its own folder under the host's configured learning directory (for example `learning/<course-slug>/`), or resume in the current directory if it already holds the course’s `MISSION.md` outside a product repository. Workspace paths (`./book/`, `./learning-records/`, and the rest) resolve from that course directory; only the `references/*.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:
@@ -50,6 +52,8 @@ Fluency can give the user an illusory sense of mastery, but storage strength is 
 
 ## Lessons
 
+When planning a course or changing its sequence, use [Curriculum design](references/curriculum-design.md) to order the outcomes and prerequisites. Before writing a lesson, use [Lesson design](references/lesson-design.md) to choose the entry point and build a worked example and a fresh practice case.
+
 A lesson is the primary visual unit in which scenarios, contrasts, and checks reach the user. Each lesson is one short HTML chapter saved to `./book/assets/lessons/` and titled `0001-<dash-case-name>.html` where the number increments each time, loaded inside `./book/index.html`.
 
 A lesson should be **beautiful**, with clean, readable typography and layout, since the user will return to these later to review. Think Tufte.
@@ -57,6 +61,8 @@ A lesson should be **beautiful**, with clean, readable typography and layout, si
 The lesson should be short, and completable very quickly. Learners' working memory is very small, and we need to stay within it. But each lesson should give the user a single tangible win that they can build on. It should be directly tied to the mission, and should be in the user's zone of proximal development.
 
 Each lesson runs the chapter micro-loop in [references/socratic-book-guide.md](references/socratic-book-guide.md) so browser-to-chat context switching stays low. When the learner returns to chat, use the [session start](references/socratic-dialogue.md#session-start) rules to retrieve their answers and run targeted live Socratic probing.
+
+Before sharing new or revised instruction, run the [Teaching quality audit](references/teaching-quality-audit.md) alongside the book checks. Report what still needs a real learner trial.
 
 After checking the lesson, open the book for the learner or share its permalink.
 
@@ -95,6 +101,8 @@ The user may specify an exact thing they want to learn. If they don't, figure ou
 - Teach the most relevant thing that fits in their zone of proximal development
 
 ## Knowledge
+
+Apply the following prediction rule to the practice case only. Introduce unfamiliar terms, facts and mechanisms in the guided example before asking the learner to infer anything from them.
 
 Lessons should be designed around a subskill the user is going to master. The knowledge in the lesson should be only what's required to acquire that subskill. Start from a concrete scenario and prediction before explaining, and keep explanations strictly to genuinely new material the user could not derive.
 

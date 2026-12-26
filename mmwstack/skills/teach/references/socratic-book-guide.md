@@ -2,6 +2,8 @@
 
 Use this guide to author, register, migrate or preview a course book. Skip it during pure chat diagnostics or probing turns that do not modify HTML.
 
+For a new course or a change in sequence, follow [Curriculum design](curriculum-design.md). For new or revised instruction, follow [Lesson design](lesson-design.md) before rendering the page. On first entry show what to learn, a worked example and where to go next. Let learners resume a saved step or reopen the explanation without resetting an attempt. Keep the quick reference available for lookup.
+
 ## Book layout (one course = one multi-chapter book)
 
 Keep every chapter short enough to complete in one sitting without scrolling through a long monologue. The tutor edits the book in the course workspace. Only `book/` belongs in the preview. Keep the mission, resources, notes, skill map, learning records and saved answers outside the served tree.
@@ -71,6 +73,8 @@ Store per-chapter responses under `pages["<chapter-id>"]` with `merge: true` so 
 
 ## Chapter micro-loop and anti-spoiler rules
 
+These steps and the anti-spoiler audit apply to the independent practice case. Put the guided explanation on the learning path before it when prerequisites are missing. Keep the practice outcome hidden even in examples, navigation and captions. Use different inputs or a changed condition. A learner may leave practice to get help without typing a placeholder. Preserve the draft and treat an attempt that used help as assisted. If the host cannot track help, do not claim independence.
+
 Design each chapter subpage around one concrete phenomenon or decision case:
 
 1. **Concrete scenario and neutral visual**: start with real numbers, a compact table, or a clear diagram rather than an abstract definition.
@@ -80,6 +84,8 @@ Design each chapter subpage around one concrete phenomenon or decision case:
 5. **Flawed-artifact closing check**: on closing or mastery checks, embed a short table, diagram, or claim with 1–2 planted flaws for the learner to diagnose.
 
 ### Pre-publish audit (check before sharing or updating the book)
+
+For changed teaching content, also run the [Teaching quality audit](teaching-quality-audit.md). A working save button alone cannot establish that someone can learn from the page.
 
 - **Book and state** — Open the actual preview and follow a chapter and reference link. Using disposable state, save an answer, reload and verify it survives. Once a second chapter exists, save there too and verify both answers. Check the book files contain no learner data.
 - **Full-page anti-spoiler check**: inspect the whole page — not only answer fields — including page titles, section headings, other questions, option phrasing, chart captions, legends, and TOC titles so nothing previews the conclusion before the learner commits (for example, label a figure "Two-channel conversion comparison", not "Simpson's paradox reversal").

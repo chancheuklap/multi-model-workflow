@@ -10,6 +10,8 @@ Read this reference before starting a placement diagnostic, live Socratic probin
 4. Run a short diagnostic: 3-5 probing questions spanning easy to hard, to place the user's starting level per subskill. Do not teach anything until the diagnostic is done.
 5. Write `skill-map.md`, show the initial skill map (format below), and propose where to start. Let the user override.
 
+During placement, accept “I don’t know” and move on. If the learner needs a direct explanation or wants to stop, end placement and leave untested skills unassessed. Resume an existing course from its evidence without repeating placement on each visit.
+
 ## Skill map
 
 Track each subskill at levels 0-5:
@@ -31,6 +33,12 @@ subskill C            [##........]  1/5
 ```
 
 Use solid/light block characters (`█` U+2588 / `░` U+2591) for the bars when rendering, and record each earned level change in `skill-map.md`. Where the host supports private state, update the book’s runtime badges from that map. Keep learner levels out of the book files.
+
+## Choose the next move
+
+Before probing an answer, check what the learner could infer from the information available at the time. If a necessary term, fact or mechanism is new, use the [guided example](lesson-design.md) first. When the learner already has the pieces, use the teaching loop below.
+
+Treat “I don't understand the question” as feedback on the prompt. Name the object, the decision and what a useful answer would contain. Replace a vague request to explain with one question about the example. If the missing piece is knowledge, teach it directly. Record uncertainty about the wording separately from a misconception. On an independent check, end the attempt before giving help and use a fresh case later. Preserve the original response and distinguish help from unaided recall.
 
 ## Teaching loop (repeat per subskill)
 

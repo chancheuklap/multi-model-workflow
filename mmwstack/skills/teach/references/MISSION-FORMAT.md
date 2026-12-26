@@ -22,6 +22,8 @@
 - {Adjacent topics the user explicitly does not want to chase right now, protecting the zone of proximal development}
 ```
 
+Use the existing Constraints field for the learner’s starting point when it affects the route. Distinguish stated experience from demonstrated understanding. Keep changing evidence in the skill map and learning records.
+
 ## Rules
 
 - **One mission per workspace.** If the user wants to learn two unrelated things, that is two workspaces.
