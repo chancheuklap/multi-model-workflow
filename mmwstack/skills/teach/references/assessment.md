@@ -6,7 +6,7 @@
 
 ## Progress reports
 
-Answer the question asked. For course preparation, check the outline against available material. For learning progress, report the last supported activity and a way to continue. A visit alone cannot establish that the learner finished reading. For mastery, render the current skill map when available and state what the evidence supports. Keep these measures separate when the learner asks about progress generally. End the report without starting a test.
+Answer the question asked. For course preparation, check the outline against available material. For learning progress, report the last supported activity and a way to continue. A visit alone cannot establish that the learner finished reading. For mastery, render the current skill map when available. Name the task the learner completed and the help they used. A single unaided success supports a claim about that attempt. Reserve claims of reliable independent ability for repeated evidence under the evaluation rules. Keep these measures separate when the learner asks about progress generally. End the report without starting a test.
 
 ## Session start
 

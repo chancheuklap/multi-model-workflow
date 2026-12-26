@@ -8,7 +8,7 @@ Run this on the changed route before sharing a course or lesson. Use the actual 
 
 Read the outline from the learner's starting point to the mission. For each transition, identify where the learner gets the ability the next task assumes. Try the final use with the planned outcomes. Flag missing links and material with no use. Check planned and available work separately.
 
-Open a middle lesson directly. Can a reader tell where they are, what this lesson settles, what remains in the chapter and how to continue? Interrupt a draft. Follow a reference into an earlier example, then reopen the book. Verify the return destination and the draft separately. Deliberately switch lessons and check that the new choice sticks when saving is enabled. In a tracked book, verify the distinction between material available, work attempted and ability demonstrated.
+Open a middle lesson directly. Can a reader tell where they are, what this lesson settles, what remains in the chapter and how to continue? Interrupt a draft. Follow a reference into an earlier example, then reopen the book. Verify the return destination and the draft separately. Deliberately switch lessons and check that the new choice sticks when saving is enabled. Ask what the learner can now do after one successful attempt. Check the words of the reply as well as the saved level for unsupported claims of independence.
 
 ## Walk through as a beginner
 
