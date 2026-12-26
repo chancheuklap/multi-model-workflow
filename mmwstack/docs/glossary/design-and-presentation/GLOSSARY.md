@@ -17,7 +17,7 @@ The way a reader uses an **HTML artifact**. A document supports reading, a prese
 An **HTML artifact** whose layout answers a question about a relationship using a canonical diagram grammar and an authoritative legend, placing labels and evidence beside the marks they explain and showing compared views side by side at equal scale when they fit. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#visual-grammar-and-legends)
 
 **HTML plan**:
-An HTML presentation of a plan. Its source supplies the scope, commitments, order and dependencies. An HTML plan can present a multi-phase plan that already describes the proposed work and its checks. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#source-fidelity-and-ui-modes) · [Multi-phase plan playbook](../../../skills/mmw-mode/playbooks/multi-phase-plan.md)
+An HTML presentation of a plan. Its source supplies the scope, commitments, order and dependencies. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#source-fidelity-and-ui-modes)
 
 **Review page**:
 An **HTML artifact** the operator reviews repeatedly, such as a plan, audit, or architecture review. It keeps its skeleton from one page to the next: the order of regions, the marks, the legend placement and the meaning of each color. Palette and typography can still follow the project or the subject. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#page-layout-and-craft)
@@ -62,7 +62,7 @@ A comparison of structurally different interfaces on one route. The operator can
 One of the alternatives built for the same decision. For a visual comparison, each variant has a name and shares a switcher so a reviewer can try the alternatives and compare the tradeoffs. [Prototype playbook](../../../skills/mmw-mode/playbooks/prototype.md)
 
 **Prototype evidence**:
-What a prototype run shows about its question, such as a screenshot of each layout or a measured response time. For a logic or **UI prototype**, the runnable demo or full comparison is the primary source. A Wayfinder prototype ticket links the evidence alongside the operator's choice. A multi-phase plan records which question each observation answered and which questions remain open. [Prototype playbook](../../../skills/mmw-mode/playbooks/prototype.md) · [Multi-phase plan playbook](../../../skills/mmw-mode/playbooks/multi-phase-plan.md)
+What a prototype run shows about its question, such as a screenshot of each layout or a measured response time. For a logic or **UI prototype**, the runnable demo or full comparison is the primary source. A Wayfinder prototype ticket links the evidence alongside the operator's choice. The spec records the settled decision, and the affected execution tickets link the approved prototype. [Prototype playbook](../../../skills/mmw-mode/playbooks/prototype.md)
 
 **Approved prototype**:
 A prototype the operator accepts as the reference for a particular decision. The operator can use a timing run to set a target. When the operator approves a recovery interaction, the ticket links the prototype and the implemented interaction must match. [principle-baseline-is-the-contract](../../../skills/mmw-mode/references/principles/baseline-is-the-contract.md) · [to-tickets](../../../skills/to-tickets/SKILL.md#acceptance-criteria)

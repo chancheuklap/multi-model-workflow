@@ -5,13 +5,12 @@ description: "Open, update, draft, or split GitHub work issues and execution tic
 
 # To Tickets
 
-Use **Open** for a new repository task or to publish a checked plan, **Update** as work progresses, and **Split** to turn a checked plan or agreed spec into execution tickets. All three use the [issue template](#issue-template).
+Use **Open** for a new repository task, **Update** as work progresses, and **Split** to turn an agreed spec into execution tickets. All three use the [issue template](#issue-template).
 
 ## Open
 
 1. If given only an open PR, follow its execution ticket link. Read the supplied or linked issue and comments, and reuse the team's existing work issue for the requested outcome (including follow-ups and retries). Link separate source issues from it and leave the reporter's issue intact.
 2. If no work issue exists, open one with what is known now (a problem can start with title, type label, `Problem`, and available evidence). For an already-agreed delivery assignment, draft and open the reviewed `mmw:ticket` directly.
-3. To publish a checked plan, open or update its `mmw:plan` issue under its parent spec using the `Plan` field (publishing the reviewed spec first, or calling [to-spec](../to-spec/SKILL.md) if unwritten). Read back the GraphQL sub-issue parent link, then return the plan issue URL.
 
 ## Update
 
@@ -37,11 +36,11 @@ Include every **Must have** field; include **Optional** sections only when their
 
 **Title (GitHub field). Must have.** Affected behavior, question to answer, or outcome delivered.
 
-**Labels (GitHub field). Must have.** Keep one type label: `mmw:problem` (intake and investigation), `mmw:spec`, `mmw:plan`, `mmw:ticket` (execution), `mmw:map`, or one Wayfinder decision label (`wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task`). Carry at most one queue label: `ready-for-agent` (agent work) or `ready-for-human` (human action) on `mmw:ticket` only, or `needs-triage` on `mmw:problem` or `mmw:ticket` awaiting the operator's decision.
+**Labels (GitHub field). Must have.** Keep one type label: `mmw:problem` (intake and investigation), `mmw:spec`, `mmw:ticket` (execution), `mmw:map`, or one Wayfinder decision label (`wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task`). Carry at most one queue label: `ready-for-agent` (agent work) or `ready-for-human` (human action) on `mmw:ticket` only, or `needs-triage` on `mmw:problem` or `mmw:ticket` awaiting the operator's decision.
 
 ## Problem
 
-**Must have.** What the user observed, wants, or needs answered (preserve the original report on scope transitions; on child tickets, name the parent slice resolved; on spec or plan issues, the opening problem or summary serves this field). Use `Question` for a decision ticket, and the five [Wayfinder map headings](../mmw-mode/references/wayfinder/map-format.md#the-map-body) for a map (`Destination` states the outcome).
+**Must have.** What the user observed, wants, or needs answered (preserve the original report on scope transitions; on child tickets, name the parent slice resolved; on spec issues, the opening problem or summary serves this field). Use `Question` for a decision ticket, and the five [Wayfinder map headings](../mmw-mode/references/wayfinder/map-format.md#the-map-body) for a map (`Destination` states the outcome).
 
 ## Evidence
 
@@ -59,17 +58,15 @@ Include every **Must have** field; include **Optional** sections only when their
 
 **Must have for an execution ticket; optional otherwise.** End-to-end behavior from the user's perspective, agreed approach, and scope boundaries (or the required human action).
 
-## Plan
-
-**Must have for a plan issue or a ticket split from a plan; optional otherwise.** On a plan issue, publish the full checked plan under its own headings. On a split ticket, link the plan issue and name its phase or outcomes. A standalone ticket can give its short agreed sequence here.
-
 ## Acceptance criteria
 
-**Must have for an execution ticket; optional otherwise.** Give each observable result its own criterion and name how to prove it.
+**Must have for an execution ticket; optional otherwise.** Pair each check with one observable result. Copy the spec's expected result verbatim when available. Link approved prototypes and state when to pause for each operator decision.
+
+For each affected surface, name the setup, check, pass condition, and evidence to save. Use the project's `verify-<app>` or [verify-this](../verify-this/SKILL.md) when none matches. For interaction changes, name the screenshots and video for review. For performance, specify the metric, trunk baseline measured first, interleaved probe, and failure threshold.
 
 - [ ] <Action or check and its expected result.>
 
-When changing a user-facing surface in a repo with `verify-<app>/features/`, name the feature-file path, copy any user story's expected-result sentence unchanged, and link approved prototypes. This step does not write the script. When both feature file and expected-result sentence are present, instruct the writer to add a drive script in `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run it, and commit both with the code; omit the script instruction when either is missing.
+When changing a user-facing surface in a repo with `verify-<app>/features/`, name the feature-file path. This step does not write the script. When both feature file and expected-result sentence are present, instruct the writer to add a drive script in `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run it, and commit both with the code; omit the script instruction when either is missing.
 
 When touching `covered code` or guarded state, follow the [formal verification ticket contract](../mmw-mode/references/formal-verify-contract.md#planning-and-ticket-contract).
 
@@ -95,4 +92,4 @@ Apply [principle-name-the-silent-failure](../mmw-mode/references/principles/name
 
 ## Split
 
-Read [Split a spec or plan](references/split.md). Start at **From a checked plan**, **From a spec**, or **Publish**. The operator authorizes execution; the execution playbook assigns tickets and opens one linked PR per code ticket.
+Read [Split a spec](references/split.md). The operator authorizes execution. The execution playbook assigns tickets and opens one linked PR per code ticket.

@@ -27,6 +27,6 @@
 
 3. **Watch GitHub Actions.** As soon as the merge is confirmed, start `<mmw-mode-dir>/scripts/watch-merge.mjs <owner/repo> <mergeCommit>` in the background. After a timeout or query error, resume watching the same commit. Before declaring completion, report every run's outcome or confirm none ran. Diagnose any failures.
 
-4. **Close out a project branch.** Only after all child PRs of a spec or plan have merged into `project/<slug>`, follow [Project closeout](../references/project-closeout.md) once.
+4. **Close out a project branch.** Only after all child PRs have merged into `project/<slug>`, follow [Project closeout](../references/project-closeout.md) once.
 
 **Reply:** Report each PR's verdict and verifier, confirmed merge commit and post-merge outcomes, including failure logs when applicable.

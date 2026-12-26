@@ -47,7 +47,7 @@ The **root coordinator**'s fresh approval of a proposed relaxation of a check, a
 **Hold**:
 The operator's zero-writes order to every Autopilot owner and descendant. Freeze new admissions. Owners report their state and retain their briefs until release. A stop ends assignments and cancels queued work and pending audits.
 
-[mmw-mode](../../../skills/mmw-mode/SKILL.md) · [Autopilot-full playbook](../../../skills/mmw-mode/playbooks/autopilot-full.md) · [Multi-phase plan playbook](../../../skills/mmw-mode/playbooks/multi-phase-plan.md)
+[mmw-mode](../../../skills/mmw-mode/SKILL.md) · [Autopilot-full playbook](../../../skills/mmw-mode/playbooks/autopilot-full.md)
 
 ### Pausing and resuming work
 
@@ -61,6 +61,6 @@ A record kept outside the chat context that tells the next agent the goal, verif
 Taking over work from a specific transcript, remote run, or pushed branch. The prior record establishes the decisions already made. The new agent checks inherited claims against the original goal on the real artifact and routes the remaining work.
 
 **Resume point**:
-Where the next agent can continue after comparing the original plan with what actually landed. The pickup may also yield a finished recommendation, a decision to ratify or override a prior conclusion, or a postmortem of a failed run.
+Where the next agent can continue after comparing the agreed scope with what actually landed. The pickup may also yield a finished recommendation, a decision to ratify or override a prior conclusion, or a postmortem of a failed run.
 
 [Pause safely playbook](../../../skills/mmw-mode/playbooks/pause-safely.md) · [Session pickup playbook](../../../skills/mmw-mode/playbooks/session-pickup.md)

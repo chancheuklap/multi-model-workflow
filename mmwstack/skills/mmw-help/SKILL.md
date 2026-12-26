@@ -78,13 +78,13 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Bring a formal verification back in line after the code it covers changed, and learn whether a failure is drift or a bug | [maintain-formal-verification-skill](../maintain-formal-verification-skill/SKILL.md) |
 | Show a PM or designer what the user sees as a chart checked by a TLA+ model, with the shortest path to each state that breaks a rule | [statechart](../statechart/SKILL.md) |
 | Vet a performance number before reporting or acting on it | [benchmark-checklist](../benchmark-checklist/SKILL.md) |
-| Run a fresh read-only review of a draft spec, plan, or ticket batch | [ambiguity-scan](../ambiguity-scan/SKILL.md) |
+| Run a fresh read-only review of a draft spec or ticket batch | [ambiguity-scan](../ambiguity-scan/SKILL.md) |
 | Install or maintain repo checks (`scripts/check`) and fix slow or flaky checks | [repo-checks](../repo-checks/SKILL.md) |
 | Stress-test a design in whole-frontier rounds and update glossary and ADRs | [grilling](../grilling/SKILL.md) |
 | Settle domain terms in the project glossary | [domain-modeling](../domain-modeling/SKILL.md) |
 | Research code, git history, or external sources for a cited answer or report | [research](../research/SKILL.md) |
 | Turn a discussion or Wayfinder map into a published spec | [to-spec](../to-spec/SKILL.md) |
-| Open or update a work issue, or split a spec or plan into execution tickets | [to-tickets](../to-tickets/SKILL.md) |
+| Open or update a work issue, or split a spec into execution tickets | [to-tickets](../to-tickets/SKILL.md) |
 | Pick a model for each role and a reasoning budget | [setup-mmwstack](../setup-mmwstack/SKILL.md) or [Pick your models](../../docs/guide/01-setup.md#pick-your-models) |
 | Harden a repo against repeat mistakes, run a retro, or turn lessons into skill edits | [correct](../correct/SKILL.md) |
 | Audit agent-facing prose, apply approved edits or run a requested blinded ablation | [no-prose](../no-prose/SKILL.md) |
@@ -119,12 +119,12 @@ Playbooks are step lists inside [mmw-mode](../mmw-mode/SKILL.md), not skills, so
 - "close out project/billing" runs [Shipping](../mmw-mode/playbooks/shipping.md) step 4 (read-only `code-review`, verified repairs, upkeep PRs, summary PR).
 - "take over this branch" runs Session pickup.
 - "pause safely" runs Pause safely.
-- "full autopilot on this queue" runs Autopilot-full (multi-PR plans merge into `project/<slug>` and run Shipping step 4 closeout, pausing for your go in chat before final merge; name specific items not to merge when you want them stopped at verified).
+- "full autopilot on this queue" runs Autopilot-full (multi-PR specs merge into `project/<slug>` and run Shipping step 4 closeout, pausing for your go in chat before final merge; name specific items not to merge when you want them stopped at verified).
 - "run the eval playbook" runs Eval.
 
 The Playbooks section of [mmw-mode](../mmw-mode/SKILL.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.
 
-For work across phases, ask [mmw-mode](../mmw-mode/SKILL.md) for a [multi-phase plan](../mmw-mode/playbooks/multi-phase-plan.md). To turn the checked plan into independently assignable tickets, ask for [to-tickets](../to-tickets/SKILL.md#split). On authorized execution, each code ticket gets its own linked PR. For a design question, the Prototype playbook or [architect](../architect/SKILL.md) settles it in code first.
+For multiple deliverables, ask [to-tickets](../to-tickets/SKILL.md#split) to split the agreed spec into execution tickets with direct blockers and acceptance criteria. On authorized execution, each code ticket gets its own linked PR. For a design question, the Prototype playbook or [architect](../architect/SKILL.md) settles it in code first.
 
 Principles are one-rule leaf references under [mmw-mode](../mmw-mode/SKILL.md#principles) (`references/principles/`) that `mmw-mode` reads and cites in its replies. The user steers with the names instead of a slash command, as in "apply prove it works. show me the real output." [Guide page 8](../../docs/guide/08-principles.md) lists them.
 

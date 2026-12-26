@@ -44,13 +44,13 @@ The agent names what an expert would do that you didn't ask for, the raw materia
 
 You pick from things that run, not from descriptions. The agent answers its own layout and timing questions along the way.
 
-## Turn a settled design into a plan
+## Split an agreed spec into execution tickets
 
 ```text
-/mmw-mode turn this design into a plan. show each phase's outcome, dependencies, and the evidence that will verify it.
+/mmw-mode split this agreed spec into execution tickets. show each outcome, direct blockers, and how to verify it.
 ```
 
-Ask only after the design settles. The plan is the deliverable, and it names the playbook that will execute it.
+Ask for drafts if you want to review the breakdown before publication. Execution requires your authorization.
 
 ## Get a second opinion on a design
 

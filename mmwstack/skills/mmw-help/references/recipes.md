@@ -23,15 +23,15 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 - Refactor: `/mmw-mode move <code> into one module, zero behavior change. record the current output first and prove it's unchanged after.`
 - Perf: `/mmw-mode <operation> takes <time> on <fixture>. trace it, fix the measured cause, show me before and after.`
 
-## Design and plan
+## Design and split work
 
 - `/mmw-mode prototype a few options for <feature>. take screenshots or videos for me to compare.`
 - `/mmw-mode we need <feature>. /architect it first, and answer open questions with prototypes. let me review before proceeding.`
 - `/mmw-mode write a tutorial for how i would use <new package> first. then compare it with the current one.`
 - `ask /advisor for a second opinion on this thread and our approach.`
 - `/advisor should we keep the queue in memory or move it into the database?` The configured advisor returns an independent verdict. Say `advisor on` to have it consulted before major decisions and when the agent is stuck.
-- `/mmw-mode turn this design into a plan. show each phase's outcome, dependencies, and verification steps.`
-- `/mmw-mode plan the migration of <library> to <target>. include visual regression checks for each phase. the result must match the original exactly, bugs included.`
+- `/mmw-mode split this agreed spec into execution tickets. show each outcome, direct blockers, and how to verify it.`
+- `/mmw-mode draft execution tickets for migrating <library> to <target>. include visual regression checks for each ticket. the result must match the original exactly, bugs included.`
 
 ## Review and ship
 

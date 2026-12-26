@@ -1,11 +1,11 @@
 ---
 name: ambiguity-scan
-description: "Review a draft spec, multi-phase plan, or execution ticket batch once for compliance with current authoring rules and gaps in decisions, delivery, or proof."
+description: "Review a draft spec or execution ticket batch once for compliance with current authoring rules and gaps in decisions, delivery, or proof."
 ---
 
 # Ambiguity scan
 
-Run once on each complete spec (including draft-only requests), multi-phase plan, and batch of execution tickets after the stage's automatic check passes. Standalone single execution tickets use the automatic check alone unless the operator requests a scan.
+Run once on each complete spec (including draft-only requests) and batch of execution tickets after the stage's automatic check passes. Standalone single execution tickets use the automatic check alone unless the operator requests a scan.
 
 ## Dispatch
 
@@ -13,11 +13,10 @@ The main chat dispatches one fresh, read-only document reviewer via [host-dispat
 
 | Stage | Reference | Sources for this draft |
 | --- | --- | --- |
-| Spec | [Spec review](references/spec.md) | Discussion, original report, Wayfinder map and decision ticket `Result`s, any approved plan |
-| Plan | [Plan review](references/plan.md) | Agreed spec or design, decision comments, evidence of existing behavior |
-| Ticket | [Ticket review](references/ticket.md) | Checked plan, spec or original request as applicable, discussion, existing tickets and proof of completed work. Send the entire batch together. |
+| Spec | [Spec review](references/spec.md) | Discussion, original report, Wayfinder map and decision ticket `Result`s, approved prototypes |
+| Ticket | [Ticket review](references/ticket.md) | Spec or original request as applicable, discussion, existing tickets and proof of completed work. Send the entire batch together. |
 
-For a medium or large multi-phase plan, use the same role to dispatch a second fresh, read-only [Codebase Fact-Check](references/codebase-fact-check.md) reviewer in parallel with the plan and live repository. Only this reviewer checks the code. Skip the extra reviewer for small bounded plans.
+For a medium or large ticket breakdown, dispatch a second fresh, read-only [Codebase Fact-Check](references/codebase-fact-check.md) reviewer in parallel using the same role. Give it the whole batch, source spec, supporting evidence, and live repository. Only this reviewer checks the code.
 
 Wait for each report. Follow [host-dispatch recovery](../host-dispatch/SKILL.md#not-run) for missing reports. Report any incomplete review as `not run`. A missing report cannot establish that the draft passed.
 
