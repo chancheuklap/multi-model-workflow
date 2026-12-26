@@ -13,11 +13,9 @@ A UI prototype is easiest to judge against the real app (header, sidebar, data, 
 
 ### 1. State the question and pick N
 
-Default to **2-3 variants** (cap at 5). Write down the plan in the prototype's location or a top-of-file comment:
+Default to **2-3 variants** (cap at 5). State the route, variant count, and how to switch between variants alongside the prototype.
 
 > "Three variants of the settings page, switchable via `?variant=`, on the existing `/settings` route."
-
-This works whether the user is here to push back or not.
 
 ### 2. Generate radically different variants
 

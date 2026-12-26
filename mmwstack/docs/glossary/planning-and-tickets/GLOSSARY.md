@@ -1,6 +1,6 @@
 # Planning and tickets
 
-A spec records what the product should do. A plan describes the work across phases. An execution ticket gives an agent or a person one assignment they can complete and prove.
+A spec records what the product should do. An execution ticket gives an agent or a person one assignment they can complete and prove.
 
 ## Language
 
@@ -17,13 +17,13 @@ The short form when the context already establishes a **decision ticket** or an 
 _Avoid_: 票, 单票, 多票, 新票. For actions, use the ticket name in full in place of 开票, 拆票, 领票 or 关票.
 
 **Issue template**:
-The common form for intake, a Wayfinder map or **decision ticket**, a published **spec** or plan, an **execution ticket**, and its result. The issue body holds the current findings, decisions, and **agreed work**. Comments retain new evidence and the reasons for a change of direction. Open, Update, and Split are ways [to-tickets](../../../skills/to-tickets/SKILL.md) uses the form at different points in the work.
+The common form for intake, a Wayfinder map or **decision ticket**, a published **spec**, an **execution ticket**, and its result. The issue body holds the current findings, decisions, and **agreed work**. Comments retain new evidence and the reasons for a change of direction. Open, Update, and Split are ways [to-tickets](../../../skills/to-tickets/SKILL.md) uses the form at different points in the work.
 
 **Type label**:
-The label for the **work issue**'s current purpose. `mmw:problem` identifies intake or investigation, `mmw:spec` a published **spec**, `mmw:plan` a published plan, and `mmw:ticket` an **execution ticket**. `mmw:map` identifies a **map issue**. A `wayfinder:<type>` label selects the method for resolving a **decision ticket**. An issue has one type at a time and keeps its original report and evidence when its purpose changes.
+The label for the **work issue**'s current purpose. `mmw:problem` identifies intake or investigation, `mmw:spec` a published **spec**, and `mmw:ticket` an **execution ticket**. `mmw:map` identifies a **map issue**. A `wayfinder:<type>` label selects the method for resolving a **decision ticket**. An issue has one type at a time and keeps its original report and evidence when its purpose changes.
 
 **Spec**:
-The record of the problem, agreed behavior, scope, and decisions that guide implementation and testing. The operator reviews it. An engineering choice the author makes while writing it is identified as "this spec's decision." A reviewed draft can supply a plan before publication.
+The record of the problem, agreed behavior, scope, and decisions that guide implementation and testing. The operator reviews it. An engineering choice the author makes while writing it is identified as "this spec's decision."
 
 **Spec issue**:
 The **work issue** holding the complete published **spec**. Its `Problem Statement` retains the original report. A spec issue can exist before any **tickets** are drafted and has no **queue label**. When it draws on a Wayfinder map, the two issues link to each other.
@@ -33,17 +33,17 @@ The GitHub issue tracking the larger outcome a **sub-issue** contributes to. Thi
 _Avoid_: 父票.
 
 **Sub-issue**:
-An issue with a GitHub parent. *Child issue* is the same relationship seen from the parent. A **decision ticket** can be a sub-issue of a map just as a **plan issue** can be a sub-issue of a **spec**.
+An issue with a GitHub parent. *Child issue* is the same relationship seen from the parent. A **decision ticket** can be a sub-issue of a map just as an **execution ticket** can be a sub-issue of a **spec issue**.
 _Avoid_: 子票.
 
 **Parent spec**:
-The **spec** containing the agreed scope for a plan or **execution tickets**. The **spec issue** is the direct GitHub parent of the **plan issue** and of each **execution ticket** split from its scope. The parent closes when the agreed child outcomes are complete.
+The **spec** defining the scope of its **execution tickets**. The **spec issue** is their direct GitHub parent. The parent closes when the agreed child outcomes are complete.
 
 **User story**:
 A **spec** statement of what a product user wants and why. The actor in the story can be someone other than the operator commissioning the work.
 
 **Expected result**:
-A sentence in a **user story** that states an outcome a person can observe. The plan and the **ticket** that deliver the outcome preserve the sentence verbatim. A verification script can assert that same result.
+A sentence in a **user story** that states an outcome a person can observe. Each **ticket** that delivers the outcome preserves the sentence verbatim. A verification script can assert that same result.
 
 **Agreed work**:
 The **ticket**'s statement of what the assignee will deliver, including the chosen approach and scope boundaries. For a human action it states what the person must do. The `Problem` field retains the observation or request that led to the assignment.
@@ -87,28 +87,13 @@ An in-scope question the session cannot yet phrase precisely enough to put on a 
 
 [Wayfinder playbook](../../../skills/mmw-mode/playbooks/wayfinder.md) · [Issue template](../../../skills/to-tickets/SKILL.md#issue-template)
 
-### Phases and decisions
-
-**Multi-phase plan**:
-A proposed sequence of work with the intended outcomes, approach, dependencies, and evidence for each **phase**. It accounts for behavior that already works and identifies what remains. The main chat gives this plan to the operator or to [to-tickets](../../../skills/to-tickets/SKILL.md) for a requested breakdown.
-
-**Plan issue**:
-The GitHub **sub-issue** of the **spec** that holds the complete **checked plan**. **Execution tickets** drawn from it share its parent and link to the plan issue for their **phase** or outcomes. [to-tickets](../../../skills/to-tickets/SKILL.md#plan)
-
-**Phase**:
-A part of the plan organized around a goal. `Depends on` names prerequisite results, `Build` the changes, `You see` the observable outcomes, and `Verify` the checks and evidence. A phase can yield several **tickets**, and one **ticket** can draw on several plan steps.
-
-**Checked plan**:
-The version that passed the plan's structural checks and completed its Plan-stage review. This is the text published in the **plan issue**. The operator's authorization determines when execution starts.
-
-**Execution setup**:
-The part of a **multi-phase plan** that records the project-specific execution parameters for the named execution playbook once authorized: the project branch, who merges into it, operator **review gates**, and the boot recipe for PR verifiers. The per-phase sections describe the product changes.
+### Review
 
 **Review gate**:
-A decision the plan reserves for the operator. For an interaction change, the plan names the screenshots and video the operator needs before merge. This condition follows the work into the affected **ticket**.
+A decision reserved for the operator. The affected **execution ticket** names the decision, when to pause, and the evidence to present. For an interaction change, this includes screenshots and video.
 
 **Ambiguity scan**:
-A fresh, read-only review of the complete draft and its sources at the **Spec**, Plan, or **Ticket** stage. A medium or large **multi-phase plan** adds a parallel live-repository **Codebase Fact-Check** reviewer. One reviewer sees an entire batch of **ticket** drafts together and reports to the main chat. It runs once for each stage's draft.
+A fresh, read-only review of a complete **spec** or batch of **execution tickets** against its sources. One reviewer sees the entire draft once. For a medium or large breakdown, a second reviewer checks the tickets against all affected repositories in parallel.
 
 ### Assignments and dependencies
 
@@ -133,11 +118,11 @@ A preparatory change that makes the implementation easier. A shared prerequisite
 One mechanical change whose callers cannot all stay working through separate **vertical slices**. If the old and new forms must coexist, an **expand–contract** sequence adds the new form, migrates callers in batches, and removes the old form after the last migration. When batches need a shared integration branch, the final integration **ticket** supplies the combined proof.
 
 **Direct blocker**:
-An issue that supplies a result another issue needs before it can start. GitHub records this dependency as **Blocked by**. Two child **tickets** can share a parent or a **phase** and still proceed independently.
+An issue that supplies a result another issue needs before it can start. GitHub records this dependency as **Blocked by**. Two child **tickets** can share a parent and still proceed independently.
 _Avoid_: 前置票, 直接依赖票.
 
 **Queue label**:
-The single label indicating who can act next. `ready-for-agent` identifies agent work, `ready-for-human` an action for a person, and `needs-triage` a pending operator decision. A problem can also await triage. **Spec issues**, **plan issues**, **map issues** and **decision tickets** have no queue label.
+The single label indicating who can act next. `ready-for-agent` identifies agent work, `ready-for-human` an action for a person, and `needs-triage` a pending operator decision. A problem can also await triage. **Spec issues**, **map issues** and **decision tickets** have no queue label.
 
 **Ticket frontier**:
 The set of open **execution tickets** whose **direct blockers** are complete. The execution playbook receives the `ready-for-agent` **tickets** on this frontier when the operator authorizes work.
@@ -148,4 +133,4 @@ The record of who takes an assignment and what action comes next. Once a **code 
 
 ## Sources
 
-The spec fields and issue types come from [to-spec](../../../skills/to-spec/SKILL.md) and [to-tickets](../../../skills/to-tickets/SKILL.md). Phase structure, the three review stages, and the ticket relationships are defined in the [multi-phase plan](../../../skills/mmw-mode/playbooks/multi-phase-plan.md), [ambiguity-scan](../../../skills/ambiguity-scan/SKILL.md), and the [ticket splitting rules](../../../skills/to-tickets/references/split.md).
+The spec fields and issue types come from [to-spec](../../../skills/to-spec/SKILL.md) and [to-tickets](../../../skills/to-tickets/SKILL.md). See [ambiguity-scan](../../../skills/ambiguity-scan/SKILL.md) for draft review and the [ticket splitting rules](../../../skills/to-tickets/references/split.md) for ticket relationships.

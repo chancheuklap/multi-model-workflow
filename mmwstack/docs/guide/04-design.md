@@ -2,7 +2,7 @@
 
 One attempt at a hard design locks in the first shape the model thought of. [architect](../../skills/architect/SKILL.md) settles types, interfaces, and module boundaries before implementation. [arena](../../skills/arena/SKILL.md) runs two attempts at the same brief and merges the best parts.
 
-The two most common design mistakes are taking the agent's first design and polishing a plan that no code has tested. This page fixes both. You plan through code. Prototypes answer the open questions, a README or tutorial sets the target, and the written plan comes last.
+Use prototypes to answer open questions. A README or tutorial can set the target. Record the agreed behavior in a spec.
 
 ![Three robots draft competing bridge models at their own tables under /architect and /arena panels, while a judge robot with a clipboard inspects skeptically.](./images/design.jpg)
 
@@ -52,7 +52,7 @@ Ask [research](../../skills/research/SKILL.md) to investigate a broad or multi-a
 
 Suppose you're deciding how a desktop app should update while a job is running. The restart rule, the update prompt and recovery may each need a conversation. Ask the main chat to chart those questions with [Wayfinder](../../skills/mmw-mode/playbooks/wayfinder.md). It creates a map and a decision ticket for each question you can already state.
 
-In a new chat, ask `/mmw-mode` to continue Wayfinder with the prototype ticket for the restart rule. The chat follows it to the map, claims the question and gives you a demo to try. The ticket body records your choice and links the demo. If you step away before choosing, the ticket stays open. Once the map's questions are settled, give it to [to-spec](../../skills/to-spec/SKILL.md) to write the spec. If the behavior is already agreed, start with the spec or plan you need.
+In a new chat, ask `/mmw-mode` to continue Wayfinder with the prototype ticket for the restart rule. The chat follows it to the map, claims the question and gives you a demo to try. The ticket body records your choice and links the demo. If you step away before choosing, the ticket stays open. Once the map's questions are settled, give it to [to-spec](../../skills/to-spec/SKILL.md) to write the spec.
 
 ## Prototype instead of debating
 
@@ -70,8 +70,6 @@ The same idea scales up to a real design. Pair [architect](../../skills/architec
 /mmw-mode we need rate limiting for external webhooks. /architect it first, and answer open questions with prototypes. let me review before proceeding.
 ```
 
-Don't spend reviewers on an abstract plan. Let prototypes settle the questions, then review what got built.
-
 ## Write the README first for shared code
 
 For a package or API that other code will use, start with the doc a user would read:
@@ -82,27 +80,25 @@ For a package or API that other code will use, start with the doc a user would r
 
 Writing the tutorial first forces the caller's view. You describe the API to a hypothetical user and work back to the implementation. The doc also becomes a concrete target the agent checks its own work against. Name [technical-writing](../../skills/technical-writing/SKILL.md) when the doc itself matters, so a tutorial stays a tutorial instead of drifting into reference and explanation at once.
 
-## Plan after the design settles
+## From a settled design to execution tickets
 
-Use [to-spec](../../skills/to-spec/SKILL.md) to record the agreed behavior on the work issue. To turn the spec into a multi-phase plan, give the main chat the work issue or the reviewed draft.
-
-```text
-/mmw-mode turn this design into a plan. show the outcome of each phase, what it depends on, and how to verify it.
-```
-
-The [Multi-phase plan playbook](../../skills/mmw-mode/playbooks/multi-phase-plan.md) compares the spec's user stories with the current product. The plan records evidence for behavior that already works. For the remaining work, it describes the approach, outcomes, dependencies and checks across phases. It carries forward the expected results, any interface the spec makes part of the contract, approved prototypes and scope boundaries. The main chat publishes the checked plan in its own issue under the spec issue.
-
-When you request tickets, [to-tickets](../../skills/to-tickets/SKILL.md#split) splits the remaining plan into independently assignable outcomes. Each execution ticket is a direct child of the spec issue. It links the plan issue, names the relevant phase or outcomes, states its acceptance criteria and names its direct blockers. A standalone problem with one deliverable uses the original issue as its ticket. Once you authorize execution, the agent writing the code receives the ticket and its assignment. Each code ticket links to its corresponding PR and the PR links back. A human action or an investigation can finish with evidence on the issue.
-
-You can also ask [to-tickets](../../skills/to-tickets/SKILL.md#issue-template) to draft tickets directly from an agreed spec. If the approach, dependencies or checks across phases still need planning, the main chat runs the planning playbook first.
-
-For a migration, state the bar in the prompt:
+Ask [to-spec](../../skills/to-spec/SKILL.md) to record the agreed behavior on the work issue. If you only want the spec, the main chat stops there.
 
 ```text
-/mmw-mode plan the migration of our ui library to the new styling system. include visual regression checks for each phase. the result must match the original exactly, bugs included.
+/mmw-mode split this agreed spec into execution tickets. show each outcome, direct blockers, and how to verify it.
 ```
 
-"bugs included" keeps the migration from quietly fixing things on the way, which would make the old and new output impossible to compare. For a project that spans many days, you can commit the plan to the repo for a while so other agents see the work in progress. Delete it when the work lands.
+[to-tickets](../../skills/to-tickets/SKILL.md#split) checks which results already have evidence and splits the remaining work into independently verifiable outcomes. Each execution ticket is a direct child of the spec issue. A standalone problem with one deliverable uses the original issue as its ticket.
+
+For a migration, specify the comparison you need.
+
+```text
+/mmw-mode draft execution tickets for migrating our ui library to the new styling system. include visual regression checks for each ticket. the result must match the original exactly, bugs included.
+```
+
+"bugs included" keeps the migration from quietly fixing things on the way, which would make the old and new output impossible to compare.
+
+Once you authorize execution, each code ticket links to its corresponding PR and the PR links back. A human action or an investigation can finish with evidence on the issue.
 
 ## How much design work does a task deserve?
 
@@ -114,7 +110,6 @@ You might be wondering whether every change needs this. No. Most changes need no
 - For independent research directions, use [research](../../skills/research/SKILL.md).
 - Use a prototype when an open question requires an experiment and the experiment is authorized. For read-only investigation, report the evidence and what remains open.
 - A finished project branch gets one [code-review](../../skills/code-review/SKILL.md) pass on Standards, Spec, and Tests when you ask for it.
-- Work that spans several phases gets a plan, written after the design settles.
 
 [mmw-mode](../../skills/mmw-mode/SKILL.md) already applies this ladder. Boundary-crossing work triggers [architect](../../skills/architect/SKILL.md) on its own, so you reach for these directly mainly when you want more or less scrutiny than the default.
 
