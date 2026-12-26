@@ -21,6 +21,7 @@
     "mmwstack/automations/**",
     "mmwstack/docs/guide/images/**",
     "mmwstack/licenses/**",
+    "mmwstack/skills/teach/agents/openai.yaml",
     "mmwstack/skills/*/LICENSE"
   ],
   "affects_all": [
