@@ -20,6 +20,12 @@ The engine selects the whole branch diff on every push and ordinary run. Each se
 
 For a follow-up commit the engine also considers the latest successful ordinary run or push when it is the most recent record, on the same merge base and an ancestor head. It compares both sides of renames and reruns a group when its inputs, sources or tests change. A global or unknown change invalidates cross-revision reuse. Explicit scopes, dirty trees and deferred results require fresh evidence across revisions. The JSON result links the source record and commit in `reused_from`.
 
+### Independent review
+
+`scripts/check --json` stores the full result at `storage.record`. Share that path and its logs with the verifier, who can inspect them from a separate checkout. At the clean PR head, run `scripts/check replay --range <merge-base>..<head>` to select checks without running them.
+
+Match the completed default run to the PR head and merge base. Check `identity` and `identity_after` for the same clean tree, engine and configuration. Confirm the environment still applies and each selected check has a covering pass. Inspect narrowed scopes and follow `reused_from` to the original evidence. A later failure or a gap in that evidence calls for a fresh `scripts/check`.
+
 ### CI placement
 
 GitHub retains PR source and title policies, release and operations jobs needing secrets or servers, builds needing Windows or x64, and deploy gates. Other feedback checks run locally.

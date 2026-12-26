@@ -52,7 +52,7 @@ Shipping's rule for carrying verification across a clean rebase. The verdict SHA
 ### Independent judgments on a PR
 
 **PR verifier**:
-An agent independent of the PR author who checks the agreed outcomes at a named head. The verifier uses `scripts/check` for repository tests and audits the diff against the acceptance criteria. For follow-ups the verifier decides which prior observations still apply and proves the affected outcomes. [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) defines the evidence for each tier.
+An agent independent of the PR author who checks the agreed outcomes at a named head. The verifier checks the `scripts/check` record against the replayed selection and audits the diff against the acceptance criteria. For follow-ups the verifier decides which prior observations still apply and proves the affected outcomes. [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) defines the evidence for each tier.
 
 **Shipping verdict**:
 An independent verifier's judgment on a particular PR patch. `PASS` and `PASS+NOTES` clear the PR for landing. `FAIL` blocks landing. A green CI report and an approving bot comment answer different questions.

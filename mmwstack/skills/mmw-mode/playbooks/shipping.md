@@ -6,12 +6,12 @@
 
    Reuse an independent `PASS` or `PASS+NOTES` for the same head and acceptance criteria. After a rebase, reuse requires unchanged criteria and `git patch-id`, passing `scripts/check`, and fresh evidence for anything the new base affects, including matching formal checks on guarded state.
 
-   For a new verdict, collect pending edits into one settled head. Dispatch a fresh read-only `PR verifier` via [host-dispatch](../../host-dispatch/SKILL.md) with the `verifier` role. Supply the PR, ticket, exact SHA, prior verdict and evidence, and the **verifier steps** below. Prefer the author's clean worktree once editing stops and HEAD matches `headRefOid`. Otherwise use a separate workspace at that revision.
+   For a new verdict, collect pending edits into one settled head. Dispatch a fresh read-only `PR verifier` via [host-dispatch](../../host-dispatch/SKILL.md) with the `verifier` role. Supply the PR, ticket, exact SHA, check record, prior verdict, evidence and the **verifier steps** below. Inspect the clean head matching `headRefOid`.
 
    **Verifier steps**
 
    1. Match the current acceptance criteria to the diff and evidence. For a passing ancestor on this PR with the same base and criteria, inspect the changes since that SHA. Carry forward proof only where the behavior, dependencies, environment and checks still match. Recheck anything affected or uncertain. Start from the PR base when the prior evidence is missing or invalid.
-   2. Run `scripts/check` for repository tests. Its selection and reused passes cover that scope. A focused reproduction, new behavior or suspected selection miss can justify an extra test. Name the gap it proves.
+   2. [Replay the selection](../../repo-checks/references/checks.md#independent-review) against the check record. Run `scripts/check` if evidence is missing or stale. For an extra test, identify the reproduction, new behavior or suspected selection miss it covers.
    3. For runtime changes (Tier 1), exercise affected behavior parent against head with the project's `verify-<app>` ([verify-this](../../verify-this/SKILL.md) if none matches). Credit selected checks that already demonstrate the required scenario. Run every matching `formal-verify-*` for affected covered code or guarded state per the [verifier-side contract](../references/formal-verify-contract.md#verifier-side-contract). For docs, skills or config (Tier 2), audit the changed contract and its callers.
    4. Post the verdict on the PR for the exact head. Link any prior evidence used and distinguish it from fresh results.
 

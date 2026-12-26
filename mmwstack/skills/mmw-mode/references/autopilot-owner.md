@@ -14,7 +14,7 @@ You are a `PR owner` in an `Autopilot-full` run, working inside your assigned lo
 ## 2. Open PR, babysit, and handoff
 
 - Clean the diff, organize commits, open or update the PR against your assigned base (`trunk`), and babysit CI and review threads per [Opening a PR](../playbooks/opening-a-pr.md) (including `#babysit`). Honor any draft gate in the ticket or grant.
-- Report `{ticket URL, PR URL, head SHA}` immediately at `code-ready` so the `root coordinator` records the PR URL in ticket `Handoff`, and report every subsequent pushed head SHA.
+- Report `{ticket URL, PR URL, head SHA, storage.record}` immediately at `code-ready` so the `root coordinator` records the PR URL in ticket `Handoff`, and send the new SHA and run record after each update.
 - Once CI is green and review threads are resolved, report `merge-ready` with `{ticket URL, PR URL, head SHA}` and check receipts, then stop editing so your worktree stays clean (`git status` empty and `HEAD` matching pushed `headRefOid`) for the read-only `PR verifier`.
 
 ## 3. Fix rounds, rebases, and boundaries
