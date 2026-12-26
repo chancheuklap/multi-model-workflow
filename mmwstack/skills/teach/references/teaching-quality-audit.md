@@ -15,6 +15,15 @@ Run this on the changed route before sharing a course or lesson. Use the actual 
 - Request help, then resume. Check that seeing an answer or finishing the page cannot count as independent mastery. Reopen the previous response and follow the next review link. For a revision, verify existing IDs, saved answers and the meaning of earlier questions.
 - Try to look up one term without taking a quiz. The same term should lead back to the relevant explanation.
 
+## After a learner trial
+
+Trace each complaint to what was visible at that step. For each change, record the observed problem, the repair and a check that would have caught it. Keep personal responses in the private workspace. Carry only the general failure mode into shared instructions.
+
+1. Read the case without the preceding example or an answer key. Identify what decision can be made, the evidence for it, and any unknowns. Check an alternative interpretation against the stated boundaries.
+2. Try a competent answer that already explains the result, a reasonable conditional answer, a reader who questions the premise and someone who wants to skip. Check that progress never requires repeating an explanation, endorsing a bad premise or manufacturing a mistake.
+3. Replay a saved attempt from the previous version alongside a new response. Confirm that feedback is visible separately, each answer still has its original question, and a disputed prompt cannot inflate error counts or grant mastery. Test a failed save and retry.
+4. Revisit the same decision later using a new realistic constraint. Only the learner's next attempt can show whether the change helped.
+
 ## Report the boundary of the evidence
 
 Fix a failed route and repeat the affected checks. Report what was observed, what changed and what remains untested. A simulated walkthrough can uncover a missing step. Only an actual learner can demonstrate transfer. Ask them to apply the idea to a new situation and note where help was needed. Follow the existing independent checks and delayed recall rules before changing levels. If the learner requested a pilot, stop at its agreed boundary until they have tried it and confirmed the next step.

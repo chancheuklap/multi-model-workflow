@@ -72,6 +72,8 @@ Each lesson should recommend a primary source for the user to read or watch. Thi
 
 Each lesson should contain a reminder to ask followup questions to the agent. The agent is their teacher, and can assist with anything that's unclear.
 
+When writing or revising a question, use [one decision with enough evidence](references/lesson-design.md#one-decision-with-enough-evidence). When reviewing saved answers, read the learner's words alongside the exact question they saw. Resolve objections to scope, clarity or relevance before drawing conclusions about their skill. Apply the [learner trial checks](references/teaching-quality-audit.md#after-a-learner-trial) to revisions.
+
 ## Assets
 
 Lessons are built from reusable **components**, stored in `./book/assets/`: stylesheets, book navigation shell helpers, state-bridge adapters, quiz widgets, simulators, diagram helpers, and anything else a second lesson could reuse.

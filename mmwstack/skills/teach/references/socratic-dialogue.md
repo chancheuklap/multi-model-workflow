@@ -40,6 +40,10 @@ Before probing an answer, check what the learner could infer from the informatio
 
 Treat “I don't understand the question” as feedback on the prompt. Name the object, the decision and what a useful answer would contain. Replace a vague request to explain with one question about the example. If the missing piece is knowledge, teach it directly. Record uncertainty about the wording separately from a misconception. On an independent check, end the attempt before giving help and use a fresh case later. Preserve the original response and distinguish help from unaided recall.
 
+### Read the whole answer before following up
+
+Read the original situation, choice, explanation and correction together. A correct choice with an objection is weak evidence. An uncertain choice can mean the question is broken. Record the teaching problem separately, answer the learner's concrete objection and identify exactly what the response does establish. Do not lower confidence or schedule remedial work for a design complaint. If the learner already supplied the reasoning, skip the paraphrase request. Where a gap matters, change one condition and ask a single question that would resolve it.
+
 ## Teaching loop (repeat per subskill)
 
 - Ask ONE question at a time. End the message immediately after the question and wait for the answer; do not add hints, example answers, or teaching content after it.
