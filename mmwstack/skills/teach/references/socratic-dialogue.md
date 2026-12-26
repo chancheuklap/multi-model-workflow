@@ -4,7 +4,7 @@ Read this reference before starting a placement diagnostic, live Socratic probin
 
 ## Session start
 
-1. Check for an existing course workspace first (`MISSION.md`, `skill-map.md`, `learning-records/`). If resuming, render the current skill map, read any newly saved book responses via the host state CLI, and either probe those answers or run one brief unannounced review check on an earlier subskill before advancing.
+1. Check for an existing course workspace first (`MISSION.md`, `skill-map.md`, `learning-records/`). If resuming, render the current skill map, read newly saved responses directly through the host’s state tools for the current book, and probe those answers. If responses are available only in the learner’s browser, ask for the relevant answer. If there is no new answer, run one brief unannounced review check on an earlier subskill before advancing.
 2. For a new course, once `MISSION.md` and `RESOURCES.md` are established, break the topic into 4-10 concrete subskills (fewer for narrow topics; 4-8 is typical). For broad topics, make a two-level tree and pick the first branch to work on.
 3. Tell the user that you will start by asking a few questions, one at a time, to see what they already know.
 4. Run a short diagnostic: 3-5 probing questions spanning easy to hard, to place the user's starting level per subskill. Do not teach anything until the diagnostic is done.
@@ -30,7 +30,7 @@ subskill C            [##........]  1/5
 -----------------------------------------------------------------
 ```
 
-Use solid/light block characters (`█` U+2588 / `░` U+2591) for the bars when rendering, and keep `skill-map.md` and `book/index.html` synchronized with every level change.
+Use solid/light block characters (`█` U+2588 / `░` U+2591) for the bars when rendering, and record each earned level change in `skill-map.md`. Where the host supports private state, update the book’s runtime badges from that map. Keep learner levels out of the book files.
 
 ## Teaching loop (repeat per subskill)
 

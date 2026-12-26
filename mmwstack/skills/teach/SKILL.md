@@ -12,16 +12,16 @@ argument-hint: "What would you like to learn about?"
 
 ## Teaching Workspace
 
-Never create course workspace files inside a product code repository. Store each course in its own folder under the host's configured learning directory (for example `learning/<course-slug>/` inside the Home Repo), or treat the current directory as the workspace when it is a non-repository folder that already holds `MISSION.md`. Workspace paths (`./book/`, `./learning-records/`, and the rest) resolve from that course directory; only the `references/*.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:
+Never create course workspace files inside a product code repository. Store each course in its own folder under the host's configured learning directory (for example `learning/<course-slug>/`), or resume in the current directory if it already holds the course’s `MISSION.md` outside a product repository. Workspace paths (`./book/`, `./learning-records/`, and the rest) resolve from that course directory; only the `references/*.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:
 
 - `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](references/MISSION-FORMAT.md).
 - `RESOURCES.md`: A list of resources which can be explored to ground your teaching in contextual knowledge, or to acquire knowledge and wisdom. Use the format in [RESOURCES-FORMAT.md](references/RESOURCES-FORMAT.md).
 - `skill-map.md`: A live map of 4-10 concrete subskills tracked at levels 0-5 (format in [references/socratic-dialogue.md](references/socratic-dialogue.md#skill-map)), updated after every earned level change.
 - `./learning-records/*.md`: A directory of learning records, which capture what the user has learned. These are loosely equivalent to architectural decision records in software development - they capture non-obvious lessons and key insights that may need to be revised later, or drive future sessions. These should be used to calculate the zone of proximal development. They are titled `0001-<dash-case-name>.md`, where the number increments each time. Use the format in [LEARNING-RECORD-FORMAT.md](references/LEARNING-RECORD-FORMAT.md).
-- `./book/index.html` and `./book/assets/`: One multi-chapter interactive book rather than one long scrolling page. `index.html` is the book shell (table of contents, 0-5 skill map, chapter loader); `./book/assets/lessons/*.html` holds short chapter subpages (each lesson teaches one tightly-scoped subskill tied to the mission); `./book/assets/reference/*.html` holds compressed reference materials (cheat sheets, reference algorithms, glossaries, designed for quick reference and printing); `./book/assets/*` holds reusable **components** shared across chapters. Before authoring or updating any HTML book file, read [references/socratic-book-guide.md](references/socratic-book-guide.md).
+- `./book/index.html` and `./book/assets/`: One multi-chapter interactive book rather than one long scrolling page. `index.html` is the book shell (table of contents, runtime skill map, chapter loader); `./book/assets/lessons/*.html` holds short chapter subpages (each lesson teaches one tightly-scoped subskill tied to the mission); `./book/assets/reference/*.html` holds compressed reference materials (cheat sheets, reference algorithms, glossaries, designed for quick reference and printing); `./book/assets/*` holds reusable **components** shared across chapters.
 - `NOTES.md`: A scratchpad for you to jot down user preferences, or working notes.
 
-When the host provides an HTML portfolio with state persistence, archive `./book/index.html` with its companion `./book/assets/` as **one** entry (`purpose: teach` when supported), and read saved learner inputs directly via the host's state CLI rather than asking the user to copy-paste answers.
+Make all book edits in `./book/`, the course’s single source of truth. In a Git workspace, track the complete book there. Keep learner records and saved responses outside the book. When the portfolio supports directory references, register `./book/` in place as one entry and open its stable permalink. Before creating, editing, registering, migrating or previewing a book, follow the [book guide](references/socratic-book-guide.md), including its fallback for hosts without directory references.
 
 ## Philosophy
 
@@ -56,9 +56,9 @@ A lesson should be **beautiful**, with clean, readable typography and layout, si
 
 The lesson should be short, and completable very quickly. Learners' working memory is very small, and we need to stay within it. But each lesson should give the user a single tangible win that they can build on. It should be directly tied to the mission, and should be in the user's zone of proximal development.
 
-Each lesson runs the chapter micro-loop in [references/socratic-book-guide.md](references/socratic-book-guide.md) so browser-to-chat context switching stays low. When the learner saves their chapter responses and returns to chat, read their persisted answers directly and run targeted live Socratic probing per [references/socratic-dialogue.md](references/socratic-dialogue.md).
+Each lesson runs the chapter micro-loop in [references/socratic-book-guide.md](references/socratic-book-guide.md) so browser-to-chat context switching stays low. When the learner returns to chat, use the [session start](references/socratic-dialogue.md#session-start) rules to retrieve their answers and run targeted live Socratic probing.
 
-If possible, open the book for the user (or surface its portfolio permalink) by running a CLI command.
+After checking the lesson, open the book for the learner or share its permalink.
 
 Each lesson should link to other chapters and reference documents inside the book.
 

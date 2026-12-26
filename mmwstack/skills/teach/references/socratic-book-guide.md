@@ -1,10 +1,10 @@
 # Visual Socratic Book Guide
 
-Read this reference before authoring or updating HTML book files under `./book/` for a `teach` course. Skip it during pure chat diagnostics or probing turns that do not modify HTML.
+Use this guide to author, register, migrate or preview a course book. Skip it during pure chat diagnostics or probing turns that do not modify HTML.
 
 ## Book layout (one course = one multi-chapter book)
 
-Keep every chapter short enough to complete in one sitting without scrolling through a long monologue. Archive `book/index.html` with its companion `book/assets/` directory as a single portfolio entry (`purpose: teach` when supported):
+Keep every chapter short enough to complete in one sitting without scrolling through a long monologue. The tutor edits the book in the course workspace. Only `book/` belongs in the preview. Keep the mission, resources, notes, skill map, learning records and saved answers outside the served tree.
 
 ```text
 <course-workspace>/
@@ -15,7 +15,7 @@ Keep every chapter short enough to complete in one sitting without scrolling thr
 ├─ learning-records/
 │  └─ 0001-<slug>.md
 └─ book/
-   ├─ index.html                  # Book shell: TOC, 0-5 skill map, chapter loader
+   ├─ index.html                  # Book shell: TOC, runtime skill map, chapter loader
    └─ assets/
       ├─ style.css                # Shared dual-theme typography and layout
       ├─ book.js                  # Chapter router, state-bridge adapter, quiz shuffler
@@ -26,67 +26,30 @@ Keep every chapter short enough to complete in one sitting without scrolling thr
          └─ glossary.html         # Compressed quick-reference sheet
 ```
 
+## Open and update the book
+
+- **Directory references.** Use the host’s portfolio tools to register the course’s `book/` directory once, with `index.html` as its entry point and `purpose: teach` where supported. In a repository, use a repository-relative path so the reference survives a fresh checkout. Reuse its ID and open the same versionless permalink after edits. The current view reads the working tree directly. Never maintain a portfolio copy on this route.
+- **Copy-only portfolio.** Publish `book/index.html` and the complete `book/assets/` together to one entry. Refresh that entry from the workspace after edits. Treat the copy as output. Only offer a historical preview if the host can isolate the full snapshot and prevent access to live learner state.
+- **No portfolio.** Serve `book/` as the root of a local static preview and open its index. Browsers can block chapter fetches from `file:` URLs.
+
+In a Git workspace, track `book/index.html` and every dependency under `book/assets/`, including chapters, references, scripts, styles, fonts and media. Check for ignored or untracked files. For a saved version, pin the book’s path and full commit ID together. Verify a clean checkout of that commit can load the complete book before advertising the version. Leave uncommitted edits in the current view.
+
+**Read-only history.** For a Git reference, serve the shell and every nested request from the same pinned Git tree. If a file or commit is unavailable, report it missing. Falling back to current assets can quietly change the lesson. Isolate the preview from live learner state, including browser storage, and disable saves and autosaves. Viewing or restoring content must leave responses and progress intact.
+
+**Migrating a copied entry.** Compare the full source and archived trees before switching. Recover missing files into the workspace and resolve divergent edits without overwriting either copy. Convert the existing entry in place to a directory reference. Preserve its ID, permalink, chapter links, version links, annotations and state. Keep prior snapshots available and identify any whose original assets cannot be verified. Reopen the original link and a chapter deep link, compare the saved responses and progress before and after, and check that an older preview serves its own assets without changing live state. If a check fails, keep the original entry and its data available and report the gap.
+
 ## Book shell and CORS-safe subpage loading
 
-- Keep `book/index.html` mounted inside the host preview iframe and load chapter fragments from `assets/lessons/*.html` and `assets/reference/*.html` via `fetch(...)` (companion `assets/` are served with CORS headers). Staying inside `index.html` preserves theme sync, annotations, and state-bridge connectivity across chapter switches.
-- Render a compact chapter navigation bar (or sidebar on desktop) showing each subskill's current `0–5` level badge so the learner sees the whole course at a glance.
+- Keep `index.html` mounted in the preview iframe so chapter switches preserve theme sync, annotations and state connectivity. Use relative URLs throughout. For example, from `versions/<commit>/index.html`, `fetch('./assets/lessons/0001-example.html')` must load `versions/<commit>/assets/lessons/0001-example.html`. Use the host’s CORS-enabled asset base if the iframe needs one. A root-relative path can escape the selected version.
+- Render a compact chapter navigation bar (or sidebar on desktop). Show each subskill’s current `0–5` level badge from private state when available. Omit unknown levels.
 
 ## Portable state-bridge adapter (`book/assets/book.js`)
 
-Use one shared adapter in `book/assets/book.js` so clicks, selections, and written explanations persist across browser reloads, artifact version updates (`v1` -> `v2`), standalone tabs, and offline viewing:
+Use one shared adapter for clicks, selections and written explanations. Keep a stable course ID across content versions and stable chapter IDs across title edits.
 
-```js
-export const BookState = {
-  async load() {
-    if (window.__pfState && typeof window.__pfState.load === 'function') {
-      return window.__pfState.load();
-    }
-    const id = detectStandaloneArtifactId();
-    if (id) {
-      const res = await fetch('/api/state?id=' + encodeURIComponent(id), { cache: 'no-store' });
-      if (res.ok) return res.json();
-    }
-    try {
-      const raw = localStorage.getItem(localKey());
-      return { exists: Boolean(raw), updatedAt: null, state: raw ? JSON.parse(raw) : {} };
-    } catch {
-      return { exists: false, updatedAt: null, state: {} };
-    }
-  },
-  async save(patch) {
-    if (window.__pfState && typeof window.__pfState.save === 'function') {
-      return window.__pfState.save(patch, { merge: true });
-    }
-    const id = detectStandaloneArtifactId();
-    if (id) {
-      const res = await fetch('/api/state', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, state: patch, merge: true }),
-      });
-      if (res.ok) return res.json();
-    }
-    try {
-      const cur = (await this.load()).state || {};
-      const next = { ...cur, ...patch, pages: { ...(cur.pages || {}), ...(patch.pages || {}) } };
-      localStorage.setItem(localKey(), JSON.stringify(next));
-      return { exists: true, updatedAt: new Date().toISOString(), state: next };
-    } catch {
-      return { exists: false, updatedAt: null, state: patch };
-    }
-  },
-};
-
-function detectStandaloneArtifactId() {
-  if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(location.origin)) return null;
-  const match = /^\/files\/([^/]+\/[^/]+\/[^/]+)\//.exec(location.pathname);
-  return match ? decodeURIComponent(match[1]) : null;
-}
-
-function localKey() {
-  return 'mmw-teach-state:' + (document.title || 'book');
-}
-```
+- For the current book, use the host’s state bridge in the preview and its documented state API in a standalone tab. Both must address the same entry. Where host persistence is unsupported, use `localStorage` with a stable course-specific key and label saves as local to that browser. Preserve existing keys on resume.
+- `BookState.load()` returns `{ exists, updatedAt, state }` with an empty `state` for a new course. Surface read failures before attempting to save. Never interpret an unavailable store as a new learner.
+- `BookState.save(patch)` merges changed fields into the selected chapter and preserves all other chapters and unrelated state. If the store merges only top-level keys, merge the nested fields before writing. Reject failed writes and keep the draft visible for retry. Never silently switch stores on failure.
 
 Store per-chapter responses under `pages["<chapter-id>"]` with `merge: true` so saving Chapter 2 preserves Chapter 1:
 
@@ -116,8 +79,9 @@ Design each chapter subpage around one concrete phenomenon or decision case:
 4. **Short written explanation and Save**: prompt for a 1–2 sentence causal explanation and save via `BookState.save(...)`, displaying explicit save confirmation only after the promise resolves (never claim "saved" without confirmed persistence).
 5. **Flawed-artifact closing check**: on closing or mastery checks, embed a short table, diagram, or claim with 1–2 planted flaws for the learner to diagnose.
 
-### Pre-publish audit (check before archiving or updating the book)
+### Pre-publish audit (check before sharing or updating the book)
 
+- **Book and state** — Open the actual preview and follow a chapter and reference link. Using disposable state, save an answer, reload and verify it survives. Once a second chapter exists, save there too and verify both answers. Check the book files contain no learner data.
 - **Full-page anti-spoiler check**: inspect the whole page — not only answer fields — including page titles, section headings, other questions, option phrasing, chart captions, legends, and TOC titles so nothing previews the conclusion before the learner commits (for example, label a figure "Two-channel conversion comparison", not "Simpson's paradox reversal").
 - **Zero planning jargon in learner-facing UI**: keep pedagogy planning terms (`Teach-back`, `Jargon Challenge`, `Transfer`, `v1/v2/v3`, `Aporia`, `Elenchus`, `ZPD`) strictly in internal notes and never as visible student headings or badges. Write learner-facing headings as concrete actions ("Predict what happens", "Where did your reasoning stall?", "Explain without these terms", "Where does this analogy break?", "Spot the flaw in this table").
 - **Render-time option shuffling**: keep multiple-choice options similar in length and tone, and shuffle option order in `book/assets/book.js` using a deterministic seed per question ID so the correct answer never defaults to slot A.
