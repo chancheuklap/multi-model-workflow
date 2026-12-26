@@ -17,7 +17,7 @@ Retry once with a fresh agent using the same assignment and model settings. If t
 
 ## Dispatch context
 
-Keep each delegate's session root in the Home Repo workspace and pass target worktrees as absolute paths so hooks, skills, and role definitions stay active.
+On hosts that accept a session root, keep each delegate rooted in the Home Repo workspace so hooks, skills, and role definitions stay active. Pass target worktrees as absolute paths.
 Resolve each assignment once. Verify that the host supports the task's `local` or `cloud` environment and keep it for replacements and nested work. Use only existing dispatch records.
 
 For Eval, use a judge from a vendor other than yours unless the active host requires the configured GPT judge.
@@ -34,7 +34,7 @@ Read-only assignments may inspect and test and keep evidence in external scratch
 
 For long delegated runs, attended or unattended, the root schedules or reuses one audit every 30 minutes. Report unavailable wake support. At each tick check descendants' observable progress against their `stuck-after runtime`, answer pending input and reconcile slots, writes and handoffs under the calling workflow. Cancel the audit on `Stop` or when delegated work ends.
 
-Track work as queued, running, waiting, reported and released. A report is distinct from release.
+Track work as queued, running, waiting, reported and released. A report is distinct from release. If the host lacks a close control, follow its reference at each lifecycle milestone.
 
 - One-shot `ephemeral` delegates close after the parent collects the result. Preserve access to the report.
 - Retained `gated` delegates (`advisor`, scoped implementation or fix workers) stay live for parent review or a bounded follow-up, reuse their live session on authorized resume, and close when their checkpoint settles.
@@ -54,4 +54,5 @@ Read only your host reference. Codex and AGY resolve model settings through thei
 | --- | --- |
 | Antigravity (AGY) | [references/agy.md](references/agy.md) |
 | Factory Droid | [references/droid.md](references/droid.md) |
-| Codex, Claude Code, or Cursor | [references/native.md](references/native.md) |
+| Codex App (local), Claude Code, or Cursor | [references/native.md](references/native.md) |
+| Codex Cloud with an operator-configured Home Repo | [references/codex-cloud.md](references/codex-cloud.md) |
