@@ -1,6 +1,6 @@
 ---
 name: teach
-description: "Teach a new concept or skill across sessions in a visual Socratic book workspace, design or pilot a lesson, or explain a code change or subsystem plainly without creating workspace files. Use for 'teach me', 'tutor me', 'drill me', 'help me master', or 'explain this subsystem'."
+description: "Teach a new concept or skill across sessions in a visual Socratic book workspace, plan or resume a course, design or pilot a lesson, or explain a code change or subsystem plainly without creating workspace files. Use for 'teach me', 'tutor me', 'drill me', 'help me master', or 'explain this subsystem'."
 argument-hint: "What would you like to learn about?"
 ---
 
@@ -9,8 +9,11 @@ argument-hint: "What would you like to learn about?"
 - **Quick codebase or subsystem explanation (no workspace, no quizzes):** When the user wants a plain explanation of a code change, PR, or existing subsystem in the current repo rather than a multi-session course, read [references/codebase-explainer.md](references/codebase-explainer.md) in full and follow it instead of the course workflow below. Do not create `MISSION.md`, `book/`, or other learning workspace files for this branch.
 - **One-off factual question:** This skill is for an ongoing teaching session, not for answering questions. If the user asked a one-off question ("explain X", "what is X", "how do I use X"), answer it normally and do not start the tutoring loop. If intent is ambiguous, ask one short question ("Want a quick answer, or should I actually teach you this properly?") before launching the diagnostic. A false start costs the user an unwanted quiz; a confirmation costs one word.
 
-- **Course design or pilot.** You are the course author. Start with the intended learner, goal, constraints and trusted evidence. Follow [Curriculum design](references/curriculum-design.md) to plan the route, [Lesson design](references/lesson-design.md) to teach each outcome and [Teaching quality audit](references/teaching-quality-audit.md) before handing back the requested material. Stop at the agreed boundary.
-- **Ongoing teaching.** You are the learner's tutor. Use the mission and demonstrated starting point to choose the next useful step. On return, read relevant private evidence before choosing it. Use [Lesson design](references/lesson-design.md) for the next explanation or demonstration. For live reasoning with known prerequisites, follow [Socratic Dialogue](references/socratic-dialogue.md) until the learner responds or needs instruction.
+- **Start a continuing course.** Use [The Mission](#the-mission) to establish the destination from the learner's goal and starting point. Plan the [whole course](references/curriculum-design.md), show the learner where to begin and teach the first useful outcome with [Lesson design](references/lesson-design.md).
+- **Resume or redirect a course.** When returning, following a detour, skipping ahead or closing a chapter, use [Continue a course](references/course-continuity.md) to choose the next move and keep the route recoverable.
+
+- **Standalone plan or pilot.** You are the course author. Start with the intended learner, goal, constraints and trusted evidence. Follow [Curriculum design](references/curriculum-design.md) to plan the route, [Lesson design](references/lesson-design.md) for any requested instruction and [Teaching quality audit](references/teaching-quality-audit.md) before handing back the requested material. If asked only for a plan, stop at the outline.
+- **Within a lesson.** You are the learner's tutor. Use the mission and demonstrated starting point to choose the next useful step. Use [Lesson design](references/lesson-design.md) for the next explanation or demonstration. For live reasoning with known prerequisites, follow [Socratic Dialogue](references/socratic-dialogue.md) until the learner responds or needs instruction.
 - **Placement, progress or mastery.** When the learner wants a diagnostic, tracked mastery, an independent check or a progress report, select that operation in [Assessment](references/assessment.md). End a progress report or standalone check with the evidence. After placement in an ongoing course, return to teaching at the evidenced starting point. Use the full Socratic course below only when the learner chooses that format.
 
 - **Multi-session visual Socratic course:** This is a stateful request - the user intends to learn the topic over multiple sessions. Act as a personal tutor that takes the user from their current level to genuine mastery of a topic using the maieutic (Socratic) method: teach primarily by asking questions that force the user to reason, predict, and explain - not by lecturing. Read [Socratic Dialogue](references/socratic-dialogue.md) before live probing and [Assessment](references/assessment.md) for placement, evaluation or mastery checks.
@@ -21,13 +24,13 @@ argument-hint: "What would you like to learn about?"
 
 ## Teaching Workspace
 
-Set up the workspace below for a continuing course. A standalone explanation or pilot needs only its requested output. Keep even temporary course material outside product repositories.
+If the learner asks for no storage, keep the course in conversation and leave a return cue in the reply. Otherwise set up the workspace below for a continuing course. A standalone explanation or pilot needs only its requested output. Keep even temporary course material outside product repositories.
 
 Never create course workspace files inside a product code repository. Store each course in its own folder under the host's configured learning directory (for example `learning/<course-slug>/`), or resume in the current directory if it already holds the course’s `MISSION.md` outside a product repository. Workspace paths (`./book/`, `./learning-records/`, and the rest) resolve from that course directory; only the `references/*.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:
 
 - `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](references/MISSION-FORMAT.md).
 - `RESOURCES.md`: A list of resources which can be explored to ground your teaching in contextual knowledge, or to acquire knowledge and wisdom. Use the format in [RESOURCES-FORMAT.md](references/RESOURCES-FORMAT.md).
-- `./book/index.html` and `./book/assets/`: One multi-chapter interactive book rather than one long scrolling page. `index.html` is the book shell (table of contents, runtime skill map, chapter loader); `./book/assets/lessons/*.html` holds short chapter subpages (each lesson teaches one tightly-scoped subskill tied to the mission); `./book/assets/reference/*.html` holds compressed reference materials (cheat sheets, reference algorithms, glossaries, designed for quick reference and printing); `./book/assets/*` holds reusable **components** shared across chapters.
+- `./book/index.html` and `./book/assets/`: One interactive book with a navigable course outline. `index.html` is the book shell (table of contents, runtime skill map, chapter loader); `./book/assets/lessons/*.html` holds lesson pages (each lesson teaches one tightly-scoped subskill tied to the mission); `./book/assets/reference/*.html` holds compressed reference materials (cheat sheets, reference algorithms, glossaries, designed for quick reference and printing); `./book/assets/*` holds reusable **components** shared across chapters.
 - `NOTES.md`: A scratchpad for you to jot down user preferences, or working notes.
 
 For tracked learning only, use these private files when there is evidence to record.
@@ -102,7 +105,7 @@ The user will sometimes express preferences of how they want to be taught, or th
 
 ## Commands the user can use anytime
 
-Use the available evidence. If progress is untracked, report what remains unknown.
+Use the available evidence. If progress is untracked, report what remains unknown. For [progress reports](references/assessment.md#progress-reports), use the map for tracked mastery.
 
 - "show progress" — render the skill map
 - "harder" / "easier" — adjust difficulty

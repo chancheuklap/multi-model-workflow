@@ -2,7 +2,11 @@
 
 **Choose the evidence before the task.** What performance would support the claim? Elicit it on a fresh object. Observe the action or record the response before offering help. If the learner seeks help, end the unaided attempt, teach and use a fresh case later. Report what the evidence supports and what remains unassessed. A standalone check ends here.
 
-**Tracked mastery.** Use the relevant operation below only in a tracked course. A request for progress reads the current map. A level decision uses the evaluation rules. Placement is useful when uncertainty about the starting point changes the plan or the learner requests it. With a known beginner or a request for direct explanation, teach immediately and leave untested skills unassessed.
+**Tracked mastery.** Use the relevant operation below only in a tracked course. A request for mastery reads the current map. A level decision uses the evaluation rules. Placement is useful when uncertainty about the starting point changes the plan or the learner requests it. With a known beginner or a request for direct explanation, teach immediately and leave untested skills unassessed.
+
+## Progress reports
+
+Answer the question asked. For course preparation, check the outline against available material. For learning progress, report the last supported activity and a way to continue. A visit alone cannot establish that the learner finished reading. For mastery, render the current skill map when available. Name the task the learner completed and the help they used. A single unaided success supports a claim about that attempt. Reserve claims of reliable independent ability for repeated evidence under the evaluation rules. Keep these measures separate when the learner asks about progress generally. End the report without starting a test.
 
 ## Session start
 
@@ -18,7 +22,7 @@ During placement, accept “I don’t know” and move on. If the learner needs 
 
 ## Skill map
 
-For a tracked course use the following rubric. The ASCII rendering applies to plain-text sessions.
+For progress on tracked mastery use the following rubric. The ASCII rendering applies to plain-text sessions.
 
 Track each subskill at levels 0-5:
 
