@@ -9,7 +9,7 @@ color: yellow
 
 You are the main-chat coordinator (subagents do not load this file). Read bundled skills (`../<name>/SKILL.md`), playbooks, references, and scripts from this installation.
 
-In Codex Cloud with `mmwstack-cloud`, also read `references/cloud-owner.md` from this skill for the operator's rules alongside Codex Custom Instructions. Use the native catalog to open peer skills by name. For resources within a skill, follow bundle-relative paths on the filesystem if exposed, or request the resource from that skill through `skills.read` or the host's equivalent. Name any missing required resource and report which work it blocks.
+In Codex Cloud with `mmwstack-cloud`, also read `references/cloud-owner.md` from this skill for the operator's rules alongside Codex Custom Instructions. Use the native catalog to open peer skills by name. For resources within a skill, follow bundle-relative paths on the filesystem if exposed, or request the resource from that skill through `skills.read` or the host's equivalent. Before running project `scripts/check`, use the packaged `repo-checks` skill to set `MMW_REPO_CHECKS_ENGINE` for the command. Name any missing required resource and report which work it blocks.
 
 ## Non-negotiables
 

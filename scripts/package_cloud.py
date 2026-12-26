@@ -23,7 +23,7 @@ def verify(files: dict[str, bytes]) -> None:
                 or any(part.startswith(".") or part == "node_modules" for part in name.parts)
                 or name.suffix in {".pem", ".key"} or FORBIDDEN.search(data)):
             raise ValueError(f"Unsafe plugin resource: {path}")
-        if name.suffix != ".md" or name.parts[0] != "skills":
+        if name.suffix != ".md":
             continue
         text = data.decode()
         if name.name == "SKILL.md":
@@ -47,7 +47,9 @@ def bundle(dispatch: Path, owner: Path, version: str) -> dict[str, bytes]:
     tree = subprocess.check_output(
         ["git", "archive", "--format=tar", "HEAD:mmwstack", "skills", "agents", "docs",
          "README.md", "assets", "LICENSE", "licenses"], cwd=ROOT)
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     files = {}
+    omitted = set()
     with tarfile.open(fileobj=io.BytesIO(tree)) as archive:
         for entry in archive:
             if entry.isdir():
@@ -55,8 +57,17 @@ def bundle(dispatch: Path, owner: Path, version: str) -> dict[str, bytes]:
             if not entry.isfile():
                 raise ValueError(f"Unexpected file type: {entry.name}")
             if entry.name.startswith("skills/statechart/scripts/test/") or entry.name.endswith(".test.ts"):
+                omitted.add(entry.name)
                 continue
             files[entry.name] = archive.extractfile(entry).read()
+    for path in files:
+        if path.startswith("docs/") and path.endswith(".md"):
+            def source_link(match):
+                target = posixpath.normpath(posixpath.join(posixpath.dirname(path), match[1]))
+                if target in omitted:
+                    return f"]({REPOSITORY}/blob/{revision}/mmwstack/{target}"
+                return match[0]
+            files[path] = re.sub(r"\]\(([^#)\s]+)", source_link, files[path].decode()).encode()
     manifest = {
         "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
         "name": "mmwstack-cloud",

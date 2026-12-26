@@ -34,6 +34,9 @@ class CloudPackageTest(unittest.TestCase):
                 self.assertIn("skills/repo-checks/scripts/check.mjs", archive.namelist())
                 self.assertIn("skills/mmw-mode/SKILL.md", archive.namelist())
                 self.assertIn("LICENSE", archive.namelist())
+                glossary = archive.read("docs/glossary/statechart/GLOSSARY.md")
+                self.assertIn(b"https://github.com/chancheuklap/multi-model-workflow/blob/", glossary)
+                self.assertNotIn(b"](../../../skills/statechart/scripts/test/", glossary)
                 self.assertIsNone(archive.testzip())
                 self.assertFalse(any("/corpus/" in f or ".git/" in f for f in archive.namelist()))
                 self.assertNotIn(b"PRIVATE_CANARY", paths[0].read_bytes())
@@ -45,6 +48,7 @@ class CloudPackageTest(unittest.TestCase):
         verify(good)
         for path, content in [
             (skill, header + b"[missing](references/gone.md)"),
+            ("docs/glossary/other.md", b"[lost](gone.md)"),
             (skill, header.replace(b"inspect", b"wrong")),
             ("../outside", b"escape"),
             ("skills/inspect/.env", b"private"),
