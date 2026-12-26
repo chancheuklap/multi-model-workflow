@@ -6,11 +6,13 @@ In this page you install the plugin, pick which models mmwstack uses, and run yo
 
 Install this copy with the local plugin or skill installation your environment provides. Keep the bundle together so relative links resolve. For project installs, expose the bundled `agents/` directory through `.claude/agents/` for Claude Code or `.cursor/agents/` for Cursor. For local Codex, register each bundled agent by name in `.codex/agents/<name>.toml`. Embed the complete role instructions in `developer_instructions` and resolve skill links relative to the checkout that supplies the installed skills. For Antigravity (AGY), register `.agents/skills.json` and `.agents/hooks.json`, and keep `mmwstack/agents/*.md` intact as the canonical role-prompt source that `scripts/agy-delegate --role <role>` injects on the default agent. The Cursor plugin manifest already registers `agents/`. To use it directly, give your agent [mmw-mode](../../skills/mmw-mode/SKILL.md) and your task. In this guide, `/name` refers to the skill of that name in the bundle.
 
-For a paired Codex Cloud environment, make your approved Home Repo checkout available alongside the project. The main chat loads its owner instructions and `mmw-mode`. Child agents receive their assignment instructions through [Codex Cloud dispatch](../../skills/host-dispatch/references/codex-cloud.md).
+In Codex Cloud, enable the private `mmwstack-cloud` plugin and set Codex Custom Instructions to load `mmw-mode` from the skill catalog for workflow tasks. Select the project when starting the task. The plugin supplies the skill library, and child agents receive their assignment instructions through [Codex Cloud dispatch](../../skills/host-dispatch/references/codex-cloud.md).
 
 ## Pick your models
 
-Choose from the models your host can assign to each role (code delegates, judgment, the advisor, the review panels). Edit the current host's section of `~/.agents/mmwstack-models.md` (or a supplied rule file) directly, or run optional [setup-mmwstack](../../skills/setup-mmwstack/SKILL.md) (`/setup-mmwstack`) to detect available models and save your choices interactively.
+Choose from the models your host can assign to each role (code delegates, judgment, the advisor, the review panels). For a local installation, edit the current host's section of `~/.agents/mmwstack-models.md` (or a supplied rule file) directly, or run optional [setup-mmwstack](../../skills/setup-mmwstack/SKILL.md) (`/setup-mmwstack`) to detect available models and save your choices interactively.
+
+Codex Cloud uses the model choices packaged with `mmwstack-cloud`. Update the source model rule and rebuild the plugin to change those choices.
 
 The `large` budget requests `xhigh` reasoning, the top tier. `medium` and `small` lower the reasoning to `high` and `medium` and spend fewer tokens.
 

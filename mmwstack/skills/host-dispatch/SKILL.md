@@ -17,7 +17,7 @@ Retry once with a fresh agent using the same assignment and model settings. If t
 
 ## Dispatch context
 
-On hosts that accept a session root, keep each delegate rooted in the Home Repo workspace so hooks, skills, and role definitions stay active. Pass target worktrees as absolute paths.
+On hosts that use the Home Repo and accept a session root, keep each delegate rooted in the Home Repo workspace so hooks, skills, and role definitions stay active. Pass target worktrees as absolute paths.
 Resolve each assignment once. Verify that the host supports the task's `local` or `cloud` environment and keep it for replacements and nested work. Use only existing dispatch records.
 
 For Eval, use a judge from a vendor other than yours unless the active host requires the configured GPT judge.
@@ -48,11 +48,11 @@ Stop a stalled or contaminated writer and confirm it can no longer write. Reconc
 
 ## Host references
 
-Read only your host reference. Codex and AGY resolve model settings through their Home Repo commands. On Claude Code, Cursor and Factory Droid, read the active host's section of `~/.agents/mmwstack-models.md` before spawning.
+Read only your host reference. On Codex Cloud, open the reference from this skill's packaged resources if the plugin has no local path. If the Cloud reference is unavailable, follow [Not run](#not-run). Codex App and AGY resolve model settings through their Home Repo commands. On Claude Code, Cursor and Factory Droid, read the active host's section of `~/.agents/mmwstack-models.md` before spawning.
 
 | Host | Reference |
 | --- | --- |
 | Antigravity (AGY) | [references/agy.md](references/agy.md) |
 | Factory Droid | [references/droid.md](references/droid.md) |
 | Codex App (local), Claude Code, or Cursor | [references/native.md](references/native.md) |
-| Codex Cloud with an operator-configured Home Repo | [references/codex-cloud.md](references/codex-cloud.md) |
+| Codex Cloud with the `mmwstack-cloud` plugin | [references/codex-cloud.md](references/codex-cloud.md) |

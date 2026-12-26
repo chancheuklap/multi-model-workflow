@@ -1,14 +1,20 @@
 # Codex Cloud dispatch
 
-Use this route in Codex Cloud with the operator-configured Home Repo checkout. The main chat and any child that delegates run `scripts/sync-native-agents --host codex --check` from that checkout before their first fresh launch. The check verifies consistency of the Home Repo's dispatch files. If it finds drift, hold affected launches until the checkout is consistent.
+The coordinator and any child that delegates in Codex Cloud use the `mmwstack-cloud` plugin. Open peer skills by name in the native catalog. Resolve resources from the named skill through the host's skill resource interface when the plugin has no local path.
 
 ## Fresh assignments
 
 1. Give each concurrent `PR owner` a separate cloud workspace and branch. Queue additional PR owners when independent cloud workspaces are unavailable. Give scoped writers their own project checkout or worktree and branch in the assigned cloud workspace. Build the [brief](../SKILL.md#brief-rules) with the absolute project path and intended revision. An independent `verifier` receives the finished PR and exact head SHA.
-2. From the Home Repo, run `scripts/codex-delegate prepare --role '<assignment>' --cloud --task-name '<name>' --message="$brief"` with the full brief as `--message`. Pass `--rules <path>` for an alternate model file and `--seat 1` or `--seat 2` for the `arena runners` assignment. The helper includes the assignment instructions, Home Repo path and project access expectation in `spawn.message`.
+2. Run the plugin's self-contained script with Node 24. Use the packaged file if exposed locally. If the host exposes complete file contents through `skills.read` or an equivalent interface, copy the exact bytes of `scripts/prepare.mjs` from the `host-dispatch` skill to `<scratch>/skills/host-dispatch/scripts/prepare.mjs` and run the copy. Treat the scratch root as a resource layout. Resolve any missing peer files through their named skills before use. If exact script bytes or Node 24 are unavailable, report the missing prerequisite and follow [Not run](../SKILL.md#not-run). Use the full brief, excluding raw server credentials.
+
+   ```sh
+   node "<host-dispatch-dir>/scripts/prepare.mjs" --role '<assignment>' --task-name '<name>' --message="$brief"
+   ```
+
+   Pass `--seat 1` or `--seat 2` for `arena runners`. The helper combines the checked assignment instructions and project access rules with the brief in `spawn.message` and resolves the model from the packaged model rule. If preparation fails, follow [Not run](../SKILL.md#not-run).
 3. Check explicit model and effort against `list_agent_models`. If the model, effort or fresh context is unavailable, follow [Not run](../SKILL.md#not-run). Pass the `spawn` object unchanged to `spawn_agent`. The object contains `task_name`, `message`, `fork_turns: "none"` and any explicit `model` and `reasoning_effort`.
 
-Children follow the assignment instructions and the brief's scope within the stated project access. A child that delegates uses the same Cloud route and Home Repo.
+Children follow the assignment instructions and the brief's scope within the stated project access. Claim host enforcement only when independent evidence confirms it. A child that delegates loads `host-dispatch` from the plugin catalog and follows the same Cloud route.
 
 ## Reports and follow-ups
 
