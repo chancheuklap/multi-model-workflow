@@ -27,7 +27,7 @@ Write a self-contained situation in sentences. Identify the actor, intention, re
 - For a decision under uncertainty, state which evidence is available. If missing information is the point, ask what to check before acting. Accept a justified conditional answer.
 - Try the strongest alternative reading. If two careful readers could give different defensible answers, repair the wording or scope. Avoid contrived mistakes whose absurdity gives away the answer.
 
-For example, “Order 12 / received 5 / another 6” leaves the status of the last six ambiguous. Instead, show a signed receipt for five items, a dispatch notice for six still in transit and an order for twelve. Ask “How many items still have no matching shipment record, and which records did you use?” The learner can reconcile the documents without speculating about what will arrive.
+For example, “Order 12 / received 5 / another 6” leaves the status of the last six ambiguous. Instead, show one order for twelve items, a signed receipt for five of them and a dispatch notice for six others still in transit. Ask “How many of the twelve items are covered by neither document, and which quantities did you use?” The learner can reconcile the documents without speculating about what will arrive.
 
 ## Move to practice
 
