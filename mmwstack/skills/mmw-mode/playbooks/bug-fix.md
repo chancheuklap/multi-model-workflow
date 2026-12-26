@@ -19,7 +19,6 @@ Redact every secret from each command, output and captured artifact you show, in
    - A test seam is correct when a test there exercises the real bug pattern as it occurs at the call site. A seam too shallow for that, such as a single-caller test for a bug that needs several callers, gives false confidence. When none is correct, report that as a finding and follow [When a failing test is impractical](../../write-tests/SKILL.md#when-a-failing-test-is-impractical).
 4. Verify on the same surface so the original repro now passes, applying [principle-prove-it-works](../references/principles/prove-it-works.md) (unit tests show branch behavior, not bug absence).
    When the fix touches `covered code` or guarded state, satisfy the [formal verification write-side contract](../references/formal-verify-contract.md#write-side-contract).
-   Before you organize commits, run `scripts/check` on your changes (flags: `scripts/check --help`), without replacing verification on the real surface.
 5. Stage the commits ([principle-sequence-verifiable-units](../references/principles/sequence-verifiable-units.md)): commit the verified fix with its test as one green unit (or separate repro and fix commits when a review explicitly calls for it).
    - Before staging, search for the debug prefix and remove every tagged probe and throwaway prototype. Put the hypothesis that held in the fix commit message so the next debugger learns.
 6. Run **Opening a PR**.

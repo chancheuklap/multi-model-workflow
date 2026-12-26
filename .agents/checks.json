@@ -89,7 +89,7 @@
     },
     {
       "id": "mmw-mode",
-      "run": "cd mmwstack/skills/mmw-mode/scripts && bun test check-pr-links.test.ts host-dispatch.test.ts watch-merge.test.ts",
+      "run": "cd mmwstack/skills/mmw-mode/scripts && bun test host-dispatch.test.ts",
       "inputs": [
         "AGENTS.md",
         "README.md",
@@ -101,14 +101,38 @@
         "mmwstack/agents/*.md",
         "mmwstack/docs/**/*.md",
         "mmwstack/skills/**/*.md",
-        "mmwstack/skills/mmw-mode/scripts/**"
+        "mmwstack/skills/mmw-mode/scripts/host-dispatch.test.ts"
       ],
       "tests": [
-        "mmwstack/skills/mmw-mode/scripts/**/*.test.ts"
+        "mmwstack/skills/mmw-mode/scripts/host-dispatch.test.ts"
       ],
       "needs": [
         "cmd:bun"
       ],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
+      "id": "check-pr-links",
+      "run": "cd mmwstack/skills/mmw-mode/scripts && bun test check-pr-links.test.ts",
+      "inputs": [
+        "mmwstack/skills/mmw-mode/scripts/check-pr-links.mjs",
+        "mmwstack/skills/mmw-mode/scripts/check-pr-links.test.ts"
+      ],
+      "tests": ["mmwstack/skills/mmw-mode/scripts/check-pr-links.test.ts"],
+      "needs": ["cmd:bun", "cmd:node", "cmd:git"],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
+      "id": "watch-merge",
+      "run": "cd mmwstack/skills/mmw-mode/scripts && bun test watch-merge.test.ts",
+      "inputs": [
+        "mmwstack/skills/mmw-mode/scripts/watch-merge.mjs",
+        "mmwstack/skills/mmw-mode/scripts/watch-merge.test.ts"
+      ],
+      "tests": ["mmwstack/skills/mmw-mode/scripts/watch-merge.test.ts"],
+      "needs": ["cmd:bun", "cmd:node"],
       "ci": false,
       "ci_reason": "multi-model-workflow has no PR or deployment gate."
     },
