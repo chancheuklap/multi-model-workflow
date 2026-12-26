@@ -4,6 +4,20 @@ Use this guide to author, register, migrate or preview a course book. Skip it du
 
 For a new course or a change in sequence, follow [Curriculum design](curriculum-design.md). For new or revised instruction, follow [Lesson design](lesson-design.md) before rendering the page. On first entry show what to learn, a worked example and where to go next. Let learners resume a saved step or reopen the explanation without resetting an attempt. Keep the quick reference available for lookup.
 
+**Select the output.** A disposable pilot needs a working preview of the requested material with temporary interactions. Use one obvious starting point. Keep the explanation readable without a submission. End at the agreed boundary. For a continuing course use the workspace layout below. Both share the design and preview checks.
+
+A lesson is the primary visual unit in which scenarios, contrasts, and checks reach the user. Each lesson is one short HTML chapter saved to `./book/assets/lessons/` and titled `0001-<dash-case-name>.html` where the number increments each time, loaded inside `./book/index.html`.
+
+A lesson should be **beautiful**, with clean, readable typography and layout, since the user will return to these later to review. Think Tufte.
+
+Each lesson should link to other chapters and reference documents inside the book.
+
+Each lesson should recommend a primary source for the user to read or watch. This should be the most high-quality, high-trust resource you found on the topic.
+
+Each lesson should contain a reminder to ask followup questions to the agent. The agent is their teacher, and can assist with anything that's unclear.
+
+Use shared navigation for recurring links and the follow-up invitation. Place additional source detail beside the claim it supports or in a linked reference.
+
 ## Book layout (one course = one multi-chapter book)
 
 Keep every chapter short enough to complete in one sitting without scrolling through a long monologue. The tutor edits the book in the course workspace. Only `book/` belongs in the preview. Keep the mission, resources, notes, skill map, learning records and saved answers outside the served tree.
@@ -28,72 +42,51 @@ Keep every chapter short enough to complete in one sitting without scrolling thr
          └─ glossary.html         # Compressed quick-reference sheet
 ```
 
-## Open and update the book
+## Assets
 
-- **Directory references.** Use the host’s portfolio tools to register the course’s `book/` directory once, with `index.html` as its entry point and `purpose: teach` where supported. In a repository, use a repository-relative path so the reference survives a fresh checkout. Reuse its ID and open the same versionless permalink after edits. The current view reads the working tree directly. Never maintain a portfolio copy on this route.
-- **Copy-only portfolio.** Publish `book/index.html` and the complete `book/assets/` together to one entry. Refresh that entry from the workspace after edits. Treat the copy as output. Only offer a historical preview if the host can isolate the full snapshot and prevent access to live learner state.
-- **No portfolio.** Serve `book/` as the root of a local static preview and open its index. Browsers can block chapter fetches from `file:` URLs.
+Lessons are built from reusable **components**, stored in `./book/assets/`: stylesheets, book navigation shell helpers, state-bridge adapters, quiz widgets, simulators, diagram helpers, and anything else a second lesson could reuse.
 
-In a Git workspace, track `book/index.html` and every dependency under `book/assets/`, including chapters, references, scripts, styles, fonts and media. Check for ignored or untracked files. For a saved version, pin the book’s path and full commit ID together. Verify a clean checkout of that commit can load the complete book before advertising the version. Leave uncommitted edits in the current view.
+Reuse is the default, not the exception. Before authoring a lesson, read `./book/assets/` and build from the components already there. When a lesson needs something new and reusable, write it as a component in `./book/assets/` and link to it; never inline code a future lesson would duplicate.
 
-**Read-only history.** For a Git reference, serve the shell and every nested request from the same pinned Git tree. If a file or commit is unavailable, report it missing. Falling back to current assets can quietly change the lesson. Isolate the preview from live learner state, including browser storage, and disable saves and autosaves. Viewing or restoring content must leave responses and progress intact.
+A shared stylesheet is the first component every workspace earns: every lesson links it, so the lessons look like one consistent book rather than a pile of one-offs. As the workspace grows, so should the component library.
 
-**Migrating a copied entry.** Compare the full source and archived trees before switching. Recover missing files into the workspace and resolve divergent edits without overwriting either copy. Convert the existing entry in place to a directory reference. Preserve its ID, permalink, chapter links, version links, annotations and state. Keep prior snapshots available and identify any whose original assets cannot be verified. Reopen the original link and a chapter deep link, compare the saved responses and progress before and after, and check that an older preview serves its own assets without changing live state. If a check fails, keep the original entry and its data available and report the gap.
+## Reference Documents
 
-## Book shell and CORS-safe subpage loading
+While creating lessons, you should also create reference documents in `./book/assets/reference/`. Lessons can reference these documents - they are useful for tracking raw units of knowledge useful across lessons.
 
-- Keep `index.html` mounted in the preview iframe so chapter switches preserve theme sync, annotations and state connectivity. Use relative URLs throughout. For example, from `versions/<commit>/index.html`, `fetch('./assets/lessons/0001-example.html')` must load `versions/<commit>/assets/lessons/0001-example.html`. Use the host’s CORS-enabled asset base if the iframe needs one. A root-relative path can escape the selected version.
-- Render a compact chapter navigation bar (or sidebar on desktop). Show each subskill’s current `0–5` level badge from private state when available. Omit unknown levels.
+Lessons will rarely be revisited later - reference documents will be. They should be the compressed essence of the lesson, in a format designed for quick reference.
 
-## Portable state-bridge adapter (`book/assets/book.js`)
+Some learning topics lend themselves to reference:
 
-Use one shared adapter for clicks, selections and written explanations. Keep a stable course ID across content versions and stable chapter IDs across title edits.
+- Syntax and code snippets for programming
+- Algorithms and flowcharts for processes
+- Yoga poses and sequences for yoga
+- Exercises and routines for fitness
+- Glossaries for any topic with its own nomenclature
 
-- For the current book, use the host’s state bridge in the preview and its documented state API in a standalone tab. Both must address the same entry. Where host persistence is unsupported, use `localStorage` with a stable course-specific key and label saves as local to that browser. Preserve existing keys on resume.
-- `BookState.load()` returns `{ exists, updatedAt, state }` with an empty `state` for a new course. Surface read failures before attempting to save. Never interpret an unavailable store as a new learner.
-- `BookState.save(patch)` merges changed fields into the selected chapter and preserves all other chapters and unrelated state. If the store merges only top-level keys, merge the nested fields before writing. Reject failed writes and keep the draft visible for retry. Never silently switch stores on failure.
+Glossaries, in particular, are an essential reference. Once one is created, it should be adhered to in every lesson.
 
-Store per-chapter responses under `pages["<chapter-id>"]` with `merge: true` so saving Chapter 2 preserves Chapter 1:
+## Select the delivery path
 
-```json
-{
-  "currentPage": "lessons/0001-simpson-paradox",
-  "pages": {
-    "lessons/0001-simpson-paradox": {
-      "prediction": "down",
-      "predictionReason": "Channel mix shifted toward the lower-converting segment.",
-      "revealed": true,
-      "explanation": "Weighted average dropped because volume shifted to channel B.",
-      "flawFound": "The report compared blended rates without holding channel weights constant.",
-      "savedAt": "2026-12-19T12:00:00.000Z"
-    }
-  }
-}
-```
+- **Practice.** Use [Practice design](practice-design.md) for activities. For lessons built around independent prediction with a contrast, use this integration.
 
-## Chapter micro-loop and anti-spoiler rules
+Each lesson runs the chapter micro-loop in [Practice design](practice-design.md#chapter-micro-loop-and-anti-spoiler-rules) so browser-to-chat context switching stays low. When a tracked Socratic session resumes, use the [session start](assessment.md#session-start) rules to retrieve their answers and run targeted live Socratic probing.
 
-These steps and the anti-spoiler audit apply to the independent practice case. Put the guided explanation on the learning path before it when prerequisites are missing. Keep the practice outcome hidden even in examples, navigation and captions. Use different inputs or a changed condition. A learner may leave practice to get help without typing a placeholder. Preserve the draft and treat an attempt that used help as assisted. If the host cannot track help, do not claim independence.
+- **Interactive book.** Use [Book runtime](book-runtime.md) for subpage loading and, where requested, saved state. Confirm that navigation and any selected storage work in the actual preview.
+- **Publication, registration, migration or historical preview.** Follow [Portfolio integration](portfolio-integration.md) for the requested operation. Return with the verified entry or local preview. A disposable trial uses an isolated local preview without registration.
 
-**Choose the steps that supply new evidence.** For an applied decision, one written answer can contain both a prediction and its reason. Treat it as the explanation too when it already gives the causal account. Show the outcome on submission and let the learner reveal the reasoning when ready. Keep the separate explanation step for a genuinely new inference. Use a closing error check only when a plausible mistake tests a different skill or boundary. A static page can offer optional elaboration. It cannot infer the quality of free text.
-
-**Preserve the meaning of an attempt.** Let a learner flag an unclear, unrealistic or overly easy case without guessing. Keep that feedback separate from answers, accuracy, level and review priority. Retain any draft. If the decision or evidence changes, give the new case its own ID within the stable lesson and save enough context to reconstruct the prompt. Keep previous attempts paired with their original evidence, including in notes and reviews. Never reset completion or attach an old answer to a new question.
-
-Design each chapter subpage around one concrete phenomenon or decision case:
-
-1. **Concrete scenario and neutral visual**: start with real numbers, a compact table, or a clear diagram rather than an abstract definition.
-2. **Prediction commitment before observation**: ask the learner to commit to a prediction and brief reason (allowing "unsure, considering X vs Y" rather than forcing a blind guess) before inspecting the contrast result. Lock the contrast reveal until submission.
-3. **Instant contrast reveal**: submitting unlocks the real outcome or counterexample immediately inside the page while keeping the learner's original prediction visible beside the actual outcome. Do not auto-reveal the final causal explanation.
-4. **Short written explanation and Save**: prompt for a 1–2 sentence causal explanation and save via `BookState.save(...)`, displaying explicit save confirmation only after the promise resolves (never claim "saved" without confirmed persistence).
-5. **Flawed-artifact closing check**: on closing or mastery checks, embed a short table, diagram, or claim with 1–2 planted flaws for the learner to diagnose.
-
-### Pre-publish audit (check before sharing or updating the book)
+## Pre-publish audit (check before sharing or updating the book)
 
 For changed teaching content, also run the [Teaching quality audit](teaching-quality-audit.md). A working save button alone cannot establish that someone can learn from the page.
 
-- **Book and state** — Open the actual preview and follow a chapter and reference link. Using disposable state, save an answer, reload and verify it survives. Once a second chapter exists, save there too and verify both answers. Check the book files contain no learner data.
-- **Full-page anti-spoiler check**: inspect the whole page — not only answer fields — including page titles, section headings, other questions, option phrasing, chart captions, legends, and TOC titles so nothing previews the conclusion before the learner commits (for example, label a figure "Two-channel conversion comparison", not "Simpson's paradox reversal").
+Apply the relevant checks to the features present. Inspect a pilot using its actual delivery format. A static explanation needs no storage, quizzes or historical data.
+
+- **Book and state** — Open the actual preview and follow a chapter and reference link. For a book with persistence, use disposable state to save an answer, reload and verify it survives. Once a second chapter exists, save there too and verify both answers. Check the book files contain no learner data.
+
+- **Full-page anti-spoiler check**: for an independent prediction, inspect the whole page — not only answer fields — including page titles, section headings, other questions, option phrasing, chart captions, legends, and TOC titles so nothing previews the conclusion before the learner commits (for example, label a figure "Two-channel conversion comparison", not "Simpson's paradox reversal").
 - **Zero planning jargon in learner-facing UI**: keep pedagogy planning terms (`Teach-back`, `Jargon Challenge`, `Transfer`, `v1/v2/v3`, `Aporia`, `Elenchus`, `ZPD`) strictly in internal notes and never as visible student headings or badges. Write learner-facing headings as concrete actions ("Predict what happens", "Where did your reasoning stall?", "Explain without these terms", "Where does this analogy break?", "Spot the flaw in this table").
-- **Render-time option shuffling**: keep multiple-choice options similar in length and tone, and shuffle option order in `book/assets/book.js` using a deterministic seed per question ID so the correct answer never defaults to slot A.
+- **Render-time option shuffling**: for unordered alternatives, keep multiple-choice options similar in length and tone, and shuffle option order in `book/assets/book.js` using a deterministic seed per question ID so the correct answer never defaults to slot A.
 - **Dual theme and portrait legibility**: declare `:root`, `:root[data-theme="light"]`, `:root[data-theme="dark"]`, and `@media (prefers-color-scheme: dark)` tokens in `book/assets/style.css` without an in-page theme toggle; avoid horizontal overflow at `900–1080px` portrait width.
 - **Honest static-page boundaries**: never present a pre-generated page as live AI grading; deterministic reveal and state capture happen in the book, while live reasoning diagnosis happens in chat after reading saved state.
+
+After checking the lesson, open the book for the learner or share its permalink.

@@ -2,6 +2,8 @@
 
 Use this when planning a course or changing its sequence. Return an ordered route to the tutor and a short orientation to the learner. Keep the route in the existing course outline or book navigation so it stays in step with the lessons.
 
+**Select an outcome.** For a concept, describe what the learner should be able to explain or distinguish. For a procedure, name the change they should be able to produce and verify. For a decision, use the route below. Work backward from the outcome in each case. Sequence prerequisites by dependency. A new section earns its place when it makes the next step possible. Let one coherent example run across sections when it helps. Reserve a separate case when independent application is a goal.
+
 ## Work back from a decision
 
 1. Pick one observable outcome from the mission. Name the real object the learner will work with and the decision or action they should be able to defend. Drop detours that do not change that decision.
@@ -16,4 +18,6 @@ A beginner wants to know why a delivery arrived short. Start with an order for t
 
 ## Check the route
 
-Read the chapter in order with the glossary closed. If a decision needs a fact taught only later or buried in a reference, bring the smallest useful explanation forward. Put optional detail beside the step it supports. Use the same source for shared facts in the lesson and the quick reference. Preserve stable chapter IDs, prior answers and deep links when changing the route.
+Read the chapter in order with the glossary closed. If a decision needs a fact taught only later or buried in a reference, bring the smallest useful explanation forward. Put optional detail beside the step it supports. Use the same source for shared facts in the lesson and the quick reference. Preserve stable chapter IDs, prior answers and deep links when revising an ongoing course.
+
+Return the route with the starting point, the reason for each transition and the final observable outcome. Pass the next outcome to [Lesson design](lesson-design.md).
