@@ -52,7 +52,7 @@ Push too little down and the top bloats; push too much and you hide material the
 
 ## Steps and completion criteria
 
-Match **degrees of freedom** to task fragility and variability before writing steps. On open or multi-path work, give high freedom: state the goal, causal rationale, hard invariants, and verifiable completion criteria rather than fixed micro-steps. Use medium freedom (parameterized templates marked as exact or adaptable) for preferred patterns, keep expert methods as guidance, and reserve low freedom (exact commands or `plan -> validate -> execute`) for user-specified methods or operations where variation causes failure.
+Match **degrees of freedom** to task fragility and variability before writing steps. On open or multi-path work, give high freedom: state the goal, causal rationale, hard invariants, and verifiable completion criteria rather than fixed micro-steps. Use medium freedom (parameterized templates marked as exact or adaptable) for preferred patterns, keep expert methods as guidance, and reserve low freedom (exact commands or a fixed sequence of checks) for user-specified methods or operations where variation causes failure.
 
 When a document uses ordered steps, every step ends on a **completion criterion**, the condition that tells the agent the work is done. Two properties make it a lever:
 

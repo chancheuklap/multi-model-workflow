@@ -69,7 +69,6 @@ merged into project/<slug> by morning.
 | [autopilot-full](./skills/mmw-mode/playbooks/autopilot-full.md) | run independent prs to merged with one owner per pr. an independent verifier checks each code-ready head, and every later change to the patch gets a fresh check. |
 | [session pickup](./skills/mmw-mode/playbooks/session-pickup.md) | resume or take over a prior agent's in-flight work. |
 | [pause safely](./skills/mmw-mode/playbooks/pause-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
-| [multi-phase plan](./skills/mmw-mode/playbooks/multi-phase-plan.md) | plan outcomes, dependencies, and verification across phases. |
 | [worktree cleanup](./skills/mmw-mode/playbooks/worktree-cleanup.md) | reclaim disk by pruning merged or abandoned worktrees, safety-gated. |
 | [opening a pr](./skills/mmw-mode/playbooks/opening-a-pr.md) | open a ready pr from small ordered commits with a conventional commits title and a briefing-style body. invoked at the end of every other playbook. |
 
@@ -119,8 +118,8 @@ to keep [mmw-mode](./skills/mmw-mode/SKILL.md) active across turns, use the sess
 | [research](./skills/research/SKILL.md) | investigate code mechanics, git/PR history, or external primary sources and return a cited answer or saved report. |
 | [to-spec](./skills/to-spec/SKILL.md) | turn an existing discussion or map into a spec on its GitHub work issue. |
 | [to-tickets](./skills/to-tickets/SKILL.md) | open or update a GitHub work issue, or split agreed scope into independently verifiable tickets. |
-| [ambiguity-scan](./skills/ambiguity-scan/SKILL.md) | review a draft spec, plan, or execution ticket batch once with a fresh read-only reviewer before implementation. |
-| [big-pics-little-words](./skills/big-pics-little-words/SKILL.md) | standalone offline HTML artifacts for visual explanations, diagrams, comparisons, plans, wireframes, mockups, and interactive prototypes. |
+| [ambiguity-scan](./skills/ambiguity-scan/SKILL.md) | review a draft spec or execution ticket batch once with a fresh read-only reviewer before implementation. |
+| [big-pics-little-words](./skills/big-pics-little-words/SKILL.md) | standalone offline HTML artifacts for visual explanations, diagrams, comparisons, wireframes, mockups, and interactive prototypes. |
 | [correct](./skills/correct/SKILL.md) | stop agents from repeating mistakes in a repo, run a session retro, or reflect durable learnings into existing skills. routes repository environment fixes (architecture, types, lint, ci, tests, standards, navigation, tooling) and skill edits through one enforcement ladder. |
 | [no-prose](./skills/no-prose/SKILL.md) | cut agent-facing markdown bloat. inventories docs, rules, and skills and reports proposed changes. With approval it replaces enforceable claims with code, types, lints, or tests and deletes dead prose. It runs blinded ablation on explicit request. |
 | [teach](./skills/teach/SKILL.md) | learn a skill or concept across sessions with short HTML lessons in Matt Pocock’s teaching workspace. |
@@ -234,13 +233,13 @@ Each link opens the instructions bundled with this copy.
 
 Overnight runs need a watcher or timer that can wake the agent. Inside [mmw-mode](skills/mmw-mode/SKILL.md), PR-status requests go to the [Babysit section of Opening a PR](./skills/mmw-mode/playbooks/opening-a-pr.md#babysit). For app verification, use the project's `verify-<app>` for the target surface. Use [verify-this](./skills/verify-this/SKILL.md) only when no project verification skill matches. Whenever a change touches `covered code` or guarded state, invoke every matching project `formal verification skill` (`formal-verify-<area>` or a differently named skill covering that area) alongside `verify-<app>` in daily delivery and independent PR verification, keeping the model, formal verification harness, and coverage record in sync without advancing `sync commit` pre-merge. Reserve [maintain-formal-verification-skill](./skills/maintain-formal-verification-skill/SKILL.md) and [maintain-verification-skill](./skills/maintain-verification-skill/SKILL.md) for standalone or project-branch upkeep.
 
-## when do i need a spec, a plan, or tickets?
+## when do i need a spec or tickets?
 
 ask for [Wayfinder](./skills/mmw-mode/playbooks/wayfinder.md) to chart a direction across sessions or resume from its map or a decision ticket. once the questions are settled, give the map to [to-spec](./skills/to-spec/SKILL.md) to write the spec.
 
-use [to-spec](./skills/to-spec/SKILL.md) to record the agreed behavior. [multi-phase plan](./skills/mmw-mode/playbooks/multi-phase-plan.md) describes what each phase should achieve, what it depends on, and how to verify it. [to-tickets](./skills/to-tickets/SKILL.md#split) splits that plan into independently assignable tickets with acceptance criteria and direct blockers. you can also request tickets directly from an agreed spec.
+use [to-spec](./skills/to-spec/SKILL.md) to record the agreed behavior. [to-tickets](./skills/to-tickets/SKILL.md#split) checks what already works and splits the remaining scope into execution tickets with acceptance criteria and direct blockers.
 
-for a standalone problem with one outcome, reuse the original issue as the ticket. the spec issue is the direct parent of the plan issue and each execution ticket. each ticket drawn from the plan links to it. once you authorize execution, the agent writing the code receives its ticket. each code ticket gets its own PR. the PR links to the ticket, and the ticket records the PR URL. the [issue template](./skills/to-tickets/SKILL.md#issue-template) covers the first report through the verified result.
+for a standalone problem with one outcome, reuse the original issue as the ticket. each execution ticket split from a spec is a direct child of the spec issue. once you authorize execution, the agent writing the code receives its ticket. each code ticket gets its own PR. the PR links to the ticket, and the ticket records the PR URL. the [issue template](./skills/to-tickets/SKILL.md#issue-template) covers the first report through the verified result.
 
 ## make it yours
 

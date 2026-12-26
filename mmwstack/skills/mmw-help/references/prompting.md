@@ -23,12 +23,11 @@ A prompt states the intent and the check for done. The playbook supplies the ste
 - Before a change to unfamiliar code, run a read-only [Investigation](../../mmw-mode/playbooks/investigation.md) (or [research](../../research/SKILL.md)) for the mechanics and git/PR history. An agent with no traced model fixes the symptom at the first plausible spot.
 - Ask the agent to make the case for a choice, as in "convince me it fixes the cause and not the symptom". A case is easier to check than a summary.
 
-## Design before the plan
+## Settle the design
 
 - Never take the first design. Ask for prototypes of a few options, with screenshots or videos for UI, and pick from the evidence.
-- Let prototypes answer the open questions. Don't review an abstract plan adversarially, because reviewers invent risks that never happen.
 - For a shared package or API, ask for the README or a tutorial first, then work back to the code. The doc becomes the target the agent checks itself against.
-- Ask for the plan only after the design is settled. Each step of the plan ends in a check.
+- Ask for execution tickets once the spec is agreed. Each ticket delivers a result you can verify.
 
 ## Follow up short
 
