@@ -11,7 +11,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 - `/mmw-mode investigate why <symptom>. give me what we know, what data you used, and your best hypotheses. don't change any code yet.`
 - `/mmw-mode investigate how <subsystem> works, then /research why it broke recently.`
 - `/recall my work on <topic> from last week, then read <issue>.`
-- `/teach me why you implemented it this way and not <other way>. what did you trade off?`
+- `/teach me how to decide when a failed request is safe to retry.`
 - `/mmw-mode take over this branch. read the decision log, find what's done, and continue. don't redo finished work.`
 
 ## Build
@@ -27,7 +27,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 
 - `/mmw-mode prototype a few options for <feature>. take screenshots or videos for me to compare.`
 - `/mmw-mode we need <feature>. /architect it first, and answer open questions with prototypes. let me review before proceeding.`
-- `/mmw-mode write a tutorial for how i would use <new package> first. then /teach me why it beats the current one.`
+- `/mmw-mode write a tutorial for how i would use <new package> first. then compare it with the current one.`
 - `ask /advisor for a second opinion on this thread and our approach.`
 - `/advisor should we keep the queue in memory or move it into the database?` The configured advisor returns an independent verdict. Say `advisor on` to have it consulted before major decisions and when the agent is stuck.
 - `/mmw-mode turn this design into a plan. show each phase's outcome, dependencies, and verification steps.`
