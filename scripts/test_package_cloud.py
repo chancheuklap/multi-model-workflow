@@ -15,14 +15,12 @@ class CloudPackageTest(unittest.TestCase):
             out = Path(tmp)
             dispatch = out / "dispatch.mjs"
             dispatch.write_text('console.log("role")')
-            owner = out / "owner.md"
-            owner.write_text("Read the owner instructions.")
             (out / ".env").write_text("PRIVATE_CANARY")
             paths = [out / f"{number}.zip" for number in (1, 2)]
             for path in paths:
                 subprocess.run([
                     sys.executable, "scripts/package_cloud.py", "--output", str(path),
-                    "--dispatch", str(dispatch), "--owner", str(owner), "--version", "1.0.0-rc.1",
+                    "--dispatch", str(dispatch), "--version", "1.0.0-rc.1",
                 ], check=True)
             self.assertEqual(paths[0].read_bytes(), paths[1].read_bytes())
             with zipfile.ZipFile(paths[0]) as archive:
@@ -30,7 +28,8 @@ class CloudPackageTest(unittest.TestCase):
                 self.assertEqual(manifest["name"], "mmwstack-cloud")
                 self.assertEqual(manifest["version"], "1.0.0-rc.1")
                 self.assertEqual(archive.read("skills/host-dispatch/scripts/prepare.mjs"), dispatch.read_bytes())
-                self.assertEqual(archive.read("skills/mmw-mode/references/cloud-owner.md"), owner.read_bytes())
+                self.assertNotIn("skills/mmw-mode/references/cloud-owner.md", archive.namelist())
+                self.assertNotIn(b"cloud-owner.md", archive.read("skills/mmw-mode/SKILL.md"))
                 self.assertIn("skills/repo-checks/scripts/check.mjs", archive.namelist())
                 self.assertIn("skills/mmw-mode/SKILL.md", archive.namelist())
                 self.assertIn("LICENSE", archive.namelist())

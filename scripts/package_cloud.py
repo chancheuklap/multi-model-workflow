@@ -1,4 +1,4 @@
-"""Build the portable plugin from the committed mmwstack tree and two supplied resources."""
+"""Build the portable plugin from the committed mmwstack tree and the supplied dispatch helper."""
 
 import argparse
 import io
@@ -41,7 +41,7 @@ def verify(files: dict[str, bytes]) -> None:
                 raise ValueError(f"Broken plugin link: {path} -> {link}")
 
 
-def bundle(dispatch: Path, owner: Path, version: str) -> dict[str, bytes]:
+def bundle(dispatch: Path, version: str) -> dict[str, bytes]:
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?", version):
         raise ValueError("Expected a release or candidate version")
     tree = subprocess.check_output(
@@ -81,14 +81,11 @@ def bundle(dispatch: Path, owner: Path, version: str) -> dict[str, bytes]:
         }}},
     }
     files["plugin.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
-    for target, source in [
-        ("skills/host-dispatch/scripts/prepare.mjs", dispatch),
-        ("skills/mmw-mode/references/cloud-owner.md", owner),
-    ]:
-        data = source.read_bytes()
-        if target in files or not data.strip():
-            raise ValueError(f"Missing or conflicting release input: {target}")
-        files[target] = data
+    target = "skills/host-dispatch/scripts/prepare.mjs"
+    data = dispatch.read_bytes()
+    if target in files or not data.strip():
+        raise ValueError(f"Missing or conflicting release input: {target}")
+    files[target] = data
     for skill in {path.split("/")[1] for path in files if path.startswith("skills/")} | {"mmw-mode", "host-dispatch"}:
         if f"skills/{skill}/SKILL.md" not in files:
             raise ValueError(f"Missing skill entry: {skill}")
@@ -99,10 +96,10 @@ def bundle(dispatch: Path, owner: Path, version: str) -> dict[str, bytes]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True)
-    for option in ("dispatch", "owner", "output"):
+    for option in ("dispatch", "output"):
         parser.add_argument("--" + option, type=Path, required=True)
     args = parser.parse_args()
-    files = bundle(args.dispatch, args.owner, args.version)
+    files = bundle(args.dispatch, args.version)
     with zipfile.ZipFile(args.output, "x") as archive:
         for name, data in sorted(files.items()):
             info = zipfile.ZipInfo(name)
