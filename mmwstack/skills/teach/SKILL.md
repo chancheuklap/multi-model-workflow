@@ -24,7 +24,7 @@ argument-hint: "What would you like to learn about?"
 
 ## Teaching Workspace
 
-Set up the workspace below for a continuing course. A standalone explanation or pilot needs only its requested output. Keep even temporary course material outside product repositories.
+If the learner asks for no storage, keep the course in conversation and leave a return cue in the reply. Otherwise set up the workspace below for a continuing course. A standalone explanation or pilot needs only its requested output. Keep even temporary course material outside product repositories.
 
 Never create course workspace files inside a product code repository. Store each course in its own folder under the host's configured learning directory (for example `learning/<course-slug>/`), or resume in the current directory if it already holds the course’s `MISSION.md` outside a product repository. Workspace paths (`./book/`, `./learning-records/`, and the rest) resolve from that course directory; only the `references/*.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:
 
