@@ -17,6 +17,18 @@ Work through the example yourself. Point to the exact value, action or line that
 
 For example, show a packing slip for six cups and a box containing five. The slip records what the sender listed. Counting reveals what arrived. The one-cup difference is a reason to check the box and the remaining shipment. The slip alone cannot tell us where the cup went.
 
+## One decision with enough evidence
+
+Start from a decision the learner will actually make. Write down privately what a competent person could reasonably conclude, which facts support it and what would change the decision. If the learner already showed this distinction, vary a meaningful condition or move on. Keep rare hazards as brief warnings near the related action unless handling that hazard is the learning goal.
+
+Write a self-contained situation in sentences. Identify the actor, intention, relevant constraints and the specific decision. Show the document, request or measurements that person would see. A diagram can organize the evidence. A row of labels cannot tell the learner what happened. Mark simulations and distinguish reported observations from assumptions.
+
+- For amounts, define where the comparison starts and ends, what it includes, units and conversion basis. Distinguish a limit, an estimate and a settled amount. Do not ask for a unique total when an input is unknown.
+- For a decision under uncertainty, state which evidence is available. If missing information is the point, ask what to check before acting. Accept a justified conditional answer.
+- Try the strongest alternative reading. If two careful readers could give different defensible answers, repair the wording or scope. Avoid contrived mistakes whose absurdity gives away the answer.
+
+For example, “Order 12 / received 5 / another 6” leaves the status of the last six ambiguous. Instead, show a signed receipt for five items, a dispatch notice for six still in transit and an order for twelve. Ask “How many items still have no matching shipment record, and which records did you use?” The learner can reconcile the documents without speculating about what will arrive.
+
 ## Move to practice
 
 Change a condition so repeating the example's conclusion will not solve the task. A second slip lists six cups but its parcel is still in transit. Ask “Which parcel would you check before reporting a missing item?” Give a concrete way to answer. Avoid a generic “Explain your reasoning” when the task needs a specific observation.

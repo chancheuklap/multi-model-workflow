@@ -75,6 +75,10 @@ Store per-chapter responses under `pages["<chapter-id>"]` with `merge: true` so 
 
 These steps and the anti-spoiler audit apply to the independent practice case. Put the guided explanation on the learning path before it when prerequisites are missing. Keep the practice outcome hidden even in examples, navigation and captions. Use different inputs or a changed condition. A learner may leave practice to get help without typing a placeholder. Preserve the draft and treat an attempt that used help as assisted. If the host cannot track help, do not claim independence.
 
+**Choose the steps that supply new evidence.** For an applied decision, one written answer can contain both a prediction and its reason. Treat it as the explanation too when it already gives the causal account. Offer the comparison and reasoning together after submission. Keep the separate explanation step for a genuinely new inference. Use a closing error check only when a plausible mistake tests a different skill or boundary. A static page can offer optional elaboration. It cannot infer the quality of free text.
+
+**Preserve the meaning of an attempt.** Let a learner flag an unclear, unrealistic or overly easy case without guessing. Keep that feedback separate from answers, accuracy, level and review priority. Retain any draft. If the decision or evidence changes, give the new case its own ID within the stable lesson and save enough context to reconstruct the prompt. Keep previous attempts paired with their original evidence, including in notes and reviews. Never reset completion or attach an old answer to a new question.
+
 Design each chapter subpage around one concrete phenomenon or decision case:
 
 1. **Concrete scenario and neutral visual**: start with real numbers, a compact table, or a clear diagram rather than an abstract definition.
