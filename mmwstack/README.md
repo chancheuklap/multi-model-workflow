@@ -119,7 +119,7 @@ to keep [mmw-mode](./skills/mmw-mode/SKILL.md) active across turns, use the sess
 | [to-spec](./skills/to-spec/SKILL.md) | turn an existing discussion or map into a spec on its GitHub work issue. |
 | [to-tickets](./skills/to-tickets/SKILL.md) | open or update a GitHub work issue, or split agreed scope into independently verifiable tickets. |
 | [ambiguity-scan](./skills/ambiguity-scan/SKILL.md) | review a draft spec or execution ticket batch once with a fresh read-only reviewer before implementation. |
-| [big-pics-little-words](./skills/big-pics-little-words/SKILL.md) | standalone offline HTML artifacts for visual explanations, diagrams, comparisons, plans, wireframes, mockups, and interactive prototypes. |
+| [big-pics-little-words](./skills/big-pics-little-words/SKILL.md) | standalone offline HTML artifacts for visual explanations, diagrams, comparisons, wireframes, mockups, and interactive prototypes. |
 | [correct](./skills/correct/SKILL.md) | stop agents from repeating mistakes in a repo, run a session retro, or reflect durable learnings into existing skills. routes repository environment fixes (architecture, types, lint, ci, tests, standards, navigation, tooling) and skill edits through one enforcement ladder. |
 | [no-prose](./skills/no-prose/SKILL.md) | cut agent-facing markdown bloat. inventories docs, rules, and skills and reports proposed changes. With approval it replaces enforceable claims with code, types, lints, or tests and deletes dead prose. It runs blinded ablation on explicit request. |
 | [teach](./skills/teach/SKILL.md) | learn a skill or concept across sessions with short HTML lessons in Matt Pocock’s teaching workspace. |

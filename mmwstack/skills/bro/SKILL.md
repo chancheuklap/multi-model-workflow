@@ -11,7 +11,7 @@ If they ask for one of the jobs below, open and read that skill's `SKILL.md`, th
 - [ketchup-video](../ketchup-video/SKILL.md): the same catch-up as a short subtitled slide video.
 - [recall](../recall/SKILL.md): rebuild context across recent chats, branches, and issues before resuming.
 - [teach](../teach/SKILL.md): teach a new skill or concept across sessions in a learning workspace.
-- [big-pics-little-words](../big-pics-little-words/SKILL.md): explain or draw this as a standalone HTML page, diagram, plan, wireframe, or mockup.
+- [big-pics-little-words](../big-pics-little-words/SKILL.md): explain or draw this as a standalone HTML page, diagram, wireframe, or mockup.
 - [reframe](../reframe/SKILL.md): I can't name what I'm building yet; teach me the expert words and neighboring-field terms, then rewrite my description.
 - [sharpen](../sharpen/SKILL.md): the task is already named; make my draft prompt deeper, not bigger, with expert raw material, methods, and an outside check.
 

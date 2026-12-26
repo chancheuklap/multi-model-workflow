@@ -1,6 +1,6 @@
 ---
 name: grilling
-description: "Relentlessly stress-test a plan, decision, or idea while updating glossary and ADRs via domain-modeling. Use on plan stress-tests or 'grill' triggers."
+description: "Stress-test a proposed approach, decision, or idea through an interview. Update the glossary and ADRs via domain-modeling. Use on 'grill' requests or design stress tests."
 ---
 
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.

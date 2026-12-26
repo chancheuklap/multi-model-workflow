@@ -178,7 +178,6 @@ To watch the catch-up instead, run [ketchup-video](../../skills/ketchup-video/SK
 - **A vague finish condition.** "make it better" gives the agent nothing to check. Give a command or artifact that can pass or fail.
 - **Leading with your theory of the cause.** The agent searches wherever you pointed. Ask it to restate the problem first, then share your hunch.
 - **Taking the first design.** One attempt locks in the first shape the model thought of. Ask for prototypes or [architect](../../skills/architect/SKILL.md) and pick from evidence.
-- **Polishing an abstract plan.** Speculative review of a plan with no code behind it invents risks that will never happen. Settle the open questions with prototypes, then review what got built.
 - **Parallel agents in one worktree.** They overwrite each other, and nobody can tell which agent changed what. Give each agent its own checkout, or say "own worktree per attempt".
 - **Looping before you trust the loop.** A loop that can't verify its own work only makes unchecked work faster. Get the verification skill working first.
 - **Trusting an unvetted number.** A warm cache or a skipped code path can fake a speedup. Run [benchmark-checklist](../../skills/benchmark-checklist/SKILL.md) before the number goes anywhere.

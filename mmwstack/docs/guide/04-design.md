@@ -52,7 +52,7 @@ Ask [research](../../skills/research/SKILL.md) to investigate a broad or multi-a
 
 Suppose you're deciding how a desktop app should update while a job is running. The restart rule, the update prompt and recovery may each need a conversation. Ask the main chat to chart those questions with [Wayfinder](../../skills/mmw-mode/playbooks/wayfinder.md). It creates a map and a decision ticket for each question you can already state.
 
-In a new chat, ask `/mmw-mode` to continue Wayfinder with the prototype ticket for the restart rule. The chat follows it to the map, claims the question and gives you a demo to try. The ticket body records your choice and links the demo. If you step away before choosing, the ticket stays open. Once the map's questions are settled, give it to [to-spec](../../skills/to-spec/SKILL.md) to write the spec. If you already have an agreed spec, you can request tickets directly.
+In a new chat, ask `/mmw-mode` to continue Wayfinder with the prototype ticket for the restart rule. The chat follows it to the map, claims the question and gives you a demo to try. The ticket body records your choice and links the demo. If you step away before choosing, the ticket stays open. Once the map's questions are settled, give it to [to-spec](../../skills/to-spec/SKILL.md) to write the spec.
 
 ## Prototype instead of debating
 
@@ -69,8 +69,6 @@ The same idea scales up to a real design. Pair [architect](../../skills/architec
 ```text
 /mmw-mode we need rate limiting for external webhooks. /architect it first, and answer open questions with prototypes. let me review before proceeding.
 ```
-
-Don't spend reviewers on an abstract plan. Let prototypes settle the questions, then review what got built.
 
 ## Write the README first for shared code
 

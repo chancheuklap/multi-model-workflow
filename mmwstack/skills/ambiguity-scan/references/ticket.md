@@ -4,7 +4,7 @@ Follow the [Reviewer contract](../SKILL.md#reviewer-contract) for the whole batc
 
 ## Compliance
 
-Read [to-tickets](../../to-tickets/SKILL.md) for drafting rules and the issue template. For a breakdown, read [Split a spec](../../to-tickets/references/split.md). Apply the [formal verification ticket requirements](../../mmw-mode/references/formal-verify-contract.md#planning-and-ticket-contract) when relevant. Check intended labels, links and dependencies from the supplied metadata. Distinguish draft requirements from actions due at publication, handoff or closure.
+Read [to-tickets](../../to-tickets/SKILL.md) for drafting rules and the issue template. For a breakdown, read [Split a spec](../../to-tickets/references/split.md). Apply the [formal verification ticket requirements](../../mmw-mode/references/formal-verify-contract.md#spec-and-ticket-contract) when relevant. Check intended labels, links and dependencies from the supplied metadata. Distinguish draft requirements from actions due at publication, handoff or closure.
 
 ## Substance
 

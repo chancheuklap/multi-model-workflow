@@ -8,6 +8,6 @@ Upstream pstack treats a multi-phase checklist as a deliverable. In mmwstack the
 
 ## Decision
 
-Keep one handoff from an agreed spec to execution tickets. The coordinator checks existing evidence and assigns the remaining work, including any combined proof. The Ticket review covers the whole batch. For medium or large breakdowns, an independent reviewer checks the repository in parallel.
+Keep one handoff from an agreed spec to execution tickets. The coordinator checks existing evidence and assigns the remaining work, including any combined proof. The Ticket review covers the whole batch. For medium or large breakdowns, an independent reviewer checks every affected repository in parallel.
 
-This supersedes the plan draft entry in [ADR 0013](0013-unified-tmp-mmw-draft-directory.md). When importing upstream updates, apply relevant improvements to the spec or ticket workflow. Omit the separate plan artifact and its review stage.
+This supersedes the plan draft entry in [ADR 0013](0013-unified-tmp-mmw-draft-directory.md). We retired Multi-phase plan, including the optional route, because a separate document and review duplicated the work of splitting the spec. Upstream improvements to that workflow belong in spec authoring or ticket splitting.

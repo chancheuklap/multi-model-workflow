@@ -16,11 +16,8 @@ The way a reader uses an **HTML artifact**. A document supports reading, a prese
 **HTML diagram**:
 An **HTML artifact** whose layout answers a question about a relationship using a canonical diagram grammar and an authoritative legend, placing labels and evidence beside the marks they explain and showing compared views side by side at equal scale when they fit. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#visual-grammar-and-legends)
 
-**HTML plan**:
-An HTML presentation of a plan. Its source supplies the scope, commitments, order and dependencies. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#source-fidelity-and-ui-modes)
-
 **Review page**:
-An **HTML artifact** the operator reviews repeatedly, such as a plan, audit, or architecture review. It keeps its skeleton from one page to the next: the order of regions, the marks, the legend placement and the meaning of each color. Palette and typography can still follow the project or the subject. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#page-layout-and-craft)
+An **HTML artifact** the operator reviews repeatedly, such as an audit or architecture review. It keeps its skeleton from one page to the next: the order of regions, the marks, the legend placement and the meaning of each color. Palette and typography can still follow the project or the subject. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#page-layout-and-craft)
 
 **Source fidelity**:
 How closely an **HTML artifact** preserves the source's wording, facts, and structure. The presentation preserves the wording and decisions the operator approved. [big-pics-little-words](../../../skills/big-pics-little-words/SKILL.md#source-fidelity-and-ui-modes)

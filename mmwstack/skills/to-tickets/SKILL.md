@@ -68,7 +68,7 @@ For each affected surface, name the setup, check, pass condition, and evidence t
 
 When changing a user-facing surface in a repo with `verify-<app>/features/`, name the feature-file path. This step does not write the script. When both feature file and expected-result sentence are present, instruct the writer to add a drive script in `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run it, and commit both with the code; omit the script instruction when either is missing.
 
-When touching `covered code` or guarded state, follow the [formal verification ticket contract](../mmw-mode/references/formal-verify-contract.md#planning-and-ticket-contract).
+When touching `covered code` or guarded state, follow the [formal verification ticket contract](../mmw-mode/references/formal-verify-contract.md#spec-and-ticket-contract).
 
 Apply [principle-name-the-silent-failure](../mmw-mode/references/principles/name-the-silent-failure.md) whenever errors fail **silently** (money terminal states, crash recovery, installed-base contracts, security defaults), naming the observation that distinguishes success from failure.
 

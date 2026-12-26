@@ -4,11 +4,11 @@
 
 A loose idea has arrived, too big for one agent session, and wrapped in fog: the way from here to the **destination** isn't visible yet. Wayfinding is about finding that way, not charging at the destination. This playbook charts the way as a **shared map** on the repo's issue tracker, then works its **decision tickets** (questions whose resolution is a decision, not slices of a build to execute) one at a time until the route is clear.
 
-The destination varies per effort, and naming it is the first act of charting: it shapes every ticket. It might be a spec to hand off and iterate on, a decision to lock before planning starts, or a change made in place like a data-structure migration. The map is domain-agnostic: engineering work, course content, whatever fits the shape.
+The destination varies per effort, and naming it is the first act of charting: it shapes every ticket. It might be a spec to hand off and iterate on, a decision to settle before implementation, or a change made in place like a data-structure migration. The map is domain-agnostic: engineering work, course content, whatever fits the shape.
 
-#### Plan, don't do
+#### Resolve the decisions
 
-**Wayfinder** is **planning** by default: each ticket resolves a decision, and the map is done when the way is clear, with nothing left to decide before someone goes and does the thing. The pull to just do the work is usually the signal you've reached the edge of the map and it's time to hand off. The operator can override this in the map's **Notes** by authorizing execution, but absent that, produce decisions, not deliverables.
+Each decision ticket answers one question. When the only remaining step is implementation, hand off the agreed decisions. Execute changes only when the operator authorizes them in the map's **Notes**.
 
 #### Invocation
 
@@ -19,7 +19,7 @@ Two modes. Either way, **never resolve more than one ticket per session**, with 
 User invokes with a loose idea.
 
 1. **Name the destination.** Use [grilling](../../grilling/SKILL.md) to pin down what this map is finding its way to: the spec, decision, or change. The destination fixes the scope, so it's settled first.
-2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions and the first steps takeable now. Stop the interview when you can state the destination and the open questions. **If this surfaces no fog** (the way to the destination is already clear, the whole journey small enough for one session), you don't need a map. Return the planning outcome. Continue to the next step when it is already authorized.
+2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions and the first steps takeable now. Stop the interview when you can state the destination and the open questions. **If this surfaces no fog** (the way to the destination is already clear, the whole journey small enough for one session), you don't need a map. Return the agreed decisions. Continue to the next step when it is already authorized.
 3. **Create the map** (label `mmw:map`) per [the map format](../references/wayfinder/map-format.md#the-map-body): Destination and Notes filled in, `## Decisions so far` empty, the fog sketched into **Not yet specified**. Reuse the work issue for this exploration and retain the original report and evidence in Notes or by link.
 4. **Create the tickets you can specify now** as child issues of the map, then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Every `research` ticket blocks a `grilling` ticket where the findings are discussed. Write cross-references in that pass too, with real ids: a placeholder `#<n>` auto-links to an unrelated issue. Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog: the **Not yet specified** section.
 5. **Research.** For each `research` ticket on the decision frontier, claim it and call [research](../../research/SKILL.md) with the ticket URL, question, and known sources, applying [principle-start-from-what-exists](../references/principles/start-from-what-exists.md) when a decision compares approaches. Run them in parallel; each research ticket stores its cited report directly on that GitHub issue (body or chapter-chunked comments) and closes on completion without editing repository files. Read each completed research ticket and add its context pointer under the map's `## Decisions so far` heading as in [Work through the map](#work-through-the-map).

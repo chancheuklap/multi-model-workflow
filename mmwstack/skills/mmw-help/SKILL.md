@@ -55,7 +55,7 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Learn a new skill or concept across sessions | [teach](../teach/SKILL.md) |
 | Catch up on their own recent work on a topic | [recall](../recall/SKILL.md) |
 | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [ketchup](../ketchup/SKILL.md) |
-| Create a standalone HTML visual, diagram, plan, wireframe, mockup, or prototype | [big-pics-little-words](../big-pics-little-words/SKILL.md) |
+| Create a standalone HTML visual, diagram, wireframe, mockup, or prototype | [big-pics-little-words](../big-pics-little-words/SKILL.md) |
 | Catch up like [ketchup](../ketchup/SKILL.md), in a short subtitled video of slides, with the waiting calls as text under it | [ketchup-video](../ketchup-video/SKILL.md) |
 | Know what a small diff could break outside itself | [blast-radius](../blast-radius/SKILL.md) |
 | Settle types and module shape before code that crosses a function boundary | [architect](../architect/SKILL.md) |
