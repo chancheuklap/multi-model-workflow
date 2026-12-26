@@ -52,7 +52,7 @@ The default answer is [mmw-mode](../mmw-mode/SKILL.md), which runs most of the o
 | Do any non-trivial task with rigor | [mmw-mode](../mmw-mode/SKILL.md) |
 | Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | [sharpen](../sharpen/SKILL.md) |
 | Learn the expert words for what they're building, including words borrowed from neighboring fields, with every cited source checked, and get their description rewritten with them | [reframe](../reframe/SKILL.md) |
-| Learn a new skill or concept across sessions, or understand a code change or subsystem plainly | [teach](../teach/SKILL.md) |
+| Learn a new skill or concept across sessions | [teach](../teach/SKILL.md) |
 | Catch up on their own recent work on a topic | [recall](../recall/SKILL.md) |
 | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | [ketchup](../ketchup/SKILL.md) |
 | Create a standalone HTML visual, diagram, plan, wireframe, mockup, or prototype | [big-pics-little-words](../big-pics-little-words/SKILL.md) |
@@ -94,7 +94,7 @@ For a task the table does not cover, read the matching skill's frontmatter and r
 
 Close calls:
 
-- [research](../research/SKILL.md) and [Investigation](../mmw-mode/playbooks/investigation.md) answer factual questions from primary sources; [teach](../teach/SKILL.md) walks the operator through an explanation step by step.
+- [research](../research/SKILL.md) and [Investigation](../mmw-mode/playbooks/investigation.md) answer factual questions from primary sources. [teach](../teach/SKILL.md) builds short HTML lessons around the learner’s goal across sessions.
 - [arena](../arena/SKILL.md) gives each runner the same brief and merges the best parts. For parallel slices, split scopes across agents instead.
 - When a playbook hands the code to another agent, [architect](../architect/SKILL.md) returns the design to that playbook.
 - [blast-radius](../blast-radius/SKILL.md) looks for breakage outside the diff and proves the one fact that makes the change safe. [code-review](../code-review/SKILL.md) checks a finished project branch once, on three axes.

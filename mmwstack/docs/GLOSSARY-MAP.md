@@ -19,13 +19,10 @@ Each context defines the words mmwstack uses to make a particular kind of decisi
 | How does a checked model become a reader's chart, and what can a marked state or loop show? | [Statechart](glossary/statechart/GLOSSARY.md) |
 | Who owns the PR, what does its watcher report, and when is a stack or worktree ready for the next action? | [Pull request delivery](glossary/pull-request-delivery/GLOSSARY.md) |
 | How are skills written, how do session reviews and recurring corrections improve a repository or skill, how do task and teaching prompts differ, and what does a blind eval measure? | [Skill authoring](glossary/skill-authoring/GLOSSARY.md) |
-| How do chapters, lessons and pages relate, and what can a returning tutor infer from a learner’s activity? | [Teaching](glossary/teaching/GLOSSARY.md) |
 
 For a named principle, the [principles guide](guide/08-principles.md) lists the decision each rule changes and links to its instructions.
 
 ## Relationships
-
-- A [teaching explanation](glossary/skill-authoring/GLOSSARY.md#requests-replies-and-teaching) can stand alone. A [lesson](glossary/teaching/GLOSSARY.md#purpose-and-sequence) teaches a learner. A tutor can use [learning evidence](glossary/teaching/GLOSSARY.md#progress-and-evidence) across sessions to revise the course outline without changing the mission.
 
 - The main chat selects a playbook and gives each [worker](glossary/routing-and-delegation/GLOSSARY.md#worker-assignments) a brief for its assignment. The model rule supplies the model for the role. A worker assigned as [PR owner](glossary/pull-request-delivery/GLOSSARY.md#the-pr-and-its-owner) owns that branch and PR. A replacement can take over both. A PR owner is an [owner session](glossary/routing-and-delegation/GLOSSARY.md#people-and-instructions) and can start delegates. A [delegate](glossary/routing-and-delegation/GLOSSARY.md#people-and-instructions) follows its assignment and can send a needs reply for a step it cannot run.
 - A map issue is the parent of its decision tickets. Its decision frontier shows which questions a session can claim. A spec written from the map links to the recorded answers and approved prototypes. [Wayfinder decisions](glossary/planning-and-tickets/GLOSSARY.md#wayfinder-decisions)
