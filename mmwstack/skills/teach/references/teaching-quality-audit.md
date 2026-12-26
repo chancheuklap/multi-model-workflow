@@ -1,0 +1,20 @@
+# Teaching quality audit
+
+Run this on the changed route before sharing a course or lesson. Use the actual page or dialogue alongside the [book checks](socratic-book-guide.md#pre-publish-audit-check-before-sharing-or-updating-the-book) when applicable. Record a specific example or failure for each relevant check.
+
+## Walk through as a beginner
+
+- Open the first lesson with no saved state, prior chat or glossary. Can a reader locate the goal, see a complete example and reach the explanation without inventing an answer?
+- At the first question, point to where each required idea was taught or demonstrated by the learner. If all you can find is a link, a term in a table or a fact introduced after the question, repair the sequence.
+- Trace one case from start to finish. Check names, units and cause and effect across prose, visuals and feedback. Explain why the next lesson follows. Move competing background detail out of the main path.
+- Try “I don't understand the question.” Check for a concrete restatement or a worked example, a way back, and preservation of any saved work. Check that a wording problem cannot lower a skill level by itself.
+
+## Walk through as a returning learner
+
+- Go straight to practice. Verify that the new case requires reasoning and that the worked example does not give away its result. Try an incorrect answer and an uncertain one. Feedback should identify the decisive evidence and what to check next.
+- Request help, then resume. Check that seeing an answer or finishing the page cannot count as independent mastery. Reopen the previous response and follow the next review link. For a revision, verify existing IDs, saved answers and the meaning of earlier questions.
+- Try to look up one term without taking a quiz. The same term should lead back to the relevant explanation.
+
+## Report the boundary of the evidence
+
+Fix a failed route and repeat the affected checks. Report what was observed, what changed and what remains untested. A simulated walkthrough can uncover a missing step. Only an actual learner can demonstrate transfer. Ask them to apply the idea to a new situation and note where help was needed. Follow the existing independent checks and delayed recall rules before changing levels. If the learner requested a pilot, stop at its agreed boundary until they have tried it and confirmed the next step.
