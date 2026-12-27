@@ -11,7 +11,9 @@ Use [to-tickets](../to-tickets/SKILL.md) to reuse the work issue and record the 
 
 Run every command from the target repository root. The [check engine](scripts/check.mjs) reads the current directory and takes no repository-path argument. The entry uses the installed engine at `~/.agents/skills/repo-checks/scripts/check.mjs`; `MMW_REPO_CHECKS_ENGINE` can point at another engine file for a proof.
 
-In Codex Cloud, use the current plugin's `repo-checks` skill. If you have only skill resources, copy the complete `scripts/` directory into the workspace, including `scripts/templates.json`, the schema, and the selectors. Keep the directory structure. Set `MMW_REPO_CHECKS_ENGINE` to the absolute path of this skill's `scripts/check.mjs` for the task. For an existing installation, verify it with `./scripts/check lint` from the project root. Use the bundled templates for comparison. Never derive them from the project under test. Report missing resources as blockers for the affected checks.
+In Codex Cloud, use the current plugin's `repo-checks` skill. If the host exposes only skill resources, copy the complete `scripts/` directory into task scratch, including `scripts/templates.json`, `scripts/checks.schema.json`, and `scripts/selectors/`. Preserve their relative paths. The engine reads the bundled templates directly. Never derive them from the project under test.
+
+Set `MMW_REPO_CHECKS_ENGINE` to the absolute path of this skill's `scripts/check.mjs` for the check command. During Cloud environment setup, keep plugin files, downloads and engine paths out of saved install and activation scripts. For projects already using repo-checks, verify setup with `./scripts/check lint` at the project root. Report missing resources as blockers for the affected checks and continue independent setup.
 
 Read the [reference](references/checks.md) for Check Config fields, JSON results, and moment rules. Use `scripts/check --help` for command syntax. Use top-level `slots` and per-check `slot` for cross-worktree counting leases with optional `perRunMax` caps. Checks declare either binary `lock` or counting `slot`, never both.
 

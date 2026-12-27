@@ -11,3 +11,9 @@ Keep the assignment model in [ADR 0014](0014-separate-assignments-from-native-ag
 The plugin carries the skill library and a self-contained Node 24 script generated at packaging. It compiles the approved role instructions, model choices and project access rules from the Home Repo and prepares a native launch message from those inputs and the caller's brief. Coordinators and nested callers use the same [Cloud dispatch procedure](../../mmwstack/skills/host-dispatch/references/codex-cloud.md). The task can execute the packaged script from a filesystem path or copy the exact script from skill resources into task scratch when the host supports it.
 
 Separate [role instructions from permission enforcement](https://learn.chatgpt.com/docs/agent-configuration/subagents#approvals-and-sandbox-controls). The hosted trial did not establish independent write restrictions or capacity release on completion.
+
+## Repository checks in Cloud environments
+
+The setup task could read the engine, selectors and schema through the plugin skill resource interface. Requests for `templates/check`, `templates/pre-commit` and `templates/pre-push` failed even though all three files were in the ZIP. A filesystem extraction alone cannot confirm that a skill resource is available to the host.
+
+Generate `scripts/templates.json` from the canonical templates in each Cloud package. Verify the engine using the scripts directory alone. The project supplies the entry files being checked. Keep the expected contents independent of that project. Task commands select the current plugin engine. Saving a plugin path or an installation-time copy as a project environment default would outlive its plugin version.
