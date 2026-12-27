@@ -98,6 +98,33 @@ An unclassified changed path prints `UNCLASSIFIED` and widens selection to every
 
 When `.agents/checks.json` changes in a non-`--all` run that has a base commit (manual, `--push`, or `replay --range`), the engine compares the base and current configs before generic `affects_all` widening. Changes to `integration`, `prepare`, `slots`, or `affects_all`, missing or invalid base configs, or PR replays without a base commit emit `WIDEN` (`affects_all .agents/checks.json`). Otherwise, only added or modified entries in `checks` run at `whole` scope (reason `config .agents/checks.json`), while changes limited to `inert`, `lanes`, `excluded`, `marker_exempt`, `test_files`, or `ci_workflow` widen zero checks.
 
+### Cloud toolchain
+
+Use setup to install the tools once outside the checkout. Make them available to independent commands through persistent environment settings and command entry points on the existing search path. Test a fresh non-login shell without first sourcing the setup script. Also test the same tool through `cloud.mjs`.
+
+For custom tool directories, have setup generate `/workspace/.mmw/toolchain.json` from the same installation settings. For example:
+
+```json
+{
+  "path": ["/workspace/.tools/venv/bin", "/workspace/.tools/cargo/bin"],
+  "env": {
+    "VIRTUAL_ENV": "/workspace/.tools/venv",
+    "CARGO_HOME": "/workspace/.tools/cargo",
+    "RUSTUP_HOME": "/workspace/.tools/rustup"
+  }
+}
+```
+
+The launcher skips a missing default file. To use another location, set `MMW_CLOUD_TOOLCHAIN` to an absolute filename outside the checkout. The launcher prepends existing absolute directories outside the checkout once in order. It fills missing environment variables from nonempty strings. Supported names are `CARGO_HOME`, `RUSTUP_HOME`, `RUSTUP_TOOLCHAIN`, `UV_CACHE_DIR`, `UV_SYSTEM_CERTS`, `XDG_CACHE_HOME`, `VIRTUAL_ENV`, `JAVA_HOME`, `GOPATH`, `GOCACHE` and `PNPM_HOME`. Keep credentials and plugin locations out of this file.
+
+### Codex Cloud timeouts
+
+A repository can set Cloud check deadlines in `.agents/checks.cloud.json`, for example `{"timeout_s":{"unit":4200}}`. List that path in `inert` in the Check Config for local selection. The engine reads the Cloud file only with `MMW_CODEX_CLOUD=1`. The file accepts only the `timeout_s` map. Each key names a configured check and each value is a positive number of seconds up to 2147483.647. Checks without an override use their configured timeout or the 600-second default.
+
+The override applies separately to each attempt and to the wait for an execution lock or slot. The check command receives the override in `MMW_CHECK_TIMEOUT_S`. Selectors, preparation, and commit checks keep their own timeouts. The JSON run result reports the effective check timeout in `timeout_s`.
+
+Push runs load the Cloud file from committed HEAD. Manual runs and replay load it from the worktree. A Cloud policy edit selects checks whose entries were added, changed, or removed at `whole` scope. Unavailable or invalid base policy makes selection widen. Reuse requires the same Cloud policy and execution environment, even when the Cloud file is absent.
+
 ### Built-in selectors
 
 Selector commands receive `MMW_REPO_CHECKS_DIR` pointing to the engine's `scripts/` directory. Two reusable selectors live under `$MMW_REPO_CHECKS_DIR/selectors/`:
