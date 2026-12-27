@@ -49,7 +49,7 @@ function facts(result, status, check = false) {
 function installPrek(f, t) {
   f.git('config', '--unset', 'core.hooksPath');
   f.write('.pre-commit-config.yaml', 'repos: []\n');
-  const result = spawnSync('prek', ['install', '--hook-type', 'pre-commit', '--hook-type', 'pre-push'], {
+  const result = spawnSync('prek', ['install', '--git-dir', join(f.repo, '.git'), '--hook-type', 'pre-commit', '--hook-type', 'pre-push'], {
     cwd: f.repo, env: f.env, encoding: 'utf8', timeout: 15_000,
   });
   if (result.error?.code === 'ENOENT') {
