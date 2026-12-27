@@ -45,13 +45,38 @@ def verify(files: dict[str, bytes]) -> None:
                 raise ValueError(f"Broken plugin link: {path} -> {link}")
 
 
-def bundle(dispatch: Path, version: str) -> dict[str, bytes]:
+def git_object_type(object_name: str) -> str:
+    result = subprocess.run(["git", "cat-file", "-t", object_name], cwd=ROOT, capture_output=True, text=True)
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
+def bundle(dispatch: Path, version: str, installed_revision: str | None = None) -> dict[str, bytes]:
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?", version):
         raise ValueError("Expected a release or candidate version")
-    tree = subprocess.check_output(
-        ["git", "archive", "--format=tar", "HEAD:mmwstack", "skills", "agents", "docs",
-         "README.md", "assets", "LICENSE", "licenses"], cwd=ROOT)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    source = revision
+    if installed_revision is not None:
+        if not re.fullmatch(r"[0-9a-fA-F]{40}", installed_revision):
+            raise ValueError("Expected --installed-revision to be a 40-hex Git commit SHA")
+        installed_revision = installed_revision.lower()
+        if git_object_type(installed_revision) != "commit":
+            raise ValueError(f"--installed-revision is not an existing local commit: {installed_revision}")
+        ancestry = subprocess.run(["git", "merge-base", "--is-ancestor", installed_revision, revision], cwd=ROOT)
+        if ancestry.returncode == 0:
+            installed_revision = None
+        elif ancestry.returncode != 1:
+            ancestry.check_returncode()
+    if installed_revision is not None:
+        merge = subprocess.run(
+            ["git", "merge-tree", "--write-tree", "--name-only", revision, installed_revision],
+            cwd=ROOT, capture_output=True, text=True)
+        source, _, report = merge.stdout.partition("\n")
+        if merge.returncode:
+            detail = (merge.stderr or report).strip()
+            raise ValueError(f"Cannot merge installed revision {installed_revision} with preview {revision}\n{detail}")
+    tree = subprocess.check_output(
+        ["git", "archive", "--format=tar", f"{source}:mmwstack", "skills", "agents", "docs",
+         "README.md", "assets", "LICENSE", "licenses"], cwd=ROOT)
     files = {}
     omitted = set()
     test_dirs = ("skills/statechart/scripts/test/", "skills/repo-checks/scripts/test/")
@@ -71,9 +96,16 @@ def bundle(dispatch: Path, version: str) -> dict[str, bytes]:
         if path.endswith(".md"):
             def source_link(match):
                 target = posixpath.normpath(posixpath.join(posixpath.dirname(path), match[1]))
-                if target in omitted_links:
-                    return f"]({REPOSITORY}/{omitted_links[target]}/{revision}/mmwstack/{target}"
-                return match[0]
+                kind = omitted_links.get(target)
+                if kind is None:
+                    return match[0]
+                link_revision = revision
+                if installed_revision is not None:
+                    if git_object_type(f"{installed_revision}:mmwstack/{target}") == kind:
+                        link_revision = installed_revision
+                    elif git_object_type(f"{revision}:mmwstack/{target}") != kind:
+                        raise ValueError(f"Cannot pin omitted resource to either revision: {target}")
+                return f"]({REPOSITORY}/{kind}/{link_revision}/mmwstack/{target}"
             files[path] = re.sub(r"\]\(([^#)\s]+)", source_link, files[path].decode()).encode()
     manifest = {
         "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
@@ -103,10 +135,11 @@ def bundle(dispatch: Path, version: str) -> dict[str, bytes]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True)
+    parser.add_argument("--installed-revision", help="40-hex commit SHA of an installed MMW release to combine with HEAD")
     for option in ("dispatch", "output"):
         parser.add_argument("--" + option, type=Path, required=True)
     args = parser.parse_args()
-    files = bundle(args.dispatch, args.version)
+    files = bundle(args.dispatch, args.version, args.installed_revision)
     with zipfile.ZipFile(args.output, "x") as archive:
         for name, data in sorted(files.items()):
             info = zipfile.ZipInfo(name)
