@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { accessSync, constants, existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { delimiter, isAbsolute, join, sep } from 'node:path';
 import { constants as osConstants, tmpdir } from 'node:os';
+import { toolchainVariables } from './cloud-toolchain.mjs';
 
 const engine = join(import.meta.dirname, 'check.mjs');
 const env = { ...process.env, MMW_CODEX_CLOUD: '1', MMW_REPO_CHECKS_ENGINE: engine };
@@ -57,10 +58,6 @@ function activateToolchain() {
     const resolved = realpathSync(path);
     return resolved !== root && !resolved.startsWith(root + sep);
   };
-  const allowed = new Set([
-    'CARGO_HOME', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN', 'UV_CACHE_DIR', 'UV_SYSTEM_CERTS',
-    'XDG_CACHE_HOME', 'VIRTUAL_ENV', 'JAVA_HOME', 'GOPATH', 'GOCACHE', 'PNPM_HOME',
-  ]);
   try {
     if (!external(file) || !lstatSync(file).isFile()) throw new Error('Expected a file outside the checkout');
     const spec = JSON.parse(readFileSync(file, 'utf8'));
@@ -71,7 +68,7 @@ function activateToolchain() {
         !Array.isArray(path) || !path.every(dir => external(dir) && statSync(dir).isDirectory()) ||
         !record(vars)) throw new Error('Invalid path or env');
     for (const [key, value] of Object.entries(vars)) {
-      if (!allowed.has(key) || typeof value !== 'string' || !value || value.includes('\0')) {
+      if (!toolchainVariables.includes(key) || typeof value !== 'string' || !value || value.includes('\0')) {
         throw new Error('Invalid tool setting: ' + key);
       }
       env[key] ??= value;

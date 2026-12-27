@@ -112,6 +112,31 @@ test('Cloud policy edits select changed checks and pre-push uses the committed s
   ]);
 });
 
+test('Cloud widens a policy repair when the timeout id is missing from the base Check Config', t => {
+  const f = fixture(t);
+  const config = cleanConfig();
+  config.inert.push(policyPath);
+  config.checks[0].run = 'echo unit';
+  config.checks.push({ ...config.checks[0], id: 'other', run: 'echo other' });
+  f.config(config);
+  policy(f, { typo: 17 });
+  f.commit();
+  f.git('push', 'origin', 'main');
+
+  policy(f, {});
+  function assertWidened(ids) {
+    const repaired = run(f, []);
+    assert.deepEqual(repaired.selection.map(item => [item.check.id, item.scope.kind]),
+      ids.map(id => [id, 'whole']));
+    assert.ok(repaired.events.some(event => event.type === 'WIDEN' && event.path === policyPath));
+  }
+  assertWidened(['unit', 'other']);
+
+  config.checks.push({ ...config.checks[0], id: 'typo', run: 'echo typo' });
+  f.config(config);
+  assertWidened(['unit', 'other', 'typo']);
+});
+
 test('Cloud keeps reusable passes within the same execution policy across commits', t => {
   const f = fixture(t);
   const config = cleanConfig();
