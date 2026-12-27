@@ -4,7 +4,9 @@ When working on mmwstack, follow the [mmwstack glossary map](mmwstack/docs/GLOSS
 
 ## How mmwstack works with the Home Repo
 
-**Respect the Home Repo boundary.** Every agent session starts in the Home Repo, which holds owner instructions, the model rule, native host adapters, and the installed skill library. `mmwstack` is the portable skill-pack source installed into it. Keep host-specific wiring in the Home Repo's adapters and setup docs. Keep host-specific subagent dispatch in [host-dispatch](mmwstack/skills/host-dispatch/SKILL.md) rather than inside general playbooks or skill bodies.
+**Respect the Home Repo boundary.** In a paired workspace, agent sessions start in the Home Repo, which holds owner instructions, the model rule, native host adapters, and the installed skill library. `mmwstack` is the portable skill-pack source installed into it. Keep host-specific wiring in the Home Repo's adapters and setup docs. Keep host-specific subagent dispatch in [host-dispatch](mmwstack/skills/host-dispatch/SKILL.md) rather than inside general playbooks or skill bodies.
+
+**Start a Codex Cloud task.** Use the task's project checkout and verify it matches any revision specified for the task before editing. Apply the project's instructions. A delegated child stays within the project and scope specified in its brief.
 
 **Trace prompt loading across work stages.** Before editing a prompt, trace what is already in context at that stage: persistent instructions, [mmw-mode](mmwstack/skills/mmw-mode/SKILL.md) when active, the selected playbook, the invoked skill, and any disclosed references. Keep direct skill calls working when the operator skips `mmw-mode` by routing delegation directly through [host-dispatch](mmwstack/skills/host-dispatch/SKILL.md) instead of repeating mode rules in each skill.
 
