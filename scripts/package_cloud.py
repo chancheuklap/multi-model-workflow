@@ -125,6 +125,12 @@ def bundle(dispatch: Path, version: str, installed_revision: str | None = None) 
     if target in files or not data.strip():
         raise ValueError(f"Missing or conflicting release input: {target}")
     files[target] = data
+    if "skills/repo-checks/SKILL.md" in files:
+        templates = {
+            name: files[f"skills/repo-checks/templates/{name}"].decode()
+            for name in ("check", "pre-commit", "pre-push")
+        }
+        files["skills/repo-checks/scripts/templates.json"] = (json.dumps(templates, indent=2) + "\n").encode()
     for skill in {path.split("/")[1] for path in files if path.startswith("skills/")} | {"mmw-mode", "host-dispatch"}:
         if f"skills/{skill}/SKILL.md" not in files:
             raise ValueError(f"Missing skill entry: {skill}")

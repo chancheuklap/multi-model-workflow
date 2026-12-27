@@ -36,7 +36,17 @@ class CloudPackageTest(unittest.TestCase):
                 self.assertIn("skills/repo-checks/scripts/selectors/node-test.mjs", archive.namelist())
                 self.assertIn("skills/repo-checks/scripts/selectors/vitest.mjs", archive.namelist())
                 self.assertIn("skills/repo-checks/scripts/selectors/_shared.mjs", archive.namelist())
-                self.assertIn("skills/repo-checks/templates/check", archive.namelist())
+                guidance = archive.read("skills/repo-checks/SKILL.md").decode()
+                for path in archive.namelist():
+                    if path.startswith("skills/repo-checks/scripts/"):
+                        archive.extract(path, out)
+                runtime = out / "skills/repo-checks/scripts"
+                templates = json.loads((runtime / "templates.json").read_bytes())
+                for name in ("check", "pre-commit", "pre-push"):
+                    self.assertEqual(templates[name].encode(), archive.read(f"skills/repo-checks/templates/{name}"))
+                self.assertIn("scripts/templates.json", guidance)
+                self.assertFalse((runtime.parent / "templates").exists())
+                subprocess.run(["node", str(runtime / "check.mjs"), "selftest"], cwd=out, check=True)
                 self.assertFalse(any("/scripts/test/" in name for name in archive.namelist()))
                 self.assertIn("skills/mmw-mode/SKILL.md", archive.namelist())
                 self.assertIn("LICENSE", archive.namelist())

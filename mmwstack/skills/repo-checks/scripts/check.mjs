@@ -383,9 +383,15 @@ function repositoryFindings(config) {
   return findings;
 }
 
+function readTemplate(name) {
+  const bundle = join(engineDir, 'templates.json');
+  if (existsSync(bundle)) return Buffer.from(JSON.parse(readFileSync(bundle, 'utf8'))[name]);
+  return readFileSync(new URL(`../templates/${name}`, import.meta.url));
+}
+
 function templateFindings() {
   return [['scripts/check', 'check'], ['.githooks/pre-commit', 'pre-commit'], ['.githooks/pre-push', 'pre-push']].flatMap(([path, template]) => {
-    const expected = readFileSync(new URL(`../templates/${template}`, import.meta.url));
+    const expected = readTemplate(template);
     try {
       if (readFileSync(path).equals(expected)) return [];
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
@@ -970,7 +976,7 @@ function selftest(facts) {
       affects_all: [configPath], checks, lanes: [], excluded: [],
     }));
     const entry = join(repo, 'scripts/check');
-    writeFileSync(entry, readFileSync(new URL('../templates/check', import.meta.url)));
+    writeFileSync(entry, readTemplate('check'));
     chmodSync(entry, 0o755);
     gitFixture('add', '--all');
     gitFixture('commit', '-m', 'Selftest baseline');

@@ -12,6 +12,22 @@ test('lint accepts a clean Check Config through the repository entry', t => {
   assert.match(text.stdout, /lint.*clean/i);
 });
 
+test('Cloud checks validate all entry files from scripts alone and reject a changed hook', t => {
+  const f = fixture(t);
+  for (const name of ['check.mjs', 'checks.schema.json']) {
+    f.write('resources/scripts/' + name, readFileSync(new URL('../' + name, import.meta.url)));
+  }
+  const templates = Object.fromEntries(['check', 'pre-commit', 'pre-push'].map(name =>
+    [name, readFileSync(new URL('../../templates/' + name, import.meta.url), 'utf8')]));
+  f.write('resources/scripts/templates.json', JSON.stringify(templates));
+  f.env.MMW_REPO_CHECKS_ENGINE = join(f.repo, 'resources/scripts/check.mjs');
+  f.git('config', 'core.hooksPath', '.githooks');
+  lintJson(f, 0);
+  assert.equal(f.cli('ensure', '--check').status, 0);
+  f.write('.githooks/pre-push', 'unexpected hook');
+  assert.ok(lintJson(f, 1).findings.some(item => item.rule === 'template' && item.path === '.githooks/pre-push'));
+});
+
 test('lint exits 2 and names missing or malformed Check Config', t => {
   const f = fixture(t);
   unlinkSync(join(f.repo, '.agents/checks.json'));
