@@ -7,7 +7,18 @@ import { cpus, homedir, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const configPath = '.agents/checks.json';
+const cloudConfigPath = '.agents/checks.cloud.json';
+const inCloud = process.env.MMW_CODEX_CLOUD === '1';
 const engineDir = dirname(fileURLToPath(import.meta.url));
+
+const cloudConfigSchema = {
+  type: 'object', required: ['timeout_s'], additionalProperties: false,
+  properties: {
+    timeout_s: { type: 'object', additionalProperties: {
+      type: 'number', exclusiveMinimum: 0, maximum: 2147483.647,
+    } },
+  },
+};
 
 const schemaKeywords = new Set([
   '$schema', '$defs', '$ref', 'type', 'properties', 'required', 'additionalProperties',
@@ -409,6 +420,15 @@ function lint(schema) {
     }] };
   }
   const findings = configFindings(config, schema);
+  if (!findings.length) {
+    try { loadCloudConfig(config); }
+    catch (error) {
+      if (!(error instanceof RequestError)) throw error;
+      return { mode: 'lint', ok: false, exit_code: error.rule === 'config-read' ? 2 : 1, findings: [
+        { rule: error.rule, path: cloudConfigPath, message: error.message },
+      ] };
+    }
+  }
   if (!findings.length) findings.push(...repositoryFindings(config));
   return { mode: 'lint', ok: findings.length === 0, exit_code: findings.length ? 1 : 0, findings };
 }
@@ -427,6 +447,7 @@ function ensure(schema, facts) {
   }
   try {
     facts.findings.push(...configFindings(config, schema));
+    if (!facts.findings.length) loadCloudConfig(config);
     if (!facts.findings.length) facts.findings.push(...integrationFindings(config), ...ciFindings(config), ...protectedFindings(config));
     if (facts.findings.length) return facts;
     facts.findings.push(...templateFindings());
@@ -465,7 +486,9 @@ function ensure(schema, facts) {
     facts.exit_code = facts.pending.length ? 1 : 0;
     facts.ok = facts.exit_code === 0;
   } catch (error) {
-    facts.findings.push({ rule: 'ensure', message: error.message });
+    facts.findings.push(error instanceof RequestError
+      ? { rule: error.rule, path: cloudConfigPath, message: error.message }
+      : { rule: 'ensure', message: error.message });
     facts.exit_code = 2;
     facts.ok = false;
   }
@@ -503,6 +526,45 @@ function parseRequest(args) {
 
 function git(...args) {
   return execFileSync('git', args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+function readCloudConfig(revision) {
+  if (revision) {
+    if (!git('ls-tree', '-z', revision, '--', cloudConfigPath)) return null;
+    return git('show', `${revision}:${cloudConfigPath}`);
+  }
+  try { return readFileSync(cloudConfigPath, 'utf8'); }
+  catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+function cloudConfigHash(bytes) {
+  return inCloud ? (bytes === null ? null : hash(bytes)) : undefined;
+}
+
+function loadCloudConfig(config, revision) {
+  let bytes = null;
+  let value = { timeout_s: {} };
+  const source = revision ? `${revision}:${cloudConfigPath}` : cloudConfigPath;
+  if (inCloud) {
+    try {
+      bytes = readCloudConfig(revision);
+      if (bytes !== null) value = JSON.parse(bytes);
+    } catch (error) { throw new RequestError(`${source}: ${error.message}`, 'config-read'); }
+  }
+  const findings = validate(value, cloudConfigSchema);
+  if (findings.length) throw new RequestError(`${source}: ${findings.map(finding => finding.message).join('; ')}`, 'schema');
+  const timeouts = new Map(Object.entries(value.timeout_s));
+  if (config) {
+    for (const id of timeouts.keys()) {
+      if (!config.checks.some(check => check.id === id)) {
+        throw new RequestError(`${source}: timeout_s: unknown check id ${JSON.stringify(id)}`, 'schema');
+      }
+    }
+  }
+  return { timeouts, hash: cloudConfigHash(bytes) };
 }
 
 function changedNames(output) {
@@ -928,7 +990,7 @@ async function replay(schema, facts, args) {
   const findings = configFindings(config, schema);
   if (!findings.length) findings.push(...protectedFindings(config));
   if (findings.length) throw new RequestError(findings.map(finding => finding.message).join('\n'));
-  await selectChecks(config, facts);
+  await selectChecks(config, facts, loadCloudConfig(config).timeouts);
   facts.ok = true;
   facts.exit_code = 0;
 }
@@ -1104,6 +1166,23 @@ function readBaseConfig(baseCommits) {
   return configs;
 }
 
+function diffCloudConfig(baseCommits, checks, timeouts) {
+  if (!baseCommits.length) return null;
+  const changed = new Set();
+  for (const base of baseCommits) {
+    let previous;
+    try { previous = loadCloudConfig(null, base).timeouts; }
+    catch (error) {
+      if (!(error instanceof RequestError)) throw error;
+      return null;
+    }
+    for (const { id } of checks) {
+      if (previous.get(id) !== timeouts.get(id)) changed.add(id);
+    }
+  }
+  return changed;
+}
+
 function pathRules(config) {
   const affects = patternsMatch(config.affects_all);
   const classified = patternsMatch([
@@ -1113,11 +1192,14 @@ function pathRules(config) {
   return { affects, classified };
 }
 
-async function selectChecks(config, facts) {
+async function selectChecks(config, facts, timeouts) {
   const start = performance.now();
   facts.timing.selector_ms = 0;
   try {
     const { affects, classified } = pathRules(config);
+    const changedPaths = inCloud ? facts.changed_paths.filter(path => path !== cloudConfigPath) : facts.changed_paths;
+    const cloudChanged = inCloud && facts.request.scope !== 'all' && facts.changed_paths.includes(cloudConfigPath);
+    const cloudDiff = cloudChanged ? diffCloudConfig(selectionBaseCommits(facts), config.checks, timeouts) : null;
     let configDiff = null;
     if (facts.request.scope !== 'all' && facts.changed_paths.includes(configPath)) {
       const baseConfigs = readBaseConfig(selectionBaseCommits(facts));
@@ -1137,6 +1219,8 @@ async function selectChecks(config, facts) {
         let reason;
         if (path === configPath && configDiff) {
           if (configDiff.widenAll) reason = `affects_all ${path}`;
+        } else if (path === cloudConfigPath && cloudChanged) {
+          if (cloudDiff === null) reason = `affects_all ${path}`;
         } else if (affects(path)) reason = `affects_all ${path}`;
         else if (!classified(path)) {
           facts.events.push({ type: 'UNCLASSIFIED', path });
@@ -1159,13 +1243,17 @@ async function selectChecks(config, facts) {
         facts.selection.push({ check, reason: `config ${configPath}`, scope: { kind: 'whole' } });
         continue;
       }
+      if (cloudDiff?.has(check.id)) {
+        facts.selection.push({ check, reason: `config ${cloudConfigPath}`, scope: { kind: 'whole' } });
+        continue;
+      }
       const match = patternsMatch(check.inputs);
-      const path = facts.changed_paths.find(match);
+      const path = changedPaths.find(match);
       if (path) {
         facts.selection.push({ check, reason: `inputs ${path}`, scope: { kind: 'whole' } });
         continue;
       }
-      const files = facts.changed_paths.filter(patternsMatch(check.sources ?? []));
+      const files = changedPaths.filter(patternsMatch(check.sources ?? []));
       if (!files.length) continue;
       const tests = await selectorTests(check, files, facts);
       if (tests.length) facts.selection.push({ check, reason: `sources ${files[0]}`, scope: { kind: 'narrowed', files, tests } });
@@ -1240,6 +1328,7 @@ async function commandProcess(command, timeout, log, gitIndex, taskEnv = {}) {
   delete env.MMW_REPO_CHECKS_HOOK;
   delete env.MMW_REPO_CHECKS_SELECTION_MANIFEST;
   delete env.MMW_REPO_CHECKS_DEFERRED_MARKER;
+  if (inCloud) delete env.MMW_CHECK_TIMEOUT_S;
   delete env.GIT_DIR;
   delete env.GIT_WORK_TREE;
   if (!gitIndex) delete env.GIT_INDEX_FILE;
@@ -1642,27 +1731,29 @@ function addEvent(facts, event) {
   streamFacts(facts);
 }
 
-function currentIdentity() {
+function currentIdentity(mode) {
   return {
     head: git('rev-parse', 'HEAD').trim(),
     tree: git('rev-parse', 'HEAD^{tree}').trim(),
     config_hash: existsSync(configPath) ? hash(readFileSync(configPath)) : null,
+    cloud_config_hash: cloudConfigHash(inCloud ? readCloudConfig(mode === 'push' ? 'HEAD' : null) : null),
     engine_hash: hash(readFileSync(new URL(import.meta.url))),
     dirty: git('status', '--ignore-submodules=none', '--porcelain', '-z', '--untracked-files=all').length > 0,
   };
 }
 
 function checkIdentity(facts) {
-  const current = currentIdentity();
+  const current = currentIdentity(facts.mode);
   facts.identity_after = current;
   const stable = !facts.identity.dirty && !current.dirty &&
-    ['head', 'tree', 'config_hash', 'engine_hash'].every(key => current[key] === facts.identity[key]);
+    ['head', 'tree', 'config_hash', 'cloud_config_hash', 'engine_hash'].every(key => current[key] === facts.identity[key]);
   facts.reuse_eligible = facts.reuse_eligible !== false && stable;
   return facts.reuse_eligible;
 }
 
 function reuseKey(id, command, identity) {
-  return { id, command, tree: identity.tree, config_hash: identity.config_hash, engine_hash: identity.engine_hash };
+  const { tree, config_hash, cloud_config_hash, engine_hash } = identity;
+  return { id, command, tree, config_hash, cloud_config_hash, engine_hash };
 }
 
 function followUpChanges(config, facts, prior) {
@@ -1692,6 +1783,7 @@ function reuseHistory(config, facts) {
         record.identity?.worktree !== facts.identity.worktree ||
         record.identity.engine_hash !== facts.identity.engine_hash ||
         record.identity.config_hash !== facts.identity.config_hash ||
+        record.identity.cloud_config_hash !== facts.identity.cloud_config_hash ||
         record.preparation_stamp !== facts.preparation_stamp) continue;
     if (record.identity.tree === facts.identity.tree) {
       history.push({ record, path });
@@ -1748,13 +1840,15 @@ function resolveCheckSlot(config, check) {
   return { name: check.slot, max: spec.max, perRunMax: spec.perRunMax ?? spec.max };
 }
 
-async function execute(config, facts) {
+async function execute(config, facts, timeouts) {
   const localLockSlots = new Map();
   const localCountingSlots = new Map();
   const slot = executionSlots(Math.max(1, Math.min(4, Math.floor(cpus().length / 2))));
   const history = reuseHistory(config, facts);
   const planned = facts.selection.map(({ check, scope }) => {
     const command = expandCommand(scope.kind === 'whole' ? check.run_all ?? check.run : check.run, scope);
+    const cloudTimeout = timeouts.get(check.id);
+    const timeout = cloudTimeout ?? check.timeout_s ?? 600;
     const missing = (check.needs ?? []).filter(need => !needSatisfied(need));
     if (missing.length) {
       const outcome = {
@@ -1776,6 +1870,7 @@ async function execute(config, facts) {
       writeFileSync(log, bytes);
       const outcome = {
         id: check.id, status: 'passed', seconds: 0, command, scope, log, tail: prior.tail,
+        ...(inCloud ? { timeout_s: timeout } : {}),
         ci: check.ci, ci_reason: check.ci_reason ?? null, attempts: [], recovered: false,
         reused: true, reusable: true, reuse_key: previous.key, coverage: prior.coverage,
         reused_from: { record: previous.record, head: previous.head, coverage: prior.coverage, key: prior.reuse_key },
@@ -1783,12 +1878,12 @@ async function execute(config, facts) {
       addEvent(facts, { type: 'PASS', ...outcome });
       return { kind: 'reused', check, scope, outcome };
     }
-    return { kind: 'run', check, scope, command, log };
+    return { kind: 'run', check, scope, command, log, timeout, cloudTimeout };
   });
   const manifestPath = writeSelectionManifest(facts, planned);
   const settled = await Promise.allSettled(planned.map(async item => {
     if (item.kind !== 'run') return item.outcome;
-    const { check, scope, command, log } = item;
+    const { check, scope, command, log, timeout, cloudTimeout } = item;
     const countingSlot = resolveCheckSlot(config, check);
     if (check.lock && !localLockSlots.has(check.lock)) localLockSlots.set(check.lock, executionSlots(1));
     if (countingSlot && !localCountingSlots.has(countingSlot.name)) {
@@ -1804,7 +1899,8 @@ async function execute(config, facts) {
       if (interrupted) throw new Error('Run interrupted');
       const deferredMarker = join(facts.storage.logs, `${hash(check.id).slice(0, 24)}.deferred`);
       result = await supervisor({
-        id: check.id, command, log, lock: check.lock, slot: countingSlot, timeout: check.timeout_s ?? 600, retry: check.retry ?? 0,
+        id: check.id, command, log, lock: check.lock, slot: countingSlot, timeout, retry: check.retry ?? 0,
+        env: cloudTimeout === undefined ? undefined : { MMW_CHECK_TIMEOUT_S: String(cloudTimeout) },
         manifest: manifestPath, deferred_marker: deferredMarker,
       }, slot, event => addEvent(facts, event));
     } finally {
@@ -1823,7 +1919,7 @@ async function execute(config, facts) {
     catch (error) { return internalOutcome(facts, { check, scope }, error, { log, ...result }); }
     const outcome = {
       id: check.id, status, seconds: result.seconds, command, scope, log, tail, reason: last.reason,
-      timeout_s: check.timeout_s ?? 600,
+      timeout_s: timeout,
       ci: check.ci, ci_reason: check.ci_reason ?? null,
       attempts: result.attempts, recovered: status === 'passed' && result.attempts.length > 1,
       reused: false, reusable: checkIdentity(facts) && status === 'passed' && !result.deferred,
@@ -1944,13 +2040,15 @@ async function run(schema, facts) {
   for (const id of facts.request.only ?? []) {
     if (!config.checks.some(check => check.id === id)) throw new RequestError(`Unknown check id ${JSON.stringify(id)}`, 'usage');
   }
+  const cloud = loadCloudConfig(config, facts.mode === 'push' ? 'HEAD' : null);
   await collectChanges(config, facts, hash(configBytes));
-  await selectChecks(config, facts);
+  facts.identity.cloud_config_hash = cloud.hash;
+  await selectChecks(config, facts, cloud.timeouts);
   facts.lanes = config.lanes;
   runStorage(facts);
   streamFacts(facts);
   try {
-    if (await prepare(config, facts)) await execute(config, facts);
+    if (await prepare(config, facts)) await execute(config, facts, cloud.timeouts);
   } catch (error) {
     facts.results = facts.selection.map(selected => internalOutcome(facts, selected, error));
   }

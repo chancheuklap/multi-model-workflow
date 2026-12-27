@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { accessSync, constants, existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { accessSync, constants, existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { delimiter, isAbsolute, join, sep } from 'node:path';
 import { constants as osConstants, tmpdir } from 'node:os';
 
 const engine = join(import.meta.dirname, 'check.mjs');
@@ -48,6 +48,44 @@ function activateHooks(scratch) {
   if (git('config', '--get', 'core.hooksPath') !== '.githooks') throw new Error('Git hook activation failed.');
 }
 
+function activateToolchain() {
+  const file = env.MMW_CLOUD_TOOLCHAIN ?? '/workspace/.mmw/toolchain.json';
+  if (env.MMW_CLOUD_TOOLCHAIN === undefined && !existsSync(file)) return;
+  const root = realpathSync('.');
+  const external = path => {
+    if (typeof path !== 'string' || !isAbsolute(path) || path.includes(delimiter)) return false;
+    const resolved = realpathSync(path);
+    return resolved !== root && !resolved.startsWith(root + sep);
+  };
+  const allowed = new Set([
+    'CARGO_HOME', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN', 'UV_CACHE_DIR', 'UV_SYSTEM_CERTS',
+    'XDG_CACHE_HOME', 'VIRTUAL_ENV', 'JAVA_HOME', 'GOPATH', 'GOCACHE', 'PNPM_HOME',
+  ]);
+  try {
+    if (!external(file) || !lstatSync(file).isFile()) throw new Error('Expected a file outside the checkout');
+    const spec = JSON.parse(readFileSync(file, 'utf8'));
+    const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+    if (!record(spec)) throw new Error('Expected an object');
+    const { path = [], env: vars = {} } = spec;
+    if (Object.keys(spec).some(key => !['path', 'env'].includes(key)) ||
+        !Array.isArray(path) || !path.every(dir => external(dir) && statSync(dir).isDirectory()) ||
+        !record(vars)) throw new Error('Invalid path or env');
+    for (const [key, value] of Object.entries(vars)) {
+      if (!allowed.has(key) || typeof value !== 'string' || !value || value.includes('\0')) {
+        throw new Error('Invalid tool setting: ' + key);
+      }
+      env[key] ??= value;
+    }
+    if (path.length) {
+      const bins = new Set(path);
+      const inherited = (env.PATH ?? '').split(delimiter).filter(dir => !bins.has(dir));
+      env.PATH = [...bins, ...inherited].join(delimiter);
+    }
+  } catch (error) {
+    throw new Error('Invalid toolchain ' + file + ': ' + error.message);
+  }
+}
+
 function run() {
   const [separator, command, ...args] = process.argv.slice(2);
   if (separator !== '--' || !command) throw new Error('Usage: node cloud.mjs -- <command> [args...]');
@@ -55,6 +93,7 @@ function run() {
   const scratch = mkdtempSync(join(tmpdir(), 'mmw-cloud-'));
   try {
     activateHooks(scratch);
+    activateToolchain();
     const result = spawnSync(command, args, { env, stdio: 'inherit' });
     if (result.error) throw result.error;
     return result.status ?? 128 + osConstants.signals[result.signal];

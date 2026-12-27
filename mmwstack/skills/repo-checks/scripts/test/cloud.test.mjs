@@ -85,7 +85,8 @@ test('Git invokes the real Cloud hooks and blocks failed commits and pushes', t 
   mkdirSync(bin);
   const prek = join(bin, 'prek');
   writeFileSync(prek, '#!/bin/sh\necho cloud-staged-check >&2\nexit 1\n', { mode: 0o700 });
-  f.env.PATH = bin + ':' + f.env.PATH;
+  f.env.MMW_CLOUD_TOOLCHAIN = join(f.root, 'tools.json');
+  writeFileSync(f.env.MMW_CLOUD_TOOLCHAIN, JSON.stringify({ path: [bin] }));
   const before = f.git('rev-parse', 'HEAD');
   const rejected = f.cloud('git', 'commit', '-m', 'Rejected');
   assert.notEqual(rejected.status, 0);
@@ -98,4 +99,46 @@ test('Git invokes the real Cloud hooks and blocks failed commits and pushes', t 
   assert.notEqual(push.status, 0);
   assert.match(push.stdout + push.stderr, /cloud-push-check/);
   assert.equal(f.git('rev-parse', 'origin/main'), before);
+});
+
+test('Cloud restores environment tools in fresh commands and nested launches', t => {
+  const f = cloudFixture(t);
+  const bin = join(f.root, 'tool bin');
+  mkdirSync(bin);
+  writeFileSync(join(bin, 'probe'), '#!/bin/sh\necho "$CARGO_HOME:$RUSTUP_TOOLCHAIN"\n', { mode: 0o700 });
+  const manifest = join(f.root, 'toolchain.json');
+  f.env.MMW_CLOUD_TOOLCHAIN = manifest;
+  f.env.RUSTUP_TOOLCHAIN = 'pinned';
+  delete f.env.CARGO_HOME;
+  writeFileSync(manifest, JSON.stringify({ path: [bin], env: { CARGO_HOME: f.home, RUSTUP_TOOLCHAIN: 'default' } }));
+  const before = f.env.PATH;
+  for (const command of [['probe'], ['sh', '-c', 'probe'], ['node', join(f.runtime, 'cloud.mjs'), '--', 'probe']]) {
+    const result = f.cloud(...command);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout.trim(), f.home + ':pinned');
+  }
+  f.env.PATH = bin + ':' + before;
+  assert.equal(f.cloud('printenv', 'PATH').stdout.trim(), f.env.PATH);
+  f.env.PATH = before;
+  assert.equal(spawnSync('probe', [], { env: f.env }).error.code, 'ENOENT');
+});
+
+test('Cloud rejects malformed or project-controlled toolchain settings before launch', t => {
+  const f = cloudFixture(t);
+  const file = join(f.root, 'toolchain.json');
+  f.env.MMW_CLOUD_TOOLCHAIN = file;
+  for (const spec of [
+    { path: ['.'] }, { path: [f.repo] }, { path: [f.home + ':/tmp'] },
+    { env: { GIT_CONFIG_COUNT: '0' } }, { env: { NODE_OPTIONS: '--help' } },
+    { env: { RUSTUP_HOME: 42 } }, { paths: [f.home] }, null,
+  ]) {
+    writeFileSync(file, JSON.stringify(spec));
+    const result = f.cloud('echo', 'started');
+    assert.equal(result.status, 2, JSON.stringify(spec));
+    assert.match(result.stderr, /toolchain/);
+    assert.equal(result.stdout, '');
+  }
+  f.env.MMW_CLOUD_TOOLCHAIN = join(f.repo, 'toolchain.json');
+  f.write('toolchain.json', JSON.stringify({ path: [f.home] }));
+  assert.equal(f.cloud('echo', 'started').status, 2);
 });

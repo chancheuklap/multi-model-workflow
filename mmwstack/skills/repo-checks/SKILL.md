@@ -9,14 +9,16 @@ Run commands from the target repository root. For routine Codex Cloud tasks, fol
 
 ## Codex Cloud
 
-In projects with `.agents/checks.json`, the coordinator and each delegate run checks, project verification commands, commits and pushes through [cloud.mjs](scripts/cloud.mjs). Use the current plugin's scripts directory. If only skill resources are available, copy the complete `scripts/` tree to task scratch, including `scripts/cloud.mjs`, `scripts/check.mjs`, `scripts/templates.json`, the schema and selectors. Set `checks` to the absolute path of that scripts directory. Keep the project's original command and arguments after `--`.
+In projects with `.agents/checks.json`, the coordinator and each delegate run builds, checks, project verification commands, commits and pushes through [cloud.mjs](scripts/cloud.mjs). Use the current plugin's scripts directory. If only skill resources are available, copy the complete `scripts/` tree to task scratch, including `scripts/cloud.mjs`, `scripts/check.mjs`, `scripts/templates.json`, the schema and selectors. Set `checks` to the absolute path of that scripts directory. Keep the project's original command and arguments after `--`.
 
 ```sh
 node "$checks/cloud.mjs" -- ./scripts/check lint
 node "$checks/cloud.mjs" -- ./scripts/check ensure --check
 ```
 
-The launcher supplies `MMW_REPO_CHECKS_ENGINE`, sets `MMW_CODEX_CLOUD=1` and activates the project's Git hooks for that command and its children. Wrap the outer command when a verification script runs checks. Use the same prefix for authorized `git commit` and `git push` commands. A fresh shell or a provider API does not inherit this configuration. Report the exact invocation and blocked checks. Preserve existing hooks on conflicts. Keep plugin paths and personal plugin resources out of saved environment scripts.
+The launcher supplies `MMW_REPO_CHECKS_ENGINE`, sets `MMW_CODEX_CLOUD=1` and activates the project's Git hooks for that command and its children. Wrap the outer command when a verification script runs checks. Use the same prefix for authorized `git commit` and `git push` commands. Use the launcher again in each fresh shell. Provider APIs do not inherit these settings. Report the exact invocation and blocked checks. Preserve existing hooks on conflicts. Keep plugin paths and personal plugin resources out of saved environment scripts.
+
+The environment owns the toolchain. For custom installations, expose the tools to fresh commands during setup and write [the optional toolchain file](references/checks.md#cloud-toolchain) so the launcher can restore them when a shell starts without the setup exports. Verify a direct command and a launched command separately. For slow builds, use the project’s [Cloud timeouts](references/checks.md#codex-cloud-timeouts).
 
 ## Check configuration
 
