@@ -17,3 +17,9 @@ Separate [role instructions from permission enforcement](https://learn.chatgpt.c
 The setup task could read the engine, selectors and schema through the plugin skill resource interface. Requests for `templates/check`, `templates/pre-commit` and `templates/pre-push` failed even though all three files were in the ZIP. A filesystem extraction alone cannot confirm that a skill resource is available to the host.
 
 Generate `scripts/templates.json` from the canonical templates in each Cloud package. Verify the engine using the scripts directory alone. The project supplies the entry files being checked. Keep the expected contents independent of that project. Task commands select the current plugin engine. Saving a plugin path or an installation-time copy as a project environment default would outlive its plugin version.
+
+## Command-scoped checks and hooks
+
+A hosted checkout kept executable entry files at mode 0700 and did not inherit the local Git hooks path. The operating user could execute the hooks. Requiring all three execute bits would grant extra access. The Cloud launcher verifies the canonical entries and execute access, then uses a conditional Git include for that checkout during one command. Other repositories and later shells keep their own Git configuration. A different configured hook path or existing active default hook requires review. Provider-side commits do not run these client hooks.
+
+The launcher sets `MMW_CODEX_CLOUD=1` only for the command tree. Projects can opt into per-task resource policies using that explicit signal. Capacity decisions stay with the tool that knows the workload and its filesystem. Path names, CI flags and operating systems do not establish a Cloud context.

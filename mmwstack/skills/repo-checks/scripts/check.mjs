@@ -445,8 +445,9 @@ function ensure(schema, facts) {
       () => git('config', 'core.hooksPath', '.githooks'));
     for (const path of ['.githooks/pre-commit', '.githooks/pre-push']) {
       const mode = statSync(path).mode & 0o7777;
-      if ((mode & 0o111) !== 0o111) plan('hook-executable', path, 'make executable',
-        () => chmodSync(path, mode | 0o111));
+      const executable = process.env.MMW_CODEX_CLOUD === '1' ? 0o100 : 0o111;
+      if ((mode & executable) !== executable) plan('hook-executable', path, 'make executable',
+        () => chmodSync(path, mode | executable));
     }
     const defaultHooks = resolve(git('rev-parse', '--git-common-dir').trim(), 'hooks');
     if (existsSync(defaultHooks)) for (const entry of readdirSync(defaultHooks, { withFileTypes: true })) {

@@ -45,6 +45,8 @@ class CloudPackageTest(unittest.TestCase):
                 for name in ("check", "pre-commit", "pre-push"):
                     self.assertEqual(templates[name].encode(), archive.read(f"skills/repo-checks/templates/{name}"))
                 self.assertIn("scripts/templates.json", guidance)
+                self.assertIn("scripts/cloud.mjs", guidance)
+                subprocess.run(["node", "--check", str(runtime / "cloud.mjs")], cwd=out, check=True)
                 self.assertFalse((runtime.parent / "templates").exists())
                 subprocess.run(["node", str(runtime / "check.mjs"), "selftest"], cwd=out, check=True)
                 self.assertFalse(any("/scripts/test/" in name for name in archive.namelist()))

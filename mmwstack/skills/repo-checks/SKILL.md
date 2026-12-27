@@ -1,19 +1,30 @@
 ---
 name: repo-checks
-description: "Install repo checks, maintain slow or flaky checks from run records, and fix Doctor selection misses. Use when adding a repo to repo-checks or handling Doctor checks findings."
+description: "Install repo checks, maintain slow or flaky checks from run records, and fix Doctor selection misses. Use for Codex Cloud project checks and Git hooks, adding a repo to repo-checks or handling Doctor checks findings."
 ---
 
 # Repo checks
+
+Run commands from the target repository root. For routine Codex Cloud tasks, follow **Codex Cloud** below. Use the remaining sections for installation and maintenance.
+
+## Codex Cloud
+
+In projects with `.agents/checks.json`, the coordinator and each delegate run checks, project verification commands, commits and pushes through [cloud.mjs](scripts/cloud.mjs). Use the current plugin's scripts directory. If only skill resources are available, copy the complete `scripts/` tree to task scratch, including `scripts/cloud.mjs`, `scripts/check.mjs`, `scripts/templates.json`, the schema and selectors. Set `checks` to the absolute path of that scripts directory. Keep the project's original command and arguments after `--`.
+
+```sh
+node "$checks/cloud.mjs" -- ./scripts/check lint
+node "$checks/cloud.mjs" -- ./scripts/check ensure --check
+```
+
+The launcher supplies `MMW_REPO_CHECKS_ENGINE`, sets `MMW_CODEX_CLOUD=1` and activates the project's Git hooks for that command and its children. Wrap the outer command when a verification script runs checks. Use the same prefix for authorized `git commit` and `git push` commands. A fresh shell or a provider API does not inherit this configuration. Report the exact invocation and blocked checks. Preserve existing hooks on conflicts. Keep plugin paths and personal plugin resources out of saved environment scripts.
+
+## Check configuration
 
 You are the session agent installing checks or handling a Doctor checks finding. Choose Install, Maintain, or Fix a miss. Return the changed Check Config and proof, or the evidence that no correction is needed.
 
 Use [to-tickets](../to-tickets/SKILL.md) to reuse the work issue and record the result. Keep one PR per repository for the assigned correction.
 
-Run every command from the target repository root. The [check engine](scripts/check.mjs) reads the current directory and takes no repository-path argument. The entry uses the installed engine at `~/.agents/skills/repo-checks/scripts/check.mjs`; `MMW_REPO_CHECKS_ENGINE` can point at another engine file for a proof.
-
-In Codex Cloud, use the current plugin's `repo-checks` skill. If the host exposes only skill resources, copy the complete `scripts/` directory into task scratch, including `scripts/templates.json`, `scripts/checks.schema.json`, and `scripts/selectors/`. Preserve their relative paths. The engine reads the bundled templates directly. Never derive them from the project under test.
-
-Set `MMW_REPO_CHECKS_ENGINE` to the absolute path of this skill's `scripts/check.mjs` for the check command. During Cloud environment setup, keep plugin files, downloads and engine paths out of saved install and activation scripts. For projects already using repo-checks, verify setup with `./scripts/check lint` at the project root. Report missing resources as blockers for the affected checks and continue independent setup.
+The [check engine](scripts/check.mjs) reads the current directory and takes no repository-path argument. On local hosts, the entry uses the installed engine at `~/.agents/skills/repo-checks/scripts/check.mjs`; `MMW_REPO_CHECKS_ENGINE` can point at another engine file for a proof.
 
 Read the [reference](references/checks.md) for Check Config fields, JSON results, and moment rules. Use `scripts/check --help` for command syntax. Use top-level `slots` and per-check `slot` for cross-worktree counting leases with optional `perRunMax` caps. Checks declare either binary `lock` or counting `slot`, never both.
 
