@@ -496,6 +496,10 @@ function ensure(schema, facts) {
 }
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const cloudToolchainVariables = inCloud ? (await import('./cloud-toolchain.mjs')).toolchainVariables : [];
+const cloudToolchainHash = () => inCloud
+  ? hash(JSON.stringify(['PATH', ...cloudToolchainVariables].map(key => [key, process.env[key]])))
+  : undefined;
 let loadedEngineHash;
 const shellQuote = value => `'${value.replaceAll("'", "'\\''")}'`;
 
@@ -557,11 +561,9 @@ function loadCloudConfig(config, revision) {
   const findings = validate(value, cloudConfigSchema);
   if (findings.length) throw new RequestError(`${source}: ${findings.map(finding => finding.message).join('; ')}`, 'schema');
   const timeouts = new Map(Object.entries(value.timeout_s));
-  if (config) {
-    for (const id of timeouts.keys()) {
-      if (!config.checks.some(check => check.id === id)) {
-        throw new RequestError(`${source}: timeout_s: unknown check id ${JSON.stringify(id)}`, 'schema');
-      }
+  for (const id of timeouts.keys()) {
+    if (!config.checks.some(check => check.id === id)) {
+      throw new RequestError(`${source}: timeout_s: unknown check id ${JSON.stringify(id)}`, 'schema');
     }
   }
   return { timeouts, hash: cloudConfigHash(bytes) };
@@ -738,6 +740,7 @@ async function collectChanges(config, facts, configHash) {
     head: git('rev-parse', 'HEAD').trim(),
     tree: git('rev-parse', 'HEAD^{tree}').trim(),
     config_hash: configHash,
+    cloud_toolchain_hash: cloudToolchainHash(),
     engine_hash: loadedEngineHash,
   };
   facts.identity.engine_version = facts.identity.engine_hash;
@@ -1154,24 +1157,21 @@ function selectionBaseCommits(facts) {
   return base ? [base] : [];
 }
 
-function readBaseConfig(baseCommits) {
-  if (!baseCommits.length) return null;
-  const configs = [];
-  for (const base of baseCommits) {
-    const shown = gitProbe('show', `${base}:${configPath}`);
-    if (shown.status !== 0) return null;
-    try { configs.push(JSON.parse(shown.stdout)); }
-    catch { return null; }
-  }
-  return configs;
+function readBaseConfig(base) {
+  const shown = gitProbe('show', `${base}:${configPath}`);
+  if (shown.status !== 0) return null;
+  try { return JSON.parse(shown.stdout); }
+  catch { return null; }
 }
 
 function diffCloudConfig(baseCommits, checks, timeouts) {
   if (!baseCommits.length) return null;
   const changed = new Set();
   for (const base of baseCommits) {
+    const baseConfig = readBaseConfig(base);
+    if (!Array.isArray(baseConfig?.checks) || baseConfig.checks.some(check => typeof check?.id !== 'string')) return null;
     let previous;
-    try { previous = loadCloudConfig(null, base).timeouts; }
+    try { previous = loadCloudConfig(baseConfig, base).timeouts; }
     catch (error) {
       if (!(error instanceof RequestError)) throw error;
       return null;
@@ -1202,8 +1202,8 @@ async function selectChecks(config, facts, timeouts) {
     const cloudDiff = cloudChanged ? diffCloudConfig(selectionBaseCommits(facts), config.checks, timeouts) : null;
     let configDiff = null;
     if (facts.request.scope !== 'all' && facts.changed_paths.includes(configPath)) {
-      const baseConfigs = readBaseConfig(selectionBaseCommits(facts));
-      if (!baseConfigs) configDiff = { widenAll: true, changedCheckIds: new Set() };
+      const baseConfigs = selectionBaseCommits(facts).map(readBaseConfig);
+      if (!baseConfigs.length || baseConfigs.some(base => base === null)) configDiff = { widenAll: true, changedCheckIds: new Set() };
       else {
         configDiff = { widenAll: false, changedCheckIds: new Set() };
         for (const baseConfig of baseConfigs) {
@@ -1737,6 +1737,7 @@ function currentIdentity(mode) {
     tree: git('rev-parse', 'HEAD^{tree}').trim(),
     config_hash: existsSync(configPath) ? hash(readFileSync(configPath)) : null,
     cloud_config_hash: cloudConfigHash(inCloud ? readCloudConfig(mode === 'push' ? 'HEAD' : null) : null),
+    cloud_toolchain_hash: cloudToolchainHash(),
     engine_hash: hash(readFileSync(new URL(import.meta.url))),
     dirty: git('status', '--ignore-submodules=none', '--porcelain', '-z', '--untracked-files=all').length > 0,
   };
@@ -1746,14 +1747,14 @@ function checkIdentity(facts) {
   const current = currentIdentity(facts.mode);
   facts.identity_after = current;
   const stable = !facts.identity.dirty && !current.dirty &&
-    ['head', 'tree', 'config_hash', 'cloud_config_hash', 'engine_hash'].every(key => current[key] === facts.identity[key]);
+    ['head', 'tree', 'config_hash', 'cloud_config_hash', 'cloud_toolchain_hash', 'engine_hash'].every(key => current[key] === facts.identity[key]);
   facts.reuse_eligible = facts.reuse_eligible !== false && stable;
   return facts.reuse_eligible;
 }
 
 function reuseKey(id, command, identity) {
-  const { tree, config_hash, cloud_config_hash, engine_hash } = identity;
-  return { id, command, tree, config_hash, cloud_config_hash, engine_hash };
+  const { tree, config_hash, cloud_config_hash, cloud_toolchain_hash, engine_hash } = identity;
+  return { id, command, tree, config_hash, cloud_config_hash, cloud_toolchain_hash, engine_hash };
 }
 
 function followUpChanges(config, facts, prior) {
@@ -1784,6 +1785,7 @@ function reuseHistory(config, facts) {
         record.identity.engine_hash !== facts.identity.engine_hash ||
         record.identity.config_hash !== facts.identity.config_hash ||
         record.identity.cloud_config_hash !== facts.identity.cloud_config_hash ||
+        record.identity.cloud_toolchain_hash !== facts.identity.cloud_toolchain_hash ||
         record.preparation_stamp !== facts.preparation_stamp) continue;
     if (record.identity.tree === facts.identity.tree) {
       history.push({ record, path });

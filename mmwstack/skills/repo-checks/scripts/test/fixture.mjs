@@ -45,9 +45,13 @@ export function fixture(t, nodeArgs = []) {
   };
   for (const key of [
     'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR',
+    'GIT_CONFIG_COUNT', 'GIT_CONFIG_PARAMETERS', 'MMW_CODEX_CLOUD', 'MMW_CLOUD_TOOLCHAIN',
     'MMW_CHECKS_SKIP', 'MMW_REPO_CHECKS_HOOK',
     'MMW_REPO_CHECKS_SELECTION_MANIFEST', 'MMW_REPO_CHECKS_DEFERRED_MARKER',
   ]) delete env[key];
+  for (const key of Object.keys(env)) {
+    if (/^GIT_CONFIG_(KEY|VALUE)_\d+$/.test(key)) delete env[key];
+  }
   function git(...args) {
     const result = spawnSync('git', ['-c', `core.hooksPath=${hooks}`,
       '-c', 'gc.auto=0', '-c', 'maintenance.auto=false', ...args], {

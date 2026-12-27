@@ -1,0 +1,4 @@
+export const toolchainVariables = [
+  'CARGO_HOME', 'RUSTUP_HOME', 'RUSTUP_TOOLCHAIN', 'UV_CACHE_DIR', 'UV_SYSTEM_CERTS',
+  'XDG_CACHE_HOME', 'VIRTUAL_ENV', 'JAVA_HOME', 'GOPATH', 'GOCACHE', 'PNPM_HOME',
+];

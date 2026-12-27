@@ -9,7 +9,7 @@ Run commands from the target repository root. For routine Codex Cloud tasks, fol
 
 ## Codex Cloud
 
-In projects with `.agents/checks.json`, the coordinator and each delegate run builds, checks, project verification commands, commits and pushes through [cloud.mjs](scripts/cloud.mjs). Use the current plugin's scripts directory. If only skill resources are available, copy the complete `scripts/` tree to task scratch, including `scripts/cloud.mjs`, `scripts/check.mjs`, `scripts/templates.json`, the schema and selectors. Set `checks` to the absolute path of that scripts directory. Keep the project's original command and arguments after `--`.
+In projects with `.agents/checks.json`, the coordinator and each delegate run builds, checks, project verification commands, commits and pushes through [cloud.mjs](scripts/cloud.mjs). Use the current plugin's scripts directory. If only skill resources are available, copy the complete `scripts/` tree to task scratch, including `scripts/cloud.mjs`, `scripts/check.mjs`, `scripts/cloud-toolchain.mjs`, `scripts/templates.json`, the schema and selectors. Set `checks` to the absolute path of that scripts directory. Keep the project's original command and arguments after `--`.
 
 ```sh
 node "$checks/cloud.mjs" -- ./scripts/check lint

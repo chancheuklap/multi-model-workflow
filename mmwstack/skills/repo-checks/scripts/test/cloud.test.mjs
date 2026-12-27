@@ -8,10 +8,9 @@ import { cleanConfig, fixture } from './fixture.mjs';
 function cloudFixture(t) {
   const f = fixture(t);
   f.git('config', '--unset', 'core.hooksPath');
-  delete f.env.MMW_CODEX_CLOUD;
   const runtime = join(f.root, 'plugin scripts');
   mkdirSync(runtime);
-  for (const file of ['check.mjs', 'checks.schema.json', 'cloud.mjs']) {
+  for (const file of ['check.mjs', 'checks.schema.json', 'cloud.mjs', 'cloud-toolchain.mjs']) {
     copyFileSync(new URL('../' + file, import.meta.url), join(runtime, file));
   }
   const templates = Object.fromEntries(['check', 'pre-commit', 'pre-push'].map(name =>
@@ -121,6 +120,45 @@ test('Cloud restores environment tools in fresh commands and nested launches', t
   assert.equal(f.cloud('printenv', 'PATH').stdout.trim(), f.env.PATH);
   f.env.PATH = before;
   assert.equal(spawnSync('probe', [], { env: f.env }).error.code, 'ENOENT');
+});
+
+test('Cloud reruns a passing check when its effective toolchain changes', t => {
+  const f = cloudFixture(t);
+  const config = cleanConfig();
+  config.checks[0].run = 'echo "$RUSTUP_TOOLCHAIN"; probe';
+  f.config(config);
+  f.commit();
+
+  for (const name of ['first', 'second']) {
+    const dir = join(f.root, name);
+    mkdirSync(dir);
+    writeFileSync(join(dir, 'probe'), '#!/bin/sh\necho ' + name + '\n', { mode: 0o700 });
+  }
+  const manifest = join(f.root, 'toolchain.json');
+  f.env.MMW_CLOUD_TOOLCHAIN = manifest;
+  delete f.env.RUSTUP_TOOLCHAIN;
+  function toolchain(dir, channel) {
+    writeFileSync(manifest, JSON.stringify({ path: [join(f.root, dir)], env: { RUSTUP_TOOLCHAIN: channel } }));
+  }
+  function check() {
+    const result = f.cloud('./scripts/check', '--all', '--json');
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    return JSON.parse(result.stdout).results[0];
+  }
+  function assertExecuted(channel, dir) {
+    const result = check();
+    assert.equal(result.reused, false);
+    assert.deepEqual(result.tail, [channel, dir]);
+  }
+
+  toolchain('first', 'stable');
+  assertExecuted('stable', 'first');
+  assert.equal(check().reused, true);
+  toolchain('first', 'nightly');
+  assertExecuted('nightly', 'first');
+  toolchain('second', 'nightly');
+  assertExecuted('nightly', 'second');
+  assert.equal(check().reused, true);
 });
 
 test('Cloud rejects malformed or project-controlled toolchain settings before launch', t => {
