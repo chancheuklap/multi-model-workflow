@@ -38,10 +38,10 @@ A PR GitHub reports as merged with trunk as its base (`gh pr view --json state,m
 ### Queues, project branches, and landing
 
 **Project branch**:
-A branch collecting the PRs of one spec or multi-phase plan before they reach the repository's integration branch (`dev` or `main`). Multi-PR specs and plans create and push `project/<slug>` off the integration branch before spawning owners; while active, trunk means that branch for the program. Child PRs open against and merge into it, leaving the integration branch untouched until [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) step 4 runs read-only code review, verified repair/upkeep PRs, opens the summary PR, and the operator authorizes the final merge in chat.
+A branch collecting the PRs of one spec before they reach the repository's integration branch (`dev` or `main`). For multi-PR specs, the coordinator creates and pushes `project/<slug>` off the integration branch before spawning owners. That branch serves as trunk for the program. Child PRs open against and merge into it, leaving the integration branch untouched until [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) step 4 runs read-only code review, verified repair/upkeep PRs, opens the summary PR, and the operator authorizes the final merge in chat.
 
 **PR queue**:
-The PRs covered by an Autopilot assignment. Autopilot-full schedules unblocked `ticket frontier` PRs in parallel off `trunk` (`project/<slug>` for a multi-PR spec or plan, or the integration branch for standalone work) and merges each verified PR promptly per [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) so downstream `Blocked by` tickets start from complete prerequisite code.
+The PRs covered by an Autopilot assignment. Autopilot-full schedules unblocked `ticket frontier` PRs in parallel off `trunk` (`project/<slug>` for a multi-PR spec, or the integration branch for standalone work) and merges each verified PR promptly per [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) so downstream `Blocked by` tickets start from complete prerequisite code.
 
 **Merge prep**:
 The **root coordinator**'s targeted pre-merge check right before merging that the verified patch still works on current `trunk`. Clean non-overlapping PRs merge directly; caller, dependency, or lockfile changes are verified on the merge result (a lockfile changed on both sides needs no rebase when a frozen install passes with matching package resolution); conflicts, non-lockfile overlapping files, check-config changes, or failed merge-result checks go back to the **PR owner** for rebase and re-verification.
@@ -52,13 +52,13 @@ Shipping's rule for carrying verification across a clean rebase. The verdict SHA
 ### Independent judgments on a PR
 
 **PR verifier**:
-An agent independent of the PR author, assigned to verify the change at a named head. For runtime or product code, or `covered code`/guarded state (Tier 1), it runs `verify-<app>` (or `verify-this`) parent against head alongside every matching `formal-verify-*` skill at equal weight. For docs, skills, config, or repos without a runtime app surface (Tier 2), it runs independent `scripts/check` plus a diff and acceptance-criteria audit. [Product verification](../product-verification/GLOSSARY.md) defines the underlying evidence.
+An agent independent of the PR author who checks the agreed outcomes at a named head. The verifier checks the `scripts/check` record against the replayed selection and audits the diff against the acceptance criteria. For follow-ups the verifier decides which prior observations still apply and proves the affected outcomes. [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) defines the evidence for each tier.
 
 **Shipping verdict**:
 An independent verifier's judgment on a particular PR patch. `PASS` and `PASS+NOTES` clear the PR for landing. `FAIL` blocks landing. A green CI report and an approving bot comment answer different questions.
 
 **PR verification**:
-Autopilot's independent verification of the **merge-ready** head (or an early `code-ready` head in a separate workspace on slow-CI repositories). One independent verifier reruns the required repository checks, exercises the product, and runs matching formal verification skills where relevant. Diff-wide code review stays out of per-PR verification and runs once via Code review after the spec's PRs land on the **project branch**.
+The independent judgment on a settled PR head. The verdict identifies the checked revision and the evidence for each outcome, including any evidence carried forward. Review of the complete project branch belongs to project closeout.
 
 **Clean verdict**:
 In Autopilot, a passing **Shipping verdict** with the **PR owner**'s receipts checked against the verifier's evidence by the **root coordinator**.

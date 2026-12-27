@@ -4,7 +4,7 @@ Follow the [Reviewer contract](../SKILL.md#reviewer-contract) for the complete d
 
 ## Compliance
 
-Read [to-spec](../../to-spec/SKILL.md), including its process and both layers of the spec template. Apply the [formal verification spec requirements](../../mmw-mode/references/formal-verify-contract.md#planning-and-ticket-contract) when relevant. Judge the draft at its current stage. A draft-only request can have no work issue.
+Read [to-spec](../../to-spec/SKILL.md), including its process and both layers of the spec template. Apply the [formal verification spec requirements](../../mmw-mode/references/formal-verify-contract.md#spec-and-ticket-contract) when relevant. Judge the draft at its current stage. A draft-only request can have no work issue.
 
 ## Substance
 

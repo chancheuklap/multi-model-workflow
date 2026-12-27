@@ -15,8 +15,12 @@ REPOSITORY = "https://github.com/chancheuklap/multi-model-workflow"
 FORBIDDEN = re.compile(rb"/Users/[^/\s]+/|-----BEGIN [A-Z ]*PRIVATE KEY-----|github_pat_[a-zA-Z0-9_]{30,}|gh[pousr]_[a-zA-Z0-9]{36,}|sk-(?:proj-)?[a-zA-Z0-9_-]{40,}")
 
 
+def parent_paths(paths) -> set[str]:
+    return {str(parent) for path in paths for parent in PurePosixPath(path).parents}
+
+
 def verify(files: dict[str, bytes]) -> None:
-    directories = {str(parent) for path in files for parent in PurePosixPath(path).parents}
+    directories = parent_paths(files)
     for path, data in files.items():
         name = PurePosixPath(path)
         if (name.is_absolute() or "\\" in path or ".." in name.parts or str(name) != path
@@ -50,22 +54,25 @@ def bundle(dispatch: Path, version: str) -> dict[str, bytes]:
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     files = {}
     omitted = set()
+    test_dirs = ("skills/statechart/scripts/test/", "skills/repo-checks/scripts/test/")
     with tarfile.open(fileobj=io.BytesIO(tree)) as archive:
         for entry in archive:
             if entry.isdir():
                 continue
             if not entry.isfile():
                 raise ValueError(f"Unexpected file type: {entry.name}")
-            if entry.name.startswith("skills/statechart/scripts/test/") or entry.name.endswith(".test.ts"):
+            if entry.name.startswith(test_dirs) or entry.name.endswith(".test.ts"):
                 omitted.add(entry.name)
                 continue
             files[entry.name] = archive.extractfile(entry).read()
+    omitted_links = dict.fromkeys(omitted, "blob")
+    omitted_links.update(dict.fromkeys(parent_paths(omitted) - parent_paths(files), "tree"))
     for path in files:
-        if path.startswith("docs/") and path.endswith(".md"):
+        if path.endswith(".md"):
             def source_link(match):
                 target = posixpath.normpath(posixpath.join(posixpath.dirname(path), match[1]))
-                if target in omitted:
-                    return f"]({REPOSITORY}/blob/{revision}/mmwstack/{target}"
+                if target in omitted_links:
+                    return f"]({REPOSITORY}/{omitted_links[target]}/{revision}/mmwstack/{target}"
                 return match[0]
             files[path] = re.sub(r"\]\(([^#)\s]+)", source_link, files[path].decode()).encode()
     manifest = {

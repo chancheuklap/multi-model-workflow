@@ -160,7 +160,7 @@ A characterization test, snapshot, or equivalence harness that captures current 
 A small step with a specific result. Sequence work into verifiable units requires each result to be checked before the next step begins. A behavior-preserving change keeps its checks green. For a bug fix, the check must fail for the intended reason in the reproduction commit and pass after the fix. [principle-sequence-verifiable-units](../../../skills/mmw-mode/references/principles/sequence-verifiable-units.md)
 
 **Outcome-Oriented Execution**:
-The rule for a planned rewrite or migration with explicit verification boundaries. It permits a scoped, reversible break within a declared phase while the code moves toward the target design. The completed plan requires static and runtime verification.
+The rule for a planned rewrite or migration with explicit verification boundaries. It permits a scoped, reversible break within a declared phase while the code moves toward the target design. Verify the completed change with static and runtime checks.
 
 **Migrate Callers Then Delete Legacy APIs**:
 The rule for replacing an internal **interface** when all callers can move together and no external consumer depends on the old contract. Updating the callers and removing the old API belong to one coordinated migration.

@@ -67,7 +67,7 @@ A **subagent** that carries out one assignment and returns a result its parent c
 The worker's kickoff names its goal, write boundaries and completion evidence. A worker assigned as [PR owner](../pull-request-delivery/GLOSSARY.md#the-pr-and-its-owner) is the sole writer of that PR's branch.
 
 **Execution playbook**:
-The **playbook** that assigns authorized tickets and directs their delivery. It receives the `ready-for-agent` tickets whose direct blockers have cleared. A multi-phase plan names the execution playbook that determines who may merge and what the **operator** reserves for review. [to-tickets](../../../skills/to-tickets/SKILL.md) · [Multi-phase plan playbook](../../../skills/mmw-mode/playbooks/multi-phase-plan.md)
+The **playbook** that assigns authorized tickets and directs their delivery. It receives the `ready-for-agent` tickets whose direct blockers have cleared. The **operator** authorizes execution and reserves any review decisions. [to-tickets](../../../skills/to-tickets/SKILL.md) · [Autopilot-full](../../../skills/mmw-mode/playbooks/autopilot-full.md)
 
 ### Model assignments
 

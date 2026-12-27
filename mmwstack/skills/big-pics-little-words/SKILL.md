@@ -1,11 +1,11 @@
 ---
 name: big-pics-little-words
-description: "Standalone HTML artifacts for visual explanations, diagrams, comparisons, plans, wireframes, mockups, and interactive prototypes. Not for product web UIs or app code."
+description: "Standalone HTML artifacts for visual explanations, diagrams, comparisons, wireframes, mockups, and interactive prototypes. Not for product web UIs or app code."
 ---
 
 # Big pics, little words
 
-Use this skill for standalone offline **HTML artifacts** that help the operator understand a subject, compare options, review a plan, or evaluate a UI visual in one view. For throwaway code prototypes on a branch or dev server that settle engineering/behavioral decisions before `Feature`, use [Prototype](../mmw-mode/playbooks/prototype.md) instead.
+Use this skill for standalone offline **HTML artifacts** that help the operator understand a subject, compare options, or evaluate a UI visual in one view. For throwaway code prototypes on a branch or dev server that settle engineering/behavioral decisions before `Feature`, use [Prototype](../mmw-mode/playbooks/prototype.md) instead.
 
 ## Audience and grounding
 
@@ -31,7 +31,7 @@ Pick the rendering medium (HTML and CSS layout, inline SVG, or Canvas) that fits
 - **Co-location and side-by-side comparison.** Place every question, decision, warning, assumption, and note beside the item it concerns rather than pooling them at the top, bottom, or side panel. Connect related elements by proximity or a line. Show before and after views or competing options side by side at equal scale when legible at portrait width, or stack with aligned structure.
 - **One claim per figure, mechanisms, and visual scale.** State the figure's concrete takeaway in its heading or caption, label arrows with action verbs, highlight added, removed, or changed paths, and pair magnitude, duration, or share values with aligned visual bars.
 - **Restrained badges and plain-language copy.** Reserve capsule badges strictly for scan-worthy status, priority, or decision marks (`待拍板`, `P0`, `阻断`); render versions, issue IDs, dates, and metadata as plain text. Write plain business and product language by default; show exact code, table, or protocol identifiers when that is the subject, otherwise keep anchors muted in a secondary corner only when helpful for agent annotation.
-- **Stable skeleton on recurring review pages.** When the operator reviews a **review page** type repeatedly (such as recurring plans, audits, or architecture reviews), keep region order, marks, legend placement, and color meanings fixed across runs. That stability outranks visual novelty, while palette and typography still follow the project's design system or the subject; one-off artifacts fit layout to the subject.
+- **Stable skeleton on recurring review pages.** When the operator reviews a **review page** type repeatedly (such as audits or architecture reviews), keep region order, marks, legend placement, and color meanings fixed across runs. That stability outranks visual novelty, while palette and typography still follow the project's design system or the subject; one-off artifacts fit layout to the subject.
 - **Selective imagery and motion.** Inline all imagery and icons as data URIs or inline SVG, respect `prefers-reduced-motion`, and keep the artifact legible when static.
 
 ## Source fidelity and UI modes

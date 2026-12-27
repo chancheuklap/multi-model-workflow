@@ -19,7 +19,7 @@ flowchart TD
     D -->|Find modules worth deepening| M[Improve codebase architecture]
     D -->|Measured slowness| I[Perf issue]
     D -->|Operator requests Wayfinder| W[Wayfinder]
-    D -->|Multi-phase program| J[Multi-phase plan / Autopilot-full]
+    D -->|Authorized ticket queue| J[Autopilot-full]
     E --> K[Verify, record the outcome on the issue and report]
     F --> K
     G --> K
@@ -30,7 +30,7 @@ flowchart TD
     W --> K
 ```
 
-The diagram shows the common routes. The main chat uses [to-tickets](../../skills/to-tickets/SKILL.md) to record findings, decisions and handoffs on the work issue. Each subagent receives the work issue for its assignment. There are also playbooks for hillclimbing a metric, diagnosing runtime symptoms and captured traces, prototypes, visual parity, authoring and evaluating skills, autonomous runs, opening a PR, babysitting a PR or stack to merge-ready, shipping a verified stack, reviewing a finished project branch once, running a PR queue or a stack on autopilot, session pickup, pausing safely, multi-phase plans, and worktree cleanup. The [playbook directory](../../skills/mmw-mode/playbooks/) has the full set.
+The diagram shows the common routes. The main chat uses [to-tickets](../../skills/to-tickets/SKILL.md) to record findings, decisions and handoffs on the work issue. Each subagent receives the work issue for its assignment. There are also playbooks for hillclimbing a metric, diagnosing runtime symptoms and captured traces, prototypes, visual parity, authoring and evaluating skills, autonomous runs, opening a PR, babysitting a PR or stack to merge-ready, shipping a verified stack, reviewing a finished project branch once, running a PR queue or a stack on autopilot, session pickup, pausing safely, and worktree cleanup. The [playbook directory](../../skills/mmw-mode/playbooks/) has the full set.
 
 Ask for [Wayfinder](../../skills/mmw-mode/playbooks/wayfinder.md) to chart a map or resume work on a decision ticket. When the map's questions are settled, [to-spec](../../skills/to-spec/SKILL.md) can turn the recorded decisions into a spec. The [design guide](04-design.md#settle-decisions-across-sessions) follows a decision through both steps.
 
@@ -145,7 +145,7 @@ When you step away, say what done means and go:
 /mmw-mode im stepping away. keep going until the migration check reports zero old callers. log your decisions.
 ```
 
-Multi-ticket unattended programs run through [Multi-phase plan](../../skills/mmw-mode/playbooks/multi-phase-plan.md), [to-tickets](../../skills/to-tickets/SKILL.md#split), and [Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md). [Run work while you sleep](./07-overnight.md) covers the full overnight contract.
+[to-tickets](../../skills/to-tickets/SKILL.md#split) splits the agreed spec into execution tickets. Once authorized, [Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) runs the queue. [Run work while you sleep](./07-overnight.md) covers the full overnight contract.
 
 **Pitfall:** don't enumerate skills in your prompt ("use /architect, then /arena..."). The playbook already sequences them, and a hand-written sequence usually reorders or drops steps the playbook would have kept. Name a skill only when you want to override a specific choice.
 

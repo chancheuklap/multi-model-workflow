@@ -74,7 +74,7 @@ Name the **keeper** suite for each contract. Prefer the real transport boundary 
 
 Look for a contract that lost its only proof. Look for a new assertion that cannot fail, such as a rejection row the production code never reaches.
 
-When the change removes a source grep or a plan assertion, the remaining proof is the owning executable or dry-run.
+When a change drops an assertion about source text or proposed actions, verify the same contract through the owning executable or its dry run.
 
 ## Report
 

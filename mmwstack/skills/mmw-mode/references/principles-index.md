@@ -4,7 +4,7 @@ Read the linked leaf reference in full when a trigger below fires.
 
 **Core**
 
-- [principle-first-principles-thinking](principles/first-principles-thinking.md). Open plan, design, recommendation, stalled decision, or new requirement on an existing design; skip for clear, bounded execution tasks.
+- [principle-first-principles-thinking](principles/first-principles-thinking.md). Unsettled approach, design, recommendation, stalled decision, or new requirement on an existing design. Skip for clear, bounded execution tasks.
 - [principle-baseline-is-the-contract](principles/baseline-is-the-contract.md). Implementing or documenting a settled spec, prototype, or operator decision.
 - [principle-attack-the-premise](principles/attack-the-premise.md). Two or more fixes fail the same gate, or patches and rules pile up without improving quality.
 - [principle-subtract-before-you-add](principles/subtract-before-you-add.md). Sequencing an addition, refactor, rewrite, migration, or new guard.

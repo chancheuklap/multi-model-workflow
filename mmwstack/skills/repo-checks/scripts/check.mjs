@@ -1097,15 +1097,20 @@ function readBaseConfig(baseCommits) {
   return configs;
 }
 
+function pathRules(config) {
+  const affects = patternsMatch(config.affects_all);
+  const classified = patternsMatch([
+    ...config.inert, ...config.affects_all,
+    ...config.checks.flatMap(check => [...check.inputs, ...(check.sources ?? [])]),
+  ]);
+  return { affects, classified };
+}
+
 async function selectChecks(config, facts) {
   const start = performance.now();
   facts.timing.selector_ms = 0;
   try {
-    const affects = patternsMatch(config.affects_all);
-    const classified = patternsMatch([
-      ...config.inert, ...config.affects_all,
-      ...config.checks.flatMap(check => [...check.inputs, ...(check.sources ?? [])]),
-    ]);
+    const { affects, classified } = pathRules(config);
     let configDiff = null;
     if (facts.request.scope !== 'all' && facts.changed_paths.includes(configPath)) {
       const baseConfigs = readBaseConfig(selectionBaseCommits(facts));
@@ -1653,20 +1658,58 @@ function reuseKey(id, command, identity) {
   return { id, command, tree: identity.tree, config_hash: identity.config_hash, engine_hash: identity.engine_hash };
 }
 
-function findReuse(facts, check, scope, command) {
-  if (!checkIdentity(facts)) return null;
-  const wholeCommand = check.run_all ?? check.run;
+function followUpChanges(config, facts, prior) {
+  if (!prior.ok || prior.request?.scope !== 'changed' || prior.request.only ||
+      facts.request.scope !== 'changed' || facts.request.only ||
+      facts.events.some(event => event.type === 'WIDEN')) return null;
+  const bases = selectionBaseCommits(facts);
+  const previousBases = selectionBaseCommits(prior);
+  if (bases.length !== 1 || previousBases.length !== 1 || bases[0] !== previousBases[0]) return null;
+  const head = prior.identity.head;
+  if (!isAncestor(head, facts.identity.head)) return null;
+  const changes = diffNames(head, facts.identity.head);
+  const { affects, classified } = pathRules(config);
+  if (changes.some(path => affects(path) || !classified(path))) return null;
+  return changes;
+}
+
+function reuseHistory(config, facts) {
+  if (!facts.selection.length || !checkIdentity(facts)) return [];
   const records = join(facts.storage.worktree_dir, 'records');
-  for (const file of readdirSync(records).filter(name => name.endsWith('.json')).sort().reverse()) {
-    const record = readOptionalJson(join(records, file));
-    if (!record || record.record_version !== 1 || !record.reuse_eligible || record.preparation_stamp !== facts.preparation_stamp) continue;
+  const history = [];
+  const files = readdirSync(records).filter(name => name.endsWith('.json')).sort().reverse();
+  for (const file of files) {
+    const path = join(records, file);
+    const record = readOptionalJson(path);
+    if (record?.record_version !== 1 || !record.reuse_eligible ||
+        record.identity?.worktree !== facts.identity.worktree ||
+        record.identity.engine_hash !== facts.identity.engine_hash ||
+        record.identity.config_hash !== facts.identity.config_hash ||
+        record.preparation_stamp !== facts.preparation_stamp) continue;
+    if (record.identity.tree === facts.identity.tree) {
+      history.push({ record, path });
+    } else if (file === files[0]) {
+      const changes = followUpChanges(config, facts, record);
+      if (changes) return [{ record, path, changes }];
+    }
+  }
+  return history;
+}
+
+function findReuse(facts, history, check, scope, command) {
+  const wholeCommand = check.run_all ?? check.run;
+  for (const { record, path, changes } of history) {
+    if (changes && changes.some(patternsMatch([...check.inputs, ...(check.sources ?? []), ...check.tests]))) continue;
     for (const result of record.results) {
-      if (result.id !== check.id || result.status !== 'passed' || !result.reusable) continue;
+      if (result.id !== check.id) continue;
       const whole = result.coverage?.kind === 'whole';
       if (scope.kind === 'whole' && !whole) continue;
       if (!whole && JSON.stringify(scope) !== JSON.stringify(result.coverage)) continue;
-      const key = reuseKey(check.id, whole ? wholeCommand : command, facts.identity);
-      if (JSON.stringify(result.reuse_key) === JSON.stringify(key)) return { result, record: join(records, file) };
+      if (result.status !== 'passed' || !result.reusable) return null;
+      const coveredCommand = whole ? wholeCommand : command;
+      const priorKey = reuseKey(check.id, coveredCommand, record.identity);
+      if (JSON.stringify(result.reuse_key) !== JSON.stringify(priorKey)) continue;
+      return { result, record: path, head: record.identity.head, key: reuseKey(check.id, coveredCommand, facts.identity) };
     }
   }
   return null;
@@ -1702,6 +1745,7 @@ async function execute(config, facts) {
   const localLockSlots = new Map();
   const localCountingSlots = new Map();
   const slot = executionSlots(Math.max(1, Math.min(4, Math.floor(cpus().length / 2))));
+  const history = reuseHistory(config, facts);
   const planned = facts.selection.map(({ check, scope }) => {
     const command = expandCommand(scope.kind === 'whole' ? check.run_all ?? check.run : check.run, scope);
     const missing = (check.needs ?? []).filter(need => !needSatisfied(need));
@@ -1716,7 +1760,7 @@ async function execute(config, facts) {
       return { kind: 'skipped', check, scope, outcome };
     }
     const log = join(facts.storage.logs, `${hash(check.id).slice(0, 24)}.log`);
-    const previous = findReuse(facts, check, scope, command);
+    const previous = findReuse(facts, history, check, scope, command);
     if (previous && checkIdentity(facts)) {
       const prior = previous.result;
       let bytes;
@@ -1726,8 +1770,8 @@ async function execute(config, facts) {
       const outcome = {
         id: check.id, status: 'passed', seconds: 0, command, scope, log, tail: prior.tail,
         ci: check.ci, ci_reason: check.ci_reason ?? null, attempts: [], recovered: false,
-        reused: true, reusable: true, reuse_key: prior.reuse_key, coverage: prior.coverage,
-        reused_from: { record: previous.record, coverage: prior.coverage, key: prior.reuse_key },
+        reused: true, reusable: true, reuse_key: previous.key, coverage: prior.coverage,
+        reused_from: { record: previous.record, head: previous.head, coverage: prior.coverage, key: prior.reuse_key },
       };
       addEvent(facts, { type: 'PASS', ...outcome });
       return { kind: 'reused', check, scope, outcome };

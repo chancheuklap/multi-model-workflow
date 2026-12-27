@@ -16,7 +16,7 @@ Consult only when the operator asks.
 
 Checkpoints:
 
-1. **Before a major decision.** Choosing between architectures or approaches; changes that are hard to reverse or have a wide blast radius (schema or data migrations, deleting or rewriting a module, public API or config format changes, dependency swaps, auth, payments, or other security-sensitive code); or a request ambiguous in a way that would change the work materially. Consult once you have a concrete plan and the options in hand, not before you understand the problem. One consult covers the plan, so skip a consult per file.
+1. **Before a major decision.** Choosing between architectures or approaches; changes that are hard to reverse or have a wide blast radius (schema or data migrations, deleting or rewriting a module, public API or config format changes, dependency swaps, auth, payments, or other security-sensitive code); or a request ambiguous in a way that would change the work materially. Consult once you understand the problem and can compare concrete options. One consult covers the whole decision.
 2. **When stuck.** The same error or failing test after two genuine fix attempts; behavior you cannot explain from the code; or when you are about to reach for a workaround: a retry loop, a `sleep`, a broad `try/except`, skipping a test, or disabling a check to get past something.
 
 Each consult starts a separate agent. Go on without one when reading the sources or a small check settles the question, or when no answer would change your next action. If a task needs more than about four consults, split the task or ask the operator.
@@ -29,7 +29,7 @@ Each consult starts a separate agent. Go on without one when reading the sources
 4. Act on the verdict.
    - `proceed`: go.
    - `proceed with changes`: make the changes unless they conflict with the operator's instructions or facts you have verified. Say which you skipped and why.
-   - `stop`: leave the plan. Rethink it, or bring the disagreement to the operator when it is a product or scope question.
+   - `stop`: rethink the approach. Bring product or scope disagreements to the operator.
    - The advisor is a strong second opinion, so you stay accountable for the result. When it is wrong about the codebase, show it the evidence once, or overrule it and tell the operator why. A missing verdict is not agreement.
    - Keep approved baselines and authorization fixed. Pass a `For the operator` section to the operator as it stands.
 5. Report each consult in one or two lines: `Advisor: <verdict>. <one-line summary>. <what you did about it>.` Keep the full response out of the chat unless the operator asks. Record the verdict and what you did with it on the work issue, per [to-tickets](../to-tickets/SKILL.md#update). Close the advisor delegate via [host-dispatch](../host-dispatch/SKILL.md) once the verdict settles or after the single follow-up turn completes.

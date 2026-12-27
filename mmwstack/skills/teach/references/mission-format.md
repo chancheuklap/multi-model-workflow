@@ -22,8 +22,6 @@
 - {Adjacent topics the user explicitly does not want to chase right now, protecting the zone of proximal development}
 ```
 
-Use the existing Constraints field for the learner’s starting point when it affects the route. Distinguish stated experience from demonstrated understanding. Keep changing evidence in the skill map and learning records.
-
 ## Rules
 
 - **One mission per workspace.** If the user wants to learn two unrelated things, that is two workspaces.
@@ -31,9 +29,3 @@ Use the existing Constraints field for the learner’s starting point when it af
 - **Push back on vagueness.** If the user cannot articulate why, interview them before writing anything. A bad mission is worse than no mission.
 - **Revise when reality shifts.** Missions change. When the user's goal moves, update this file: don't leave a stale mission steering future sessions.
 - **Keep it short.** If `MISSION.md` runs past a screen, it has stopped being a compass and started being a plan.
-
-## Interview for an unknown purpose
-
-Enter only when the learner has yet to supply a concrete reason for a continuing course and the existing evidence cannot fill that gap. End the interview as soon as the purpose is clear.
-
-If the user is unclear about the mission, or the `MISSION.md` is not populated, your first job should be to question the user on why they want to learn this.

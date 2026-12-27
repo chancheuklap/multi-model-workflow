@@ -7,14 +7,14 @@ You are a `PR owner` in an `Autopilot-full` run, working inside your assigned lo
 - Assume your workspace can disappear: push your branch to `origin` soon after starting and after each finished verifiable unit.
 - Deliver the execution ticket's scope and acceptance criteria; reuse the ticket's existing open PR if named in kickoff.
 - Writing or changing tests: invoke [write-tests](../../write-tests/SKILL.md) first using expected behavior from the ticket (and include that instruction if delegating test work).
-- Ticket names a `verify-<app>/features/` file and expected-result sentence: add the drive script in `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run it once to prove it works, and commit both. Leave full `verify-<app>` suites to `PR verifier`.
+- Ticket names a `verify-<app>/features/` file and expected-result sentence: add the drive script in `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run it once to prove it works, and commit both. Hand the result to the `PR verifier` with the acceptance evidence.
 - Touching `covered code` or guarded state: satisfy [formal-verify-contract.md](formal-verify-contract.md#write-side-contract) and run every matching `formal-verify-*` skill.
 - Nested dispatch (only when needed): invoke [host-dispatch](../../host-dispatch/SKILL.md) directly, inheriting your kickoff's `local` or `cloud` execution environment.
 
 ## 2. Open PR, babysit, and handoff
 
 - Clean the diff, organize commits, open or update the PR against your assigned base (`trunk`), and babysit CI and review threads per [Opening a PR](../playbooks/opening-a-pr.md) (including `#babysit`). Honor any draft gate in the ticket or grant.
-- Report `{ticket URL, PR URL, head SHA}` immediately at `code-ready` so the `root coordinator` records the PR URL in ticket `Handoff`, and report every subsequent pushed head SHA.
+- Report `{ticket URL, PR URL, head SHA, storage.record}` immediately at `code-ready` so the `root coordinator` records the PR URL in ticket `Handoff`, and send the new SHA and run record after each update.
 - Once CI is green and review threads are resolved, report `merge-ready` with `{ticket URL, PR URL, head SHA}` and check receipts, then stop editing so your worktree stays clean (`git status` empty and `HEAD` matching pushed `headRefOid`) for the read-only `PR verifier`.
 
 ## 3. Fix rounds, rebases, and boundaries

@@ -2,7 +2,7 @@
 
 Editing code you don't understand is how subtle regressions ship, and that's as true for the agent as for you. Agents usually fail in one of two ways. They misread what you want, or they don't have the context to do the work right. [What goes in a prompt](./02-mmw-mode.md#what-goes-in-a-prompt) handles the first. This page handles the second.
 
-mmwstack gives you three ways in. The [Investigation playbook](../../skills/mmw-mode/playbooks/investigation.md) (backed by [research](../../skills/research/SKILL.md)) answers read-only questions about current behavior, git and PR history, and option tradeoffs. [teach](../../skills/teach/SKILL.md) explains a change or subsystem plainly at your pace with step-by-step diagrams. [recall](../../skills/recall/SKILL.md) rebuilds your own recent context on a topic. Each one also makes the agent explain itself in words you can check. That's how you supervise an agent that may know the code better than you do.
+mmwstack gives you three ways in. The [Investigation playbook](../../skills/mmw-mode/playbooks/investigation.md) (backed by [research](../../skills/research/SKILL.md)) answers read-only questions about current behavior, git and PR history, and option tradeoffs. [teach](../../skills/teach/SKILL.md) helps you learn a skill across sessions. [recall](../../skills/recall/SKILL.md) rebuilds your own recent context on a topic. Each one also makes the agent explain itself in words you can check. That's how you supervise an agent that may know the code better than you do.
 
 ![A detective studies a machine blueprint with a magnifying glass while robots fetch case files; the evidence board behind her links clues across code mechanics and git history.](./images/understanding.jpg)
 
@@ -24,21 +24,13 @@ When the cause is unclear, ask for findings, not a fix:
 
 Ask the question you actually have. For narrow one- or two-file lookups, [research](../../skills/research/SKILL.md) answers directly; for broad subsystems, history, or external docs, it fans out read-only `reader` subagents and synthesizes a cited answer (or saves a durable report on a closed GitHub issue when you want a lasting reference). For history questions, it cites what authors wrote, marks inferences as inferences, and states what the record does not answer.
 
-## Actually understand it with [teach](../../skills/teach/SKILL.md)
+## Learn a skill with [teach](../../skills/teach/SKILL.md)
 
 ```text
-/teach me how this PR changes retries. convince me it fixes the cause and not the symptom.
+/teach me how to decide when a failed request is safe to retry. I need to prevent duplicate orders.
 ```
 
-[teach](../../skills/teach/SKILL.md) is for when a summary isn't enough. It traces both code mechanics and git/PR history (delegating broad subsystems to [research](../../skills/research/SKILL.md)) and weaves the findings into a plain explanation that builds up diagram by diagram. The "convince me" framing is worth reusing. It turns the explanation into an argument you can test instead of a tour.
-
-It works on the agent's own choices too:
-
-```text
-/teach me why you implemented it this way and not with a queue. what did you trade off, and why?
-```
-
-Teaching helps the agent as much as you. An agent that has to explain its work must read the code and back each claim with evidence, instead of stating it confidently and moving on.
+Give the tutor a goal you can use in practice. Each short HTML lesson teaches one thing that helps you reach that goal. Return to the same workspace to build on what you learned.
 
 ## Rebuild your own context with [recall](../../skills/recall/SKILL.md)
 
