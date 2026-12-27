@@ -1,5 +1,5 @@
 {
-  "integration": "dev",
+  "integration": "main",
   "ci_workflow": null,
   "test_files": [
     "**/*.test.{js,mjs,cjs,ts}",
