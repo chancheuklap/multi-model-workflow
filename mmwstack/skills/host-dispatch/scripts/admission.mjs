@@ -13,8 +13,9 @@ function shutdownConfirmed(identity) {
   return identity.writerStopped === true && identity.descendantsStopped === true && identity.reconciled === true;
 }
 
-function retainsBranchClaim(identity) {
-  return identity?.status !== "clear" && !(identity?.status === "stopped" && shutdownConfirmed(identity));
+function retainsAssignment({ identity, workspace }) {
+  if (identity?.status === "clear" || (identity?.status === "stopped" && shutdownConfirmed(identity))) return false;
+  return Boolean(identity || workspace?.id || workspace?.branch);
 }
 
 function codeAdmission(job, facts) {
@@ -68,26 +69,20 @@ function branchMatches(job, repository, branch) {
   return job.repository.toLowerCase() === repository?.toLowerCase() && job.branch === branch;
 }
 
-function candidate(job, records, active) {
+function candidate(job, records, active, claims) {
   const route = routeProblem(job);
   if (route) return route;
   if (job.kind === "code") {
     const code = codeAdmission(job, records[job.id]);
     if (typeof code === "string") return code;
-    const claimed = Object.entries(records)
-      .filter(([id, entry]) => id !== job.id && retainsBranchClaim(entry.identity))
-      .flatMap(([, { identity, workspace }]) => [
-        { repository: identity?.repository ?? workspace?.repository, branch: identity?.branch, workspace: identity?.workspace },
-        { repository: workspace?.repository ?? identity?.repository, branch: workspace?.branch, workspace: workspace?.id },
-      ]);
-    const occupied = [...active.filter(slot => !shutdownConfirmed(slot)), ...claimed];
-    if (occupied.some(slot => branchMatches(job, slot.repository, slot.branch))) return "branch-occupied";
-    if (code.workspace && occupied.some(slot => slot.workspace === code.workspace)) return "workspace-occupied";
+    const otherClaims = claims.filter(claim => claim.ticket !== job.id);
+    if (otherClaims.some(claim => branchMatches(job, claim.repository, claim.branch))) return "branch-occupied";
+    if (code.workspace && otherClaims.some(claim => claim.workspace === code.workspace)) return "workspace-occupied";
     return code;
   }
   if (job.kind === "read-only" && (job.role === "PR owner" || job.frontier?.ticket !== job.id
       || job.frontier.status !== "eligible" || job.frontier.action !== "assign-read-only")) return "frontier-unavailable";
-  if (job.kind === "nested" && !active.some(slot => slot.released !== true && slot.id === job.neededBy)) return "parent-assignment-unconfirmed";
+  if (job.kind === "nested" && !active.some(slot => slot.id === job.neededBy)) return "parent-assignment-unconfirmed";
   if (!["nested", "read-only"].includes(job.kind)) return "assignment-kind-unconfirmed";
   const record = records[job.id]?.identity?.status;
   if (record === "pending") return "pending-launch";
@@ -96,11 +91,14 @@ function candidate(job, records, active) {
   return { action: "launch", id: job.id, launchKey: job.id, route: job.route, environment: job.environment };
 }
 
+function settled(slot) {
+  return slot.state === "settled" && slot.resultCollected === true && slot.safeToClose === true;
+}
+
 function releaseSlot(active, capacity) {
-  const releasable = active.find(slot => slot.occupies !== false && slot.state === "settled"
-    && slot.resultCollected === true && slot.safeToClose === true && !slot.pinned && !slot.releasePending);
+  const releasable = active.find(slot => settled(slot) && !slot.pinned && !slot.releasePending);
   if (capacity.close === "supported" && releasable) return { action: "close", id: releasable.id };
-  const handoff = active.find(slot => slot.occupies !== false && slot.state === "waiting"
+  const handoff = active.find(slot => slot.state === "waiting"
     && slot.needsDelegate === true && slot.canFinishWithoutLaunch !== true
     && slot.checkpoint?.verified === true && slot.checkpoint.reference
     && slot.checkpoint.releasesSlot === true && !slot.pinned && !slot.releasePending);
@@ -111,43 +109,58 @@ function releaseSlot(active, capacity) {
 
 export function planAdmission({ jobs, capacity, active = [], records = {}, reportedBlock }) {
   const activeSlots = active.filter(slot => slot.released !== true);
+  const slotHolders = activeSlots.filter(slot => slot.occupies !== false);
+  const retained = Object.entries(records).filter(([, record]) => retainsAssignment(record));
+  const nativeClaims = active.filter(slot => !shutdownConfirmed(slot) && (slot.branch || slot.workspace));
+  const claims = [
+    ...nativeClaims,
+    ...retained.flatMap(([ticket, { identity, workspace }]) => [
+      { ticket, repository: identity?.repository ?? workspace?.repository, branch: identity?.branch, workspace: identity?.workspace },
+      { ticket, repository: workspace?.repository ?? identity?.repository, branch: workspace?.branch, workspace: workspace?.id },
+    ]),
+  ];
+  const hasOutstandingWork = retained.length > 0 || nativeClaims.length > 0 || slotHolders.some(slot => !settled(slot));
   const seen = new Set();
   const blockers = [];
-  const ordered = [...jobs.filter(job => job.kind === "nested"), ...jobs.filter(job => job.kind !== "nested")];
-  const ready = [];
-  for (const job of ordered) {
+  const needed = [];
+  const newWork = [];
+  for (const job of jobs) {
     if (!job.id || seen.has(job.id)) continue;
     seen.add(job.id);
-    const choice = candidate(job, records, active);
+    const choice = candidate(job, records, activeSlots, claims);
     if (typeof choice === "string") blockers.push(missing(job.id, choice));
-    else ready.push({ job, choice });
+    else if (job.kind === "nested") needed.push(choice);
+    else newWork.push({ job, choice });
   }
-  if (!ready.length) return { action: blockers.length ? "blocked" : "idle", blockers };
 
   const free = Number.isSafeInteger(capacity.free) && capacity.free >= 0 ? capacity.free : null;
-  const canFinish = activeSlots.some(slot => slot.occupies !== false && slot.canFinishWithoutLaunch === true);
-  const pendingLaunch = Object.values(records).some(entry => entry.identity?.status === "pending");
-  const hasOccupants = activeSlots.some(slot => slot.occupies !== false)
-    || Object.values(records).some(entry => ["pending", "active"].includes(entry.identity?.status));
-  const firstUnknownAttempt = free === null && capacity.tryUnknown === true && !hasOccupants;
-  const release = releaseSlot(activeSlots, capacity);
-  for (const { job, choice } of ready) {
-    const needsHeadroom = job.kind === "code" || job.requiresDelegate === true || pendingLaunch
-      || activeSlots.some(slot => slot.occupies !== false && slot.needsDelegate !== false);
-    const leavesRoute = !needsHeadroom || canFinish || free > 1 || firstUnknownAttempt
-      || (capacity.checkpoint === "supported" && job.canCheckpointToRelease === true);
-    const freeOrObservedAttempt = free > 0 || (free === null && capacity.tryUnknown === true);
-    if (freeOrObservedAttempt && (job.kind === "nested" || leavesRoute)) return { ...choice, blockers };
+  const mayAttempt = free > 0 || (free === null && capacity.tryUnknown === true);
+  if (mayAttempt && needed.length) return { ...needed[0], blockers };
+
+  const release = releaseSlot(slotHolders, capacity);
+  if (release?.action === "close") return { ...release, blockers };
+  if (!needed.length && !newWork.length) return { action: blockers.length ? "blocked" : "idle", blockers };
+
+  const canFinish = slotHolders.some(slot => slot.state !== "settled" && slot.canFinishWithoutLaunch === true);
+  const roomForOwner = free === null ? !hasOutstandingWork : free > 1 || canFinish;
+  if (mayAttempt) {
+    const next = newWork.find(({ job }) => roomForOwner || (job.kind === "read-only" && !hasOutstandingWork));
+    if (next) return { ...next.choice, blockers };
   }
+
   if (release) return { ...release, blockers };
-  if (free === 0 && canFinish) return { action: "wait-for-progress", blockers };
-  if (free === null && capacity.tryUnknown !== true && capacity.canObserve === true) {
-    return { action: "observe-capacity", blockers };
-  }
-  const waiting = ready.map(({ job }) => job.id);
-  const occupying = activeSlots.filter(slot => slot.occupies !== false).map(slot => slot.id).sort();
+  if (free === null && capacity.canObserve === true) return { action: "observe-capacity", blockers };
+  if (canFinish) return { action: "wait-for-progress", blockers };
+
+  const waiting = [...needed.map(choice => choice.id), ...newWork.map(({ job }) => job.id)];
+  const occupying = slotHolders.map(slot => slot.id).sort();
+  const occupiedIds = new Set(occupying);
+  const outstanding = [...new Set([
+    ...retained.filter(([, { identity }]) => !occupiedIds.has(identity?.assignmentId)).map(([id]) => id),
+    ...nativeClaims.map(slot => slot.id).filter(id => !occupiedIds.has(id)),
+  ])].sort();
   const code = free === null ? "capacity-unconfirmed" : "no-completion-route";
-  const key = JSON.stringify([code, free, capacity.close, capacity.checkpoint, waiting, occupying]);
+  const key = JSON.stringify([code, free, capacity.close, capacity.checkpoint, waiting, occupying, outstanding]);
   if (reportedBlock === key) return { action: "idle", blockers };
-  return { action: "report-capacity-blocker", code, key, waiting, occupying, blockers };
+  return { action: "report-capacity-blocker", code, key, waiting, occupying, outstanding, blockers };
 }

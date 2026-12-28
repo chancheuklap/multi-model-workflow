@@ -11,7 +11,7 @@ const repository = "fixture/work";
 const workspace = { repository, headSha: remoteSha, status: "current", id: "worktree-10", branch: "feat/10-delivery", base, baseSha, environment: "local" };
 const route = { status: "ready", role: "PR owner", model: "configured-owner", environment: "local" };
 const owner = { id, repository, kind: "code", role: "PR owner", environment: "local", branch: workspace.branch, base, route,
-  requiresDelegate: true, frontier: { ticket: id, status: "eligible", pr: existingPr } };
+  frontier: { ticket: id, status: "eligible", pr: existingPr } };
 const ownerFacts = {
   identity: { status: "clear" },
   workspace, branch: { status: "current", sha: remoteSha }, trunk: { status: "current", base, sha: baseSha },
@@ -243,4 +243,64 @@ test("pickup retains a known branch claim until shutdown and outstanding writes 
     { released: true, ...stopped, reconciled: false },
   ]) assertOccupied(native(facts), JSON.stringify(facts));
   assert.equal(native(stopped).action, "launch");
+});
+
+test("pickup preserves a route to verification while a prior assignment remains unresolved", t => {
+  const priorTicket = "https://github.com/fixture/work/issues/11";
+  const priorId = "previous-native-owner";
+  const priorBranch = "feat/11-delivery";
+  const intake = { free: null, close: "unsupported", checkpoint: "unsupported", tryUnknown: true };
+  const priorIdentity = { status: "unknown", assignmentId: priorId, repository, branch: priorBranch };
+  const records = { [id]: ownerFacts, [priorTicket]: { identity: priorIdentity }, ...clearRecords };
+  const plan = overrides => planAdmission(state([owner], { capacity: intake, records, ...overrides }));
+  const resumed = plan({});
+  assert.deepEqual([resumed.action, resumed.code, resumed.outstanding],
+    ["report-capacity-blocker", "capacity-unconfirmed", [priorTicket]]);
+  assert.equal(plan({ reportedBlock: resumed.key }).action, "idle");
+
+  const oneFree = { ...intake, free: 1 };
+  assert.equal(plan({ capacity: oneFree }).code, "no-completion-route");
+  assert.equal(plan({ capacity: { ...intake, free: 2 } }).action, "launch");
+  const verify = nested("verify-restored", "verifier", priorId);
+  const observed = [{ id: priorId, state: "waiting", needsDelegate: true, repository, branch: priorBranch }];
+  const priority = plan({
+    jobs: [owner, verify], active: observed, capacity: oneFree,
+    records: { ...records, [verify.id]: { identity: { status: "clear" } } },
+  });
+  assert.deepEqual([priority.action, priority.id], ["launch", verify.id]);
+
+  const facts = { ...priorIdentity, status: "stopped", writerStopped: true, descendantsStopped: true, reconciled: true };
+  const cleared = plan({ records: { ...records, [priorTicket]: { identity: facts } },
+    active: [{ ...observed[0], ...facts, released: true }] });
+  assert.equal(cleared.action, "launch");
+  assert.equal(plan({ records: { [id]: ownerFacts },
+    active: [{ ...observed[0], released: true }] }).code, "capacity-unconfirmed");
+  t.diagnostic(JSON.stringify({
+    resumed: resumed.action, reportedAssignments: resumed.outstanding, observedOneFree: "defer-owner",
+    neededVerifier: priority.id, afterReconciliation: cleared.action,
+  }));
+});
+
+test("observed release of settled work precedes a new owner and forecast handoffs give no launch credit", () => {
+  const settled = { id: "settled-child", state: "settled", resultCollected: true, safeToClose: true };
+  const closing = planAdmission(state([owner], { active: [settled] }));
+  assert.deepEqual([closing.action, closing.id], ["close", settled.id]);
+
+  const speculative = planAdmission(state([{ ...owner, canCheckpointToRelease: true }], {
+    capacity: { free: 1, close: "unsupported", checkpoint: "supported" },
+  }));
+  assert.equal(speculative.code, "no-completion-route");
+});
+
+test("settled work on a host without close leaves the next eligible native attempt available", () => {
+  const capacity = { free: null, close: "unsupported", checkpoint: "unsupported", tryUnknown: true };
+  const collected = { id: "finished-reader", state: "settled", safeToClose: true, resultCollected: true };
+  assert.equal(planAdmission(state([owner], { active: [collected], capacity })).action, "launch");
+  const writer = { ...collected, workspace: "prior-workspace", repository, branch: "feat/other" };
+  assert.equal(planAdmission(state([owner], { active: [writer], capacity })).code, "capacity-unconfirmed");
+
+  const staleProgress = { ...writer, canFinishWithoutLaunch: true };
+  const full = planAdmission(state([owner], { active: [staleProgress],
+    capacity: { ...capacity, free: 0 } }));
+  assert.equal(full.action, "report-capacity-blocker");
 });
