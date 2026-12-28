@@ -16,7 +16,7 @@ The checkable predicate that defines completion before an unattended run starts,
 A mechanism that wakes the coordinator when a named event occurs, such as a PR merge. A **heartbeat** is the timed check that backs up a watcher or supplies the next check when there is no event to watch. Continued work after disconnection requires a wake-up that survives it.
 
 **Autopilot-full**:
-The playbook for driving a queue of execution tickets to merged into `trunk` (`project/<slug>` or the integration branch). The **root coordinator** schedules unblocked `ticket frontier` tickets in parallel off `trunk`, owns independent verification, and merges verified PRs promptly so downstream `Blocked by` tickets branch off complete prerequisite code. Each **PR owner** carries its branch to `merge-ready` under `references/autopilot-owner.md` and never merges. [Autopilot-full playbook](../../../skills/mmw-mode/playbooks/autopilot-full.md)
+The playbook for driving a queue of execution tickets to merged into `trunk` (`project/<slug>` or the integration branch). The **root coordinator** schedules unblocked `ticket frontier` tickets in parallel off `trunk`, reconciles independent verdicts, and merges verified PRs promptly so downstream `Blocked by` tickets branch off complete prerequisite code. Each [**PR owner**](../../../skills/mmw-mode/references/autopilot-owner.md) dispatches a fresh independent verifier and carries its branch to `merge-ready`. [Autopilot-full playbook](../../../skills/mmw-mode/playbooks/autopilot-full.md)
 
 ### Authority and supervision
 
