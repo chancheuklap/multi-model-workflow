@@ -22,9 +22,24 @@ For a follow-up commit the engine also considers the latest successful ordinary 
 
 ### Independent review
 
-`scripts/check --json` stores the full result at `storage.record`. Share that path and its logs with the verifier, who can inspect them from a separate checkout. At the clean PR head, run `scripts/check replay --range <merge-base>..<head>` to select checks without running them.
+The PR owner runs `scripts/check --json` on the clean revision before pushing and shares the run's `storage.record` when the verifier can read it. Where the checkouts cannot share local records, the owner exports a compact bundle from the execution checkout using the run's merge base and revision:
 
-Match the completed default run to the PR head and merge base. Check `identity` and `identity_after` for the same clean tree, engine and configuration. Confirm the environment still applies and each selected check has a covering pass. Inspect narrowed scopes and follow `reused_from` to the original evidence. A later failure or a gap in that evidence calls for a fresh `scripts/check`.
+```sh
+scripts/check replay --range "$base..$head" --export-evidence --json |
+  jq -e '.evidence_bundle // error("evidence export failed")' > "$evidence"
+```
+
+The bundle contains retained execution metadata, including original run IDs and newer outcomes. Share it through an artifact location the verifier can read. Bundle paths are repository-relative and the bundle omits logs, expanded commands and environment values. Use evidence from a known execution. Inspect a specific accessible log when the outcome needs supporting detail.
+
+At the clean PR head, the verifier uses the same engine and execution policy to replay the actual selection. In Cloud, use the [command-scoped launcher](../SKILL.md#codex-cloud) for both execution and replay.
+
+```sh
+scripts/check replay --range "$base..$head" --evidence "$evidence" --json
+```
+
+With a readable run record, replay the range with `--json` and compare selection and original outcomes directly. Check `identity` and `identity_after`, base, environment, effective timeouts, selected files and tests, and each original execution behind `reused_from`. For a narrowed check, `files` lists selector inputs and `tests` lists the selector output. For a whole check, `files` lists the change set and `tests` lists repository files claimed by the check's test patterns.
+
+With a bundle, read `evidence.covered` for original passing executions and `evidence.rerun` for checks lacking applicable evidence. Credit requires the declared prerequisites to be present. The base must match to credit an original pass during independent replay. A newer failure still invalidates an older overlapping pass when the check's inputs and execution settings still match, even if the failure selected from a different base. A timeout appears in the execution attempts. A selector error stops replay before evidence is credited. Save the replay result and run the remaining selected checks with `scripts/check --base "$base" --only "$ids" --json` using comma-separated IDs. Recheck uncertain paths and acceptance criteria independently, including changes outside the declared check inputs. Examine `coverage_changes` for removed checks, removed tests, or changed definitions and carry the finding into the merge decision.
 
 ### CI placement
 
