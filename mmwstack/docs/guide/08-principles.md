@@ -1,8 +1,8 @@
 # Steer with principle names
 
-mmwstack ships its principles as leaf references under [mmw-mode](../../skills/mmw-mode/SKILL.md) (`references/principles/`). [mmw-mode](../../skills/mmw-mode/SKILL.md#principles) indexes the counter-default triggers at the start of every task, applies the ones the task triggers, and names each applied principle in its reply along with the decision it changed. Additional baseline engineering leaves (`minimize-reader-load`, `boundary-discipline`, `test-behavior-not-implementation`) stay in `references/principles/` for direct skill links and explicit operator steering.
+The main chat sees the trigger conditions in [mmw-mode](../../skills/mmw-mode/SKILL.md#principles). Coding delegates use the [same triggers](../../skills/mmw-mode/references/principles-index.md) without loading the main chat's workflow. When a condition arises, the agent reads the full rule before deciding. For example, a second failed fix can trigger a fresh look at the assumption behind both attempts.
 
-The mode index says when each counter-default rule applies, and this guide catalogs all of them. You can steer with any name here. The agent reads the full leaf reference when the task calls for it, including when another skill links it.
+This guide lists every principle, including three engineering rules linked directly from skills (`minimize-reader-load`, `boundary-discipline`, and `test-behavior-not-implementation`). You can steer with any name here.
 
 ## Steering in practice
 
@@ -23,8 +23,6 @@ Say two parallel attempts are about to write to the same branch:
 ```text
 separate before serializing shared state. give each attempt its own worktree, no locks.
 ```
-
-Each phrase lands because the rule behind it is specific. The agent still has to say, in its reply, which decision the rule changed. A principle citation with no decision behind it means the agent named the rule without applying it.
 
 ## The principles, briefly
 

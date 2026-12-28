@@ -179,3 +179,13 @@ test("plugin manifests stay valid JSON with matching name and semver version and
 		expect(manifest.name).toBe(entry.name);
 	}
 });
+
+test("the main chat sees the coding delegates' principle triggers and leaf links directly in mmw-mode", () => {
+	const mode = join(mmwstackRoot, "skills/mmw-mode");
+	const skill = stripFencedBlocks(readFileSync(join(mode, "SKILL.md"), "utf8"));
+	const index = readFileSync(join(mode, "references/principles-index.md"), "utf8");
+	const inline = skill.split(/^## Principles$/m)[1]?.split(/^## /m)[0] ?? "";
+	const triggers = (text: string) => text.match(/^- \[principle-.*$/gm) ?? [];
+	expect(triggers(index).length).toBeGreaterThan(0);
+	expect(triggers(inline)).toEqual(triggers(index.replaceAll("(principles/", "(references/principles/")));
+});

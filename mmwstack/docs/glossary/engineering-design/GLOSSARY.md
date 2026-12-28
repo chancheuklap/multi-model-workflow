@@ -7,7 +7,7 @@ A design sketch describes the code a caller will use. A refactoring changes the 
 ### Engineering decisions
 
 **Principle**:
-A reusable rule for an engineering decision. mmwstack packages each principle as a skill. A playbook can apply several principles to one task. A principle citation names the decision the rule changed.
+A reusable rule for an engineering decision. Each [principle](../../guide/08-principles.md) has one full reference under `mmw-mode`. A playbook can apply several principles to one task.
 
 **Settled baseline**:
 A decision already fixed by the material the work must follow. It can be an operator's answer, a value in an agreed spec, or the interaction in an [approved prototype](../design-and-presentation/GLOSSARY.md). The Baseline Is the Contract gives that decision its authority. A timing prototype settles only the timing question it answered.
