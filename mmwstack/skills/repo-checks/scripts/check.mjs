@@ -499,16 +499,24 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const cloudToolchainVariables = inCloud || existsSync(join(engineDir, 'cloud-toolchain.mjs'))
   ? (await import('./cloud-toolchain.mjs')).toolchainVariables : [];
 const cloudToolchainHash = () => inCloud
-  ? hash(JSON.stringify(['PATH', ...cloudToolchainVariables].map(key => [key, process.env[key]])))
+  ? hash(JSON.stringify(['PATH', ...cloudToolchainVariables].map(key => [key, executionSetting(key)])))
   : undefined;
 let loadedEngineHash;
 let runConfig;
 
 function engineHash() {
   const selectors = globSync('selectors/*.mjs', { cwd: engineDir }).sort();
-  const policy = existsSync(join(engineDir, 'cloud-toolchain.mjs')) ? ['cloud-toolchain.mjs'] : [];
-  const inputs = ['check.mjs', 'checks.schema.json', ...policy, ...selectors];
-  return hash(JSON.stringify(inputs.map(path => [path, hash(readFileSync(join(engineDir, path)))])));
+  const inputs = ['checks.schema.json', 'cloud-toolchain.mjs', ...selectors];
+  const resources = inputs.filter(path => existsSync(join(engineDir, path)))
+    .map(path => [path, hash(readFileSync(join(engineDir, path)))]);
+  return hash(JSON.stringify([hash(readFileSync(new URL(import.meta.url))), resources]));
+}
+
+function executionSetting(key) {
+  const value = process.env[key];
+  if (key !== 'PATH' || process.env.MMW_REPO_CHECKS_HOOK !== 'pre-push' || !process.env.GIT_EXEC_PATH) return value;
+  const gitPrefix = process.env.GIT_EXEC_PATH + delimiter;
+  return value?.startsWith(gitPrefix) ? value.slice(gitPrefix.length) : value;
 }
 
 function executionEnvironment(config) {
@@ -522,7 +530,7 @@ function executionEnvironment(config) {
     host: `${process.platform}/${process.arch}`,
     node: process.version,
     cloud: inCloud,
-    settings_hash: hash(JSON.stringify([...new Set(keys)].sort().map(key => [key, process.env[key]]))),
+    settings_hash: hash(JSON.stringify([...new Set(keys)].sort().map(key => [key, executionSetting(key)]))),
     tools_hash: hash(JSON.stringify(tools.map(name => {
       const path = executablePath(name);
       if (!path) return [name, null];
@@ -838,7 +846,7 @@ function audit(record) {
 
 async function staged() {
   if (!existsSync('prek.toml') && !existsSync('.pre-commit-config.yaml')) return 0;
-  if (!commandExists('prek')) {
+  if (!executablePath('prek')) {
     console.error('Install prek: brew install prek (or uv tool install prek).');
     return 2;
   }
