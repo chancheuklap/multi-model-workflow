@@ -1913,7 +1913,7 @@ function applicableEvidence(config, facts, entries) {
         !sameFields(evidence.identity, current, executionFields) ||
         evidence.preparation_stamp !== facts.preparation_stamp) return [];
     const sameBase = canonicalJson(evidence.bases) === canonicalJson(bases);
-    if (!sameBase && (facts.mode === 'replay' || evidence.identity.tree !== current.tree)) return [];
+    if (!sameBase && evidence.identity.tree !== current.tree) return [];
     const { head, tree } = evidence.identity;
     if (typeof head !== 'string' || !/^[a-f0-9]{40,64}$/.test(head)) return [];
     if (!changesByHead.has(head)) {
@@ -1928,7 +1928,10 @@ function applicableEvidence(config, facts, entries) {
       changesByHead.set(head, changes);
     }
     const changes = changesByHead.get(head);
-    return changes ? [{ ...entry, changes, sameTree: tree === current.tree }] : [];
+    return changes ? [{
+      ...entry, changes, sameTree: tree === current.tree,
+      canReusePass: sameBase || facts.mode !== 'replay',
+    }] : [];
   }).sort((a, b) => b.evidence.completed_at - a.evidence.completed_at);
 }
 
@@ -1944,6 +1947,7 @@ function findEvidence(history, item, allowFollowUp) {
     entry.evidence.results.filter(result => result.id === check.id).map(result => ({ ...entry, result })));
   for (const candidate of observations) {
     const { evidence, result } = candidate;
+    if (!candidate.canReusePass) continue;
     if (!candidate.sameTree && (!allowFollowUp || !evidence.default_selection)) continue;
     if (result.status !== 'passed' || !result.reusable || result.deferred || result.reused_from) continue;
     const attempt = result.attempts.at(-1);
@@ -2018,7 +2022,7 @@ function replayEvidence(config, facts, { exportEvidence, evidenceFile }) {
   const rerun = [];
   for (const item of facts.selection) {
     const origin = findEvidence(history, item, true);
-    if (origin) {
+    if (origin && (item.check.needs ?? []).every(needSatisfied)) {
       covered.push({
         id: item.check.id, record: origin.evidence.id, head: origin.evidence.identity.head,
         coverage: origin.result.coverage, tests: origin.result.tests, timeout_s: origin.result.timeout_s,

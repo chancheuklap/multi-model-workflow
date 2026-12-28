@@ -370,11 +370,12 @@ test('independent replay rejects mismatched engine, configuration, environment a
   assert.deepEqual(json(f, currentRange).evidence.rerun, ['unit']);
 });
 
-test('a newer narrowed failure blocks an overlapping whole pass in replay and ordinary checks', t => {
+for (const differentBase of [false, true]) test(
+  `a newer narrowed failure blocks an overlapping whole pass ${differentBase ? 'from a different base' : 'from the same base'}`, t => {
   const f = fixture(t);
   const config = cleanConfig();
   Object.assign(config.checks[0], {
-    inputs: [], sources: ['src/**'], select: command('console.log(JSON.stringify(["test/a.test.mjs"]))'),
+    inputs: ['inputs/**'], sources: ['src/**'], select: command('console.log(JSON.stringify(["test/a.test.mjs"]))'),
     run: command('process.exit(1)'), run_all: command('process.exit(0)'),
   });
   f.config(config);
@@ -382,12 +383,17 @@ test('a newer narrowed failure blocks an overlapping whole pass in replay and or
   f.commit();
   const base = f.git('rev-parse', 'HEAD');
   f.git('push', 'origin', 'main');
+  if (differentBase) {
+    f.write('inputs/force-whole', 'input before the source change');
+    f.commit();
+  }
+  const failureBase = f.git('rev-parse', 'HEAD');
   f.write('src/main.js', 'change');
   f.commit();
   const before = json(f, ['--all']);
   const hidden = join(f.root, 'whole.json');
   renameSync(before.storage.record, hidden);
-  const failed = json(f, [], 1);
+  const failed = json(f, ['--base', failureBase], 1);
   assert.equal(failed.results[0].coverage.kind, 'narrowed');
   renameSync(hidden, before.storage.record);
   const replay = json(f, ['replay', '--range', `${base}..HEAD`, '--export-evidence']);
@@ -432,6 +438,9 @@ test('skip, deferral and reuse with a missing original supply no evidence', t =>
   assert.equal(reused.results[0].reused_from.record, original.storage.record);
   const proven = json(f, range);
   assert.equal(proven.evidence.covered[0].record, original.storage.record.split('/').at(-1));
+  rmSync(join(f.repo, 'ready'));
+  assert.deepEqual(json(f, range).evidence.rerun, ['unit']);
+  f.write('ready', '');
   rmSync(original.storage.record);
   assert.deepEqual(json(f, range).evidence.rerun, ['unit']);
   assert.equal(json(f, []).results[0].reused, false);
