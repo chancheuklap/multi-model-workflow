@@ -371,42 +371,70 @@ test('independent replay rejects mismatched engine, configuration, environment a
 });
 
 for (const differentBase of [false, true]) test(
-  `a newer narrowed failure blocks an overlapping whole pass ${differentBase ? 'from a different base' : 'from the same base'}`, t => {
-  const f = fixture(t);
-  const config = cleanConfig();
-  Object.assign(config.checks[0], {
-    inputs: ['inputs/**'], sources: ['src/**'], select: command('console.log(JSON.stringify(["test/a.test.mjs"]))'),
-    run: command('process.exit(1)'), run_all: command('process.exit(0)'),
-  });
-  f.config(config);
-  f.write('test/a.test.mjs', '');
-  f.commit();
-  const base = f.git('rev-parse', 'HEAD');
-  f.git('push', 'origin', 'main');
-  if (differentBase) {
-    f.write('inputs/force-whole', 'input before the source change');
+  `a newer overlapping failure from ${differentBase ? 'a different base' : 'the same base'} blocks reuse`, t => {
+    const f = fixture(t);
+    const config = cleanConfig();
+    Object.assign(config.checks[0], {
+      inputs: ['inputs/**'], sources: ['src/**'], select: command('console.log(JSON.stringify(["test/a.test.mjs"]))'),
+      run: 'node {tests}', run_all: 'node test/a.test.mjs',
+    });
+    const { ci, ci_reason } = config.checks[0];
+    config.checks.push(
+      { id: 'retained', inputs: ['retained/**'], tests: [], run: 'true', ci, ci_reason },
+      { id: 'unrelated', inputs: ['unrelated/**'], tests: [], run: 'exit 1', ci, ci_reason },
+    );
+    config.inert.push('.gitignore', 'test/**');
+    f.config(config);
+    f.write('.gitignore', 'force-test-failure\n');
+    f.write('test/a.test.mjs', 'import {existsSync} from "node:fs"; if (existsSync("force-test-failure")) process.exit(1);');
     f.commit();
-  }
-  const failureBase = f.git('rev-parse', 'HEAD');
-  f.write('src/main.js', 'change');
-  f.commit();
-  const before = json(f, ['--all']);
-  const hidden = join(f.root, 'whole.json');
-  renameSync(before.storage.record, hidden);
-  const failed = json(f, ['--base', failureBase], 1);
-  assert.equal(failed.results[0].coverage.kind, 'narrowed');
-  renameSync(hidden, before.storage.record);
-  const replay = json(f, ['replay', '--range', `${base}..HEAD`, '--export-evidence']);
-  assert.deepEqual(replay.evidence.rerun, ['unit']);
-  assert.equal(replay.evidence_bundle.records.find(record => record.results[0].status === 'failed').results[0].coverage.kind, 'narrowed');
-  const after = json(f, ['--all']);
-  assert.equal(after.results[0].reused, false);
-  const push = f.invoke(['--push', '--json'], {
-    input: `refs/heads/main ${after.identity.head} refs/heads/main ${base}\n`,
+    const base = f.git('rev-parse', 'HEAD');
+    f.git('push', 'origin', 'main');
+    if (differentBase) {
+      f.write('inputs/force-whole', 'input before the source change');
+      f.commit();
+    }
+    const failureBase = f.git('rev-parse', 'HEAD');
+    f.write('src/main.js', 'change');
+    f.write('retained/main.js', 'independent change');
+    f.commit();
+    const before = json(f, differentBase ? [] : ['--all', '--only', 'unit,retained']);
+    assert.equal(before.results[0].coverage.kind, 'whole');
+    const range = ['replay', '--range', `${base}..HEAD`, '--export-evidence'];
+    const unrelated = json(f, ['--all', '--only', 'unrelated'], 1);
+    assert.equal(unrelated.results[0].status, 'failed');
+    assert.deepEqual(json(f, range).evidence.covered.map(item => item.id), ['unit', 'retained']);
+
+    const hidden = join(f.root, 'whole.json');
+    renameSync(before.storage.record, hidden);
+    f.write('force-test-failure', '');
+    const failed = json(f, ['--base', failureBase], 1);
+    assert.equal(failed.results[0].coverage.kind, 'narrowed');
+    renameSync(hidden, before.storage.record);
+    assert.deepEqual(json(f, range).evidence.rerun, ['unit']);
+
+    if (differentBase) {
+      f.write('README.md', 'Inert follow-up.');
+      f.commit();
+      const descendant = json(f, range);
+      assert.deepEqual(descendant.evidence.rerun, ['unit']);
+      assert.deepEqual(descendant.evidence.covered.map(item => item.id), ['retained']);
+      const fresh = json(f, [], 1);
+      assert.deepEqual(fresh.results.map(item => [item.id, item.reused, item.status]), [
+        ['unit', false, 'failed'], ['retained', true, 'passed'],
+      ]);
+      rmSync(fresh.storage.record);
+    }
+
+    rmSync(join(f.repo, 'force-test-failure'));
+    const after = json(f, ['--all', '--only', 'unit,retained']);
+    assert.equal(after.results[0].reused, false);
+    const push = f.invoke(['--push', '--json'], {
+      input: `refs/heads/main ${after.identity.head} refs/heads/main ${base}\n`,
+    });
+    assert.equal(push.status, 0, push.stdout + push.stderr);
+    assert.equal(JSON.parse(push.stdout).results[0].reused_from.record, after.storage.record);
   });
-  assert.equal(push.status, 0, push.stdout + push.stderr);
-  assert.equal(JSON.parse(push.stdout).results[0].reused_from.record, after.storage.record);
-});
 
 test('skip, deferral and reuse with a missing original supply no evidence', t => {
   const f = fixture(t);

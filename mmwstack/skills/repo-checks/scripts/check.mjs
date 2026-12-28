@@ -1870,7 +1870,7 @@ function portableRecord(record, id) {
     id, completed_at: record.completed_at, bases: selectionBaseCommits(record).sort(),
     default_selection: record.request.scope === 'changed' && !record.request.only,
     changed_paths: record.changed_paths,
-    selection: record.selection.map(({ check, scope, tests }) => ({ id: check.id, scope: scope.kind, tests })),
+    selection: record.selection.map(({ check, tests }) => ({ id: check.id, tests })),
     identity: portableIdentity(record.identity), identity_after: portableIdentity(record.identity_after),
     preparation_stamp: record.preparation_stamp,
     results: record.results.map(result => ({
@@ -1912,26 +1912,21 @@ function applicableEvidence(config, facts, entries) {
     if (!stableIdentity(evidence.identity, evidence.identity_after) ||
         !sameFields(evidence.identity, current, executionFields) ||
         evidence.preparation_stamp !== facts.preparation_stamp) return [];
-    const sameBase = canonicalJson(evidence.bases) === canonicalJson(bases);
-    if (!sameBase && evidence.identity.tree !== current.tree) return [];
     const { head, tree } = evidence.identity;
     if (typeof head !== 'string' || !/^[a-f0-9]{40,64}$/.test(head)) return [];
     if (!changesByHead.has(head)) {
-      let changes = null;
-      if (gitProbe('rev-parse', '--verify', `${head}^{tree}`).stdout.trim() === tree) {
-        if (head === current.head) changes = [];
-        else if (bases.length === 1 && isAncestor(head, current.head)) {
-          const paths = diffNames(head, current.head);
-          if (!paths.some(path => affects(path) || !classified(path))) changes = paths;
-        }
-      }
-      changesByHead.set(head, changes);
+      const actualTree = gitProbe('rev-parse', '--verify', `${head}^{tree}`).stdout.trim();
+      const changes = head === current.head ? [] : isAncestor(head, current.head) ? diffNames(head, current.head) : null;
+      const classifiedChanges = changes && !changes.some(path => affects(path) || !classified(path));
+      changesByHead.set(head, classifiedChanges ? { tree: actualTree, changes } : null);
     }
-    const changes = changesByHead.get(head);
-    return changes ? [{
-      ...entry, changes, sameTree: tree === current.tree,
-      canReusePass: sameBase || facts.mode !== 'replay',
-    }] : [];
+    const revision = changesByHead.get(head);
+    if (!revision || revision.tree !== tree) return [];
+    return [{
+      ...entry, changes: revision.changes,
+      sameTree: tree === current.tree,
+      sameBase: canonicalJson(evidence.bases) === canonicalJson(bases),
+    }];
   }).sort((a, b) => b.evidence.completed_at - a.evidence.completed_at);
 }
 
@@ -1940,15 +1935,16 @@ function overlappingCoverage(a, b) {
     a.tests.some(path => b.tests.includes(path));
 }
 
-function findEvidence(history, item, allowFollowUp) {
+function findEvidence(history, item, facts) {
   const { check, scope, tests, timeout_s } = item;
   const relevant = patternsMatch([...check.inputs, ...(check.sources ?? []), ...check.tests]);
   const observations = history.flatMap(entry => entry.changes.some(relevant) ? [] :
     entry.evidence.results.filter(result => result.id === check.id).map(result => ({ ...entry, result })));
+  const allowFollowUp = facts.request.scope === 'changed' && !facts.request.only;
   for (const candidate of observations) {
-    const { evidence, result } = candidate;
-    if (!candidate.canReusePass) continue;
-    if (!candidate.sameTree && (!allowFollowUp || !evidence.default_selection)) continue;
+    const { evidence, result, sameTree, sameBase } = candidate;
+    if (!sameBase && (facts.mode === 'replay' || !sameTree)) continue;
+    if (!sameTree && (!allowFollowUp || !evidence.default_selection)) continue;
     if (result.status !== 'passed' || !result.reusable || result.deferred || result.reused_from) continue;
     const attempt = result.attempts.at(-1);
     if (attempt?.exit_code !== 0 || attempt.signal || attempt.interrupted) continue;
@@ -2021,7 +2017,7 @@ function replayEvidence(config, facts, { exportEvidence, evidenceFile }) {
   const covered = [];
   const rerun = [];
   for (const item of facts.selection) {
-    const origin = findEvidence(history, item, true);
+    const origin = findEvidence(history, item, facts);
     if (origin && (item.check.needs ?? []).every(needSatisfied)) {
       covered.push({
         id: item.check.id, record: origin.evidence.id, head: origin.evidence.identity.head,
@@ -2055,7 +2051,6 @@ async function execute(config, facts, timeouts) {
   const slot = executionSlots(Math.max(1, Math.min(4, Math.floor(cpus().length / 2))));
   const history = facts.selection.length && checkIdentity(facts, config)
     ? applicableEvidence(config, facts, localEvidence()) : [];
-  const allowFollowUp = facts.request.scope === 'changed' && !facts.request.only;
   const planned = facts.selection.map(item => {
     const { check, scope, tests, timeout_s: timeout } = item;
     const command = expandCommand(scope.kind === 'whole' ? check.run_all ?? check.run : check.run, scope);
@@ -2072,7 +2067,7 @@ async function execute(config, facts, timeouts) {
       return { kind: 'skipped', check, scope, outcome };
     }
     const log = join(facts.storage.logs, `${hash(check.id).slice(0, 24)}.log`);
-    const previous = findEvidence(history, item, allowFollowUp);
+    const previous = findEvidence(history, item, facts);
     if (previous && checkIdentity(facts, config)) {
       const prior = previous.raw.results.find(result => result.id === check.id);
       const coverageTests = previous.result.tests;
