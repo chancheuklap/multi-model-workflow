@@ -4,7 +4,7 @@
 
 1. **Reconcile the independent verification.** Read the PR verifier's original publication and its native assignment identity. Match the verified head, original acceptance criteria, verdict conditions, applicable runtime and formal evidence, and readiness receipts. A shared GitHub account or an owner's relay does not prove authorship. Ask the same verifier to clarify disputed evidence. Apply [Assess reported findings](../references/assess-findings.md) before treating a report as a blocker. The coordinator checks applicability without repeating acceptance verification.
 
-   For Autopilot-full use the [PR owner handoff](autopilot-full.md#autopilot-full) and [verification limits](../references/verification-limits.md). For standalone Shipping, settle pending edits and invoke [host-dispatch](../../host-dispatch/SKILL.md) with the [PR verifier method](../references/pr-verifier.md). For a `project/<slug>` summary PR, use the passing merge-result check from step 4 in place of a per-PR verdict. Bind it to the checked head and target.
+   For a summary PR, use the [checked summary candidate](../references/project-closeout.md#prepare-the-summary) as verification evidence and continue to step 2. For Autopilot-full child, repair and upkeep PRs, reconcile the [PR owner handoff](../references/autopilot-owner.md#2-open-pr-babysit-and-handoff) under [verification limits](../references/verification-limits.md). For other standalone Shipping, settle pending edits and invoke [host-dispatch](../../host-dispatch/SKILL.md) with the [PR verifier method](../references/pr-verifier.md).
 
 2. **Prepare and merge the authorized revision.** Apply [Merge preparation](../references/merge-preparation.md). Only the coordinator merges. An active Autopilot grant covers its assigned child PRs. Standalone, summary and operator-reserved PRs require the operator's go in chat. Preserve draft and forge gates. Serialize merges into each target, including when a response is uncertain. Before writing, retain the PR, authorized head, prepared target tip, and verdict or summary-check reference in the existing assignment or PR record.
 
@@ -12,6 +12,6 @@
 
 3. **Recover only unfinished landing work.** Follow [Post-merge progress](../references/post-merge-progress.md) from the confirmed merge commit. Advance the affected frontier while monitoring continues. Collect required terminal outcomes before declaring completion.
 
-4. **Close out a project branch.** After all child PRs merge into `project/<slug>` and finish required post-merge work, follow [Project closeout](../references/project-closeout.md) once.
+4. **Close out a project branch.** From the root project's run, enter or resume [Project closeout](../references/project-closeout.md) after the required child deliveries and post-merge work complete. A repair, upkeep, or summary delivery returns to its current closeout step after step 3.
 
 **Reply:** Report the verdict and verifier, confirmed merge, post-merge outcomes, and any required work that remains.
