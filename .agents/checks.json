@@ -115,10 +115,13 @@
     },
     {
       "id": "autopilot-admission",
-      "run": "node --test mmwstack/tests/autopilot/ticket-frontier.test.mjs mmwstack/tests/autopilot/admission.test.mjs mmwstack/tests/autopilot/prepare-autopilot.test.mjs",
+      "run": "node --test mmwstack/tests/autopilot/ticket-frontier.test.mjs mmwstack/tests/autopilot/admission.test.mjs mmwstack/tests/autopilot/direct-delivery.test.mjs",
       "inputs": [
         "mmwstack/skills/mmw-mode/scripts/*ticket-frontier*.mjs",
-        "mmwstack/skills/mmw-mode/scripts/prepare-autopilot.mjs",
+        "mmwstack/skills/mmw-mode/scripts/autopilot.mjs",
+        "mmwstack/skills/mmw-mode/scripts/{land-pr,select-spec,watch-merge}.mjs",
+        "mmwstack/skills/mmw-mode/scripts/delivery-*.mjs",
+        "mmwstack/tests/autopilot/fixtures/**",
         "mmwstack/skills/mmw-mode/scripts/verification-limits.mjs",
         "mmwstack/skills/mmw-mode/references/autopilot-actions.md",
         "mmwstack/skills/mmw-mode/scripts/pr-ticket-reference.mjs",
@@ -129,12 +132,12 @@
         "mmwstack/skills/host-dispatch/references/{admission,native,codex-cloud}.md",
         "mmwstack/skills/host-dispatch/SKILL.md",
         "mmwstack/tests/autopilot/ticket-frontier.test.mjs",
-        "mmwstack/tests/autopilot/prepare-autopilot.test.mjs",
+        "mmwstack/tests/autopilot/direct-delivery.test.mjs",
         "mmwstack/tests/autopilot/admission.test.mjs"
       ],
       "tests": [
         "mmwstack/tests/autopilot/ticket-frontier.test.mjs",
-        "mmwstack/tests/autopilot/prepare-autopilot.test.mjs",
+        "mmwstack/tests/autopilot/direct-delivery.test.mjs",
         "mmwstack/tests/autopilot/admission.test.mjs"
       ],
       "needs": ["cmd:node"],

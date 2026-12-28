@@ -66,7 +66,8 @@ function main(args) {
 		commit.parents[0].sha !== base || commit.parents[1].sha !== head) {
 		throw new Error(`Merged commit ${mergeCommit} has unexpected parents; reconcile the actual merge`);
 	}
-	console.log(JSON.stringify({ status: "merged", target, base, head, mergeCommit }));
+	console.log(JSON.stringify({ status: "merged", target, base, head, mergeCommit,
+        ...(current.merged_at && { mergedAt: current.merged_at }) }));
 }
 
 try {

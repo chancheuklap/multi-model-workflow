@@ -1,5 +1,7 @@
 # Prepare Autopilot actions from existing records
 
+The preparation interface is superseded by [ADR 0027](0027-run-autopilot-delivery-operations-directly.md).
+
 [Execution ticket #2047](https://github.com/chancheuklap/multi-model-workflow/issues/2047) · [Autopilot-full spec #2007](https://github.com/chancheuklap/multi-model-workflow/issues/2007)
 
 [ADR 0022](0022-autopilot-owner-led-verification.md) gave verification dispatch to the PR owner. Its delivery path added setup and reporting turns to the owner's accumulated context. The original trial also provided incompatible stopping instructions, so the result did not isolate dispatch ownership.

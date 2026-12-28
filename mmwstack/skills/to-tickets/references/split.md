@@ -31,7 +31,7 @@ Apply [principle-separate-before-serializing-shared-state](../../mmw-mode/refere
 
 Draft each outcome per [Draft an execution ticket](../SKILL.md#draft-an-execution-ticket) and the [issue template](../SKILL.md#issue-template), keeping ticket-specific evidence and consequential engineering choices with each draft and shared scope on the parent.
 
-For a long parent, use the ticket's `Parent` section to link the applicable original story, shared constraints, dependencies and proof obligations. When those links cover the full applicable scope, record the [current requirements fingerprint](../../mmw-mode/references/original-requirements.md) in that section. Include global rules outside the selected story. Keep the exact expected results in `Acceptance criteria`.
+Include the applicable original story, shared constraints, dependencies and proof obligations. Keep the exact expected results in `Acceptance criteria`. An optional section selection verified against the current parent can shorten [original source retrieval](../../mmw-mode/references/original-requirements.md).
 
 Choose ticket sizes and dependencies yourself. Make a shared prerequisite a ticket when it delivers a usable result. Add a direct blocker only when another ticket needs that result to start. Keep steps within one assignment in `Agreed work`. Assign combined verification when separate checks cannot prove the whole outcome.
 
