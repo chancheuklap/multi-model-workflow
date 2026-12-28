@@ -55,12 +55,12 @@ function ownerBrief(action, assignment) {
 
 async function queueAction(input, options, reader) {
   const { frontier, host, work = {} } = input;
-  const { report, snapshot } = await queryFrontier(frontier, reader);
+  const { report, eligible, snapshot } = await queryFrontier(frontier, reader);
   if (options.save) writeFileSync(options.save, JSON.stringify(snapshot), { mode: 0o600 });
   const descriptions = new Map(Object.entries(frontier.tickets).map(([url, description]) => [url.toLowerCase(), description]));
-  const jobs = report.changes.reduce((candidates, row) => {
+  const jobs = eligible.reduce((candidates, row) => {
     const assignment = work[row.ticket];
-    if (row.status !== "eligible" || !assignment) return candidates;
+    if (!assignment) return candidates;
     const kind = row.action === "check-admission" ? "code" : "read-only";
     const role = kind === "code" ? "PR owner" : assignment.role;
     const description = descriptions.get(row.ticket);

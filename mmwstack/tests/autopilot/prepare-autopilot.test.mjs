@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -106,6 +109,49 @@ test("a duplicate frontier event does not re-prepare a launch", () => {
     ]), seen: [event.id],
   } };
   assert.deepEqual(prepare({ frontier: request, work, host: { ...host, records } }), { action: "idle" });
+});
+
+test("a fresh capacity event admits its unchanged eligible ticket and suppresses duplicate and stale events", () => {
+  const dir = mkdtempSync(join(tmpdir(), "autopilot-capacity-"));
+  try {
+    const snapshot = join(dir, "frontier.json");
+    const siblingBranch = "feat/8-delivery";
+    const queue = {
+      ...frontier,
+      tickets: { [sibling]: frontier.tickets[sibling], [ticket]: frontier.tickets[ticket] },
+      facts: { ...facts, [sibling]: facts[ticket] },
+      mode: "reconcile",
+    };
+    const assignments = { ...work, [sibling]: { ...work[ticket], branch: siblingBranch } };
+    const readyHost = {
+      ...host,
+      records: {
+        ...records,
+        [sibling]: {
+          ...records[ticket],
+          workspace: { ...records[ticket].workspace, id: "/work/8", branch: siblingBranch },
+        },
+      },
+    };
+    const fullHost = {
+      ...readyHost, capacity: { free: 0 },
+      active: [1, 2].map(id => ({ id: `other-child-${id}`, state: "working", occupies: true, canFinishWithoutLaunch: true })),
+    };
+    assert.equal(prepare({ frontier: queue, work: assignments, host: fullHost }, ["--save", snapshot]).action, "wait-for-progress");
+
+    const event = { id: "capacity-returned", tickets: [ticket], serial: 2 };
+    const request = { ...queue, mode: "event", event };
+    const input = { frontier: request, work: assignments, host: readyHost };
+    const capacity = prepare(input, ["--previous", snapshot, "--save", snapshot]);
+    assert.equal(capacity.action, "launch");
+    assert.equal(capacity.id, ticket);
+    assert.deepEqual(prepare(input, ["--previous", snapshot]), { action: "idle" });
+
+    const stale = { ...request, event: { ...event, id: "older-capacity", serial: 1 } };
+    assert.deepEqual(prepare({ ...input, frontier: stale }, ["--previous", snapshot]), { action: "idle" });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("confirmed landing resumes missing Result and closure without another merge or watch", () => {
