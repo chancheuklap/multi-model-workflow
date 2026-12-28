@@ -1,6 +1,6 @@
 # Attack the Premise
 
-When two or more fixes that share one premise fail the same gate, or when patches and rules accumulate, collide, or stop improving quality, suspect the premise or the layer you are editing rather than adding another patch.
+When two or more fixes that share one premise fail the same gate, or when patches and rules collide or stop improving quality, suspect the premise or the layer you are editing rather than adding another patch.
 
 - Write the premise down as the one sentence every failed attempt assumed.
 - Test it before the next fix. Find an observation that would come out differently if the premise were false, and make it. Look at how the failures are distributed, not only at how large they are.
@@ -13,4 +13,4 @@ When repeated edits at one level stop converging, step up one rung on the escala
 3. **Goal and standard.** Define an observable acceptance bar, or lock a reference example before editing further.
 4. **Premise.** Reframe the problem itself under [principle-first-principles-thinking](first-principles-thinking.md).
 
-Do not start the next fix before the shared premise is tested or the escalation rung changes.
+Test the shared premise before proposing another fix that relies on it. Investigate unrelated failures separately. Changing an approved goal or acceptance criterion requires a decision from its owner.

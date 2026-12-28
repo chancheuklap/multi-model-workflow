@@ -6,7 +6,7 @@ Read the linked leaf reference in full when a trigger below fires.
 
 - [principle-first-principles-thinking](principles/first-principles-thinking.md). Unsettled approach, design, recommendation, stalled decision, or new requirement on an existing design. Skip for clear, bounded execution tasks.
 - [principle-baseline-is-the-contract](principles/baseline-is-the-contract.md). Implementing or documenting a settled spec, prototype, or operator decision.
-- [principle-attack-the-premise](principles/attack-the-premise.md). Two or more fixes fail the same gate, or patches and rules pile up without improving quality.
+- [principle-attack-the-premise](principles/attack-the-premise.md). Two or more fixes based on the same assumption fail the same check, or patches and rules collide or stop improving quality.
 - [principle-subtract-before-you-add](principles/subtract-before-you-add.md). Sequencing an addition, refactor, rewrite, migration, or new guard.
 - [principle-start-from-what-exists](principles/start-from-what-exists.md). Unsettled design, new subsystem, or nontrivial change with no settled approach, before proposing an architecture.
 - [principle-build-the-lever](principles/build-the-lever.md). Mechanical, repetitive, batch, or multi-round work where a script, codemod, or rerunnable check beats doing it by hand.
@@ -32,6 +32,6 @@ Read the linked leaf reference in full when a trigger below fires.
 **Meta**
 
 - [principle-self-explanatory](principles/self-explanatory.md). Writing any reply, page, spec, ticket, PR, report, or distilled skill so every claim and reference stands on its own without shared context or mental translation.
-- [principle-files-describe-the-present](principles/files-describe-the-present.md). Writing or updating durable architecture docs, guides, specs, or repo rules that must describe current state rather than migration history.
+- [principle-files-describe-the-present](principles/files-describe-the-present.md). Writing or updating durable documentation, specifications, code or rules where current behavior, agreed targets and historical decisions must be distinguished.
 
 Additional baseline engineering leaves (`minimize-reader-load`, `boundary-discipline`, `test-behavior-not-implementation`) stay in `references/principles/` for direct skill links and operator steering; see the [full principles guide](../../../docs/guide/08-principles.md).

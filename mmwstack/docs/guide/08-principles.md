@@ -30,10 +30,10 @@ The core principles decide how much to build and when to rethink the design:
 
 - [principle-first-principles-thinking](../../skills/mmw-mode/references/principles/first-principles-thinking.md) separates hard constraints and the desired outcome from conventions and assumed means, separates conflicting requirements before compromising, and integrates new requirements as foundational instead of bolting them on.
 - [principle-baseline-is-the-contract](../../skills/mmw-mode/references/principles/baseline-is-the-contract.md) preserves what an approved spec, prototype, or answer actually settled. A timing prototype can settle a timing decision without setting the UI.
-- [principle-attack-the-premise](../../skills/mmw-mode/references/principles/attack-the-premise.md) tests the shared premise after repeated failed fixes and steps up the escalation ladder when patches or rules stop converging.
+- [principle-attack-the-premise](../../skills/mmw-mode/references/principles/attack-the-premise.md) tests a shared assumption when two fixes fail the same check or when patches and rules stop converging.
 - [principle-subtract-before-you-add](../../skills/mmw-mode/references/principles/subtract-before-you-add.md) removes dead weight first, ships the smallest change with one source of truth, avoids throwaway compatibility shims during planned migrations, and asks which failure or requirement justifies a new guard.
 - [principle-minimize-reader-load](../../skills/mmw-mode/references/principles/minimize-reader-load.md) reduces the layers and hidden state a reader must trace. A helper earns its place through reuse, a complex boundary, or a name that makes the caller clearer.
-- [principle-start-from-what-exists](../../skills/mmw-mode/references/principles/start-from-what-exists.md) looks for an implementation you could use or extend before you start a new one.
+- [principle-start-from-what-exists](../../skills/mmw-mode/references/principles/start-from-what-exists.md) checks existing implementations and earlier search evidence before choosing whether to reuse, extend or build an unsettled design.
 - [principle-build-the-lever](../../skills/mmw-mode/references/principles/build-the-lever.md) builds the script that does or proves the work, so a reviewer can rerun it. When an agent keeps doing the same thing by hand, have it write the tool or skill it wishes it had. If a script can do a step the same way every time, use the script, and save agents for the judgment calls.
 
 The architecture principles decide where state, validation, and compatibility live:
@@ -48,7 +48,7 @@ The verification principles define what counts as proof:
 - [principle-prove-it-works](../../skills/mmw-mode/references/principles/prove-it-works.md) checks a finding against the current artifact, reads back saved external records from the system of record, and verifies the actual result before declaring work done.
 - [principle-name-the-silent-failure](../../skills/mmw-mode/references/principles/name-the-silent-failure.md) names how getting a workflow wrong looks indistinguishable from success (money, crash recovery, installed-base contracts, security defaults, formal checks) and specifies the observation that separates them.
 - [principle-fix-root-causes](../../skills/mmw-mode/references/principles/fix-root-causes.md) tests competing explanations against the reproduction. A failing check can expose a fault in the code or in the check itself.
-- [principle-sequence-verifiable-units](../../skills/mmw-mode/references/principles/sequence-verifiable-units.md) cuts narrow verifiable vertical slices and gives each unit its own check. Prove a failing test reproduces the bug before applying the fix, then commit the green fix and test together (or a separate repro commit when review asks for it).
+- [principle-sequence-verifiable-units](../../skills/mmw-mode/references/principles/sequence-verifiable-units.md) verifies each unit before dependent work starts. Independent units can proceed in parallel. Demonstrate the failure before fixing a bug and follow the Bug fix playbook for commits.
 - [principle-test-behavior-not-implementation](../../skills/mmw-mode/references/principles/test-behavior-not-implementation.md) asserts what the code's users can observe, so a test fails when that behavior breaks and survives a change to the internals.
 - [principle-explain-the-number](../../skills/mmw-mode/references/principles/explain-the-number.md) checks what limits a performance number or what an eval actually tested across trials. [benchmark-checklist](../../skills/benchmark-checklist/SKILL.md) covers the performance procedure.
 
@@ -59,7 +59,7 @@ The delegation principles keep parallel work sane:
 The meta principles guide the material you hand to people or agents.
 
 - [principle-self-explanatory](../../skills/mmw-mode/references/principles/self-explanatory.md) makes every claim, reference, and distilled rule stand on its own without shared chat context or mental translation, eliminating exophoric references, unanchored anaphora, unexpanded shorthand, and abstract nominalizations.
-- [principle-files-describe-the-present](../../skills/mmw-mode/references/principles/files-describe-the-present.md) keeps code and working docs about the current system, with change history in decision records, changelogs, and commits.
+- [principle-files-describe-the-present](../../skills/mmw-mode/references/principles/files-describe-the-present.md) distinguishes current instructions, agreed future behavior and the history needed in decisions, tickets and reports.
 
 Don't memorize the list. Skim it now, then come back when you catch the agent doing something a name here would have prevented. That's how the vocabulary sticks.
 

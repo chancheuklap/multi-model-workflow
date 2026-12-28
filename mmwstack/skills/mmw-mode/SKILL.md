@@ -33,7 +33,7 @@ Use these triggers at task entry and as decisions arise during the work. When a 
 
 - [principle-first-principles-thinking](references/principles/first-principles-thinking.md). Unsettled approach, design, recommendation, stalled decision, or new requirement on an existing design. Skip for clear, bounded execution tasks.
 - [principle-baseline-is-the-contract](references/principles/baseline-is-the-contract.md). Implementing or documenting a settled spec, prototype, or operator decision.
-- [principle-attack-the-premise](references/principles/attack-the-premise.md). Two or more fixes fail the same gate, or patches and rules pile up without improving quality.
+- [principle-attack-the-premise](references/principles/attack-the-premise.md). Two or more fixes based on the same assumption fail the same check, or patches and rules collide or stop improving quality.
 - [principle-subtract-before-you-add](references/principles/subtract-before-you-add.md). Sequencing an addition, refactor, rewrite, migration, or new guard.
 - [principle-start-from-what-exists](references/principles/start-from-what-exists.md). Unsettled design, new subsystem, or nontrivial change with no settled approach, before proposing an architecture.
 - [principle-build-the-lever](references/principles/build-the-lever.md). Mechanical, repetitive, batch, or multi-round work where a script, codemod, or rerunnable check beats doing it by hand.
@@ -59,7 +59,7 @@ Use these triggers at task entry and as decisions arise during the work. When a 
 **Meta**
 
 - [principle-self-explanatory](references/principles/self-explanatory.md). Writing any reply, page, spec, ticket, PR, report, or distilled skill so every claim and reference stands on its own without shared context or mental translation.
-- [principle-files-describe-the-present](references/principles/files-describe-the-present.md). Writing or updating durable architecture docs, guides, specs, or repo rules that must describe current state rather than migration history.
+- [principle-files-describe-the-present](references/principles/files-describe-the-present.md). Writing or updating durable documentation, specifications, code or rules where current behavior, agreed targets and historical decisions must be distinguished.
 
 ## Autonomy
 

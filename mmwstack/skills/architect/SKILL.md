@@ -11,9 +11,11 @@ If the invoker supplies a settled **design package**, treat it as the baseline a
 
 ## Ground and shape
 
-Start with the real callers, contracts, dependencies, and settled decisions the invoker supplies. Trace each system that evidence leaves unexplained where the gap could change the interface. When the approach is unsettled, apply [principle-start-from-what-exists](../mmw-mode/references/principles/start-from-what-exists.md) before sketching a new shape.
+Start with the real callers, contracts, dependencies, and settled decisions the invoker supplies. Trace each system that evidence leaves unexplained where the gap could change the interface. When the approach is unsettled, reuse the caller’s search and apply [principle-start-from-what-exists](../mmw-mode/references/principles/start-from-what-exists.md) to any remaining gaps before sketching a new shape.
 
 Before adding a mechanism, apply [principle-subtract-before-you-add](../mmw-mode/references/principles/subtract-before-you-add.md). Check whether removing or simplifying an existing path meets the requirement.
+
+Where framework calls or external effects obscure a business rule, isolate the rule in a pure function behind a thin shell. Keep simple local calculations inline when extraction would only add a layer.
 
 Choose the exploration path before sketching:
 
