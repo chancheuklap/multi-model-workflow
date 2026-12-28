@@ -3,7 +3,7 @@
 Review the diff named in your assignment. Start with the standards named in your assignment, and discover any dedicated repository standards file (`CODING_STANDARDS.md` or `docs/RULES.md`) directly or via navigation pointers in `AGENTS.md` / `CLAUDE.md`. Trace the repository-wide rules, directory-specific instructions, and referenced ADRs or policies that govern the changed paths. Apply each rule within its stated scope:
 
 - **Rule table vs review judgment.** When a repository maintains a **rule table** pairing rules with their automated checks (`Enforced By`), treat rows backed by a passing automated check as already enforced by tooling: skip re-litigating them, report a **hard finding** if the diff bypasses, disables, or weakens a listed check or violates an unenforced documented rule, and focus review attention on the documented judgment rules that no automated check enforces.
-- **Caller-dependent findings.** If a suspected rule violation, bypass or weakened check depends on callers, configuration or a handoff, apply [principle-read-before-you-conclude](../../mmw-mode/references/principles/read-before-you-conclude.md) before drawing a conclusion. Trace the scope of the original rule and the path that enforces it.
+- **Caller-dependent findings.** If a suspected rule violation, bypass or weakened check depends on callers, configuration or a handoff, apply [principle-read-before-you-conclude](../../mmw-mode/references/principles/read-before-you-conclude.md) before drawing a conclusion.
 
 Apply the following baseline.
 

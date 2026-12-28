@@ -6,4 +6,4 @@ Prefer narrow vertical slices (tracer bullets cutting end to end through schema,
 
 In a manual sweep or migration, each unit is a bracket (known-good state, one change, run the check, proceed). For a proved deterministic tool sweep, verify a pilot unit first, then run the batch and verify the combined result.
 
-Establish the baseline before the treatment. For a bug fix, reproduce the failure before changing behavior. Use [write-tests](../../../write-tests/SKILL.md) for regression evidence. Keep the reproduction and fix in one verified unit even when review requests separate commits.
+Deliver in the order that proves the work: prove a bug test fails for the expected reason before applying the fix, then commit the green fix and test together (or land a separate repro commit when review asks for it). When a failing test is impractical, use [write-tests](../../../write-tests/SKILL.md#when-a-failing-test-is-impractical) for regression evidence. Establish the baseline before the treatment.

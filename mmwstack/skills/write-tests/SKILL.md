@@ -13,7 +13,7 @@ Consult the [examples](references/tests.md) for a concrete case and [mocking.md]
 
 ## The test seam
 
-Apply the [shared test judgment](references/judgment.md) to choose the test seam and assertions. If a practical test needs a new seam, propose the highest suitable point.
+Apply the [shared test judgment](references/judgment.md) to choose the test seam and assertions. If new test seams are needed, propose them at the highest point you can.
 
 For each test seam the task names, state what a test there catches and what it misses.
 

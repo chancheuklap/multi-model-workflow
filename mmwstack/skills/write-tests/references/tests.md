@@ -5,8 +5,8 @@
 **Integration-style**: Test through real interfaces, not mocks of internal parts.
 
 ```typescript
-// GOOD: Checks the status returned by checkout
-test("checkout returns confirmed status for a valid cart", async () => {
+// GOOD: Tests observable behavior
+test("user can checkout with valid cart", async () => {
   const cart = createCart();
   cart.add(product);
   const result = await checkout(cart, paymentMethod);
@@ -14,10 +14,12 @@ test("checkout returns confirmed status for a valid cart", async () => {
 });
 ```
 
+The status proves only what checkout returned. If a failed payment can still return "confirmed", check the payment through a supported read.
+
 Characteristics:
 
 - Tests behavior users/callers care about
-- Exercises a public interface and checks an observable result
+- Uses public API only
 - Survives internal refactors
 - Describes WHAT, not HOW
 - One logical assertion per test
@@ -45,7 +47,7 @@ Red flags:
 - Depending on private storage layout to verify caller-visible behavior
 
 ```typescript
-// BAD: Depends on the private users table to check retrievability
+// BAD: Bypasses interface to query a private table
 test("createUser makes user retrievable", async () => {
   const user = await createUser({ name: "Alice" });
   const row = await db.query("SELECT * FROM users WHERE id = ?", [user.id]);

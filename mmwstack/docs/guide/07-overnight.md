@@ -68,7 +68,7 @@ The contract above drives one task to one finish condition. Some nights hold mor
 /mmw-mode full autopilot on this queue. each item is independent. i want them merged by morning.
 ```
 
-When old and new forms must coexist, [to-tickets](../../skills/to-tickets/references/split.md#vertical-slices) separates expansion, migration, and removal. Each batch depends on the new form being available. Batches that can only pass checks together share one execution ticket and are verified together. Removal waits for the last migration.
+When old and new forms must coexist, [to-tickets](../../skills/to-tickets/references/split.md#vertical-slices) separates expansion, migration batches, and removal. Each batch depends on the new form being available. Batches that can only pass checks together share one execution ticket and are verified together. Removal waits for the last migration.
 
 ## Run many projects in parallel
 
