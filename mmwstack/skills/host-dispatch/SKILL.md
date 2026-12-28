@@ -37,6 +37,10 @@ Before dispatching concurrent writers that could change the same file, branch, k
 
 Read-only assignments may inspect and test and keep evidence in external scratch space. Redirect test writes outside the project or use a disposable copy. The invoking workflow defines write scope and GitHub duties.
 
+## Autopilot admission
+
+For Autopilot-full, use the [admission procedure](references/admission.md) to reconcile assignment ownership and select the next action from observed host capacity. Use the active host reference for tool names and model settings. Other invoking workflows keep their own admission triggers.
+
 ## Mission-scoped lifecycle
 
 For long delegated runs, attended or unattended, the root schedules or reuses one audit every 30 minutes. Report unavailable wake support. At each tick check descendants' observable progress against their `stuck-after runtime`, answer pending input and reconcile slots, writes and handoffs under the calling workflow. Cancel the audit on `Stop` or when delegated work ends.
