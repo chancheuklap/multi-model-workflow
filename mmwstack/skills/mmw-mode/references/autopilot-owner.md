@@ -19,6 +19,7 @@ You are a `PR owner` in an `Autopilot-full` run, working inside your assigned lo
 
 ## 3. Fix rounds, rebases, and boundaries
 
+- When a verifier or reviewer reports a blocker, or required proof is missing, [assess the finding](assess-findings.md) before committing to a repair or pausing work.
 - When two fixes based on one assumption fail the same check, use [principle-attack-the-premise](principles/attack-the-premise.md) before the next repair. Keep the approved criteria fixed.
 - Keep fix rounds on the same base unless it conflicts, breaks CI, or lands a concurrent edit to touched files. On coordinator-ordered fix rounds or merge-prep rebases, apply cleanly, rerun `scripts/check` (and matching `formal-verify-*` when `covered code` or guarded state changed), push, report the new head SHA, and once CI is green and review threads are resolved, report `merge-ready` per section 2.
 - Force-push only your own branch with `git push --force-with-lease` pinned to the exact SHA you last pushed or took over; on any remote push you did not make, stop and report to the `root coordinator`.
