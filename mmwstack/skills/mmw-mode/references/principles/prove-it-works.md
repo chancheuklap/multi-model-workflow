@@ -1,5 +1,7 @@
 # Prove It Works
 
-Prove claims against the real artifact or system state; proxies (file mtimes, self-reports, cached output, "it compiles") do not count. An "inconclusive" or wrong-surface check (such as unit tests alone for an integration or UI failure) is not a pass; flag it explicitly. After asynchronous or unconfirmed external mutations (such as GraphQL sub-issue or `Blocked by` edges, non-default-branch PR retargets, post-merge child PR states, or writes whose response does not confirm the saved fields), read back the saved state from the system of record instead of trusting command exit status alone. Before acting on a finding, check its exact claim against the current version of the real artifact, including the reachable path or state it depends on. Keep an unsettled claim unverified. When a check fails, suspect the observation method before the system.
+Before acting on a finding or claiming success, check the actual result on the relevant version, path and system. A build, file timestamp, self-report or unit test alone cannot establish that an integration or UI works. Flag missing or inconclusive proof.
 
-For repeated or multi-item checks, a deterministic rerunnable script beats a one-time look. Keep its output where the operator can see it, and commit it only when the trail must be auditable later.
+- For asynchronous writes or responses that leave saved fields unconfirmed, read those fields back from the system of record. Use confirmed results for routine writes unless the active workflow requires a readback.
+- When a check fails, confirm the version, entry point, inputs and observation method before attributing the failure. Investigate a valid failure.
+- For repeated checks, apply [principle-build-the-lever](build-the-lever.md). Keep the resulting evidence accessible to the reviewer and operator.

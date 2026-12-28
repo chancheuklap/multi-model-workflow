@@ -7,13 +7,13 @@ description: "Write tests through a test seam while landing behavior, regression
 
 You are the agent landing this ticket's code. Apply this during that implementation. Reviewing these tests is not a step of this cycle.
 
-Use the expected behavior, acceptance criteria and test precedent supplied by the spec's Testing Decisions, the ticket, or the brief. Use [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) for those decisions, and [principle-name-the-silent-failure](../mmw-mode/references/principles/name-the-silent-failure.md) to ensure assertions distinguish true success from silent failure. Use [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md) for test names and interface vocabulary, and respect ADRs in the area you're touching. Follow the project's existing test runner and fixture conventions.
+Use the expected behavior, acceptance criteria and test precedent supplied by the spec's Testing Decisions, the ticket, or the brief. Use [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) for those decisions. Use [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md) for test names and interface vocabulary, and respect ADRs in the area you're touching. Follow the project's existing test runner and fixture conventions.
 
-Use the [shared test judgment](references/judgment.md). Consult the [examples](references/tests.md) for a concrete case and [mocking.md](references/mocking.md) when writing a mock.
+Consult the [examples](references/tests.md) for a concrete case and [mocking.md](references/mocking.md) when writing a mock.
 
 ## The test seam
 
-Choose a public interface where the test can distinguish the expected result from the failure. Use the interface the spec or ticket names when that interface is itself part of the contract. Prefer existing test seams. Among those that can distinguish the failure, use the highest test seam possible. If new test seams are needed, propose them at the highest point you can. The fewer test seams across the codebase, the better - the ideal number is one.
+Apply the [shared test judgment](references/judgment.md) to choose the test seam and assertions. If a practical test needs a new seam, propose the highest suitable point.
 
 For each test seam the task names, state what a test there catches and what it misses.
 
@@ -41,7 +41,7 @@ One cycle is done when that test failed because the behavior was absent, then pa
 When fixing a bug with a clear, cheap test path, make the broken behavior executable before changing production code. The goal is a focused regression test that fails before the fix and passes after it.
 
 1. **Understand the bug.** Identify the intended behavior, current behavior, affected path, and smallest observable reproduction.
-2. **Choose the executable test seam.** Apply [The test seam](#the-test-seam) to pick the highest existing cheap seam that reproduces the bug. If no practical test path is obvious, do not create one from scratch just to satisfy the workflow. Follow [When a failing test is impractical](#when-a-failing-test-is-impractical).
+2. **Choose the executable test seam.** Apply [The test seam](#the-test-seam) to pick an existing cheap seam that reproduces the bug. If no practical test path is obvious, do not create one from scratch just to satisfy the workflow. Follow [When a failing test is impractical](#when-a-failing-test-is-impractical).
 3. **Write the failing test first.** Use an existing test that reproduces the bug, extend one, or add a focused case. The test should encode intended behavior, not mirror the current implementation.
 4. **Run the regression test before fixing.** Confirm it fails for the intended reason. If it passes or fails for an unrelated reason, correct the test or reproduction before editing the implementation.
 5. **Fix the bug.** Make the smallest production change that satisfies the intended behavior while preserving nearby contracts.

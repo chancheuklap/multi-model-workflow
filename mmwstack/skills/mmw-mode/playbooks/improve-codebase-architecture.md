@@ -9,7 +9,7 @@
    - If the user named a direction (a module, a subsystem, a pain point), take it, and skip the inference below.
    - Otherwise, walk back a good stretch of the commit history (`git log --oneline`) to find the codebase's hot spots, the files and areas that keep coming up, and let those paths pull your attention first. If the changes are scattered with no clear hot spot, widen the net.
 
-   Explore directly when the user named a specific module or narrow subsystem; dispatch a read-only subagent via [host-dispatch](../../host-dispatch/SKILL.md) with the `judgment and prose` role only for broad, multi-subsystem hotspot scans per [principle-guard-the-context-window](../references/principles/guard-the-context-window.md) (include the work issue URL, scope, relevant glossary, ADRs, [codebase-dic](../../codebase-dic/SKILL.md), the questions below, and the deletion test in its brief, then check returned findings against the cited code).
+   Explore directly when the user named a specific module or narrow subsystem; dispatch a read-only subagent via [host-dispatch](../../host-dispatch/SKILL.md) with the `judgment and prose` role only for broad, multi-subsystem hotspot scans per [principle-guard-the-context-window](../references/principles/guard-the-context-window.md) (include the work issue URL, scope, relevant glossary, ADRs, [codebase-dic](../../codebase-dic/SKILL.md), the questions below, and the [deletion test](../../codebase-dic/SKILL.md#principles) in its brief, then check returned findings against the cited code).
 
    Don't follow rigid heuristics; explore organically and note where you experience friction:
 
@@ -19,7 +19,7 @@
    - Where do tightly-coupled modules leak across their seams?
    - Which parts of the codebase are untested, or hard to test through their current interface?
 
-   Apply the **deletion test** to anything you suspect is shallow. Imagine deleting the module. If complexity vanishes, it was a pass-through. If complexity reappears across N callers, it was earning its keep. Check the returned findings against the cited code.
+   Apply the [deletion test](../../codebase-dic/SKILL.md#principles) to each suspected shallow module. Check the returned findings against the cited code.
 
 2. **Present the deepening opportunities as an HTML report.** Build and verify one self-contained HTML artifact via [big-pics-little-words](../../big-pics-little-words/SKILL.md) (dual-theme offline build contract, stable skeleton across architecture reviews, and `check-output --kind html`). For dependency categories, consult [Deepening](../../codebase-dic/references/deepening.md). Render each opportunity as a compact card with:
    - **Title** + **Badge row**: recommendation strength (`Strong`, `Worth exploring`, `Speculative`), dependency category (`in-process`, `local-substitutable`, `ports & adapters`, `mock`), and `Recommended first` with its reason beside the badge on the top pick.

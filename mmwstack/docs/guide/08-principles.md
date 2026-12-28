@@ -34,27 +34,27 @@ The core principles decide how much to build and when to rethink the design:
 - [principle-subtract-before-you-add](../../skills/mmw-mode/references/principles/subtract-before-you-add.md) removes dead weight first, ships the smallest change with one source of truth, avoids throwaway compatibility shims during planned migrations, and asks which failure or requirement justifies a new guard.
 - [principle-minimize-reader-load](../../skills/mmw-mode/references/principles/minimize-reader-load.md) reduces the layers and hidden state a reader must trace. A helper earns its place through reuse, a complex boundary, or a name that makes the caller clearer.
 - [principle-start-from-what-exists](../../skills/mmw-mode/references/principles/start-from-what-exists.md) checks existing implementations and earlier search evidence before choosing whether to reuse, extend or build an unsettled design.
-- [principle-build-the-lever](../../skills/mmw-mode/references/principles/build-the-lever.md) builds the script that does or proves the work, so a reviewer can rerun it. When an agent keeps doing the same thing by hand, have it write the tool or skill it wishes it had. If a script can do a step the same way every time, use the script, and save agents for the judgment calls.
+- [principle-build-the-lever](../../skills/mmw-mode/references/principles/build-the-lever.md) uses a repeatable tool when it saves effort or reduces risk. Check a representative input against a known result before applying the tool in bulk.
 
 The architecture principles decide where state, validation, and compatibility live:
 
-- [principle-model-the-domain](../../skills/mmw-mode/references/principles/model-the-domain.md) encodes repeated rules and types in one structure (branded primitives, exhausted unions, schema-derived types, state machines, registries), not scattered conditionals.
+- [principle-model-the-domain](../../skills/mmw-mode/references/principles/model-the-domain.md) encodes repeated rules and types in one structure (distinct IDs, exhaustive variants, schema-derived types, state machines, registries), not scattered conditionals.
 - [principle-boundary-discipline](../../skills/mmw-mode/references/principles/boundary-discipline.md) parses and validates untyped external input at its boundary, trusts internal domain types, and catches errors where they can be handled or translated for the caller.
 - [principle-separate-before-serializing-shared-state](../../skills/mmw-mode/references/principles/separate-before-serializing-shared-state.md) removes the sharing before adding coordination.
 
 The verification principles define what counts as proof:
 
 - [principle-read-before-you-conclude](../../skills/mmw-mode/references/principles/read-before-you-conclude.md) checks what the source and its callers actually establish before you change a file or make a claim about it.
-- [principle-prove-it-works](../../skills/mmw-mode/references/principles/prove-it-works.md) checks a finding against the current artifact, reads back saved external records from the system of record, and verifies the actual result before declaring work done.
+- [principle-prove-it-works](../../skills/mmw-mode/references/principles/prove-it-works.md) checks the exact claim against the relevant artifact or system state. Read back asynchronous or unconfirmed writes.
 - [principle-name-the-silent-failure](../../skills/mmw-mode/references/principles/name-the-silent-failure.md) names how getting a workflow wrong looks indistinguishable from success (money, crash recovery, installed-base contracts, security defaults, formal checks) and specifies the observation that separates them.
 - [principle-fix-root-causes](../../skills/mmw-mode/references/principles/fix-root-causes.md) tests competing explanations against the reproduction. A failing check can expose a fault in the code or in the check itself.
 - [principle-sequence-verifiable-units](../../skills/mmw-mode/references/principles/sequence-verifiable-units.md) verifies each unit before dependent work starts. Independent units can proceed in parallel. Demonstrate the failure before fixing a bug and follow the Bug fix playbook for commits.
 - [principle-test-behavior-not-implementation](../../skills/mmw-mode/references/principles/test-behavior-not-implementation.md) asserts what the code's users can observe, so a test fails when that behavior breaks and survives a change to the internals.
-- [principle-explain-the-number](../../skills/mmw-mode/references/principles/explain-the-number.md) checks what limits a performance number or what an eval actually tested across trials. [benchmark-checklist](../../skills/benchmark-checklist/SKILL.md) covers the performance procedure.
+- [principle-explain-the-number](../../skills/mmw-mode/references/principles/explain-the-number.md) distinguishes counts, existing results, new performance measurements and model evaluations. Use [benchmark-checklist](../../skills/benchmark-checklist/SKILL.md) for new performance measurements.
 
 The delegation principles keep parallel work sane:
 
-- [principle-guard-the-context-window](../../skills/mmw-mode/references/principles/guard-the-context-window.md) uses a focused excerpt when it answers the question. For a delegated read, the subagent returns only its findings and their sources to its parent agent.
+- [principle-guard-the-context-window](../../skills/mmw-mode/references/principles/guard-the-context-window.md) bounds large reads, preserves required coverage and keeps the evidence and constraints needed across handoffs.
 
 The meta principles guide the material you hand to people or agents.
 

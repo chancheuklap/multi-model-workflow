@@ -1,18 +1,10 @@
 # Subtract Before You Add
 
-When evolving a system, remove complexity first, then ship the smallest change that solves the problem. Default to subtraction and one source of truth.
+Remove unnecessary complexity before building. Ship the smallest change that meets the requirement. Keep cleanup within the assigned scope.
 
-During planned refactors and migrations, leave the design simpler and more capable behind the same or smaller surface than you found it. On bounded bug fixes or feature tickets, keep subtractions strictly within task scope instead of launching drive-by refactors.
+- Cut before polishing. Keep one source of truth for each rule. Remove redundant references once callers can reach the rule directly.
+- During migrations and rewrites, keep the same or smaller public surface where possible. Preserve compatibility while external users or an in-progress migration need it. Remove temporary paths once migration is complete.
+- Require observed usage, failure evidence or an explicit requirement for fixes, cleanup and new validation. Revert unsupported changes. For a guard, name the failure it prevents or the requirement it enforces.
+- For skill edits and model upgrades, follow [writing-for-agents](../../../writing-for-agents/SKILL.md#pruning).
 
-- Sequence removal before construction
-- Cut before you polish (get to the minimum before investing in quality)
-- Keep one source of truth instead of threading duplicate flags, layers, or abstractions
-- During planned migrations and rewrites, converge on the target architecture instead of preserving throwaway compatibility shims when no external installed base depends on the old form
-- Design for observed usage, not speculative edge cases
-- No speculative validators, parsers, or guards beyond what the spec demands
-- Simplify prompts on model upgrades and skill edits (strip legacy scaffolding, verification rituals, and forced reasoning scaffolds per [writing-for-agents](../../../writing-for-agents/SKILL.md))
-- When a reference has no novel content, delete it rather than leaving a stub
-- Never ship speculative "might help" fixes, cleanups, or belt-and-suspenders tweaks without evidence; revert what evidence does not justify
-- When a fix adds a guard, name the observed failure it would have prevented or the requirement it enforces.
-
-**Keep intact.** Whatever you simplify, keep security, error handling that prevents data loss, accessibility, and anything the task explicitly asks for.
+Preserve security, error handling that prevents data loss, accessibility and explicit user requirements.

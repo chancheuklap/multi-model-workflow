@@ -47,9 +47,9 @@ Use these triggers at task entry and as decisions arise during the work. When a 
 
 - [principle-read-before-you-conclude](references/principles/read-before-you-conclude.md). Making a claim about unfamiliar code, changing authorization, role transitions, or cross-file invariants, or answering from a partial read (label inferences).
 - [principle-prove-it-works](references/principles/prove-it-works.md). Verifying a fix or finding against the real system, or checking asynchronous/unconfirmed external writes (read back saved state; proxies do not count).
-- [principle-name-the-silent-failure](references/principles/name-the-silent-failure.md). Designing checks or tests for money, crash recovery, installed-base contracts, security defaults, or formal models.
+- [principle-name-the-silent-failure](references/principles/name-the-silent-failure.md). A plausible failure could pass an acceptance check or test, especially for money, crash recovery, installed-base contracts, security defaults or formal models.
 - [principle-fix-root-causes](references/principles/fix-root-causes.md). Debugging a symptom or failing check (a guard is a fix only for a legitimate state; never relax a valid check to turn it green).
-- [principle-sequence-verifiable-units](references/principles/sequence-verifiable-units.md). Multi-step work, ticket slicing, or commit ordering.
+- [principle-sequence-verifiable-units](references/principles/sequence-verifiable-units.md). Splitting multi-step work, ordering dependencies or commits, or verifying a batch.
 - [principle-explain-the-number](references/principles/explain-the-number.md). Measuring, reporting, or acting on a benchmark, performance number, or eval result.
 
 **Delegation**
