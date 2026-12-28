@@ -111,8 +111,9 @@ export function note(pr, record, body, existing = comments(pr)) {
     return saved.link;
   }
   try {
-    const comment = api(`${pr.root}/issues/${pr.number}/comments`, "--method", "POST", "-f", `body=${body}\n\n${marker(record)}`);
-    if (!comment.html_url?.startsWith(`${pr.url}#issuecomment-`)) throw new Error("No confirmed PR comment link.");
+    const text = `${body}\n\n${marker(record)}`;
+    const comment = api(`${pr.root}/issues/${pr.number}/comments`, "--method", "POST", "-f", `body=${text}`);
+    if (comment.body !== text || !comment.html_url?.startsWith(`${pr.url}#issuecomment-`)) throw new Error("PR comment receipt did not confirm the saved record.");
     return comment.html_url;
   } catch (error) {
     const actual = match(comments(pr));

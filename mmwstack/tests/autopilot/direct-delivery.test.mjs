@@ -6,12 +6,15 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
-const command = fileURLToPath(new URL("../../skills/mmw-mode/scripts/autopilot.mjs", import.meta.url));
+const localHome = process.env.MMW_DIRECT_HOME;
+const command = localHome ? join(localHome, "skills/mmw-mode/scripts/autopilot.mjs")
+  : fileURLToPath(new URL("../../skills/mmw-mode/scripts/autopilot.mjs", import.meta.url));
+const callerBrief = launch => launch.spawn?.message ?? launch.brief;
 
 test("the command documents the role operations without requesting a state document", () => {
   const result = spawnSync(process.execPath, [command, "--help"], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
-  for (const operation of ["next", "start", "submit", "receive", "inspect", "verdict", "land"]) {
+  for (const operation of ["next", "start", "submit", "receive", "inspect", "checks", "verdict", "land"]) {
     assert.match(result.stdout, new RegExp(`^  ${operation} `, "m"));
   }
   assert.doesNotMatch(result.stdout, /observations.json/);
@@ -39,7 +42,7 @@ function fixture(t, { initialChecks, loseMergeResponse, interruptResult, delayWa
   };
   const env = {
     ...process.env, PATH: `${bin}:${process.env.PATH}`, MMW_TEST_FORGE: file, GIT_CONFIG_GLOBAL: "/dev/null",
-    MMW_REPO_CHECKS_ENGINE: join(pack, "skills/repo-checks/scripts/check.mjs"),
+    MMW_REPO_CHECKS_ENGINE: join(localHome ?? pack, "skills/repo-checks/scripts/check.mjs"),
     GIT_CONFIG_COUNT: String(Object.keys(config).length),
   };
   Object.entries(config).forEach(([key, value], index) => {
@@ -58,15 +61,22 @@ function fixture(t, { initialChecks, loseMergeResponse, interruptResult, delayWa
   mkdirSync(join(seed, ".agents"));
   writeFileSync(join(seed, ".agents/checks.json"), JSON.stringify({
     integration: "project/delivery", ci_workflow: null, test_files: ["**/*.test.mjs"], affects_all: [], lanes: [], excluded: [], inert: [".agents/checks.json", "scripts/check", ".githooks/**"],
-    checks: [{ id: "business", run: `node -e 'require("fs").appendFileSync(process.env.MMW_TEST_CHECKS,"checked\\n")'`,
-      inputs: ["answer.txt"], tests: [], ci: false, ci_reason: "Isolated fixture." }],
+    checks: [{ id: "business",
+      run: `node -e 'require("fs").appendFileSync(process.env.MMW_TEST_CHECKS,"checked\\n"); if (process.env.DELIVERY_TEST_SETTING === "fail") process.exit(7)' -- {tests}`,
+      run_all: `node -e 'require("fs").appendFileSync(process.env.MMW_TEST_CHECKS,"checked\\n")'`,
+      select: `node -e 'require("fs").appendFileSync(process.env.MMW_TEST_SELECTION,"selected\\n"); console.log(JSON.stringify(["test/business.test.mjs"]))'`,
+      inputs: [], sources: ["answer.txt"], tests: ["test/business.test.mjs"], needs: ["env:DELIVERY_TEST_SETTING"], ci: false, ci_reason: "Isolated fixture." }],
   }));
+  mkdirSync(join(seed, "test"));
+  writeFileSync(join(seed, "test/business.test.mjs"), "");
   writeFileSync(join(seed, "answer.txt"), "before\n");
   git(seed, "add", ".");
   git(seed, "commit", "-m", "Initial checkout");
   git(seed, "remote", "add", "origin", `${origin}.git`);
   git(seed, "push", "-u", "origin", "project/delivery");
   env.MMW_TEST_CHECKS = join(path, "checks");
+  env.MMW_TEST_SELECTION = join(path, "selections");
+  env.DELIVERY_TEST_SETTING = "original";
   const state = () => JSON.parse(readFileSync(file, "utf8"));
   const save = value => writeFileSync(file, JSON.stringify(value));
   const readyLabels = [{ name: "mmw:ticket" }, { name: "ready-for-agent" }];
@@ -78,7 +88,8 @@ function fixture(t, { initialChecks, loseMergeResponse, interruptResult, delayWa
     8: issue(8, "## Implementation decisions\nDo not edit unrelated work."),
   } });
   const call = (args, error, binding = command) => {
-    const result = spawnSync(process.execPath, [binding, ...args], { cwd: seed, env, encoding: "utf8", timeout: 120_000 });
+    const home = localHome && binding === command ? ["--home", localHome] : [];
+    const result = spawnSync(process.execPath, [binding, ...args, ...home], { cwd: seed, env, encoding: "utf8", timeout: 120_000 });
     if (error) {
       assert.notEqual(result.status, 0, result.stdout);
       assert.match(result.stderr, error);
@@ -103,7 +114,9 @@ test("known ticket delivers through a local worktree, original independent evide
   const [ticket, other, dependent] = [1, 3, 2].map(f.ticket);
   const workspace = join(f.path, "owner's checkout");
   const queued = f.call(["next", ticket, "--base", f.base, "--authorize", "--slots", "2", "--workspace", workspace]);
-  const [{ task: owner, brief }] = queued.launches;
+  const [assignment] = queued.launches;
+  const owner = assignment.task;
+  const brief = callerBrief(assignment);
   assert.match(owner, /^pr_owner_1_[a-f0-9]{8}$/);
   assert.ok(brief.includes(`'node' '${command}' 'start' '${ticket}' '--assignment' '${owner}'`));
   assert.deepEqual(f.state().events.filter(x => x.action === "read-issue").map(x => x.issue), ["1"]);
@@ -139,20 +152,30 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.equal(refreshed.head, submit.head);
   assert.notEqual(refreshed.readiness, submit.readiness);
   const verify = f.call([...event, "--check-record", submit.checkRecord]);
+  const verifyBrief = callerBrief(verify);
+  t.diagnostic(`Caller briefs: owner ${Buffer.byteLength(brief)} bytes, verifier ${Buffer.byteLength(verifyBrief)} bytes.`);
   assert.match(verify.task, /^pr_verifier_1_[a-f0-9]{8}$/);
   assert.notEqual(verify.task, owner);
-  assert.doesNotMatch(verify.brief, /Do not edit unrelated work/);
-  assert.ok(verify.brief.includes(`'${command}' 'inspect' '${submit.pr}' '--assignment' '${verify.task}'`));
+  assert.doesNotMatch(verifyBrief, /Do not edit unrelated work/);
+  assert.ok(verifyBrief.includes(`'${command}' 'inspect' '${submit.pr}' '--assignment' '${verify.task}'`));
   assert.equal(f.call(event).status, "reconcile-launch");
-  const view = JSON.parse(f.shell(verify.brief.split("\n")[0]));
+  const beforeInspection = readFileSync(f.env.MMW_TEST_CHECKS, "utf8");
+  const selections = readFileSync(f.env.MMW_TEST_SELECTION, "utf8");
+  const view = JSON.parse(f.shell(verifyBrief.split("\n")[0]));
+  assert.equal(readFileSync(f.env.MMW_TEST_CHECKS, "utf8"), beforeInspection);
+  assert.equal(readFileSync(f.env.MMW_TEST_SELECTION, "utf8"), selections);
   assert.equal(f.git(view.workspace, "rev-parse", "HEAD"), submit.head);
   assert.notEqual(view.workspace, workspace);
   assert.match(view.requirements, /Do not edit unrelated work/);
   assert.equal(view.checkEvidence, submit.checkRecord);
-  assert.equal(view.replay.base, f.git(workspace, "merge-base", currentTarget, submit.head));
   assert.match(f.shell(view.diff), /\+after\n/);
-  f.shell(view.replay.command);
-  const replay = JSON.parse(readFileSync(view.replay.record, "utf8"));
+  const checks = JSON.parse(f.shell(view.checks));
+  assert.equal(checks.status, "passed");
+  assert.equal(checks.base, f.git(workspace, "merge-base", currentTarget, submit.head));
+  assert.deepEqual(checks.results.map(({ id, source, head }) => [id, source, head]), [["business", "original", submit.head]]);
+  assert.equal(readFileSync(f.env.MMW_TEST_CHECKS, "utf8"), beforeInspection);
+  assert.equal(readFileSync(f.env.MMW_TEST_SELECTION, "utf8"), `${selections}selected\n`);
+  const replay = JSON.parse(readFileSync(checks.replayRecord, "utf8"));
   assert.equal(replay.identity.head, submit.head);
   assert.equal(replay.identity.dirty, false);
   assert.equal(replay.selection[0].files[0], "answer.txt");
@@ -203,6 +226,10 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.match(after.issues[1].body, /## Handoff[\s\S]*https:\/\/github.com\/example\/delivery\/pull\/1/);
   assert.match(after.issues[1].body, /## Result/);
   assert.equal(settled.watch, "PASS");
+  assert.deepEqual(settled.issue, { url: ticket, state: "closed", result: "recorded" });
+  assert.equal(settled.verdict, "PASS");
+  assert.equal(settled.publication, verdict.publication);
+  assert.equal(settled.target, f.base);
   assert.equal(failureReceipts().length, 1);
   assert.match(settled.advanced.launches[0].task, /^pr_owner_2_/);
   assert.equal(after.events.filter(x => x.action === "merge").length, 1);
@@ -266,17 +293,37 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   const first = call([...receive, "--slots", "1"]);
   assert.equal(first.spawn.task_name, first.task);
   assert.equal(call(receive).assignment, first.task);
-  const retry = call([...receive, "--never-started", first.task]);
+  const retry = call([...receive, "--never-started", first.task, "--check-record", ready.checkRecord]);
   assert.notEqual(retry.task, first.task);
   call(["inspect", opened.pr, "--assignment", first.task], /No current independent assignment/);
-  const inspect = (task, name) => call(["inspect", opened.pr, "--assignment", task, "--workspace", join(f.path, name)]);
-  const view = inspect(retry.task, "verify-first");
-  f.shell(view.replay.command);
-  const replay = JSON.parse(readFileSync(view.replay.record, "utf8"));
-  assert.deepEqual(replay.selection.map(item => item.check.id), ["business"]);
-  assert.ok(retry.spawn.message.includes(`'${binding}' 'inspect' '${opened.pr}' '--assignment' '${retry.task}' '--environment' 'cloud'`));
+  const inspect = (launch, name) => {
+    const line = callerBrief(launch).split("\n").find(line => line.includes(`'inspect' '${opened.pr}' '--assignment' '${launch.task}'`));
+    return JSON.parse(f.shell(line, "--workspace", join(f.path, name)));
+  };
+  const view = inspect(retry, "verify-first");
   const publish = (task, view, outcome, error) => call(["verdict", opened.pr, "--assignment", task, "--head", view.head,
     "--workspace", view.workspace, "--outcome", outcome, "--body-file", f.input(`verdict-${outcome}.md`, "Observed delivery behavior.")], error);
+  const raw = readFileSync(ready.checkRecord, "utf8");
+  const stale = JSON.parse(raw);
+  stale.identity.head = f.git(f.seed, "rev-parse", f.base);
+  writeFileSync(ready.checkRecord, JSON.stringify(stale));
+  try {
+    const wrongHead = JSON.parse(f.shell(view.checks));
+    assert.match(wrongHead.gap, /clean head and range/);
+    assert.deepEqual(wrongHead.results.map(({ source }) => source), ["fresh"]);
+  } finally {
+    writeFileSync(ready.checkRecord, raw);
+  }
+  f.env.DELIVERY_TEST_SETTING = "fail";
+  const failedChecks = JSON.parse(f.shell(view.checks));
+  assert.equal(failedChecks.status, "failed");
+  assert.deepEqual(failedChecks.results.map(({ id, source, status }) => [id, source, status]), [["business", "fresh", "failed"]]);
+  publish(retry.task, view, "PASS", /Resolve the failed independent checks/);
+  f.env.DELIVERY_TEST_SETTING = "verifier";
+  const freshChecks = JSON.parse(f.shell(view.checks));
+  assert.equal(freshChecks.status, "passed");
+  assert.deepEqual(freshChecks.results.map(({ id, source, status }) => [id, source, status]), [["business", "fresh", "passed"]]);
+  assert.ok(retry.spawn.message.includes(`'${binding}' 'inspect' '${opened.pr}' '--assignment' '${retry.task}' '--environment' 'cloud'`));
   const changed = f.state();
   changed.issues[8].body += "\n\n## Handoff\nPR opened.\n";
   f.save(changed);
@@ -297,7 +344,7 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   const repaired = call([...submit, "--message", "Consolidated repair"]);
   assert.notEqual(repaired.head, ready.head);
   const second = call(receive);
-  const after = inspect(second.task, "verify-second");
+  const after = inspect(second, "verify-second");
   const terminal = publish(second.task, after, "FAIL");
   call([...receive, "--verifier", second.task, "--publication", terminal.publication]);
   assert.equal(call([...receive, "--repair"]).status, "escalate");
@@ -318,6 +365,8 @@ test("standalone Shipping can prepare and publish independently with the origina
   const verifier = f.call(["receive", url, "--source", f.ticket(8), "--authorize"]);
   const view = f.call(["inspect", url, "--assignment", verifier.task, "--workspace", join(f.path, "reader")]);
   assert.match(view.requirements, /Do not edit unrelated work/);
+  const checks = JSON.parse(f.shell(view.checks));
+  assert.deepEqual(checks.results.map(({ id, source, status }) => [id, source, status]), [["business", "fresh", "passed"]]);
   const { publication } = f.call(["verdict", url, "--assignment", verifier.task, "--head", view.head,
     "--workspace", view.workspace, "--outcome", "PASS", "--body-file", f.input("verdict.md", "Reviewed the agreed behavior.")]);
   const land = ["land", url, "--verifier", verifier.task, "--publication", publication];
@@ -383,7 +432,7 @@ test("the observed free slot can admit a read-only ticket without a delivery bra
   const result = f.call(args);
   assert.equal(result.launches.length, 1);
   assert.equal(result.launches[0].role, "reader");
-  assert.match(result.launches[0].brief, /issues\/3/);
+  assert.match(callerBrief(result.launches[0]), /issues\/3/);
   assert.equal(Object.keys(f.state().pulls).length, 0);
   f.call(["start", f.ticket(3), "--assignment", result.launches[0].task], /no active writer/);
   assert.equal(f.call(args).launches?.length ?? 0, 0);

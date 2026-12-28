@@ -10,6 +10,8 @@ Retain the mechanical records with the issue's Handoff and Result and the PR's p
 
 The normal entry points assume live GitHub and Git access. Native hosts own spawn, actual capacity and release. A missing capability goes through the host's existing recovery path. Co-locating roles in a fixture or handing a verifier an absolute path proves neither native identity nor enforced write isolation. The paired host trials cover those boundaries.
 
+The independent verifier inspects the exact diff before authorizing repository code execution. The checks operation uses repo-checks replay and selected execution to return applicable evidence, fresh results and remaining gaps. The verifier retains judgment and publishes directly. The coordinator acts on the native verifier's publication and the landing receipt reports the verified merge, saved Result, issue closure and watch disposition.
+
 ## Restricted process observation
 
 The Mac sandbox can deny the process start query with `EPERM` while allowing Git and the selected repository checks to run. [Execution ticket #2051](https://github.com/chancheuklap/multi-model-workflow/issues/2051) preserves the selected check runner in that environment. The runner records an unavailable start time as unknown. It retains another owner's logs, lock or counting slot unless the OS confirms the process is gone or a readable start time confirms PID reuse. A completed run or a normal release still cleans up its own markers. Native approvals and check outcomes remain authoritative.

@@ -998,12 +998,14 @@ function report(facts) {
   return facts;
 }
 
-const replayUsage = 'Usage: scripts/check replay <pr> | replay --range <base>..<head> [--evidence <file> | --export-evidence] [--json].';
+const replayUsage = 'Usage: scripts/check replay <pr> | replay --range <base>..<head> [--evidence <file> | --run-record <file> | --export-evidence] [--json].';
 
 async function replay(schema, facts, args) {
   const exportEvidence = args[3] === '--export-evidence' && args.length === 4 && json;
   const evidenceFile = args[3] === '--evidence' && args.length === 5 ? args[4] : null;
-  if (args[1] === '--range' && (args.length === 3 || exportEvidence || evidenceFile)) {
+  const runRecord = args[3] === '--run-record' && args.length === 5 ? args[4] : null;
+  const compareEvidence = exportEvidence || evidenceFile || runRecord;
+  if (args[1] === '--range' && (args.length === 3 || compareEvidence)) {
     const parts = args[2].split('..');
     if (parts.length !== 2 || parts.some(ref => !ref || ref.startsWith('-') || ref.startsWith('.'))) {
       throw new RequestError(replayUsage, 'usage');
@@ -1046,7 +1048,7 @@ async function replay(schema, facts, args) {
   facts.identity.config_hash = hash(configBytes);
   facts.identity.engine_hash = loadedEngineHash;
   facts.identity.cloud_config_hash = cloud.hash;
-  if ((exportEvidence || evidenceFile) && (facts.identity.dirty || facts.identity.head !== facts.range.head ||
+  if (compareEvidence && (facts.identity.dirty || facts.identity.head !== facts.range.head ||
       !isAncestor(facts.range.base, facts.range.head))) {
     throw new RequestError('Evidence replay requires a clean checkout of the requested head and an ancestor base.');
   }
@@ -1054,7 +1056,7 @@ async function replay(schema, facts, args) {
   facts.identity_after = currentIdentity(facts.mode, config);
   if (facts.range) {
     facts.coverage_changes = coverageChanges(config, facts.range.base);
-    if (exportEvidence || evidenceFile) replayEvidence(config, facts, { exportEvidence, evidenceFile });
+    if (compareEvidence) replayEvidence(config, facts, { exportEvidence, evidenceFile, runRecord });
   }
   facts.ok = true;
   facts.exit_code = 0;
@@ -1901,17 +1903,34 @@ function portableRecord(record, id) {
   };
 }
 
-function localEvidence() {
-  const folder = worktreeRecords();
+function retainedEvidence(folder, worktree) {
   if (!existsSync(folder)) return [];
-  const worktree = git('rev-parse', '--show-toplevel').trim();
-  return readdirSync(folder).filter(file => file.endsWith('.json')).flatMap(file => {
+  return readdirSync(folder).filter(file => /^\d+-[a-f0-9-]+\.json$/.test(file)).flatMap(file => {
     const path = join(folder, file);
     const raw = readOptionalJson(path);
     if (raw?.identity?.worktree !== worktree) return [];
     const evidence = portableRecord(raw, file);
     return evidence ? [{ evidence, raw, path }] : [];
   });
+}
+
+function localEvidence() {
+  return retainedEvidence(worktreeRecords(), git('rev-parse', '--show-toplevel').trim());
+}
+
+function originalEvidence(path, { base, head }) {
+  const recordPath = realpathSync(path);
+  const folder = dirname(recordPath);
+  const anchor = readOptionalJson(recordPath);
+  const worktree = anchor?.identity?.worktree;
+  if (typeof worktree !== 'string' || !isAbsolute(worktree) || basename(folder) !== 'records' ||
+      basename(dirname(folder)) !== hash(worktree).slice(0, 24) || basename(dirname(dirname(folder))) !== 'repo-checks' ||
+      anchor.identity.head !== head || anchor.identity.dirty !== false || !selectionBaseCommits(anchor).includes(base)) {
+    throw new Error('record does not describe the clean head and range under review');
+  }
+  const entries = retainedEvidence(folder, worktree);
+  if (!entries.some(entry => entry.path === recordPath)) throw new Error('record is not stable retained evidence');
+  return entries;
 }
 
 function applicableEvidence(config, facts, entries) {
@@ -2015,7 +2034,7 @@ function selectionContractions(facts, entries) {
   });
 }
 
-function replayEvidence(config, facts, { exportEvidence, evidenceFile }) {
+function replayEvidence(config, facts, { exportEvidence, evidenceFile, runRecord }) {
   if (!stableIdentity(facts.identity, facts.identity_after)) {
     throw new RequestError('Checkout, configuration, engine or environment changed during selection replay.');
   }
@@ -2024,9 +2043,14 @@ function replayEvidence(config, facts, { exportEvidence, evidenceFile }) {
   if (exportEvidence) {
     facts.evidence_bundle = { version: 1, records: local.map(entry => entry.evidence) };
   }
-  const entries = evidenceFile
-    ? [...new Map([...readEvidence(evidenceFile), ...local].map(entry => [entry.evidence.id, entry])).values()]
-    : local;
+  let imported = evidenceFile ? readEvidence(evidenceFile) : [];
+  let gap;
+  if (runRecord) {
+    try { imported = originalEvidence(runRecord, facts.range); }
+    catch (error) { gap = `Original run unavailable for reuse: ${error.message}`; }
+  }
+  const entries = [...new Map([...imported, ...local].map(entry => [entry.evidence.id, entry])).values()];
+  const localIds = new Set(local.map(entry => entry.evidence.id));
   facts.coverage_changes.push(...selectionContractions(facts, entries));
   const history = applicableEvidence(config, facts, entries);
   const covered = [];
@@ -2036,11 +2060,12 @@ function replayEvidence(config, facts, { exportEvidence, evidenceFile }) {
     if (origin && (item.check.needs ?? []).every(needSatisfied)) {
       covered.push({
         id: item.check.id, record: origin.evidence.id, head: origin.evidence.identity.head,
+        source: localIds.has(origin.evidence.id) ? 'retained' : 'original',
         coverage: origin.result.coverage, tests: origin.result.tests, timeout_s: origin.result.timeout_s,
       });
     } else rerun.push(item.check.id);
   }
-  facts.evidence = { covered, rerun };
+  facts.evidence = { covered, rerun, ...(gap && { gap }) };
 }
 
 function writeSelectionManifest(facts, planned) {
@@ -2417,7 +2442,7 @@ if (typeof process.send === 'function' && args.length === 0) {
       '       scripts/check lint [--json]',
       '       scripts/check ensure [--check] [--json]',
       '       scripts/check report | selftest [--json]',
-      '       scripts/check replay <pr> | replay --range <base>..<head> [--evidence <file> | --export-evidence] [--json]',
+      '       scripts/check replay <pr> | replay --range <base>..<head> [--evidence <file> | --run-record <file> | --export-evidence] [--json]',
       '       scripts/check --staged | --push [--json]',
       '       scripts/check --help',
       '',

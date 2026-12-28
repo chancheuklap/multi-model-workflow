@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { randomUUID } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { planAdmission } from "../../host-dispatch/scripts/admission.mjs";
@@ -12,7 +12,7 @@ import {
   comments, directDependents, gh, issuePRs, issueRecord, linked, note, oid, readIssue, readPR, ref, run, saveIssueRecord,
 } from "./delivery-github.mjs";
 import {
-  checkedHead, checkOwnerWorkspace, git, independentWorkspace, ownerWorkspace, packRoot, projectCommand, projectInvocation, resource,
+  checkedHead, checkOwnerWorkspace, git, independentWorkspace, ownerWorkspace, packRoot, projectCommand, resource, verifierChecks,
 } from "./delivery-workspace.mjs";
 
 const help = `Usage: node autopilot.mjs <operation>
@@ -29,6 +29,7 @@ PR owner
 
 PR verifier
   inspect <pr-url> --assignment <task> [--ticket <ticket-url>] [--workspace <new-absolute-path>]
+  checks <pr-url> --assignment <task> --workspace <inspected-path> [--evidence <local-bundle>]
   verdict <pr-url> --assignment <task> --head <inspected-sha> --outcome <PASS|PASS+NOTES|FAIL> --body-file <evidence>
 
 Use --environment local|cloud and --home <absolute-path> when the active host requires them.
@@ -69,8 +70,7 @@ function ownerLaunch(issue, claim, options) {
   const invocation = roleCommand("start", issue.url, claim.owner, { ...options, environment: claim.environment });
   const brief = [
     invocation,
-    "Run the command above to get your isolated checkout, original requirements and submit command. Add --workspace only for an already assigned checkout.",
-    "Deliver the ticket and return the ready submit receipt once, with acceptance evidence. If opening leaves a real readiness gate pending, report that opening once.",
+    "Deliver the original requirements returned by start. Return the ready submit receipt and acceptance evidence once.",
   ].join("\n");
   return launch("PR owner", claim.owner, brief, { ...options, environment: claim.environment });
 }
@@ -78,13 +78,12 @@ function ownerLaunch(issue, claim, options) {
 function verifierLaunch(pr, record, options) {
   const evidence = options["check-record"] ? ["--check-record", options["check-record"]] : [];
   const inspection = roleCommand("inspect", pr.url, record.verifier, { environment: record.environment, home: options.home }, ...evidence);
-  const method = readFileSync(resource("../references/pr-verifier.md"), "utf8").trim();
   const brief = [
     inspection,
-    `Exact head: ${record.head}`,
-    `Run the command above. Resolve method links relative to ${resource("../references/")}.`,
-    method,
-  ].join("\n\n");
+    "Verify the original criteria independently in the returned checkout. Inspect the diff before running checks. Resolve gaps, exercise affected behavior and required formal checks, and assess any blocker against the original agreement.",
+    "Run publish with --outcome PASS, PASS+NOTES or FAIL and --body-file <evidence>. Return the publication URL and any decision for the coordinator.",
+    `For unresolved evidence or exceptions use ${resource("../references/pr-verifier.md")}.`,
+  ].join("\n");
   return launch("verifier", record.verifier, brief, { ...options, environment: record.environment });
 }
 
@@ -312,8 +311,9 @@ function confirmPublication(pr, record, options, rows) {
     && verdict.targetTip === launch.targetTip && verdict.ticket === launch.ticket,
   "A native sibling's original publication for the reserved head is required.");
   use(!rows.some(item => item.type === "never-started" && item.key === verifier), "This verifier was superseded before it started.");
-  note(pr, { type: "verdict-received", key: verifier, publication, outcome: verdict.outcome },
-    `Confirmed independent verdict from ${verifier}: ${publication}`, rows);
+  const receipt = { type: "verdict-received", key: verifier, publication, outcome: verdict.outcome };
+  const link = note(pr, receipt, `Confirmed independent verdict from ${verifier}: ${publication}`, rows);
+  if (!rows.some(item => item.type === receipt.type && item.key === verifier)) rows.push({ ...receipt, link });
   return verdict;
 }
 
@@ -398,21 +398,10 @@ function originals(row) {
   return readOriginals(row.source);
 }
 
-function verificationCommands(workspace, row) {
-  let base;
-  try {
-    try { git(workspace, "cat-file", "-e", `${row.targetTip}^{commit}`); }
-    catch { git(workspace, "fetch", "--no-tags", "origin", row.targetTip); }
-    base = git(workspace, "merge-base", row.targetTip, row.head);
-  } catch (error) {
-    return { replay: { reason: error.stderr?.trim() || error.message } };
-  }
-  const diff = shellCommand(["git", "-C", workspace, "diff", base, row.head]);
-  if (!existsSync(join(workspace, "scripts/check"))) return { diff, replay: { base, reason: "No repository check entry in this checkout." } };
-  const record = join(workspace, ".git", "mmw-check-replay.json");
-  const replay = projectInvocation("./scripts/check", ["replay", "--range", `${base}..${row.head}`, "--json"], row.environment);
-  return { diff, replay: { base, record,
-    command: `cd ${shellCommand([workspace])} && ${shellCommand(replay)} > ${shellCommand([record])}` } };
+function verificationBase(workspace, row) {
+  try { git(workspace, "cat-file", "-e", `${row.targetTip}^{commit}`); }
+  catch { git(workspace, "fetch", "--no-tags", "origin", row.targetTip); }
+  return git(workspace, "merge-base", row.targetTip, row.head);
 }
 
 function inspect(url, options) {
@@ -421,26 +410,57 @@ function inspect(url, options) {
   use(!options.ticket || options.ticket === row.ticket, "The ticket does not match the independent assignment.");
   const { text, revision } = originals(row);
   const workspace = independentWorkspace(pr, options.workspace);
-  const receipt = { assignment: row.verifier, pr: url, head: row.head, criteria: revision };
+  const known = { ...options, workspace };
+  let base;
+  let gap;
+  try { base = verificationBase(workspace, row); }
+  catch (error) { gap = error.stderr?.trim() || error.message; }
+  const receipt = { assignment: row.verifier, pr: url, head: row.head, criteria: revision, base, originalRecord: options["check-record"] };
   writeFileSync(join(workspace, ".git", "mmw-verifier.json"), JSON.stringify(receipt), { mode: 0o600, flag: "wx" });
   const ready = rows.find(item => item.type === "ready" && item.head === row.head && item.owner === row.owner && item.targetTip === row.targetTip);
-  return { ...receipt, workspace, base: row.target, targetTip: row.targetTip, requirements: text,
-    checkEvidence: ready?.evidence ?? options["check-record"], readiness: ready?.link,
-    ...verificationCommands(workspace, row),
-    publish: roleCommand("verdict", url, row.verifier, { ...options, workspace }, "--head", row.head) };
+  return { workspace, head: row.head, target: row.target, requirements: text,
+    checkEvidence: ready?.evidence ?? options["check-record"], ...(gap && { gap }),
+    ...(base && { diff: shellCommand(["git", "-C", workspace, "diff", base, row.head]),
+      checks: roleCommand("checks", url, row.verifier, known) }),
+    publish: roleCommand("verdict", url, row.verifier, known, "--head", row.head) };
+}
+
+function verifiedCheckout(cwd, pr, row) {
+  const record = join(cwd, ".git", "mmw-verifier.json");
+  const checkout = JSON.parse(readFileSync(record, "utf8"));
+  use(checkout.assignment === row.verifier && checkout.pr === pr.url && checkout.head === row.head
+    && git(cwd, "rev-parse", "HEAD") === row.head && !git(cwd, "status", "--porcelain"),
+  "Use the clean, isolated checkout for your assigned revision.");
+  return { record, checkout };
+}
+
+function checks(url, options) {
+  const pr = readPR(url);
+  const { row } = reservation(pr, options);
+  const cwd = options.workspace ?? process.cwd();
+  const { record, checkout } = verifiedCheckout(cwd, pr, row);
+  if (!oid(checkout.base) || !existsSync(join(cwd, "scripts/check"))) {
+    return { status: "incomplete", reason: "No repository check entry or assigned range. Verify with the project's checks." };
+  }
+  const result = verifierChecks(cwd, checkout, row.environment, options.evidence);
+  if (result.status === "failed" || result.status === "passed") {
+    const temporary = `${record}.${randomUUID()}.tmp`;
+    writeFileSync(temporary, JSON.stringify({ ...checkout, checks: result.status }), { mode: 0o600, flag: "wx" });
+    renameSync(temporary, record);
+  }
+  return result;
 }
 
 function verdict(url, options) {
   const pr = readPR(url);
   const { row, rows } = reservation(pr, options);
   const cwd = options.workspace ?? process.cwd();
-  const checkout = JSON.parse(readFileSync(join(cwd, ".git", "mmw-verifier.json"), "utf8"));
-  use(checkout.assignment === row.verifier && checkout.pr === url && checkout.head === row.head && options.head === row.head
-    && git(cwd, "rev-parse", "HEAD") === row.head && !git(cwd, "status", "--porcelain"),
-  "Publish from the clean, isolated checkout for your assigned revision.");
+  const { checkout } = verifiedCheckout(cwd, pr, row);
+  use(options.head === row.head, "Publish for the assigned revision.");
   const { revision } = originals(row);
   use(revision === checkout.criteria, "The original requirements changed. Reconcile the current agreement before publishing.");
   use(["PASS", "PASS+NOTES", "FAIL"].includes(options.outcome) && options["body-file"], "Supply the verdict and its evidence.");
+  use(!passing(options.outcome) || checkout.checks !== "failed", "Resolve the failed independent checks before publishing a passing verdict.");
   const body = readFileSync(options["body-file"], "utf8").trim();
   use(body.length > 0, "The independent verdict needs an evidence body.");
   const summary = `**${options.outcome}** · \`${row.head}\` · ${row.verifier}\n\n${body}`;
@@ -464,7 +484,7 @@ async function land(url, options) {
   const proof = confirmPublication(pr, record, options, rows);
   use(passing(proof.outcome) && proof.head === pr.head.sha, "Landing requires a passing verdict for the exact current head.");
   const launch = record.launches.find(item => item.verifier === proof.key);
-  const certified = comments(pr);
+  const certified = rows;
   const verification = history(pr, options.ticket, certified, claim);
   const decision = verificationDecision({ scope: verification.scope, revision: pr.head.sha, record: verification });
   use(decision.next === "use-verdict" && decision.mergeEvidence === proof.link, "The applicable independent attempt must authorize the exact head.");
@@ -506,7 +526,7 @@ async function land(url, options) {
     verdict: proof.outcome, publication: proof.link, watch: watched?.outcome ?? "pending",
     watchRequired, ...(deployment && { deployment }), ...(watchRequired && { deploymentSuccess: watched?.outcome === "PASS" }) };
 
-  if (issue) saveIssueRecord(issue, "Result", result, `Delivered in ${url} at \`${actual.mergeCommit}\`. Evidence: ${proof.link}`, true);
+  let closed = issue && saveIssueRecord(issue, "Result", result, `Delivered in ${url} at \`${actual.mergeCommit}\`. Evidence: ${proof.link}`, true);
   let observed;
   if (!watched || (watchRequired && watched.outcome === "FAIL")) {
     try {
@@ -522,7 +542,7 @@ async function land(url, options) {
         watchRequired, ...(deployment && { deployment }) }, observed, certified);
       result.watch = status;
       if (watchRequired) result.deploymentSuccess = status === "PASS";
-      if (issue) saveIssueRecord(readIssue(issue.url), "Result", result, "", true);
+      if (closed) closed = saveIssueRecord(closed, "Result", result, "", true);
     } else if (observed && status === watched?.outcome && watched?.comment.startsWith(`${observed}\n\n`)) {
       observed = undefined;
     }
@@ -544,11 +564,15 @@ async function land(url, options) {
     }
   }
   return { pr: url, ...actual, status: saved && watched && watched.outcome === result.watch && !advanced && !options.release && !observed ? "idle" : "merged",
-    watch: result.watch, ...(observed && { observation: observed }), ...(advanced && { advanced }),
+    verdict: result.verdict, publication: result.publication,
+    ...(closed && { issue: { url: closed.url, state: closed.state, result: "recorded" } }),
+    watch: result.watch, watchRequired, ...(deployment && { deployment }),
+    ...(watchRequired && { deploymentSuccess: result.deploymentSuccess }),
+    ...(observed && { observation: observed }), ...(advanced && { advanced }),
     ...(claim && options.release && !retainedRelease && !options.released ? { release: { action: "native-release", owner: claim.owner, head: actual.head } } : {}) };
 }
 
-const commands = { next, start, submit, receive, inspect, verdict, land };
+const commands = { next, start, submit, receive, inspect, checks, verdict, land };
 const strings = ["environment", "home", "base", "slots", "branch", "assignment", "workspace", "message", "title", "body-file",
   "ticket", "owner", "source", "head", "outcome", "verifier", "publication", "evidence", "never-started", "check-record",
   "review", "reviewed-revision", "released", "queue", "prepared-target", "merge-evidence", "require-deployment"];

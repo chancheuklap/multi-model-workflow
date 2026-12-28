@@ -14,6 +14,10 @@ After the owner's one ready return, run `receive <pr-url> --ticket <ticket-url> 
 
 Give the verified publication URL and the actual native verifier that returned it to `land`. After a failure, use those two facts with `receive` to retain the verdict, [assess it](assess-findings.md) and use `--repair` only for an authorized consolidated repair. The command preserves the check and repair limits. Reconcile a missing publication or start through the same native assignment and the PR. Never infer independence from the forge account or a marker alone. [Verification limits](verification-limits.md) covers ambiguous starts and terminal escalation.
 
+## Owner fallback
+
+For an owner brief without a command, run `start <ticket-url> --assignment <native-task>` with the assigned `--workspace` and `--environment cloud` on Cloud.
+
 ## Land and recover
 
 In [Shipping](../playbooks/shipping.md), run `land <pr-url> --authorize --verifier <native-task> --publication <comment-url>`. Include `--ticket` for a ticket delivery and `--queue <authorized-parent-url>` to discover its authorized direct dependents in the same repository. Use `--next <ticket-url>` for individually authorized dependents on the same assigned target. Use `--require-deployment "<workflow-name>"` to gate dependents on that workflow succeeding. Use `--require-watch` when every workflow must succeed. A skipped or missing required workflow holds its dependents. A reserved PR pauses at its operator gate. A moved target, changed acceptance, lowered gate or contested proof goes to [Merge preparation](merge-preparation.md). To refresh readiness on an unchanged head before Verify, the owner submits with the prepared target and evidence from that assessment. For a verifiable target change after PASS, pass the exact `--prepared-target <sha>` and the `--merge-evidence <url>` for the current combination. The original publication still binds the head and a changed target cannot spend another Verify.
