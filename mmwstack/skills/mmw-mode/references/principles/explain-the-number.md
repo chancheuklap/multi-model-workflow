@@ -6,7 +6,7 @@ Plain counts (PRs, files, items) need only a source check.
 
 ## Existing results
 
-When reporting an existing measurement in a summary or review, keep its run count, spread, and limiter with the number (or mark them unknown) without re-running. For an eval, give the tasks and models instead of a limiter. Follow the active verification workflow for any required fresh proof.
+When reporting an existing measurement in a summary or review, keep its run count, spread, and limiter with the number (or mark them unknown) without re-running. For an eval, give the tasks and models instead of a limiter. If the evidence cannot support a choice, name the gap. Follow the active verification workflow for any required fresh proof.
 
 ## New performance measurements
 
