@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { issueUrl, pullUrl } from "./ticket-frontier.mjs";
+import { branchTicket, isProjectBranch, projectTicketLink, ticketReferences } from "./pr-ticket-reference.mjs";
 
 const exec = promisify(execFile);
 const batchSize = 20;
@@ -78,6 +79,21 @@ function recordedSections(body) {
   return { result: Boolean(sections.Result), references };
 }
 
+function referencesTicket(pr, ticket) {
+  const [, owner, repository] = pr.url.match(pullUrl);
+  if (isProjectBranch(pr.baseRefName)) {
+    const [, ticketOwner, ticketRepo, issueNumber] = ticket.match(issueUrl);
+    const ticketNumber = Number(issueNumber);
+    const branchNumber = branchTicket(pr.headRefName);
+    if (branchNumber !== null && branchNumber !== ticketNumber) return false;
+    const slug = `${ticketOwner}/${ticketRepo}`;
+    const prSlug = `${owner}/${repository}`.toLowerCase();
+    return projectTicketLink(ticketReferences(pr.body), ticketNumber, reference => (reference ?? prSlug) === slug) === "linked";
+  }
+  return [...pr.body.matchAll(/^(?:Refs|Closes)[ \t]+([\w.-]+\/[\w.-]+)?#([1-9]\d*)[ \t]*\r?$/gim)]
+    .some(([, target, number]) => `https://github.com/${target ?? `${owner}/${repository}`}/issues/${number}`.toLowerCase() === ticket);
+}
+
 export function githubReader(request = gh) {
   return {
     async issues(urls) {
@@ -112,17 +128,18 @@ export function githubReader(request = gh) {
       }
       const missing = [...new Set(Object.values(issues).flatMap(issue => issue.refs
         .filter(url => !issue.closedByPullRequestsReferences.items.some(pr => pr.url === url))))];
-      const referenced = await batches(request, missing, url => repositoryField(pullUrl, url, "pullRequest", prFields));
-      const pullsByUrl = new Map(missing.map((url, index) => [url, parsePull(referenced[index]?.pullRequest)]));
+      const referenced = await batches(request, missing, url => repositoryField(pullUrl, url, "pullRequest", `${prFields} body headRefName`));
+      const pullsByUrl = new Map(missing.map((url, index) => [url, referenced[index]?.pullRequest]));
       return Object.fromEntries(Object.entries(issues).map(([url, issue]) => {
         const closedBy = issue.closedByPullRequestsReferences;
         const pulls = new Map(closedBy.items.map(pr => [pr.url, pr]));
         let complete = closedBy.complete;
         for (const reference of issue.refs) {
           if (pulls.has(reference)) continue;
-          const pr = pullsByUrl.get(reference);
-          if (pr?.url === reference) pulls.set(reference, pr);
-          else complete = false;
+          const node = pullsByUrl.get(reference);
+          const pr = parsePull(node);
+          if (pr?.url !== reference || typeof node.body !== "string") complete = false;
+          else if (referencesTicket(node, url)) pulls.set(reference, pr);
         }
         return [url, {
           state: issue.state,

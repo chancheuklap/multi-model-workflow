@@ -131,8 +131,9 @@ export function planAdmission({ jobs, capacity, active = [], records = {}, repor
       { ticket, repository: workspace?.repository ?? identity?.repository, branch: workspace?.branch, workspace: workspace?.id },
     ]),
   ];
-  const hasOutstandingWork = retained.length > 0 || nativeClaims.length > 0
-    || slotHolders.some(slot => slot.occupies === true || slot.state !== "settled" || slot.resultCollected !== true);
+  const hasUnfinishedWork = retained.length > 0 || nativeClaims.length > 0
+    || slotHolders.some(slot => slot.state !== "settled" || slot.resultCollected !== true);
+  const hasOutstandingWork = hasUnfinishedWork || slotHolders.some(slot => slot.occupies === true);
   const seen = new Set();
   const blockers = [];
   const needed = [];
@@ -157,7 +158,8 @@ export function planAdmission({ jobs, capacity, active = [], records = {}, repor
   const canFinish = slotHolders.some(slot => slot.state !== "settled" && slot.canFinishWithoutLaunch === true);
   const roomForOwner = free === null ? !hasOutstandingWork : free > 1 || canFinish;
   if (mayAttempt) {
-    const next = newWork.find(({ job }) => roomForOwner || (job.kind === "read-only" && !hasOutstandingWork));
+    const next = newWork.find(({ job }) => roomForOwner ||
+      (job.kind === "read-only" && free > 0 && !hasUnfinishedWork));
     if (next) return { ...next.choice, blockers };
   }
 

@@ -118,12 +118,15 @@
       "run": "node --test mmwstack/tests/autopilot/ticket-frontier.test.mjs mmwstack/tests/autopilot/admission.test.mjs",
       "inputs": [
         "mmwstack/skills/mmw-mode/scripts/*ticket-frontier*.mjs",
+        "mmwstack/skills/mmw-mode/scripts/pr-ticket-reference.mjs",
         "mmwstack/skills/mmw-mode/references/ticket-frontier.md",
         "mmwstack/skills/mmw-mode/playbooks/autopilot-full.md",
         "mmwstack/skills/host-dispatch/scripts/admission*.mjs",
         "mmwstack/skills/host-dispatch/scripts/plan-admission.mjs",
         "mmwstack/skills/host-dispatch/references/{admission,native,codex-cloud}.md",
-        "mmwstack/skills/host-dispatch/SKILL.md"
+        "mmwstack/skills/host-dispatch/SKILL.md",
+        "mmwstack/tests/autopilot/ticket-frontier.test.mjs",
+        "mmwstack/tests/autopilot/admission.test.mjs"
       ],
       "tests": [
         "mmwstack/tests/autopilot/ticket-frontier.test.mjs",
@@ -153,6 +156,7 @@
       "run": "cd mmwstack/skills/mmw-mode/scripts && bun test check-pr-links.test.ts",
       "inputs": [
         "mmwstack/skills/mmw-mode/scripts/check-pr-links.mjs",
+        "mmwstack/skills/mmw-mode/scripts/pr-ticket-reference.mjs",
         "mmwstack/skills/mmw-mode/scripts/check-pr-links.test.ts"
       ],
       "tests": ["mmwstack/skills/mmw-mode/scripts/check-pr-links.test.ts"],

@@ -17,4 +17,4 @@ Use this method as the fresh read-only `PR verifier`. Receive the PR URL, ticket
 - **PASS+NOTES** when verification passes with nonblocking findings such as formats outside the agreed scope, optional improvements or unaffected pre-existing defects.
 - **PASS** when verification passes without findings.
 
-Incomplete verification is `not run`. For a missing report use [verification limits](verification-limits.md) in Autopilot-full and [host-dispatch recovery](../../host-dispatch/SKILL.md#not-run) otherwise. Keep the merge blocked until verification is complete and required check failures are resolved.
+Incomplete verification is `not run`. For a missing report use [verification limits](verification-limits.md) in Autopilot-full and the recovery steps in [host-dispatch](../../host-dispatch/SKILL.md#not-run) otherwise. Keep the merge blocked until verification is complete and required check failures are resolved.

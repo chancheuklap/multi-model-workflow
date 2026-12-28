@@ -158,7 +158,7 @@ test("a later cross-repository blocker and a recorded PR require a verified merg
     if (args[1] === "--method") return { status, base_commit: { sha }, merge_base_commit: { sha: status === "ahead" ? sha : "e".repeat(40) } };
     const query = args.at(-1);
     if (query.includes("pullRequest(number: 4)")) return { data: { i0: { pullRequest: {
-      url: pr, state: "MERGED", baseRefName: ref, headRefOid: head, mergeCommit: { oid: sha },
+      url: pr, state: "MERGED", body: "Refs #2", baseRefName: ref, headRefOid: head, mergeCommit: { oid: sha },
     } } } };
     if (query.includes("name: \"prerequisites\"")) return { data: { i0: { issue: issueNode(foreign, {
       state: "CLOSED", body: `## Handoff\n\n${pr}\n\n## Result\n\nDelivered.\n`,
@@ -181,6 +181,70 @@ test("a later cross-repository blocker and a recorded PR require a verified merg
   assert.equal(diverged.report.changes[0].reasons[0].code, "merge-outside-trunk");
   assert(requests.every(args => args[1] === "graphql" ? args.at(-1).startsWith("query=query {") : args[2] === "GET"));
   t.diagnostic(JSON.stringify({ reads: requests.length, present: found.report, diverged: diverged.report }));
+});
+
+test("a linked review for another ticket cannot satisfy an undelivered prerequisite", async () => {
+  const { githubReader } = await import("../../skills/mmw-mode/scripts/ticket-frontier-github.mjs");
+  const [first, prerequisite, dependent] = [10, 11, 12].map(number => issue(number));
+  const [earlier, delivery] = [80, 81].map(number => pull(number));
+  const page = (nodes = []) => ({ nodes, pageInfo: { hasNextPage: false, endCursor: null } });
+  const node = (url, extra = {}) => ({
+    url, state: "OPEN", body: "", labels: page([{ name: "mmw:ticket" }, { name: "ready-for-agent" }]),
+    blockedBy: page(), closedByPullRequestsReferences: page(), ...extra,
+  });
+  const nodes = {
+    10: node(first, { state: "CLOSED", body: `## Result\n\nDelivered via ${earlier}.` }),
+    11: node(prerequisite, { state: "CLOSED" }),
+    12: node(dependent, { blockedBy: page([{ url: prerequisite }]) }),
+  };
+  const pr = (url, state, ticket) => ({
+    url, state, body: `## Why\n\nRefs #${ticket}`, baseRefName: code.base,
+    headRefName: `feat/${ticket}-delivery`, headRefOid: "a".repeat(40),
+    mergeCommit: state === "MERGED" ? { oid: "b".repeat(40) } : null,
+  });
+  const pulls = { 80: pr(earlier, "MERGED", 10), 81: pr(delivery, "OPEN", 11) };
+  const reader = githubReader(async args => ({
+    data: Object.fromEntries([...args.at(-1).matchAll(/(i\d+): repository[^\n]+\n\s+(issue|pullRequest)\(number: (\d+)\)/g)]
+      .map(([, alias, type, number]) => [alias, { [type]: (type === "issue" ? nodes : pulls)[number] }])),
+  }));
+  const input = {
+    tickets: { [first]: code, [prerequisite]: code, [dependent]: code },
+    verification: { [earlier]: record(80), [delivery]: record(81) },
+    onBase: { [earlier]: true, [delivery]: true },
+  };
+  for (const [reference, body] of [
+    ["", "Refs #10"],
+    [earlier, "Refs #10"],
+    [`[Review](${earlier}#issuecomment-123)`, "Refs #10"],
+    [earlier, `Refs #10. Incorporates lessons from [#11](${prerequisite}).`],
+  ]) {
+    pulls[80].body = body;
+    nodes[11].body = `## Handoff\n\nDelivery PR ${delivery}\n\n${reference}\n\n## Result\n\nThe delivery PR is still open.`;
+    const { report } = await queryFrontier(input, reader);
+    assert.deepEqual(report.changes.map(row => [row.ticket, row.status]), [
+      [first, "complete"], [prerequisite, "waiting"], [dependent, "waiting"],
+    ]);
+    assert.equal(report.changes[2].reasons[0].code, "undelivered");
+  }
+  pulls[81] = pr(delivery, "MERGED", 11);
+  nodes[11].body = `## Result\n\nDelivered via ${delivery}.`;
+  for (const body of [
+    "Refs #11",
+    "Delivers fixture/work#11",
+    `## Why\n\n[Execution ticket #11](${prerequisite})`,
+  ]) {
+    pulls[81].body = body;
+    const { report } = await queryFrontier(input, reader);
+    assert.deepEqual(report.changes.map(row => [row.ticket, row.status]), [
+      [first, "complete"], [prerequisite, "complete"], [dependent, "eligible"],
+    ], body);
+  }
+  for (const body of ["<!-- Refs #11 -->", "~~~text\nRefs #11\n~~~", "Refs another/repository#11", "Refs #11. Closes #11"]) {
+    pulls[81].body = body;
+    const { report } = await queryFrontier(input, reader);
+    assert.equal(report.changes[2].status, "waiting", body);
+    assert.equal(report.changes[2].reasons[0].code, "undelivered", body);
+  }
 });
 
 test("an authorized issue with no confirmed assignment kind leaves siblings available", async () => {

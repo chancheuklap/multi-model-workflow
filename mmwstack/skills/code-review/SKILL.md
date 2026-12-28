@@ -23,7 +23,7 @@ Reuse an existing clean checkout already at the reviewed commit, or create one d
 | Spec | [references/spec-reviewer.md](references/spec-reviewer.md) |
 | Tests | [references/tests-reviewer.md](references/tests-reviewer.md) |
 
-Wait for every applicable report. Use the saved axis report when available. For a missing report use the applicable recovery route: [verification limits](../mmw-mode/references/verification-limits.md) in Autopilot-full or [host-dispatch recovery](../host-dispatch/SKILL.md#not-run) for a direct call. Report missing proof with the unresolved axis.
+Wait for every applicable report. Use the saved axis report when available. For a missing report use the applicable recovery route: [verification limits](../mmw-mode/references/verification-limits.md) in Autopilot-full or the recovery steps in [host-dispatch](../host-dispatch/SKILL.md#not-run) for a direct call. Report missing proof with the unresolved axis.
 
 ## Check
 

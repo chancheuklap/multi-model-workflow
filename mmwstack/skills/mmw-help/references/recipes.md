@@ -40,7 +40,7 @@ Swap in the real paths, skills, and done checks. Informal wording works.
 - `Check every package under <dir> against its check script. one worker per package. one report.`
 - `/mmw-mode open the pr. small ordered commits, evidence in the description.`
 - `/mmw-mode babysit this pr. get it green.` For status only: `/mmw-mode check on pr <number>. anything outstanding?`
-- `/mmw-mode ship pr <number>.` Verifies, merges with `--merge`, and watches post-merge CI/CD runs.
+- `/mmw-mode ship pr <number>.` Use [Shipping](../../mmw-mode/playbooks/shipping.md) for verification, authorized landing, and post-merge monitoring.
 - `/mmw-mode close out project/<name>.` Runs read-only `code-review`, verified repair/upkeep PRs, and opens the summary PR for your go in chat.
 
 ## Away and back

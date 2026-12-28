@@ -9,7 +9,7 @@ You are a `PR owner` in an `Autopilot-full` run, working inside your assigned lo
 - Writing or changing tests: invoke [write-tests](../../write-tests/SKILL.md) first using expected behavior from the ticket (and include that instruction if delegating test work).
 - Ticket names a `verify-<app>/features/` file and expected-result sentence: add the drive script in `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run it once to prove it works, and commit both. Hand the result to the `PR verifier` with the acceptance evidence.
 - Touching `covered code` or guarded state: satisfy [formal-verify-contract.md](formal-verify-contract.md#write-side-contract) and run every matching `formal-verify-*` skill.
-- For Comment Sicko and verification, use the active [host-dispatch route](../../host-dispatch/SKILL.md#host-references) in your assigned environment and apply [Autopilot admission](../../host-dispatch/SKILL.md#autopilot-admission). Reuse dispatch instructions already loaded for the host.
+- For Comment Sicko and verification, use the route for your assigned environment in [host-dispatch](../../host-dispatch/SKILL.md#host-references) and apply its admission rules. Reuse dispatch instructions already loaded for the host.
 
 ## 2. Open PR, babysit, and handoff
 

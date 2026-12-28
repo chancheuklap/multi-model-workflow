@@ -36,7 +36,7 @@ The chat responsible for the whole program. In Autopilot it schedules the `ticke
 The assignment that gives a worker its goal, write boundaries, prohibited actions, and the evidence that proves completion. It includes the upstream reports that the worker needs, even when those reports came from sibling agents.
 
 **Audit tick**:
-A liveness or pending-event check of an active run when native events are insufficient. The root reuses one mission wake. [Host dispatch](../../../skills/host-dispatch/SKILL.md#mission-scoped-lifecycle) defines when to check and intervene.
+A liveness or pending-event check of an active run when native events are insufficient. The root reuses one mission wake. [host-dispatch](../../../skills/host-dispatch/SKILL.md#mission-scoped-lifecycle) defines when to check and intervene.
 
 **Stuck-after runtime**:
 The expected time to an observable sign of progress, drawn from earlier runs of the same kind. A missed signal can warrant a targeted check by the delegate’s parent. Replacement requires evidence of a stall and reconciliation of prior writes.
