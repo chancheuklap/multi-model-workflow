@@ -2,7 +2,7 @@
 
 ## Plain counts
 
-Plain counts (PRs, files, items) need only a source check.
+Plain counts (PRs, files, items) need only a source check. Verify what was counted.
 
 ## Existing results
 
