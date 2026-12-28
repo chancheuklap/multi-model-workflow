@@ -138,6 +138,19 @@
       "ci_reason": "multi-model-workflow has no PR or deployment gate."
     },
     {
+      "id": "verification-limits",
+      "run": "node --test mmwstack/skills/mmw-mode/scripts/verification-limits.test.mjs",
+      "inputs": [
+        "mmwstack/skills/mmw-mode/scripts/verification-limits.mjs",
+        "mmwstack/skills/mmw-mode/scripts/verification-limits.test.mjs",
+        "mmwstack/skills/mmw-mode/references/verification-limits.md"
+      ],
+      "tests": ["mmwstack/skills/mmw-mode/scripts/verification-limits.test.mjs"],
+      "needs": ["cmd:node"],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
       "id": "check-output",
       "run": "node --test mmwstack/tests/check-output/check-output.test.mjs",
       "inputs": [
