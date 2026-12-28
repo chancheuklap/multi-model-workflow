@@ -190,7 +190,7 @@ mmwstack ships [Advisor](./agents/advisor.md) and [Comment Sicko](./agents/comme
 
 ## principles
 
-short leaf references under [mmw-mode](skills/mmw-mode/SKILL.md), one principle each. [references/principles-index.md](./skills/mmw-mode/references/principles-index.md) indexes the counter-default triggers as a single source of truth shared by [mmw-mode](skills/mmw-mode/SKILL.md#principles) and coding delegates. the standalone files are there so other skills can reference a principle by name, and so the index can point at the full rule for each.
+[mmw-mode](skills/mmw-mode/SKILL.md#principles) lists the triggers directly. Coding delegates see the same triggers in the [principles index](./skills/mmw-mode/references/principles-index.md). Both link to the same full rules. A playbook or skill can link directly to a rule when a decision calls for it.
 
 <details>
 <summary>all principles</summary>

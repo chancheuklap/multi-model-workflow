@@ -126,7 +126,7 @@ The Playbooks section of [mmw-mode](../mmw-mode/SKILL.md) lists every playbook. 
 
 For multiple deliverables, ask [to-tickets](../to-tickets/SKILL.md#split) to split the agreed spec into execution tickets with direct blockers and acceptance criteria. On authorized execution, each code ticket gets its own linked PR. For a design question, the Prototype playbook or [architect](../architect/SKILL.md) settles it in code first.
 
-Principles are one-rule leaf references under [mmw-mode](../mmw-mode/SKILL.md#principles) (`references/principles/`) that `mmw-mode` reads and cites in its replies. The user steers with the names instead of a slash command, as in "apply prove it works. show me the real output." [Guide page 8](../../docs/guide/08-principles.md) lists them.
+Principles are one-rule leaf references under [mmw-mode](../mmw-mode/SKILL.md#principles) (`references/principles/`) that the agent reads when a decision calls for them. The user steers with the names instead of a slash command, as in "apply prove it works. show me the real output." [Guide page 8](../../docs/guide/08-principles.md) lists them.
 
 ## Fix a run that went wrong
 
