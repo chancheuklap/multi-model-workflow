@@ -26,9 +26,12 @@ For Eval, use a judge from a vendor other than yours unless the active host requ
 
 - **Ticket-bound.** Pass the execution environment, ticket URL, existing PR URL if any, absolute worktree, branch, base branch, authorized scope, stopping point and temporary constraints once. The delegate reads the ticket and parent spec. Keep requirements, file lists, acceptance criteria and decisions in the [ticket](../to-tickets/SKILL.md#update). [Open a separate ticket](../to-tickets/SKILL.md#open) for review repairs.
 - **Ticketless.** Give the execution environment, goal, scope, evidence, expected result, completion condition, authorization and parent issue URL if any.
+- **Scoped coding.** When a playbook specifies a decision rule for the coder, put the task-specific condition and principle name with the relevant work in the ticket or ticketless brief. The coding index supplies the full links.
 - **Independent review, verification or grading.** Supply only the finished artifact, its sources or baseline and the rubric or check. Omit the author's rationale and dead ends.
 
-For delegates repeating the same procedure, put the method, verification criteria and boundaries in one shared read-only brief, ticket or skill. Keep private grading criteria out of candidate briefs.
+When passing a decision rule into a fresh brief, include its trigger and a reference the delegate can open. Resolve copied links from their source file using the active host's skill paths.
+
+For delegates repeating the same procedure, share one read-only brief, ticket or skill with their method and boundaries. Give verification criteria only to the roles entitled to see them. Keep Eval candidate prompts organic.
 
 Before dispatching concurrent writers that could change the same file, branch, key or object, apply [principle-separate-before-serializing-shared-state](../mmw-mode/references/principles/separate-before-serializing-shared-state.md). Give independent writes separate targets.
 
