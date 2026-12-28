@@ -13,7 +13,7 @@ Resume a healthy `session`-tier `PR owner` for coordinator-ordered fixes or reba
 
 Use `not run` for a failed, timed-out or missing read-only review, verification or grading report. On Codex this rule also covers every assignment that cannot start with its specified model and effort in a fresh context.
 
-Retry once with a fresh agent using the same assignment and model settings. If the retry fails or is unavailable, report the unfinished assignment and reason, follow the caller's fallback and continue independent work. A missing report never counts as a pass or zero findings.
+For a formal Autopilot Verify or project review axis, [verification limits](../mmw-mode/references/verification-limits.md) decide recovery. Otherwise retry once with a fresh agent using the same assignment and model settings. If the retry fails or is unavailable, report the unfinished assignment and reason, follow the caller's fallback and continue independent work. A missing report never counts as a pass or zero findings.
 
 ## Dispatch context
 
@@ -24,7 +24,7 @@ For Eval, use a judge from a vendor other than yours unless the active host requ
 
 ## Brief rules
 
-- **Ticket-bound.** Pass the execution environment, ticket URL, existing PR URL if any, absolute worktree, branch, base branch, authorized scope, stopping point and temporary constraints once. The delegate reads the ticket and parent spec. Keep requirements, file lists, acceptance criteria and decisions in the [ticket](../to-tickets/SKILL.md#update). [Open a separate ticket](../to-tickets/SKILL.md#open) for review repairs.
+- **Ticket-bound.** Pass the execution environment, ticket URL, existing PR URL if any, absolute worktree, branch, base branch, authorized scope, stopping point and temporary constraints once. The PR owner and verifier each read the [original requirements](../mmw-mode/references/original-requirements.md). Keep requirements, file lists, acceptance criteria and decisions in the [ticket](../to-tickets/SKILL.md#update). [Open a separate ticket](../to-tickets/SKILL.md#open) for review repairs.
 - **Ticketless.** Give the execution environment, goal, scope, evidence, expected result, completion condition, authorization and parent issue URL if any.
 - **Scoped coding.** When a playbook specifies a decision rule for the coder, put the task-specific condition and principle name with the relevant work in the ticket or ticketless brief. The coding index supplies the full links.
 - **Independent review, verification or grading.** Supply only the finished artifact, its sources or baseline and the rubric or check. Omit the author's rationale and dead ends.

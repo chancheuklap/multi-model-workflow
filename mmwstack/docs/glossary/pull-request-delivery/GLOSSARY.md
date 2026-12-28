@@ -29,7 +29,7 @@ The exact commit an Autopilot **PR owner** reports after finishing the change, c
 An implementer's own evidence that a change works on the real artifact in single-agent playbooks. In Autopilot, full live `verify-<app>` verification belongs exclusively to the independent **PR verifier** rather than duplicating it in the **PR owner**.
 
 **Merge-ready**:
-The state reported when checks, review threads, and **merge gates** clear within Babysit's remit. Under Autopilot, the **PR owner** stops editing cleanly at `merge-ready` so the independent **PR verifier** can inspect that worktree and head SHA. Independent verification and the operator's grant govern landing.
+The state reported when checks, review threads, and **merge gates** clear within Babysit's remit. Under Autopilot, the **PR owner** reports `merge-ready` after the independent **PR verifier** passes that exact head and Babysit clears its readiness checks. The owner leaves a clean worktree at the pushed head. The **root coordinator** checks the independent publication and merge authorization.
 _Avoid_: ready without a qualifier when it could mean ready for review or ready for merge.
 
 **Landed**:
@@ -52,7 +52,7 @@ Shipping's rule for carrying verification across a clean rebase. The verdict SHA
 ### Independent judgments on a PR
 
 **PR verifier**:
-An agent independent of the PR author who checks the agreed outcomes at a named head. The verifier checks the `scripts/check` record against the replayed selection and audits the diff against the acceptance criteria. For follow-ups the verifier decides which prior observations still apply and proves the affected outcomes. [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) defines the evidence for each tier.
+An agent independent of the PR author who checks the agreed outcomes at a named head. The verifier checks the `scripts/check` record against the replayed selection and audits the diff against the acceptance criteria. For follow-ups the verifier decides which prior observations still apply and proves the affected outcomes. The [PR verifier method](../../../skills/mmw-mode/references/pr-verifier.md) defines evidence and direct publication for each tier.
 
 **Shipping verdict**:
 An independent verifier's judgment on a particular PR patch. `PASS` and `PASS+NOTES` clear the PR for landing. `FAIL` blocks landing. A green CI report and an approving bot comment answer different questions.
