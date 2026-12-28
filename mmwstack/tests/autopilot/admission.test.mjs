@@ -72,6 +72,40 @@ test("a replacement keeps its environment and scope and requires affirmative shu
   assert.deepEqual([replacement.action, replacement.base, replacement.environment, replacement.checkpoint], ["launch", base, "local", "retained-checkpoint"]);
 });
 
+test("an authorized cross-host handoff retains the delivery and only launches from its reconciled checkpoint", () => {
+  const target = { ...owner, environment: "cloud", route: { ...route, environment: "cloud" } };
+  const checkpoint = "https://github.com/fixture/work/issues/10#issuecomment-1";
+  const authorization = "https://github.com/fixture/work/issues/10#issuecomment-2";
+  const destination = { ...workspace, id: "cloud-10", environment: "cloud" };
+  const identity = {
+    status: "stopped", writerStopped: true, descendantsStopped: true, reconciled: true,
+    environment: "local", repository, branch: workspace.branch, base, role: "PR owner",
+    assignmentId: "previous-owner", checkpoint,
+    handoff: { environment: "cloud", headSha: remoteSha, authorization },
+  };
+  const plan = (facts = {}) => planAdmission(state([target], {
+    records: { [id]: { ...ownerFacts, identity, workspace: destination, ...facts } },
+  }));
+
+  assert.deepEqual(plan(), {
+    action: "launch", id, launchKey: `${id}@previous-owner`, route: target.route,
+    environment: "cloud", workspace: destination.id, repository, branch: owner.branch,
+    base, baseSha, pr: existingPr, checkpoint, blockers: [],
+  });
+  assert.equal(plan({ identity: { ...identity, status: "active" } }).blockers[0].code, "owner-active");
+  assert.equal(plan({ identity: { ...identity, descendantsStopped: false } }).blockers[0].code, "shutdown-unconfirmed");
+  assert.equal(plan({ identity: { ...identity, branch: "feat/another-ticket" } }).blockers[0].code, "replacement-scope-mismatch");
+  assert.equal(plan({ identity: { ...identity, handoff: undefined } }).blockers[0].code, "replacement-scope-mismatch");
+  assert.equal(plan({ identity: { ...identity, handoff: { ...identity.handoff, headSha: undefined } } }).blockers[0].code, "replacement-checkpoint-unconfirmed");
+  assert.equal(plan({ identity: { ...identity, handoff: { ...identity.handoff, authorization: " " } } }).blockers[0].code, "replacement-scope-mismatch");
+  assert.equal(plan({ workspace }).blockers[0].code, "workspace-identity-mismatch");
+  assert.equal(plan({ workspace: { ...destination, headSha: baseSha } }).blockers[0].code, "workspace-head-stale");
+  assert.equal(plan({ branch: { status: "current", sha: baseSha } }).blockers[0].code, "pull-request-identity-mismatch");
+
+  const pendingHandoff = plan({ identity: { ...identity, status: "pending", launchKey: `${id}@previous-owner` } });
+  assert.equal(pendingHandoff.blockers[0].code, "pending-launch");
+});
+
 const nested = (id, role, parent, environment = "local", status = "ready") => ({
   id, kind: "nested", role, environment, neededBy: parent,
   route: { status, role, model: `configured-${role}`, environment },

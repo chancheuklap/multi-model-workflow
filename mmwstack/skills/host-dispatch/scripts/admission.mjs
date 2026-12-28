@@ -26,9 +26,16 @@ function codeAdmission(job, facts) {
   if (identity?.status === "active") return "owner-active";
   if (!["clear", "stopped"].includes(identity?.status)) return "unknown-owner";
   const replacing = identity.status === "stopped";
+  const transferring = replacing && identity.environment !== job.environment;
   if (replacing) {
     if (!shutdownConfirmed(identity)) return "shutdown-unconfirmed";
-    if (["environment", "repository", "branch", "base", "role"].some(key => identity[key] !== job[key])) return "replacement-scope-mismatch";
+    if (["repository", "branch", "base", "role"].some(key => identity[key] !== job[key])) return "replacement-scope-mismatch";
+    if (transferring) {
+      const handoff = identity.handoff;
+      if (!["local", "cloud"].includes(identity.environment) || handoff?.environment !== job.environment
+          || typeof handoff.authorization !== "string" || !handoff.authorization.trim()) return "replacement-scope-mismatch";
+      if (!oid.test(handoff.headSha)) return "replacement-checkpoint-unconfirmed";
+    }
     if (!identity.checkpoint || !identity.assignmentId) return "replacement-checkpoint-unconfirmed";
   }
   if (trunk?.status !== "current" || trunk.base !== job.base || !oid.test(trunk.sha)) return "trunk-unconfirmed";
@@ -52,6 +59,7 @@ function codeAdmission(job, facts) {
       || ["environment", "repository", "base", "branch"].some(key => workspace[key] !== job[key])) {
     return "workspace-identity-mismatch";
   }
+  if (transferring && workspace.headSha !== identity.handoff.headSha) return "workspace-head-stale";
   if (!replacing && branch.status === "absent" && workspace.headSha !== trunk.sha) return "workspace-base-stale";
   if (!replacing && branch.status === "current") {
     if (!pr) return "existing-branch-needs-reconciliation";
