@@ -192,3 +192,23 @@ test("an authorized issue with no confirmed assignment kind leaves siblings avai
   assert.deepEqual(report.changes.map(row => [row.ticket, row.status, row.reasons[0]?.code]),
     [[unknown, "waiting", "missing-assignment-kind"], [sibling, "eligible", undefined]]);
 });
+
+test("a stale prerequisite invalidates dependent admission after a trunk rewrite", async () => {
+  const [prerequisite, dependent, sibling, unrelated] = [1, 2, 3, 4].map(number => issue(number));
+  const pr = merged(1);
+  const tickets = { [prerequisite]: { ...code, authorized: false }, [dependent]: code, [sibling]: code };
+  const facts = {
+    [prerequisite]: ready([], { state: "CLOSED", pulls: batch([pr]) }),
+    [dependent]: ready([prerequisite]), [sibling]: ready(),
+  };
+  const verification = { [pr.url]: record() };
+  const initial = await queryFrontier({ tickets, verification, facts, onBase: { [pr.url]: true } });
+  assert.deepEqual(initial.report.changes.map(row => [row.ticket, row.status]), [[dependent, "eligible"], [sibling, "eligible"]]);
+  const rewritten = await queryFrontier({
+    mode: "event", tickets, verification, previous: initial.snapshot,
+    event: { id: "trunk-rewrite", tickets: [unrelated] },
+    stale: [prerequisite], facts: { [prerequisite]: facts[prerequisite] }, onBase: { [pr.url]: false },
+  });
+  assert.deepEqual(rewritten.report.changes.map(row => [row.ticket, row.status, row.reasons[0]?.code]),
+    [[dependent, "waiting", "merge-outside-trunk"]]);
+});

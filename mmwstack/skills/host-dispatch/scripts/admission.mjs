@@ -56,16 +56,26 @@ function codeAdmission(job, facts) {
   };
 }
 
+function branchMatches(job, repository, branch) {
+  return job.repository.toLowerCase() === repository?.toLowerCase() && job.branch === branch;
+}
+
 function candidate(job, records, active) {
   const route = routeProblem(job);
   if (route) return route;
   if (job.kind === "code") {
     const code = codeAdmission(job, records[job.id]);
-    if (typeof code === "string" || code.action !== "launch") return code;
-    const used = active.some(slot => slot.workspace === code.workspace)
-      || Object.entries(records).some(([id, entry]) => id !== job.id
-        && ["pending", "active"].includes(entry.identity?.status) && entry.workspace?.id === code.workspace);
-    if (used) return "workspace-occupied";
+    if (typeof code === "string") return code;
+    const claimed = Object.entries(records)
+      .filter(([id, entry]) => id !== job.id && ["pending", "active"].includes(entry.identity?.status))
+      .map(([, entry]) => ({
+        repository: entry.identity.repository ?? entry.workspace?.repository,
+        branch: entry.identity.branch ?? entry.workspace?.branch,
+        workspace: entry.identity.workspace ?? entry.workspace?.id,
+      }));
+    const occupied = [...active.filter(slot => slot.writerStopped !== true), ...claimed];
+    if (occupied.some(slot => branchMatches(job, slot.repository, slot.branch))) return "branch-occupied";
+    if (code.workspace && occupied.some(slot => slot.workspace === code.workspace)) return "workspace-occupied";
     return code;
   }
   if (job.kind === "read-only" && (job.role === "PR owner" || job.frontier?.ticket !== job.id
@@ -109,11 +119,15 @@ export function planAdmission({ jobs, capacity, active = [], records = {}, repor
 
   const free = Number.isSafeInteger(capacity.free) && capacity.free >= 0 ? capacity.free : null;
   const canFinish = activeSlots.some(slot => slot.occupies !== false && slot.canFinishWithoutLaunch === true);
+  const pendingLaunch = Object.values(records).some(entry => entry.identity?.status === "pending");
+  const hasOccupants = activeSlots.some(slot => slot.occupies !== false)
+    || Object.values(records).some(entry => ["pending", "active"].includes(entry.identity?.status));
+  const firstUnknownAttempt = free === null && capacity.tryUnknown === true && !hasOccupants;
   const release = releaseSlot(activeSlots, capacity);
   for (const { job, choice } of ready) {
-    const needsHeadroom = job.kind === "code" || job.requiresDelegate === true
+    const needsHeadroom = job.kind === "code" || job.requiresDelegate === true || pendingLaunch
       || activeSlots.some(slot => slot.occupies !== false && slot.needsDelegate !== false);
-    const leavesRoute = !needsHeadroom || canFinish || free > 1
+    const leavesRoute = !needsHeadroom || canFinish || free > 1 || firstUnknownAttempt
       || (capacity.checkpoint === "supported" && job.canCheckpointToRelease === true);
     const freeOrObservedAttempt = free > 0 || (free === null && capacity.tryUnknown === true);
     if (freeOrObservedAttempt && (job.kind === "nested" || leavesRoute)) return { ...choice, blockers };

@@ -186,3 +186,29 @@ test("a fresh code assignment uses the current isolated base and read-only work 
   assert.equal(read.route.role, "reader");
   assert.equal(read.pr, undefined);
 });
+
+test("a fresh capacity event can attempt the first owner when free slots are unknown", () => {
+  const capacity = { free: null, close: "unsupported", checkpoint: "unsupported", tryUnknown: true };
+  const plan = overrides => planAdmission(state([owner], { capacity, ...overrides }));
+  assert.equal(plan({}).action, "launch");
+  assert.equal(plan({ capacity: { ...capacity, tryUnknown: false } }).code, "capacity-unconfirmed");
+  assert.equal(plan({ active: [{ id: "unsettled-writer", state: "waiting", needsDelegate: true }] }).code, "capacity-unconfirmed");
+  const unresolved = { identity: { status: "pending", launchKey: "pending-other-scope" } };
+  assert.equal(plan({ records: { [id]: ownerFacts, "pending-other-scope": unresolved } }).code, "capacity-unconfirmed");
+});
+
+test("an outstanding claim prevents another ticket from using the same remote branch from a different workspace", () => {
+  const other = "https://github.com/fixture/work/issues/20";
+  const claim = { status: "pending", launchKey: other, repository, branch: owner.branch };
+  const remoteClaim = { identity: claim, workspace: { ...workspace, id: "isolated-20" } };
+  const plan = record => planAdmission(state([owner], {
+    records: { [id]: ownerFacts, [other]: record },
+  }));
+  assert.deepEqual(plan(remoteClaim).blockers, [{ id, code: "branch-occupied" }]);
+  assert.deepEqual(plan({ identity: claim }).blockers, [{ id, code: "branch-occupied" }]);
+  assert.equal(plan({ identity: { ...claim, repository: "fixture/other" } }).action, "launch");
+  const finished = { id: "stopped-writer", repository, branch: owner.branch, workspace: "isolated-20", writerStopped: true };
+  assert.equal(planAdmission(state([owner], { active: [finished] })).action, "launch");
+  assert.equal(planAdmission(state([owner], { active: [{ ...finished, writerStopped: false }] })).blockers[0].code,
+    "branch-occupied");
+});

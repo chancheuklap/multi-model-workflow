@@ -144,20 +144,28 @@ function scopeKey(scope) {
     .map(([url, { kind, base, repository, authorized, reserved }]) => [url, kind, base, repository, authorized === true, reserved === true]));
 }
 
-function eventTargets(event, tickets, facts, seen, revisions) {
+function eventTargets(event, tickets, facts, seen, revisions, stale = []) {
   if (!event?.id || !Array.isArray(event.tickets)) throw new Error("A routine event needs an ID and changed tickets");
-  if (seen.includes(event.id)) return { selected: [], changed: [] };
+  const superseded = new Set();
+  if (seen.includes(event.id)) return { selected: [], changed: [], superseded };
   seen.push(event.id);
-  const changed = [...new Set(event.tickets.map(id))].filter(ticket => {
-    if (!Number.isSafeInteger(event.serial)) return true;
-    if (revisions[ticket] !== undefined && revisions[ticket] >= event.serial) return false;
-    revisions[ticket] = event.serial;
-    return true;
-  });
-  const keys = new Set(changed);
+  const keys = new Set();
+  for (const ticket of new Set(event.tickets.map(id))) {
+    if (Number.isSafeInteger(event.serial)) {
+      if (revisions[ticket] !== undefined && revisions[ticket] >= event.serial) {
+        superseded.add(ticket);
+        continue;
+      }
+      revisions[ticket] = event.serial;
+    }
+    keys.add(ticket);
+  }
+  for (const ticket of stale) {
+    if (!superseded.has(ticket)) keys.add(ticket);
+  }
   const selected = tickets.filter(ticket => keys.has(ticket)
     || facts[ticket]?.blockers?.items.some(blocker => keys.has(id(blocker))));
-  return { selected, changed };
+  return { selected, changed: [...keys], superseded };
 }
 
 export async function queryFrontier(input, reader = {}) {
@@ -183,12 +191,12 @@ export async function queryFrontier(input, reader = {}) {
     targets = [ticket];
   }
   if (mode === "event") {
-    const { selected, changed } = eventTargets(input.event, tickets, facts, seen, revisions);
+    const event = eventTargets(input.event, tickets, facts, seen, revisions, stale);
+    const { selected, changed } = event;
     if (changed.length === 0) return { report: { changes: [] }, snapshot: { ...previous, seen, revisions } };
     targets = selected;
-    const accepted = new Set(changed);
-    superseded = new Set(input.event.tickets.map(id).filter(ticket => !accepted.has(ticket)));
-    stale = [...stale.filter(ticket => !superseded.has(ticket)), ...changed];
+    superseded = event.superseded;
+    stale = changed;
   }
   if (mode === "reconcile" && input.event?.id) {
     eventTargets(input.event, [], facts, seen, revisions);
