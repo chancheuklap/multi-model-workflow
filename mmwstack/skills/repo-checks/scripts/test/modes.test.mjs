@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cleanConfig, fixture } from './fixture.mjs';
 
@@ -220,7 +221,8 @@ test('range replay uses committed range and current config, with no network, pre
   f.git('config', 'remote.origin.uploadpack', upload);
   let result = f.cli('replay', '--range', `${base}..${head}`);
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.equal(result.stdout, 'SELECT unit inputs src/unit/new.js\nSUMMARY 1 selected (replay; no checks run)\n');
+  assert.match(result.stdout, /^SELECT unit inputs src\/unit\/new.js$/m);
+  assert.match(result.stdout, /^SUMMARY 1 selected \(replay; no checks run\)$/m);
   c.checks[0].inputs = [];
   c.checks[1].inputs.push('src/unit/**');
   f.config(c);
@@ -258,22 +260,200 @@ test('range replay preserves inert, unclassified, widen and rename selection beh
   assert.equal((widened.stdout.match(/^SELECT /gm) ?? []).length, 2);
 });
 
-test('range replay runs source selection but not the selected test command', t => {
+test('range replay reports the actual selector output without running either test set', t => {
   const { f, c } = setup(t);
   Object.assign(c.checks[0], {
     inputs: [], sources: ['src/unit/**'], tests: ['test/**'],
-    select: command('console.log(JSON.stringify(["test/unit.test.mjs"]))'),
+    select: command('const name = require("node:fs").readFileSync(process.env.HOME + "/selection", "utf8"); console.log(JSON.stringify(["test/" + name + ".test.mjs"]))'),
   });
   f.config(c);
   f.commit();
   const base = f.git('rev-parse', 'HEAD');
   f.write('src/unit/new.js', 'source\n');
   f.commit();
-  const result = f.cli('replay', '--range', `${base}..HEAD`);
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.equal(result.stdout, 'SELECT unit sources src/unit/new.js\nSUMMARY 1 selected (replay; no checks run)\n');
+  const range = ['replay', '--range', `${base}..HEAD`];
+  writeFileSync(join(f.home, 'selection'), 'first');
+  const first = json(f, range).selection[0];
+  writeFileSync(join(f.home, 'selection'), 'second');
+  const second = json(f, range).selection[0];
+  assert.equal(first.reason, second.reason);
+  assert.deepEqual(first.files, ['src/unit/new.js']);
+  assert.deepEqual(first.tests, ['test/first.test.mjs']);
+  assert.deepEqual(second.tests, ['test/second.test.mjs']);
   assert.equal(existsSync(join(f.repo, 'CHECK_RAN')), false);
   assert.equal(existsSync(join(f.repo, '.git/repo-checks')), false);
+});
+
+test('independent replay carries nine original passes into a fresh checkout and reruns one', t => {
+  const f = fixture(t);
+  const config = cleanConfig();
+  config.checks = Array.from({ length: 10 }, (_, index) => ({
+    ...config.checks[0], id: `check-${index}`, inputs: [`src/${index}/**`],
+    tests: [], run: command(`${index === 4 ? 'require("./src/4/bundle.cjs"); ' : ''}require("node:fs").appendFileSync(process.env.HOME + "/calls", "${index}")`),
+  }));
+  f.config(config);
+  f.commit();
+  const base = f.git('rev-parse', 'HEAD');
+  f.git('push', 'origin', 'main');
+  f.git('switch', '-c', 'feature');
+  for (let index = 0; index < 10; index++) f.write(`src/${index}/main.js`, 'initial');
+  f.write('src/4/bundle.cjs', 'module.exports = require("./dependency.cjs")');
+  f.write('src/4/dependency.cjs', 'module.exports = "initial"');
+  f.commit();
+  const original = json(f, []);
+  assert.equal(original.summary.passed, 10);
+  const exported = json(f, ['replay', '--range', `${base}..HEAD`, '--export-evidence']);
+  const bundle = join(f.root, 'evidence.json');
+  writeFileSync(bundle, JSON.stringify(exported.evidence_bundle));
+  f.write('src/4/dependency.cjs', 'module.exports = "initial "');
+  f.commit();
+  const current = f.git('rev-parse', 'HEAD');
+  const fresh = join(f.root, 'independent');
+  execFileSync('git', ['clone', '--quiet', '--no-local', f.repo, fresh], { env: f.env });
+  renameSync(f.repo, join(f.root, 'inaccessible'));
+  assert.equal(existsSync(original.storage.record), false);
+  assert.doesNotMatch(readFileSync(bundle, 'utf8'), new RegExp(f.repo));
+  const independent = {
+    invoke: args => spawnSync(join(fresh, 'scripts/check'), args, { cwd: fresh, env: f.env, encoding: 'utf8' }),
+  };
+  const args = ['replay', '--range', `${base}..${current}`, '--evidence', bundle];
+  const replay = json(independent, args);
+  assert.deepEqual(replay.evidence.rerun, ['check-4']);
+  assert.deepEqual(replay.evidence.covered.map(item => item.id), config.checks.map(check => check.id).filter(id => id !== 'check-4'));
+  assert.ok(replay.evidence.covered.every(item => item.head === original.identity.head && item.record));
+  const calls = join(f.home, 'calls');
+  assert.equal(readFileSync(calls, 'utf8').length, 10);
+  const rerun = json(independent, ['--base', base, '--only', replay.evidence.rerun.join(',')]);
+  assert.deepEqual(rerun.results.map(result => [result.id, result.status]), [['check-4', 'passed']]);
+  assert.equal(readFileSync(calls, 'utf8').at(-1), '4');
+});
+
+test('independent replay rejects mismatched engine, configuration, environment and selected tests', t => {
+  const f = fixture(t);
+  const config = cleanConfig();
+  Object.assign(config.checks[0], {
+    inputs: [], sources: ['src/**'], needs: ['env:REPO_CHECKS_FIXTURE'],
+    select: command('const names = require("node:fs").readFileSync(process.env.HOME + "/selection", "utf8").split(","); console.log(JSON.stringify(names.map(name => "test/" + name + ".test.mjs")))'),
+  });
+  f.env.REPO_CHECKS_FIXTURE = 'original';
+  f.config(config);
+  for (const name of ['a', 'b']) f.write(`test/${name}.test.mjs`, '');
+  f.commit();
+  const base = f.git('rev-parse', 'HEAD');
+  f.git('push', 'origin', 'main');
+  f.write('src/main.js', 'change');
+  f.commit();
+  const head = f.git('rev-parse', 'HEAD');
+  const range = ['replay', '--range', `${base}..${head}`];
+  const bundle = join(f.root, 'bundle.json');
+  writeFileSync(join(f.home, 'selection'), 'a,b');
+  assert.equal(json(f, []).results[0].reused, false);
+  const exported = json(f, [...range, '--export-evidence']);
+  writeFileSync(bundle, JSON.stringify(exported.evidence_bundle));
+  const replay = [...range, '--evidence', bundle];
+  assert.deepEqual(json(f, replay).evidence.rerun, []);
+  assert.deepEqual(json(f, replay, 0, { env: { ...f.env, REPO_CHECKS_FIXTURE: 'different' } }).evidence.rerun, ['unit']);
+  const alternate = join(f.home, 'check.mjs');
+  writeFileSync(alternate, readFileSync(engine, 'utf8') + '\n');
+  copyFileSync(new URL('../checks.schema.json', import.meta.url), join(f.home, 'checks.schema.json'));
+  assert.deepEqual(json(f, replay, 0, { env: { ...f.env, MMW_REPO_CHECKS_ENGINE: alternate } }).evidence.rerun, ['unit']);
+  writeFileSync(join(f.home, 'selection'), 'a');
+  const reduced = json(f, replay);
+  assert.deepEqual(reduced.evidence.rerun, ['unit']);
+  assert.deepEqual(reduced.coverage_changes, [{ id: 'unit', kind: 'selected-tests-removed', tests: ['test/b.test.mjs'] }]);
+  config.inert.push('notes/**');
+  f.config(config);
+  assert.equal(json(f, replay, 2).events.at(-1).rule, 'request');
+  f.commit();
+  assert.equal(json(f, replay, 2).events.at(-1).rule, 'request');
+  const currentRange = ['replay', '--range', `${base}..HEAD`, '--evidence', bundle];
+  assert.deepEqual(json(f, currentRange).evidence.rerun, ['unit']);
+});
+
+test('a newer narrowed failure blocks an overlapping whole pass in replay and ordinary checks', t => {
+  const f = fixture(t);
+  const config = cleanConfig();
+  Object.assign(config.checks[0], {
+    inputs: [], sources: ['src/**'], select: command('console.log(JSON.stringify(["test/a.test.mjs"]))'),
+    run: command('process.exit(1)'), run_all: command('process.exit(0)'),
+  });
+  f.config(config);
+  f.write('test/a.test.mjs', '');
+  f.commit();
+  const base = f.git('rev-parse', 'HEAD');
+  f.git('push', 'origin', 'main');
+  f.write('src/main.js', 'change');
+  f.commit();
+  const before = json(f, ['--all']);
+  const hidden = join(f.root, 'whole.json');
+  renameSync(before.storage.record, hidden);
+  const failed = json(f, [], 1);
+  assert.equal(failed.results[0].coverage.kind, 'narrowed');
+  renameSync(hidden, before.storage.record);
+  const replay = json(f, ['replay', '--range', `${base}..HEAD`, '--export-evidence']);
+  assert.deepEqual(replay.evidence.rerun, ['unit']);
+  assert.equal(replay.evidence_bundle.records.find(record => record.results[0].status === 'failed').results[0].coverage.kind, 'narrowed');
+  const after = json(f, ['--all']);
+  assert.equal(after.results[0].reused, false);
+  const push = f.invoke(['--push', '--json'], {
+    input: `refs/heads/main ${after.identity.head} refs/heads/main ${base}\n`,
+  });
+  assert.equal(push.status, 0, push.stdout + push.stderr);
+  assert.equal(JSON.parse(push.stdout).results[0].reused_from.record, after.storage.record);
+});
+
+test('skip, deferral and reuse with a missing original supply no evidence', t => {
+  const f = fixture(t);
+  const config = cleanConfig();
+  Object.assign(config.checks[0], {
+    needs: ['path:ready'],
+    run: command('const fs = require("node:fs"); if (fs.existsSync(process.env.HOME + "/defer")) fs.writeFileSync(process.env.MMW_REPO_CHECKS_DEFERRED_MARKER, "deferred");'),
+  });
+  f.config(config);
+  f.write('.gitignore', 'ready\n');
+  config.inert.push('.gitignore');
+  f.config(config);
+  f.commit();
+  const base = f.git('rev-parse', 'HEAD');
+  f.git('push', 'origin', 'main');
+  f.write('src/main.js', 'change');
+  f.commit();
+  const range = ['replay', '--range', `${base}..HEAD`, '--export-evidence'];
+  assert.equal(json(f, [], 2).results[0].status, 'skipped');
+  assert.deepEqual(json(f, range).evidence.rerun, ['unit']);
+  f.write('ready', '');
+  const defer = join(f.home, 'defer');
+  writeFileSync(defer, '');
+  assert.equal(json(f, []).results[0].deferred, true);
+  assert.deepEqual(json(f, range).evidence.rerun, ['unit']);
+  rmSync(defer);
+  const original = json(f, []);
+  const reused = json(f, []);
+  assert.equal(reused.results[0].reused_from.record, original.storage.record);
+  const proven = json(f, range);
+  assert.equal(proven.evidence.covered[0].record, original.storage.record.split('/').at(-1));
+  rmSync(original.storage.record);
+  assert.deepEqual(json(f, range).evidence.rerun, ['unit']);
+  assert.equal(json(f, []).results[0].reused, false);
+});
+
+test('replay surfaces removed checks and test coverage from the base', t => {
+  const { f, c } = setup(t);
+  for (const name of ['a', 'b']) f.write(`test/${name}.test.mjs`, '');
+  c.checks[0].tests = ['test/*.test.mjs'];
+  f.config(c);
+  f.commit();
+  const base = f.git('rev-parse', 'HEAD');
+  c.checks[0].tests = ['test/a.test.mjs'];
+  c.checks.pop();
+  f.config(c);
+  f.commit();
+  const replay = json(f, ['replay', '--range', `${base}..HEAD`]);
+  assert.deepEqual(replay.coverage_changes, [
+    { id: 'unit', kind: 'removed-tests', tests: ['test/b.test.mjs'] },
+    { id: 'unit', kind: 'definition-changed', fields: ['tests'] },
+    { id: 'build', kind: 'removed-check' },
+  ]);
 });
 
 test('PR replay assembles paginated PR files with renames using current config and no side effects', t => {
@@ -299,7 +479,10 @@ esac
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.equal(readFileSync(join(f.home, 'gh-args'), 'utf8'),
     'pr view 42 --json state\napi --paginate --slurp repos/{owner}/{repo}/pulls/42/files\n');
-  assert.equal(result.stdout, 'SELECT unit inputs src/unit/old.js\nSELECT build inputs src/build/renamed.js\nSUMMARY 2 selected (replay; no checks run)\n');
+  assert.deepEqual(result.stdout.split('\n').filter(line => line.startsWith('SELECT ')), [
+    'SELECT unit inputs src/unit/old.js', 'SELECT build inputs src/build/renamed.js',
+  ]);
+  assert.match(result.stdout, /^SUMMARY 2 selected \(replay; no checks run\)$/m);
   for (const path of ['CHECK_RAN', 'PREPARE_RAN', '.git/repo-checks']) {
     assert.equal(existsSync(join(f.repo, path)), false);
   }
@@ -402,7 +585,7 @@ test('new modes reject extra options as mode-specific JSON facts, and report err
       assert.equal(facts.findings[0].rule, 'usage');
     }
   }
-  const replay = json(f, ['replay', '--range', 'HEAD..HEAD'], 2);
+  const replay = json(f, ['replay', '--range', 'HEAD...HEAD'], 2);
   assert.equal(replay.mode, 'replay');
   assert.equal(replay.events[0].rule, 'usage');
   const outside = json(f, ['report'], 70, { cwd: f.home });
