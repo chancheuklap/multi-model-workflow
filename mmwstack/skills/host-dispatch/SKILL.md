@@ -39,7 +39,7 @@ Read-only assignments may inspect and test and keep evidence in external scratch
 
 ## Autopilot admission
 
-For Autopilot-full, use the [admission procedure](references/admission.md) to reconcile assignment ownership and select the next action from observed host capacity. Use the active host reference for tool names and model settings. Other invoking workflows keep their own admission triggers.
+The Autopilot coordinator uses [Prepare the next Autopilot action](../mmw-mode/references/autopilot-actions.md) for root assignments and delivery. Nested callers use [admission](references/admission.md) and the active host reference for their own launches. Other invoking workflows keep their own admission triggers.
 
 ## Mission-scoped lifecycle
 

@@ -10,7 +10,7 @@ The assignee receives a ticket describing the result to deliver. Its PR gives re
 The request to merge the code change for one [execution ticket](../planning-and-tickets/GLOSSARY.md). The **PR owner** links the ticket in `Why`. The main chat records the returned PR URL in the ticket's `Handoff` and writes `Result` (and closes the ticket if GitHub left it open) after merge, so an owner or verifier can find the same change from either record.
 
 **PR owner**:
-The agent responsible for a code ticket’s PR, sole writer of its branch and PR body, and dispatcher of its independent verifier. The [PR owner method](../../../skills/mmw-mode/references/autopilot-owner.md) covers delivery from assignment through verified handoff. The **root coordinator** owns merges and issue updates.
+The agent responsible for a code ticket’s PR, sole writer of its branch and PR body. The [PR owner method](../../../skills/mmw-mode/references/autopilot-owner.md) covers delivery from assignment through readiness handoff. The **root coordinator** dispatches the independent verifier and owns merges and issue updates.
 _Avoid_: owner alone when the operator or the author of an individual finding could be meant.
 
 **Forge**:
@@ -29,7 +29,7 @@ The exact commit an Autopilot **PR owner** reports after finishing the change, c
 An implementer's own evidence that a change works on the real artifact in single-agent playbooks. In Autopilot, full live `verify-<app>` verification belongs exclusively to the independent **PR verifier** rather than duplicating it in the **PR owner**.
 
 **Merge-ready**:
-The state reported when checks, review threads, and **merge gates** clear within Babysit's remit. Under Autopilot, the **PR owner** reports `merge-ready` after the independent **PR verifier** passes that exact head and Babysit clears its readiness checks. The owner leaves a clean worktree at the pushed head. The **root coordinator** checks the independent publication and merge authorization.
+The state reported when checks, review threads, and **merge gates** clear within Babysit's remit. Under Autopilot, the **PR owner** returns the ready PR and leaves a clean worktree at the pushed head after Babysit clears. The **root coordinator** dispatches the independent **PR verifier** and establishes merge readiness with the passing publication for the head that will land and the applicable merge gates.
 _Avoid_: ready without a qualifier when it could mean ready for review or ready for merge.
 
 **Landed**:
