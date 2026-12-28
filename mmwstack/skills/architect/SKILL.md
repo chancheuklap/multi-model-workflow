@@ -13,6 +13,8 @@ If the invoker supplies a settled **design package**, treat it as the baseline a
 
 Start with the real callers, contracts, dependencies, and settled decisions the invoker supplies. Trace each system that evidence leaves unexplained where the gap could change the interface. When the approach is unsettled, apply [principle-start-from-what-exists](../mmw-mode/references/principles/start-from-what-exists.md) before sketching a new shape.
 
+Before adding a mechanism, apply [principle-subtract-before-you-add](../mmw-mode/references/principles/subtract-before-you-add.md). Check whether removing or simplifying an existing path meets the requirement.
+
 Choose the exploration path before sketching:
 
 - **Default**: sketch two structurally distinct shapes yourself.

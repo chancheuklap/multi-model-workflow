@@ -19,7 +19,7 @@ Do not use this for vague claims like "the code is cleaner". Ask for a measurabl
 ## Workflow
 
 1. Restate the claim in falsifiable form: condition and expected behavior, or metric and threshold for a measurable change.
-2. Pick the smallest local surface that can disprove it.
+2. Pick the smallest local surface that can disprove it. If a failed operation could look successful, use [principle-name-the-silent-failure](../mmw-mode/references/principles/name-the-silent-failure.md) to choose the observation that distinguishes the two. For a performance claim, apply [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) before measuring.
 3. For a current-state claim, capture the observation, compare it with the stated expectation and continue at step 6. For a change, capture a baseline from the old state: merge base, parent commit, failing branch, or current broken repro.
 4. Capture treatment from the changed state with the same command, data, warmup, and environment.
 5. Compare raw artifacts: numbers, screenshots, terminal transcripts, HTTP responses, profiles, heap snapshots, or test output.
