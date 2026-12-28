@@ -162,12 +162,19 @@
     },
     {
       "id": "watch-merge",
-      "run": "cd mmwstack/skills/mmw-mode/scripts && bun test watch-merge.test.ts",
+      "run": "cd mmwstack/skills/mmw-mode/scripts && bun test watch-merge.test.ts land-pr.test.ts",
       "inputs": [
         "mmwstack/skills/mmw-mode/scripts/watch-merge.mjs",
-        "mmwstack/skills/mmw-mode/scripts/watch-merge.test.ts"
+        "mmwstack/skills/mmw-mode/scripts/watch-merge.test.ts",
+        "mmwstack/skills/mmw-mode/scripts/land-pr.mjs",
+        "mmwstack/skills/mmw-mode/scripts/land-pr.test.ts",
+        "mmwstack/skills/mmw-mode/playbooks/shipping.md",
+        "mmwstack/skills/mmw-mode/references/{merge-preparation,post-merge-progress}.md"
       ],
-      "tests": ["mmwstack/skills/mmw-mode/scripts/watch-merge.test.ts"],
+      "tests": [
+        "mmwstack/skills/mmw-mode/scripts/watch-merge.test.ts",
+        "mmwstack/skills/mmw-mode/scripts/land-pr.test.ts"
+      ],
       "needs": ["cmd:bun", "cmd:node"],
       "ci": false,
       "ci_reason": "multi-model-workflow has no PR or deployment gate."

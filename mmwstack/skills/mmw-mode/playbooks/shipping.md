@@ -1,23 +1,17 @@
 ### Shipping
 
-**You own every merge into trunk and every post-merge deployment watch. Verify independently, merge with `--merge` only after authorization, watch all triggered GitHub Actions runs to completion, and close out project branches cleanly.**
+**The coordinator owns merge, issue closeout, and post-merge monitoring.** On pickup or an uncertain write, read the PR and saved landing evidence first. A confirmed merge goes directly to step 3.
 
-1. **Verify the PR against its agreed scope.** For a `project/<slug>` summary PR, use the head SHA from the passing merge-result check in step 4. Repeat that check for any new head. Skip the per-PR verification below.
+1. **Reconcile the independent verification.** Read the PR verifier's original publication and its native assignment identity. Match the verified head, original acceptance criteria, verdict conditions, applicable runtime and formal evidence, and readiness receipts. A shared GitHub account or an owner's relay does not prove authorship. Ask the same verifier to clarify disputed evidence. Apply [Assess reported findings](../references/assess-findings.md) before treating a report as a blocker. The coordinator checks applicability without repeating acceptance verification.
 
-   Reuse an independent `PASS` or `PASS+NOTES` for the same head and acceptance criteria. After a rebase, reuse requires unchanged criteria and `git patch-id`, passing `scripts/check`, and fresh evidence for anything the new base affects, including matching formal checks on guarded state.
+   For Autopilot-full use the [PR owner handoff](autopilot-full.md#autopilot-full) and [verification limits](../references/verification-limits.md). For standalone Shipping, settle pending edits and invoke [host-dispatch](../../host-dispatch/SKILL.md) with the [PR verifier method](../references/pr-verifier.md). For a `project/<slug>` summary PR, use the passing merge-result check from step 4 in place of a per-PR verdict. Bind it to the checked head and target.
 
-   In Autopilot-full, use the independent publication from the [PR owner handoff](autopilot-full.md#autopilot-full). For standalone Shipping, collect pending edits into one settled head and dispatch a fresh read-only `verifier` via [host-dispatch](../../host-dispatch/SKILL.md). Supply the [PR verifier method](../references/pr-verifier.md) and its inputs once. For a changed gate, include the original requirement and proposed change. Keep merge blocked until verification is complete and required check failures are resolved.
+2. **Prepare and merge the authorized revision.** Apply [Merge preparation](../references/merge-preparation.md). Only the coordinator merges. An active Autopilot grant covers its assigned child PRs. Standalone, summary and operator-reserved PRs require the operator's go in chat. Preserve draft and forge gates. Serialize merges into each target, including when a response is uncertain. Before writing, retain the PR, authorized head, prepared target tip, and verdict or summary-check reference in the existing assignment or PR record.
 
-   As the recipient of a reported blocker or missing proof, [assess the finding](../references/assess-findings.md) before deciding a repair or what else must wait.
+   Run `node <mmw-mode-dir>/scripts/land-pr.mjs <owner/repo> <pr-number> <target> <prepared-tip> <authorized-head>`. If using native tools instead, re-read the PR and target tip immediately before requesting an immediate merge commit with the expected head SHA. Confirm the actual PR target, head, merge SHA, and the commit's two parents in target-tip, head order. Never squash, rebase-merge, auto-merge, or bypass forge protection. The forge checks the head in the write but cannot atomically pin the target tip. If an external update changes the actual merge, report the real commit and hold dependent work until its landing evidence is reconciled.
 
-2. **Merge only the verified head.** An active Autopilot grant covers its child PRs. For standalone and summary PRs, wait for the operator's go in chat. You perform the merge, never squash.
+3. **Recover only unfinished landing work.** Follow [Post-merge progress](../references/post-merge-progress.md) from the confirmed merge commit. Advance the affected frontier while monitoring continues. Collect required terminal outcomes before declaring completion.
 
-   Run `gh pr merge <pr> --merge --match-head-commit <head-sha>` with the PR head verified in step 1. For the GitHub tool, use `merge_method: "merge"` and the same `expected_head_sha`. If the head changes, return to step 1 before retrying.
+4. **Close out a project branch.** After all child PRs merge into `project/<slug>` and finish required post-merge work, follow [Project closeout](../references/project-closeout.md) once.
 
-   Confirm the PR merged into the intended branch with `gh pr view <pr> --json state,mergedAt,baseRefName,mergeCommit`. Start step 3 immediately. Follow [to-tickets Update](../../to-tickets/SKILL.md#update) with the merge commit and verdict as proof. Run `scripts/worktree finish <repo>` for local worktrees.
-
-3. **Watch GitHub Actions.** As soon as the merge is confirmed, start `<mmw-mode-dir>/scripts/watch-merge.mjs <owner/repo> <mergeCommit>` in the background. After a timeout or query error, resume watching the same commit. Before declaring completion, report every run's outcome or confirm none ran. Diagnose any failures.
-
-4. **Close out a project branch.** Only after all child PRs have merged into `project/<slug>`, follow [Project closeout](../references/project-closeout.md) once.
-
-**Reply:** Report each PR's verdict and verifier, confirmed merge commit and post-merge outcomes, including failure logs when applicable.
+**Reply:** Report the verdict and verifier, confirmed merge, post-merge outcomes, and any required work that remains.

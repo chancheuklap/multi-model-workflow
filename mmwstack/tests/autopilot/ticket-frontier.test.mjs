@@ -34,7 +34,7 @@ test("the ticket frontier lists each eligible assignment and isolates incomplete
     [issue(12)]: ready([issue(8), issue(9), issue(10), issue(7)]),
     [issue(13)]: ready([issue(11), outside, issue(15)]),
     [issue(14)]: ready([issue(1)]),
-    [issue(15)]: ready([], { state: "CLOSED", pulls: batch([merged(15)]) }),
+    [issue(15)]: ready([], { state: "CLOSED", result: true, pulls: batch([merged(15)]) }),
     [outside]: ready([], { state: "CLOSED", result: true }),
   };
   const requests = [];
@@ -198,7 +198,7 @@ test("a stale prerequisite invalidates dependent admission after a trunk rewrite
   const pr = merged(1);
   const tickets = { [prerequisite]: { ...code, authorized: false }, [dependent]: code, [sibling]: code };
   const facts = {
-    [prerequisite]: ready([], { state: "CLOSED", pulls: batch([pr]) }),
+    [prerequisite]: ready([], { state: "CLOSED", result: true, pulls: batch([pr]) }),
     [dependent]: ready([prerequisite]), [sibling]: ready(),
   };
   const verification = { [pr.url]: record() };
@@ -211,4 +211,35 @@ test("a stale prerequisite invalidates dependent admission after a trunk rewrite
   });
   assert.deepEqual(rewritten.report.changes.map(row => [row.ticket, row.status, row.reasons[0]?.code]),
     [[dependent, "waiting", "merge-outside-trunk"]]);
+});
+
+test("an automatically closed issue with a verified merge still needs Result recovery before dependents advance", async () => {
+  const [landed, dependent, unrelated] = [1, 2, 3].map(number => issue(number));
+  const facts = {
+    [landed]: ready([], { state: "CLOSED", pulls: batch([merged(1)]) }),
+    [dependent]: ready([landed]),
+    [unrelated]: ready(),
+  };
+  const input = {
+    tickets: { [landed]: code, [dependent]: code, [unrelated]: code },
+    facts,
+    verification: { [pull(1)]: record(1) },
+    onBase: { [pull(1)]: true },
+  };
+  const before = await queryFrontier(input);
+  assert.deepEqual(before.report.changes.map(row => [row.action, row.reasons[0]?.code]), [
+    ["reconcile-completion", "missing-recorded-result"],
+    ["complete-prerequisites", "missing-recorded-result"],
+    ["check-admission", undefined],
+  ]);
+  const event = { id: "result-recovered", tickets: [landed] };
+  const recovered = await queryFrontier({
+    ...input, facts: { [landed]: { ...facts[landed], result: true } },
+    mode: "event", previous: before.snapshot, event,
+  });
+  assert.deepEqual(recovered.report.changes.map(row => [row.ticket, row.status]), [
+    [landed, "complete"], [dependent, "eligible"],
+  ]);
+  const replay = await queryFrontier({ ...input, facts: {}, mode: "event", previous: recovered.snapshot, event });
+  assert.deepEqual(replay.report.changes, []);
 });
