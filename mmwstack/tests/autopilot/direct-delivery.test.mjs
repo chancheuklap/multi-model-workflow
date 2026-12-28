@@ -21,7 +21,7 @@ test("the command documents the role operations without requesting a state docum
 const pack = fileURLToPath(new URL("../../", import.meta.url));
 const ghFixture = fileURLToPath(new URL("./fixtures/gh", import.meta.url));
 
-function fixture(t, { initialChecks, loseMergeResponse } = {}) {
+function fixture(t, { initialChecks, loseMergeResponse, interruptResult, delayWatch } = {}) {
   const path = mkdtempSync(join(tmpdir(), "mmw-direct-"));
   t.after(() => rmSync(path, { force: true, recursive: true }));
   const repository = "example/delivery";
@@ -71,7 +71,7 @@ function fixture(t, { initialChecks, loseMergeResponse } = {}) {
   const save = value => writeFileSync(file, JSON.stringify(value));
   const readyLabels = [{ name: "mmw:ticket" }, { name: "ready-for-agent" }];
   const issue = (number, body, blockers = []) => ({ html_url: ticket(number), state: "open", body, labels: readyLabels, blockers });
-  save({ remote, repository, initialChecks, loseMergeResponse, commentId: 0, events: [], pulls: {}, issues: {
+  save({ remote, repository, initialChecks, loseMergeResponse, interruptResult, delayWatch, commentId: 0, events: [], pulls: {}, issues: {
     1: issue(1, "## Agreed work\nDeliver the selected change.\n\n## Parent\n[Original](https://github.com/example/delivery/issues/8)"),
     2: { ...issue(2, "## Agreed work\nAdvance after the first delivery.", [1]), parent: 8 },
     3: issue(3, "## Agreed work\nIndependent work."),
@@ -96,13 +96,15 @@ function fixture(t, { initialChecks, loseMergeResponse } = {}) {
 }
 
 test("known ticket delivers through a local worktree, original independent evidence, and a recovered merge", { timeout: 100_000 }, t => {
-  const f = fixture(t, { loseMergeResponse: true });
+  const f = fixture(t, { loseMergeResponse: true, interruptResult: true, delayWatch: true });
   const [ticket, other, dependent] = [1, 3, 2].map(f.ticket);
   const queued = f.call(["next", ticket, "--base", f.base, "--authorize", "--slots", "2"]);
   const [{ task: owner }] = queued.launches;
   assert.match(owner, /^pr_owner_1_[a-f0-9]{8}$/);
   assert.deepEqual(f.state().events.filter(x => x.action === "read-issue").map(x => x.issue), ["1"]);
   assert.equal(f.call(["next", ticket, "--base", f.base, "--authorize", "--slots", "2"]).launches.length, 0);
+  f.call(["next", ticket, "--base", f.base, "--authorize", "--slots", "2", "--never-started", owner, "--environment", "cloud"],
+    /different scope/);
   assert.equal(f.call(["next", other, dependent, "--base", f.base, "--authorize", "--slots", "0"]).action, "capacity");
   const workspace = join(f.path, "owner");
   f.git(f.seed, "worktree", "add", "-b", "feat/1-delivery", workspace, f.base);
@@ -136,7 +138,18 @@ test("known ticket delivers through a local worktree, original independent evide
   f.call(land, /requires the coordinator/);
   f.call([...land, "--authorize", "--reserved"], /requires the coordinator/);
   f.call([...land.slice(0, -1), submit.readiness, "--authorize"], /native sibling/);
-  const settled = f.call([...land, "--authorize", "--queue", f.ticket(8), "--slots", "2"]);
+  f.call([...land, "--authorize", "--require-watch"], /Fixture interruption before the issue update/);
+  assert.equal(f.state().pulls[1].merged, true);
+  assert.equal(f.state().issues[1].state, "open");
+  const recovery = [...land, "--authorize", "--queue", f.ticket(8), "--slots", "2"];
+  const monitoring = f.call(recovery);
+  assert.equal(f.state().issues[1].state, "closed");
+  assert.equal(monitoring.watch, "pending");
+  assert.equal(monitoring.advanced.launches.length, 0);
+  const watched = f.state();
+  watched.pulls[1].merged_at = new Date(Date.now() - 30_000).toISOString();
+  f.save(watched);
+  const settled = f.call(recovery);
   const after = f.state();
   assert.equal(after.issues[1].state, "closed");
   assert.match(after.issues[1].body, /## Handoff[\s\S]*https:\/\/github.com\/example\/delivery\/pull\/1/);

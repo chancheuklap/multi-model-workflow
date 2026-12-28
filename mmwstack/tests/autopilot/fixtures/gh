@@ -76,6 +76,12 @@ function api(path) {
   if (issue) {
     const row = state.issues[issue];
     if (value("--method") === "PATCH") {
+      if (field("state") === "closed" && state.interruptResult) {
+        state.interruptResult = false;
+        log({ action: "interrupt-result", issue });
+        console.error("Fixture interruption before the issue update");
+        process.exit(1);
+      }
       row.body = field("body");
       if (field("state")) row.state = field("state");
       log({ action: "update-issue", issue, state: row.state, body: row.body });
@@ -101,7 +107,7 @@ function api(path) {
     const tree = git("rev-parse", `${pr.head.sha}^{tree}`);
     const commit = git("commit-tree", tree, "-p", base, "-p", pr.head.sha, "-m", "Fixture merge");
     git("update-ref", `refs/heads/${pr.base.ref}`, commit, base);
-    Object.assign(pr, { state: "closed", merged: true, merge_commit_sha: commit, merged_at: new Date(Date.now() - 30_000).toISOString() });
+    Object.assign(pr, { state: "closed", merged: true, merge_commit_sha: commit, merged_at: new Date(Date.now() - (state.delayWatch ? 0 : 30_000)).toISOString() });
     log({ action: "merge", pr: merge, commit });
     if (state.loseMergeResponse) process.exit(1);
     return output({ merged: true, sha: commit });
