@@ -19,7 +19,7 @@ Include `brief_reference` once when returned. Supply the method or rubric for a 
 ### Native capacity
 
 - Track active and retained descendants across the assignment tree. Treat running, waiting and reported children as occupying capacity until the host confirms release. Capture one-shot results before closing settled children. Follow the host's retained-session and close controls.
-- Queue an eligible assignment when the host reports no slot. Give pending nested work and independent checks needed to complete active assignments priority over new root work. If admitting another root would consume headroom needed by active assignments, defer it. Drain eligible work in priority order on native completion or confirmed release. Preserve the same model, route and worktree throughout. Use only native App children.
+- Queue an eligible assignment when the host reports no slot. For Autopilot-full, apply [admission](admission.md) to the current native observations. Independent checks and nested work needed to complete active assignments take precedence over new root work. Preserve the prepared model and workspace and use native App children.
 - If no child can release a needed slot, report the blocking assignments and preserve their checkpoints. Find a path that finishes or accepts an existing checkpoint before more launches. A waiting or pinned child retains its work.
 
 ## Claude Code and Cursor

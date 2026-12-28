@@ -1,0 +1,194 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { queryFrontier } from "../../skills/mmw-mode/scripts/ticket-frontier.mjs";
+
+const issue = (number, repo = "fixture/work") => `https://github.com/${repo}/issues/${number}`;
+const pull = number => `https://github.com/fixture/work/pull/${number}`;
+const code = { kind: "code", base: "project/integration", authorized: true };
+const read = { kind: "read-only", authorized: true };
+const batch = (items = [], complete = true) => ({ items, complete });
+const ready = (blockers = [], fields = {}) => ({
+  state: "OPEN", labels: ["mmw:ticket", "ready-for-agent"], blockers: batch(blockers), pulls: batch(), ...fields,
+});
+const merged = (number, base = code.base) => ({
+  url: pull(number), state: "MERGED", base, head: "a".repeat(40), mergeCommit: "b".repeat(40),
+});
+const record = number => ({ head: "a".repeat(40), mergeCommit: "b".repeat(40), verdict: "PASS" });
+
+test("the ticket frontier lists each eligible assignment and isolates incomplete evidence", async t => {
+  const outside = issue(1, "fixture/prerequisites");
+  const tickets = Object.fromEntries(Array.from({ length: 15 }, (_, i) => [issue(i + 1), { ...code }]));
+  tickets[issue(3)].reserved = true;
+  tickets[issue(11)] = { kind: "human", authorized: false };
+  tickets[issue(13)] = read;
+  tickets[outside] = { kind: "read-only", authorized: false };
+  const facts = {
+    [issue(1)]: ready(), [issue(2)]: ready(), [issue(3)]: ready(),
+    [issue(4)]: ready([], { labels: ["mmw:ticket", "ready-for-human"] }),
+    [issue(5)]: ready([issue(6)]), [issue(6)]: ready([issue(5)]),
+    [issue(7)]: ready([], { blockers: batch([], false) }),
+    [issue(8)]: ready([], { state: "CLOSED", pulls: batch([merged(8, "main")]) }),
+    [issue(9)]: ready([], { pulls: batch([merged(9)]) }),
+    [issue(10)]: ready([], { state: "CLOSED" }),
+    [issue(11)]: ready([], { state: "CLOSED", result: true }),
+    [issue(12)]: ready([issue(8), issue(9), issue(10), issue(7)]),
+    [issue(13)]: ready([issue(11), outside, issue(15)]),
+    [issue(14)]: ready([issue(1)]),
+    [issue(15)]: ready([], { state: "CLOSED", pulls: batch([merged(15)]) }),
+    [outside]: ready([], { state: "CLOSED", result: true }),
+  };
+  const requests = [];
+  const result = await queryFrontier({
+    mode: "reconcile", tickets,
+    completions: { [issue(11)]: true, [outside]: true },
+    verification: { [pull(9)]: record(9), [pull(15)]: record(15) },
+    assignments: { [issue(2)]: "native-owner" },
+  }, {
+    async issues(urls) {
+      requests.push(urls);
+      return Object.fromEntries(urls.map(url => [url, facts[url]]));
+    },
+    async mergeOnBase(pr) { return pr.url === pull(15); },
+  });
+  const rows = result.report.changes;
+  assert.deepEqual(rows.filter(row => row.status === "eligible").map(row => row.ticket), [issue(1), issue(13)]);
+  assert.equal(rows.find(row => row.ticket === issue(2)).owner, "native-owner");
+  assert.deepEqual(Object.fromEntries(rows.filter(row => row.reasons.length).map(row => [row.ticket, row.reasons.map(({ code }) => code)])), {
+    [issue(3)]: ["reserved"], [issue(4)]: ["not-ready"],
+    [issue(5)]: ["dependency-cycle"], [issue(6)]: ["dependency-cycle"],
+    [issue(7)]: ["incomplete-blockers"], [issue(8)]: ["wrong-base"],
+    [issue(9)]: ["merged-issue-open"], [issue(10)]: ["undelivered"],
+    [issue(12)]: ["wrong-base", "merged-issue-open", "undelivered", "incomplete-blockers"],
+    [issue(14)]: ["prerequisite-open"],
+  });
+  assert.equal(requests.length, 2);
+  assert.deepEqual(requests[1], [issue(11), outside]);
+  t.diagnostic(JSON.stringify({ requests, modelOutput: result.report }));
+});
+
+test("duplicate and delayed events emit no rows, and a changed issue refreshes only its dependents", async t => {
+  const [a, b, c, unrelated] = [1, 2, 3, 15].map(number => issue(number));
+  const tickets = Object.fromEntries([a, b, c].map(url => [url, read]));
+  const facts = { [a]: ready(), [b]: ready([a]), [c]: ready() };
+  const completions = { [a]: true };
+  const requests = [];
+  const reader = {
+    async issues(urls) {
+      requests.push(urls);
+      return Object.fromEntries(urls.map(url => [url, facts[url]]));
+    },
+  };
+  const initial = await queryFrontier({ mode: "reconcile", tickets, completions }, reader);
+  requests.length = 0;
+  facts[a] = ready([], { state: "CLOSED", result: true });
+  const event = (previous, event) => queryFrontier({ mode: "event", tickets, previous, completions, event }, reader);
+  const change = await event(initial.snapshot, { id: "a-3", serial: 3, tickets: [a] });
+  assert.deepEqual(requests, [[a]]);
+  assert.deepEqual(change.report.changes.map(row => [row.ticket, row.status]), [[a, "complete"], [b, "eligible"]]);
+  requests.length = 0;
+  const duplicate = await event(change.snapshot, { id: "a-3", serial: 3, tickets: [a] });
+  const delayed = await queryFrontier({
+    mode: "event", tickets, previous: duplicate.snapshot, completions,
+    event: { id: "a-2", serial: 2, tickets: [a] },
+    facts: { [a]: ready() },
+  }, reader);
+  const other = await event(delayed.snapshot, { id: "off-scope", tickets: [unrelated] });
+  assert.deepEqual([duplicate.report, delayed.report, other.report], Array(3).fill({ changes: [] }));
+  assert.deepEqual(requests, []);
+  const cached = await queryFrontier({ mode: "known", ticket: b, tickets, previous: other.snapshot, completions }, reader);
+  assert.deepEqual(cached.report.changes.map(row => [row.ticket, row.status]), [[b, "eligible"]]);
+  assert.deepEqual(requests, []);
+  const known = await queryFrontier({ mode: "known", ticket: b, tickets, previous: other.snapshot, stale: [a], completions }, reader);
+  assert.deepEqual(requests, [[a]]);
+  assert.deepEqual(known.report.changes.map(row => row.ticket), [b]);
+  t.diagnostic(JSON.stringify({ known: known.report, changed: change.report, duplicate: duplicate.report, delayed: delayed.report, unrelated: other.report }));
+});
+
+test("the GitHub reader batches queries and keeps a failed later page local", async t => {
+  const { githubReader } = await import("../../skills/mmw-mode/scripts/ticket-frontier-github.mjs");
+  const [a, b, c] = [1, 2, 3].map(number => issue(number));
+  const empty = { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } };
+  const node = (url, blockedBy = empty, body = "") => ({
+    url, state: "OPEN", body, labels: { ...empty, nodes: [{ name: "mmw:ticket" }, { name: "ready-for-agent" }] },
+    blockedBy, closedByPullRequestsReferences: empty,
+  });
+  const queries = [];
+  const github = githubReader(async args => {
+    const query = args.at(-1).slice("query=".length);
+    queries.push(query);
+    assert.deepEqual(args.slice(0, 3), ["api", "graphql", "-f"]);
+    assert.match(query, /^query \{/);
+    if (query.includes('after: "page-two"')) {
+      return { data: { i0: { issue: { blockedBy: null } } }, errors: [{ path: ["i0", "issue", "blockedBy"] }] };
+    }
+    return { data: {
+      i0: { issue: node(a, { nodes: [{ url: c }], pageInfo: { hasNextPage: true, endCursor: "page-two" } }) },
+      i1: { issue: node(b) },
+    } };
+  });
+  const report = await queryFrontier({
+    mode: "reconcile", tickets: { [a]: code, [b]: code },
+    facts: { [c]: ready([], { state: "CLOSED", result: true }) },
+  }, github);
+  assert.deepEqual(report.report.changes.map(row => [row.ticket, row.status, row.reasons.map(p => p.code)]),
+    [[a, "waiting", ["incomplete-blockers"]], [b, "eligible", []]]);
+  assert.equal(queries.length, 2);
+  assert.match(queries[0], /number: 1/);
+  assert.match(queries[0], /number: 2/);
+  t.diagnostic(JSON.stringify({ readCount: queries.length, modelOutput: report.report }));
+});
+
+test("a later cross-repository blocker and a recorded PR require a verified merge on the assigned trunk", async t => {
+  const { githubReader } = await import("../../skills/mmw-mode/scripts/ticket-frontier-github.mjs");
+  const a = issue(1);
+  const foreign = issue(2, "fixture/prerequisites");
+  const pr = "https://github.com/fixture/prerequisites/pull/4";
+  const sha = "c".repeat(40);
+  const head = "d".repeat(40);
+  const ref = "project/foreign";
+  const page = (nodes = [], after = null) => ({ nodes, pageInfo: { hasNextPage: after !== null, endCursor: after } });
+  const issueNode = (url, extra = {}) => ({
+    url, state: "OPEN", body: "", labels: page([{ name: "mmw:ticket" }, { name: "ready-for-agent" }]),
+    blockedBy: page(), closedByPullRequestsReferences: page(), ...extra,
+  });
+  const requests = [];
+  let status = "ahead";
+  const reader = githubReader(async args => {
+    requests.push(args);
+    if (args[1] === "--method") return { status, base_commit: { sha }, merge_base_commit: { sha: status === "ahead" ? sha : "e".repeat(40) } };
+    const query = args.at(-1);
+    if (query.includes("pullRequest(number: 4)")) return { data: { i0: { pullRequest: {
+      url: pr, state: "MERGED", baseRefName: ref, headRefOid: head, mergeCommit: { oid: sha },
+    } } } };
+    if (query.includes("name: \"prerequisites\"")) return { data: { i0: { issue: issueNode(foreign, {
+      state: "CLOSED", body: `## Handoff\n\n${pr}\n\n## Result\n\nDelivered.\n`,
+    }) } } };
+    if (query.includes('after: "more"')) {
+      return { data: { i0: { issue: { blockedBy: page([{ url: foreign }]) } } } };
+    }
+    return { data: { i0: { issue: issueNode(a, { blockedBy: page([], "more") }) } } };
+  });
+  const input = {
+    mode: "known", ticket: a, tickets: { [a]: code, [foreign]: { ...code, authorized: false, base: ref } },
+    verification: { [pr]: { verdict: "PASS+NOTES", head, mergeCommit: sha } },
+  };
+  const found = await queryFrontier(input, reader);
+  assert.deepEqual(found.report.changes.map(row => row.status), ["eligible"]);
+  assert.equal(requests.length, 5);
+  assert.equal(requests.at(-1).at(-1), `repos/fixture/prerequisites/compare/${sha}...project%2Fforeign?per_page=1`);
+  status = "diverged";
+  const diverged = await queryFrontier(input, reader);
+  assert.equal(diverged.report.changes[0].reasons[0].code, "merge-outside-trunk");
+  assert(requests.every(args => args[1] === "graphql" ? args.at(-1).startsWith("query=query {") : args[2] === "GET"));
+  t.diagnostic(JSON.stringify({ reads: requests.length, present: found.report, diverged: diverged.report }));
+});
+
+test("an authorized issue with no confirmed assignment kind leaves siblings available", async () => {
+  const [unknown, sibling] = [1, 2].map(number => issue(number));
+  const { report } = await queryFrontier({
+    tickets: { [unknown]: { authorized: true }, [sibling]: read },
+    facts: { [unknown]: ready(), [sibling]: ready() },
+  });
+  assert.deepEqual(report.changes.map(row => [row.ticket, row.status, row.reasons[0]?.code]),
+    [[unknown, "waiting", "missing-assignment-kind"], [sibling, "eligible", undefined]]);
+});

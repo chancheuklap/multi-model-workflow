@@ -18,6 +18,6 @@ Children follow the assignment instructions and the brief's scope within the sta
 
 ## Reports and follow-ups
 
-- Use `list_agents` and `wait_agent` to track children and collect results. On a native capacity error, queue the assignment. As capacity becomes available, prioritize pending nested work and independent checks needed to finish active assignments. Distinguish a submitted report from confirmed host release.
+- Use `list_agents` and `wait_agent` to track children and collect results. On a native capacity error, queue the assignment. For Autopilot-full, apply [admission](admission.md) on these observations. Reported completion alone leaves capacity unknown. On a fresh native completion or capacity event, let the host accept or reject the next eligible launch when no separate capacity probe exists.
 - Use `send_message` for corrections or `Hold` and `Stop` on in-progress work. Use `followup_task` for a bounded follow-up on the same retained assignment after its turn ends. For a replacement or independent check, start a fresh assignment.
 - Codex Cloud exposes no explicit close operation. At the assignment's settlement point, collect the report and observe the child state. When stopping or replacing a writer, confirm the old writer has stopped before granting a replacement write access. Report an unconfirmed stop as a blocker for that assignment.

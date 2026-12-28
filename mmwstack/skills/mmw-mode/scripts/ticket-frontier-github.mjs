@@ -1,0 +1,151 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { issueUrl, pullUrl } from "./ticket-frontier.mjs";
+
+const exec = promisify(execFile);
+const batchSize = 20;
+const pageSize = 50;
+const pageInfo = "pageInfo { hasNextPage endCursor }";
+const prFields = "url state baseRefName headRefOid mergeCommit { oid }";
+const connections = {
+  labels: { selection: "nodes { name }", parse: node => typeof node?.name === "string" ? node.name : undefined },
+  blockedBy: { selection: "nodes { url }", parse: node => issueUrl.test(node?.url) ? node.url : undefined },
+  closedByPullRequestsReferences: { selection: `nodes { ${prFields} }`, parse: parsePull },
+};
+
+async function gh(args) {
+  let text;
+  try {
+    ({ stdout: text } = await exec("gh", args, { timeout: 20_000, maxBuffer: 4 * 1024 * 1024 }));
+  } catch (error) {
+    text = error.stdout;
+  }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+function parsePull(pr) {
+  if (!pullUrl.test(pr?.url) || !["OPEN", "CLOSED", "MERGED"].includes(pr.state) || !pr.baseRefName) return;
+  return { url: pr.url, state: pr.state, base: pr.baseRefName, head: pr.headRefOid, mergeCommit: pr.mergeCommit?.oid };
+}
+
+function repositoryField(pattern, url, numberField, selection) {
+  const match = url.match(pattern);
+  if (!match) throw new Error("Expected a GitHub issue or pull request URL");
+  const [, owner, name, number] = match;
+  return `repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) {
+    ${numberField}(number: ${number}) { ${selection} }
+  }`;
+}
+
+function connectionField(field, cursor) {
+  const closed = field === "closedByPullRequestsReferences" ? ", includeClosedPrs: true" : "";
+  const after = cursor === undefined ? "" : `, after: ${JSON.stringify(cursor)}`;
+  return `${field}(first: ${pageSize}${closed}${after}) { ${connections[field].selection} ${pageInfo} }`;
+}
+
+function readPage(page, parse, cursors) {
+  if (!Array.isArray(page?.nodes) || typeof page.pageInfo?.hasNextPage !== "boolean") return { items: [], complete: false };
+  const entries = page.nodes.map(parse);
+  const items = entries.filter(entry => entry !== undefined);
+  if (entries.length !== items.length) return { items, complete: false };
+  if (!page.pageInfo.hasNextPage) return { items, complete: true };
+  const cursor = page.pageInfo.endCursor;
+  return typeof cursor === "string" && cursor.length && !cursors.has(cursor)
+    ? { items, complete: false, cursor }
+    : { items, complete: false };
+}
+
+async function batches(request, entries, field) {
+  const output = [];
+  for (let offset = 0; offset < entries.length; offset += batchSize) {
+    const chunk = entries.slice(offset, offset + batchSize);
+    const query = `query { ${chunk.map((entry, index) => `i${index}: ${field(entry)}`).join("\n")} }`;
+    const response = await request(["api", "graphql", "-f", `query=${query}`]);
+    chunk.forEach((_, index) => output.push(response?.data?.[`i${index}`]));
+  }
+  return output;
+}
+
+function recordedSections(body) {
+  const headings = /^## (Handoff|Result)\s*$([\s\S]*?)(?=^#{1,2} |$(?![\s\S]))/gm;
+  const sections = Object.fromEntries([...body.matchAll(headings)].map(([, title, content]) => [title, content.trim()]));
+  const references = [sections.Handoff, sections.Result].filter(Boolean)
+    .flatMap(text => text.match(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/[1-9]\d*/g) ?? []);
+  return { result: Boolean(sections.Result), references };
+}
+
+export function githubReader(request = gh) {
+  return {
+    async issues(urls) {
+      const fields = Object.keys(connections);
+      const first = await batches(request, urls, url => repositoryField(issueUrl, url, "issue",
+        `url state stateReason body ${fields.map(field => connectionField(field)).join(" ")}`));
+      const issues = {};
+      let pending = [];
+      first.forEach((repo, index) => {
+        const node = repo?.issue;
+        const url = urls[index];
+        if (node?.url?.toLowerCase() !== url || !["OPEN", "CLOSED"].includes(node.state)) return;
+        const record = recordedSections(node.body ?? "");
+        issues[url] = { state: node.state, result: record.result && node.stateReason !== "NOT_PLANNED", refs: record.references };
+        pending.push(...fields.map(field => ({ url, field, page: node[field], cursors: new Set() })));
+      });
+      while (pending.length) {
+        const next = [];
+        for (const { url, field, page, cursors } of pending) {
+          const issue = issues[url];
+          const list = readPage(page, connections[field].parse, cursors);
+          const previous = issue[field]?.items ?? [];
+          issue[field] = { items: [...previous, ...list.items], complete: list.complete };
+          if (list.cursor) {
+            cursors.add(list.cursor);
+            next.push({ url, field, cursors, cursor: list.cursor });
+          }
+        }
+        const pages = await batches(request, next, ({ url, field, cursor }) =>
+          repositoryField(issueUrl, url, "issue", connectionField(field, cursor)));
+        pending = next.map((entry, index) => ({ ...entry, page: pages[index]?.issue?.[entry.field] }));
+      }
+      const missing = [...new Set(Object.values(issues).flatMap(issue => issue.refs
+        .filter(url => !issue.closedByPullRequestsReferences.items.some(pr => pr.url === url))))];
+      const referenced = await batches(request, missing, url => repositoryField(pullUrl, url, "pullRequest", prFields));
+      const pullsByUrl = new Map(missing.map((url, index) => [url, parsePull(referenced[index]?.pullRequest)]));
+      return Object.fromEntries(Object.entries(issues).map(([url, issue]) => {
+        const closedBy = issue.closedByPullRequestsReferences;
+        const pulls = new Map(closedBy.items.map(pr => [pr.url, pr]));
+        let complete = closedBy.complete;
+        for (const reference of issue.refs) {
+          if (pulls.has(reference)) continue;
+          const pr = pullsByUrl.get(reference);
+          if (pr?.url === reference) pulls.set(reference, pr);
+          else complete = false;
+        }
+        return [url, {
+          state: issue.state,
+          result: issue.result,
+          labels: issue.labels.complete ? issue.labels.items : undefined,
+          blockers: issue.blockedBy,
+          pulls: { items: [...pulls.values()], complete },
+        }];
+      }));
+    },
+
+    async mergeOnBase(pr) {
+      const match = pr.url.match(pullUrl);
+      if (!match || !/^[a-f0-9]{40}$/i.test(pr.mergeCommit)) return;
+      const [, owner, repo] = match;
+      const ref = encodeURIComponent(pr.base);
+      const comparison = await request(["api", "--method", "GET",
+        `repos/${owner}/${repo}/compare/${pr.mergeCommit}...${ref}?per_page=1`]);
+      if (comparison?.base_commit?.sha !== pr.mergeCommit) return;
+      if (["identical", "ahead"].includes(comparison.status)) {
+        return comparison.merge_base_commit?.sha === pr.mergeCommit ? true : undefined;
+      }
+      if (["diverged", "behind"].includes(comparison.status)) return false;
+    },
+  };
+}

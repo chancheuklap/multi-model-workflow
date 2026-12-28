@@ -114,6 +114,26 @@
       "ci_reason": "multi-model-workflow has no PR or deployment gate."
     },
     {
+      "id": "autopilot-admission",
+      "run": "node --test mmwstack/tests/autopilot/ticket-frontier.test.mjs mmwstack/tests/autopilot/admission.test.mjs",
+      "inputs": [
+        "mmwstack/skills/mmw-mode/scripts/*ticket-frontier*.mjs",
+        "mmwstack/skills/mmw-mode/references/ticket-frontier.md",
+        "mmwstack/skills/mmw-mode/playbooks/autopilot-full.md",
+        "mmwstack/skills/host-dispatch/scripts/admission*.mjs",
+        "mmwstack/skills/host-dispatch/scripts/plan-admission.mjs",
+        "mmwstack/skills/host-dispatch/references/{admission,native,codex-cloud}.md",
+        "mmwstack/skills/host-dispatch/SKILL.md"
+      ],
+      "tests": [
+        "mmwstack/tests/autopilot/ticket-frontier.test.mjs",
+        "mmwstack/tests/autopilot/admission.test.mjs"
+      ],
+      "needs": ["cmd:node"],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
       "id": "check-pr-links",
       "run": "cd mmwstack/skills/mmw-mode/scripts && bun test check-pr-links.test.ts",
       "inputs": [

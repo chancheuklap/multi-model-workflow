@@ -1,0 +1,233 @@
+export const issueUrl = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/issues\/([1-9]\d*)$/;
+export const pullUrl = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/pull\/([1-9]\d*)$/;
+
+const kinds = new Set(["code", "read-only", "human"]);
+const shows = (connection) => Array.isArray(connection?.items) && connection.complete === true;
+const id = url => url.toLowerCase();
+const repository = (url, pattern) => url.match(pattern)?.slice(1, 3).join("/").toLowerCase();
+const assignedRepository = (ticket, description) => description.repository?.toLowerCase() ?? repository(ticket, issueUrl);
+const onAssignedBase = (pr, ticket, description) => pr.base === description.base
+  && repository(pr.url, pullUrl) === assignedRepository(ticket, description);
+const problem = (code, ticket, reference) => ({ code, ticket, ...(reference && { reference }) });
+const result = (ticket, status, action, reasons = [], references = {}) => ({
+  ticket, status, action, reasons, ...references,
+});
+
+function scopeEntries(tickets) {
+  return Object.fromEntries(Object.entries(tickets ?? {}).map(([url, ticket]) => {
+    if (!issueUrl.test(url) || !ticket || typeof ticket !== "object" || Array.isArray(ticket)) {
+      throw new Error("Each scope entry needs a GitHub issue URL and an assignment record");
+    }
+    return [id(url), ticket];
+  }));
+}
+
+function cycleFrom(root, facts) {
+  const visiting = new Set();
+  const visited = new Set();
+  function visit(ticket) {
+    if (visiting.has(ticket)) return ticket;
+    if (visited.has(ticket)) return;
+    visiting.add(ticket);
+    for (const blocker of facts[ticket]?.blockers?.items ?? []) {
+      const cycle = visit(id(blocker));
+      if (cycle) return cycle;
+    }
+    visiting.delete(ticket);
+    visited.add(ticket);
+  }
+  return visit(root);
+}
+
+async function collect(roots, scope, facts, readIssues) {
+  const seen = new Set();
+  let pending = roots;
+  while (pending.length) {
+    const tickets = [...new Set(pending)].filter(ticket => !seen.has(ticket));
+    tickets.forEach(ticket => seen.add(ticket));
+    const missing = tickets.filter(ticket => {
+      const fact = facts[ticket];
+      return !fact || !shows(fact.blockers) || (fact.state === "OPEN" && !Array.isArray(fact.labels))
+        || (scope[ticket]?.kind === "code" && !shows(fact.pulls));
+    });
+    if (missing.length && readIssues) {
+      const values = await readIssues(missing);
+      for (const ticket of missing) {
+        if (values?.[ticket]) facts[ticket] = values[ticket];
+      }
+    }
+    pending = tickets.flatMap(ticket => (facts[ticket]?.blockers?.items ?? []).map(id));
+  }
+  return seen;
+}
+
+function completeCode(ticket, description, fact, verification, onBase) {
+  if (!description.base) return problem("missing-assigned-base", ticket);
+  if (!shows(fact.pulls)) return problem("incomplete-pull-requests", ticket);
+  const merged = fact.pulls.items.filter(pr => pr.state === "MERGED");
+  if (!merged.length) return problem("undelivered", ticket);
+  const candidates = merged.filter(pr => onAssignedBase(pr, ticket, description));
+  if (!candidates.length) return problem("wrong-base", ticket, merged[0].url);
+  const proven = candidates.filter(pr => {
+    const proof = verification[pr.url];
+    return pr.head && pr.mergeCommit && proof?.head === pr.head && proof.mergeCommit === pr.mergeCommit
+      && ["PASS", "PASS+NOTES"].includes(proof.verdict);
+  });
+  if (!proven.length) return problem("missing-merge-verification", ticket, candidates[0].url);
+  if (proven.some(pr => onBase[pr.url] === true)) return;
+  return problem(proven.every(pr => onBase[pr.url] === false) ? "merge-outside-trunk" : "missing-git-evidence", ticket, proven[0].url);
+}
+
+function completion(ticket, scope, facts, completions, verification, onBase) {
+  const fact = facts[ticket];
+  if (!["OPEN", "CLOSED"].includes(fact?.state)) return problem("missing-issue", ticket);
+  if (!shows(fact.blockers)) return problem("incomplete-blockers", ticket);
+  const description = scope[ticket];
+  if (!kinds.has(description?.kind)) return problem("missing-assignment-kind", ticket);
+  if (fact.state === "OPEN") {
+    if (description.kind === "code" && fact.pulls?.items.some(pr => pr.state === "MERGED")) {
+      return problem("merged-issue-open", ticket);
+    }
+    return problem("prerequisite-open", ticket);
+  }
+  if (description.kind === "code") return completeCode(ticket, description, fact, verification, onBase);
+  if (fact.result !== true || completions[ticket] !== true) return problem("missing-recorded-result", ticket);
+}
+
+function assess(ticket, scope, facts, input, onBase) {
+  const { completions = {}, verification = {}, assignments = {} } = input;
+  const description = scope[ticket];
+  const fact = facts[ticket];
+  const owner = assignments[ticket];
+  const row = (status, action, reasons, references) => result(
+    ticket, status, action, reasons, { ...(owner && { owner }), ...references },
+  );
+  if (!["OPEN", "CLOSED"].includes(fact?.state)) return row("waiting", "read-issue", [problem("missing-issue", ticket)]);
+  if (fact.state === "CLOSED") {
+    const reason = completion(ticket, scope, facts, completions, verification, onBase);
+    return reason ? row("waiting", "reconcile-completion", [reason]) : row("complete", "none");
+  }
+  if (description.reserved || description.kind === "human") {
+    return row("excluded", "operator-action", [problem("reserved", ticket)]);
+  }
+  if (!kinds.has(description.kind)) return row("waiting", "confirm-assignment-kind", [problem("missing-assignment-kind", ticket)]);
+  if (!Array.isArray(fact.labels)) return row("waiting", "read-labels", [problem("incomplete-labels", ticket)]);
+  const queueLabels = fact.labels.filter(label => ["ready-for-agent", "ready-for-human", "needs-triage"].includes(label));
+  if (!fact.labels.includes("mmw:ticket") || queueLabels.length !== 1 || queueLabels[0] !== "ready-for-agent") {
+    return row("excluded", "reconcile-labels", [problem("not-ready", ticket)]);
+  }
+  if (!shows(fact.blockers)) return row("waiting", "read-blockers", [problem("incomplete-blockers", ticket)]);
+  if (description.kind === "code") {
+    if (!shows(fact.pulls)) return row("waiting", "read-pull-requests", [problem("incomplete-pull-requests", ticket)]);
+    const merged = fact.pulls.items.find(pr => pr.state === "MERGED");
+    if (merged) return row("waiting", "reconcile-completion", [problem("merged-issue-open", ticket, merged.url)]);
+    if (!description.base) return row("waiting", "confirm-base", [problem("missing-assigned-base", ticket)]);
+  }
+  const cycle = cycleFrom(ticket, facts);
+  if (cycle) return row("waiting", "resolve-dependency", [problem("dependency-cycle", cycle)]);
+  const blockers = [...new Set(fact.blockers.items.map(id))]
+    .map(blocker => completion(blocker, scope, facts, completions, verification, onBase))
+    .filter(Boolean);
+  if (blockers.length) return row("waiting", "complete-prerequisites", blockers);
+  const open = description.kind === "code" ? fact.pulls.items.filter(pr => pr.state === "OPEN") : [];
+  if (open.length > 1 || open.some(pr => !onAssignedBase(pr, ticket, description))) {
+    return row("waiting", "reconcile-pull-requests", [problem("conflicting-pull-requests", ticket)]);
+  }
+  const references = open.length ? { pr: open[0].url } : {};
+  if (owner) return row("assigned", "retain-owner", [], references);
+  return row("eligible", description.kind === "code" ? "check-admission" : "assign-read-only", [], references);
+}
+
+
+function scopeKey(scope) {
+  return JSON.stringify(Object.entries(scope).sort(([a], [b]) => a.localeCompare(b))
+    .map(([url, { kind, base, repository, authorized, reserved }]) => [url, kind, base, repository, authorized === true, reserved === true]));
+}
+
+function eventTargets(event, tickets, facts, seen, revisions) {
+  if (!event?.id || !Array.isArray(event.tickets)) throw new Error("A routine event needs an ID and changed tickets");
+  if (seen.includes(event.id)) return { selected: [], changed: [] };
+  seen.push(event.id);
+  const changed = [...new Set(event.tickets.map(id))].filter(ticket => {
+    if (!Number.isSafeInteger(event.serial)) return true;
+    if (revisions[ticket] !== undefined && revisions[ticket] >= event.serial) return false;
+    revisions[ticket] = event.serial;
+    return true;
+  });
+  const keys = new Set(changed);
+  const selected = tickets.filter(ticket => keys.has(ticket)
+    || facts[ticket]?.blockers?.items.some(blocker => keys.has(id(blocker))));
+  return { selected, changed };
+}
+
+export async function queryFrontier(input, reader = {}) {
+  const { previous = {}, facts: supplied = {}, verification = {} } = input;
+  let mode = input.mode ?? "reconcile";
+  if (!["known", "event", "reconcile"].includes(mode)) throw new Error("Expected known, event or reconcile mode");
+  const scope = scopeEntries(input.tickets);
+  const signature = scopeKey(scope);
+  const tickets = Object.keys(scope).filter(ticket => scope[ticket].authorized === true);
+  if (mode === "event" && (previous.scope !== signature || !previous.reconciled || input.event?.gap)) mode = "reconcile";
+  const reuse = mode !== "reconcile";
+  const facts = { ...(reuse && previous.facts) };
+  const outcomes = { ...(reuse && previous.outcomes) };
+  const onBase = { ...(reuse && previous.onBase) };
+  const seen = reuse ? [...(previous.seen ?? [])] : [];
+  const revisions = { ...(reuse && previous.revisions) };
+  let targets = tickets;
+  let stale = (input.stale ?? []).map(id);
+  let superseded = new Set();
+  if (mode === "known") {
+    const ticket = input.ticket && id(input.ticket);
+    if (!tickets.includes(ticket)) throw new Error("Known ticket must be authorized");
+    targets = [ticket];
+  }
+  if (mode === "event") {
+    const { selected, changed } = eventTargets(input.event, tickets, facts, seen, revisions);
+    if (changed.length === 0) return { report: { changes: [] }, snapshot: { ...previous, seen, revisions } };
+    targets = selected;
+    const accepted = new Set(changed);
+    superseded = new Set(input.event.tickets.map(id).filter(ticket => !accepted.has(ticket)));
+    stale = [...stale.filter(ticket => !superseded.has(ticket)), ...changed];
+  }
+  if (mode === "reconcile" && input.event?.id) {
+    eventTargets(input.event, [], facts, seen, revisions);
+  }
+  for (const ticket of stale) {
+    for (const pr of facts[ticket]?.pulls?.items ?? []) delete onBase[pr.url];
+    delete facts[ticket];
+  }
+  const ignoredPulls = new Set();
+  for (const [ticket, fact] of Object.entries(supplied)) {
+    if (superseded.has(ticket)) {
+      for (const pr of fact.pulls?.items ?? []) ignoredPulls.add(pr.url);
+      continue;
+    }
+    for (const pr of facts[ticket]?.pulls?.items ?? []) delete onBase[pr.url];
+    facts[ticket] = fact;
+  }
+  for (const [pr, present] of Object.entries(input.onBase ?? {})) {
+    if (!ignoredPulls.has(pr) && typeof present === "boolean") onBase[pr] = present;
+  }
+  const reached = await collect(targets, scope, facts, reader.issues);
+  const candidatePulls = [...new Map([...reached].flatMap(ticket => {
+    const fact = facts[ticket];
+    if (fact?.state !== "CLOSED" || scope[ticket]?.kind !== "code") return [];
+    return fact.pulls?.items.filter(pr => onBase[pr.url] === undefined && pr.state === "MERGED"
+      && onAssignedBase(pr, ticket, scope[ticket]) && verification[pr.url]?.mergeCommit === pr.mergeCommit)
+      .map(pr => [pr.url, pr]) ?? [];
+  })).values()];
+  if (reader.mergeOnBase) {
+    await Promise.all(candidatePulls.map(async pr => {
+      const present = await reader.mergeOnBase(pr);
+      if (typeof present === "boolean") onBase[pr.url] = present;
+    }));
+  }
+  const rows = targets.map(ticket => assess(ticket, scope, facts, input, onBase));
+  const changes = mode === "event" ? rows.filter(row => JSON.stringify(row) !== JSON.stringify(outcomes[row.ticket])) : rows;
+  for (const row of rows) outcomes[row.ticket] = row;
+  return {
+    report: { changes },
+    snapshot: { scope: signature, reconciled: mode === "reconcile" || previous.reconciled === true, facts, outcomes, onBase, seen, revisions },
+  };
+}
