@@ -31,7 +31,7 @@ For Eval, use a judge from a vendor other than yours unless the active host requ
 
 When passing a decision rule into a fresh brief, include its trigger and a reference the delegate can open. Resolve copied links from their source file using the active host's skill paths.
 
-For delegates repeating the same procedure, put the method, verification criteria and boundaries in one shared read-only brief, ticket or skill. Keep private grading criteria out of candidate briefs.
+For delegates repeating the same procedure, share one read-only brief, ticket or skill with their method and boundaries. Give verification criteria only to the roles entitled to see them.
 
 Before dispatching concurrent writers that could change the same file, branch, key or object, apply [principle-separate-before-serializing-shared-state](../mmw-mode/references/principles/separate-before-serializing-shared-state.md).
 
