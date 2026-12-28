@@ -59,7 +59,11 @@ function codeAdmission(job, facts) {
       || ["environment", "repository", "base", "branch"].some(key => workspace[key] !== job[key])) {
     return "workspace-identity-mismatch";
   }
-  if (transferring && workspace.headSha !== identity.handoff.headSha) return "workspace-head-stale";
+  if (transferring) {
+    const branchSha = branch.status === "current" ? branch.sha : null;
+    if (identity.handoff.branchSha !== branchSha) return "handoff-branch-changed";
+    if (workspace.headSha !== identity.handoff.headSha) return "workspace-head-stale";
+  }
   if (!replacing && branch.status === "absent" && workspace.headSha !== trunk.sha) return "workspace-base-stale";
   if (!replacing && branch.status === "current") {
     if (!pr) return "existing-branch-needs-reconciliation";

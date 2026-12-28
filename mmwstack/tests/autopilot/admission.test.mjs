@@ -81,9 +81,9 @@ test("an authorized cross-host handoff retains the delivery and only launches fr
     status: "stopped", writerStopped: true, descendantsStopped: true, reconciled: true,
     environment: "local", repository, branch: workspace.branch, base, role: "PR owner",
     assignmentId: "previous-owner", checkpoint,
-    handoff: { environment: "cloud", headSha: remoteSha, authorization },
+    handoff: { environment: "cloud", headSha: remoteSha, branchSha: remoteSha, authorization },
   };
-  const plan = (facts = {}) => planAdmission(state([target], {
+  const plan = (facts = {}, job = target) => planAdmission(state([job], {
     records: { [id]: { ...ownerFacts, identity, workspace: destination, ...facts } },
   }));
 
@@ -101,6 +101,29 @@ test("an authorized cross-host handoff retains the delivery and only launches fr
   assert.equal(plan({ workspace }).blockers[0].code, "workspace-identity-mismatch");
   assert.equal(plan({ workspace: { ...destination, headSha: baseSha } }).blockers[0].code, "workspace-head-stale");
   assert.equal(plan({ branch: { status: "current", sha: baseSha } }).blockers[0].code, "pull-request-identity-mismatch");
+
+  const advancedSha = "c".repeat(40);
+  const advanced = {
+    branch: { status: "current", sha: advancedSha },
+    pulls: { complete: true, items: [{ ...ownerFacts.pulls.items[0], headSha: advancedSha }] },
+  };
+  assert.equal(plan(advanced).blockers[0]?.code, "handoff-branch-changed");
+  const reconciled = { ...identity, handoff: { ...identity.handoff, branchSha: advancedSha, headSha: advancedSha } };
+  assert.equal(plan({ ...advanced, identity: reconciled }).blockers[0].code, "workspace-head-stale");
+  assert.equal(plan({ ...advanced, identity: reconciled, workspace: { ...destination, headSha: advancedSha } }).action, "launch");
+
+  const unpublishedCheckpoint = "d".repeat(40);
+  const localEdits = { ...identity, handoff: { ...identity.handoff, headSha: unpublishedCheckpoint } };
+  assert.equal(plan({ identity: localEdits, workspace: { ...destination, headSha: unpublishedCheckpoint } }).action, "launch");
+
+  const noRemote = {
+    branch: { status: "absent" },
+    pulls: { complete: true, items: [] },
+  };
+  const noPullRequest = { ...target, frontier: { ticket: id, status: "eligible" } };
+  assert.equal(plan(noRemote, noPullRequest).blockers[0].code, "handoff-branch-changed");
+  const unpublished = { ...identity, handoff: { ...identity.handoff, branchSha: null } };
+  assert.equal(plan({ ...noRemote, identity: unpublished }, noPullRequest).action, "launch");
 
   const pendingHandoff = plan({ identity: { ...identity, status: "pending", launchKey: `${id}@previous-owner` } });
   assert.equal(pendingHandoff.blockers[0].code, "pending-launch");
