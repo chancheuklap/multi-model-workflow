@@ -9,7 +9,7 @@ This guide lists every principle, including three engineering rules linked direc
 Say the agent is about to bolt a new adapter onto three existing ones:
 
 ```text
-use subtract before you add. delete the obsolete adapters first, then design what's left.
+use subtract before you add. delete the unused adapters first if the behavior checks still pass.
 ```
 
 Say it claims success because the build passed:
@@ -30,8 +30,8 @@ The core principles decide how much to build and when to rethink the design:
 
 - [principle-first-principles-thinking](../../skills/mmw-mode/references/principles/first-principles-thinking.md) separates hard constraints and the desired outcome from conventions and assumed means, separates conflicting requirements before compromising, and integrates new requirements as foundational instead of bolting them on.
 - [principle-baseline-is-the-contract](../../skills/mmw-mode/references/principles/baseline-is-the-contract.md) preserves what an approved spec, prototype, or answer actually settled. A timing prototype can settle a timing decision without setting the UI.
-- [principle-attack-the-premise](../../skills/mmw-mode/references/principles/attack-the-premise.md) tests a shared assumption when two fixes fail the same check or when patches and rules stop converging.
-- [principle-subtract-before-you-add](../../skills/mmw-mode/references/principles/subtract-before-you-add.md) removes dead weight first, ships the smallest change with one source of truth, avoids throwaway compatibility shims during planned migrations, and asks which failure or requirement justifies a new guard.
+- [principle-attack-the-premise](../../skills/mmw-mode/references/principles/attack-the-premise.md) tests the premise when two fixes based on the same assumption fail the same check. Reconsider the approach when patches or rules stop improving the result.
+- [principle-subtract-before-you-add](../../skills/mmw-mode/references/principles/subtract-before-you-add.md) removes independent dead paths first, keeps coupled changes together and preserves compatibility while callers need it. Require a concrete reason for each new guard.
 - [principle-minimize-reader-load](../../skills/mmw-mode/references/principles/minimize-reader-load.md) reduces the layers and hidden state a reader must trace. A helper earns its place through reuse, a complex boundary, or a name that makes the caller clearer.
 - [principle-start-from-what-exists](../../skills/mmw-mode/references/principles/start-from-what-exists.md) checks existing implementations and earlier search evidence before choosing whether to reuse, extend or build an unsettled design.
 - [principle-build-the-lever](../../skills/mmw-mode/references/principles/build-the-lever.md) uses a repeatable tool when it saves effort or reduces risk. Check a representative input against a known result before applying the tool in bulk.
