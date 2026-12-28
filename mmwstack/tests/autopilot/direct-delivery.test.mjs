@@ -119,6 +119,19 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.equal(f.git(workspace, "status", "--porcelain"), "");
   assert.equal(readFileSync(f.env.MMW_TEST_CHECKS, "utf8"), "checked\n");
   const event = ["receive", submit.pr, "--ticket", ticket, "--owner", owner, "--authorize"];
+  f.input("seed/parallel.md", "Unrelated work landed.\n");
+  f.git(f.seed, "add", "parallel.md");
+  f.git(f.seed, "commit", "-m", "Advance the target independently");
+  f.git(f.seed, "push", "origin", f.base);
+  f.call(event, /target moved/);
+  const refresh = ["submit", ticket, "--assignment", owner, "--workspace", workspace];
+  const currentTarget = f.git(f.seed, "rev-parse", f.base);
+  const evidenceLink = `${submit.pr}#issuecomment-900`;
+  f.call(refresh, /merge-preparation evidence for the current target/);
+  f.call([...refresh, "--prepared-target", submit.head, "--merge-evidence", evidenceLink], /merge-preparation evidence for the current target/);
+  const refreshed = f.call([...refresh, "--prepared-target", currentTarget, "--merge-evidence", evidenceLink]);
+  assert.equal(refreshed.head, submit.head);
+  assert.notEqual(refreshed.readiness, submit.readiness);
   const verify = f.call(event);
   assert.match(verify.task, /^pr_verifier_1_[a-f0-9]{8}$/);
   assert.notEqual(verify.task, owner);
@@ -138,7 +151,7 @@ test("known ticket delivers through a local worktree, original independent evide
   f.call(land, /requires the coordinator/);
   f.call([...land, "--authorize", "--reserved"], /requires the coordinator/);
   f.call([...land.slice(0, -1), submit.readiness, "--authorize"], /native sibling/);
-  f.call([...land, "--authorize", "--require-watch"], /Fixture interruption before the issue update/);
+  f.call([...land, "--authorize", "--require-watch", "--require-deployment", "Required deployment"], /Fixture interruption before the issue update/);
   assert.equal(f.state().pulls[1].merged, true);
   assert.equal(f.state().issues[1].state, "open");
   const recovery = [...land, "--authorize", "--queue", f.ticket(8), "--slots", "2"];
@@ -148,7 +161,15 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.equal(monitoring.advanced.launches.length, 0);
   const watched = f.state();
   watched.pulls[1].merged_at = new Date(Date.now() - 30_000).toISOString();
+  watched.workflowRuns = [{ name: "Required deployment", conclusion: "skipped" }, { name: "Optional preview", conclusion: "success" }];
   f.save(watched);
+  const skipped = f.call(recovery);
+  assert.equal(skipped.watch, "pending");
+  assert.equal(skipped.advanced.launches.length, 0);
+  watched.workflowRuns = [{ name: "Required deployment", conclusion: "success" }, { name: "Optional preview", conclusion: "skipped" }];
+  const deployed = f.state();
+  deployed.workflowRuns = watched.workflowRuns;
+  f.save(deployed);
   const settled = f.call(recovery);
   const after = f.state();
   assert.equal(after.issues[1].state, "closed");
@@ -275,5 +296,62 @@ test("standalone Shipping can prepare and publish independently with the origina
   f.git(workspace, "push", "origin", f.base);
   assert.notEqual(f.git(workspace, "rev-parse", f.base), current);
   f.call([...land, "--authorize"], /target changed/);
+  const currentTarget = f.git(workspace, "rev-parse", f.base);
+  f.call([...land, "--authorize", "--prepared-target", currentTarget], /requires the coordinator's evidence/);
   assert.equal(f.state().events.filter(event => event.action === "merge").length, 0);
+  const landed = f.call([...land, "--authorize", "--prepared-target", currentTarget, "--merge-evidence", `${url}#issuecomment-900`]);
+  const parents = f.git(workspace, "--git-dir", f.remote, "show", "-s", "--format=%P", landed.mergeCommit).split(" ");
+  assert.deepEqual(parents, [currentTarget, view.head]);
+});
+
+test("pre-existing delivery evidence binds its actual PR, ticket, head and merge", t => {
+  const f = fixture(t);
+  const gh = (...args) => execFileSync("gh", args, { cwd: f.seed, env: f.env, encoding: "utf8" }).trim();
+  f.git(f.seed, "checkout", "-b", "feat/1-previous");
+  f.input("seed/answer.txt", "Established delivery\n");
+  f.git(f.seed, "add", "answer.txt");
+  f.git(f.seed, "commit", "-m", "Historical delivery");
+  const head = f.git(f.seed, "rev-parse", "HEAD");
+  f.git(f.seed, "push", "origin", "feat/1-previous");
+  const pr = gh("pr", "create", "--repo", "example/delivery", "--head", "feat/1-previous", "--base", f.base,
+    "--title", "Historical delivery", "--body", "Refs #1");
+  const { sha } = JSON.parse(gh("api", "repos/example/delivery/pulls/1/merge", "--method", "PUT", "-f", `sha=${head}`, "-f", "merge_method=merge"));
+  const state = f.state();
+  const publication = `${pr}#issuecomment-1`;
+  state.issues[1].state = "closed";
+  state.issues[1].body += `\n\n## Handoff\n[PR #1](${pr}) landed.\n\n## Result\n[PR #1](${pr}) merged into \`${f.base}\` at \`${sha}\`. [Independent verification](${publication}) covers \`${head}\`.`;
+  const oldVerdict = ticket => ({
+    html_url: publication,
+    issue_url: "https://api.github.com/repos/example/delivery/issues/1",
+    author_association: "OWNER",
+    body: `## Independent verification — PASS\n\nNative assignment \`previous_reader\` for [execution ticket](${ticket}).\n\n- Clean pushed head \`${head}\``,
+  });
+  state.pulls[1].comments.push(oldVerdict(f.ticket(3)));
+  f.save(state);
+  const args = ["next", f.ticket(2), "--base", f.base, "--authorize", "--slots", "2"];
+  assert.equal(f.call(args).launches.length, 0);
+  const historical = f.state();
+  historical.pulls[1].comments[0] = oldVerdict(f.ticket(1));
+  f.save(historical);
+  historical.issues[1].body = historical.issues[1].body.replace(`merged into \`${f.base}\``, "merged into `main`");
+  f.save(historical);
+  assert.equal(f.call(args).launches.length, 0);
+  historical.issues[1].body = historical.issues[1].body.replace("merged into `main`", `merged into \`${f.base}\``);
+  f.save(historical);
+  assert.match(f.call(args).launches[0].task, /^pr_owner_2_/);
+});
+
+test("the observed free slot can admit a read-only ticket without a delivery branch", t => {
+  const f = fixture(t);
+  const state = f.state();
+  state.issues[3].body += "\n\n**Owner**  \nRead-only verification agent. Return evidence to the coordinator.";
+  f.save(state);
+  const args = ["next", f.ticket(1), f.ticket(3), "--base", f.base, "--authorize", "--slots", "1"];
+  const result = f.call(args);
+  assert.equal(result.launches.length, 1);
+  assert.equal(result.launches[0].role, "reader");
+  assert.match(result.launches[0].brief, /issues\/3/);
+  assert.equal(Object.keys(f.state().pulls).length, 0);
+  f.call(["start", f.ticket(3), "--assignment", result.launches[0].task], /no active writer/);
+  assert.equal(f.call(args).launches?.length ?? 0, 0);
 });

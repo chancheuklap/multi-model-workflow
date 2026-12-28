@@ -71,7 +71,9 @@ function descriptionFor(ticket, scope, fact) {
 
 function proofFor(pr, fact, verification) {
   const delivery = fact?.delivery;
-  if (delivery?.type === "landing" && delivery.pr === pr.url && (!delivery.watchRequired || delivery.watch === "PASS")) return delivery;
+  if (delivery?.type === "landing" && delivery.pr === pr.url) {
+    return !delivery.watchRequired || delivery.deploymentSuccess === true ? delivery : undefined;
+  }
   return verification[pr.url];
 }
 

@@ -69,6 +69,9 @@ function api(path) {
   const relative = path.slice(`repos/${repo}/`.length);
   const [, prerequisite] = relative.match(/^issues\/(\d+)\/dependencies\/blocking/) ?? [];
   if (prerequisite) return output([Object.values(state.issues).filter(row => row.blockers.includes(Number(prerequisite)))]);
+  const [, comment] = relative.match(/^issues\/comments\/(\d+)$/) ?? [];
+  if (comment) return output(Object.values(state.pulls).flatMap(pr => pr.comments)
+    .find(item => item.html_url.endsWith(`#issuecomment-${comment}`)) ?? null);
   const [, issue] = relative.match(/^issues\/(\d+)$/) ?? [];
   const [, comments] = relative.match(/^issues\/(\d+)\/comments/) ?? [];
   const [, pull] = relative.match(/^pulls\/(\d+)$/) ?? [];
@@ -147,5 +150,7 @@ else if (args[0] === "issue" && args[1] === "view") {
   console.log(pr.html_url);
 } else if (args[0] === "run" && args[1] === "list") {
   log({ action: "watch", commit: value("--commit") });
-  output([{ databaseId: 100, name: "Post-merge", status: "completed", conclusion: "success", url: `${origin}/actions/runs/100` }]);
+  const workflowRuns = state.workflowRuns ?? [{ name: "Post-merge", conclusion: "success" }];
+  output(workflowRuns.map((item, index) => ({ databaseId: 100 + index, status: "completed",
+    url: `${origin}/actions/runs/${100 + index}`, ...item })));
 } else throw new Error(`Unexpected gh command: ${args.join(" ")}`);

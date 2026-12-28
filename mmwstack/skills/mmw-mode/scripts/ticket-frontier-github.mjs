@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { issueUrl, pullUrl } from "./ticket-frontier.mjs";
-import { issueRecord } from "./delivery-github.mjs";
+import { issueRecord, oid } from "./delivery-github.mjs";
 import { branchTicket, isProjectBranch, projectTicketLink, ticketReferences } from "./pr-ticket-reference.mjs";
 
 const exec = promisify(execFile);
@@ -77,11 +77,12 @@ async function batches(request, entries, field, failOnError = false) {
 }
 
 function recordedSections(body) {
-  const headings = /^## (Handoff|Result)\s*$([\s\S]*?)(?=^#{1,2} |$(?![\s\S]))/gm;
+  const headings = /^## (Handoff|Result|Owner)[ \t]*$([\s\S]*?)(?=^#{1,2} |$(?![\s\S]))/gm;
   const sections = Object.fromEntries([...body.matchAll(headings)].map(([, title, content]) => [title, content.trim()]));
   const references = [sections.Handoff, sections.Result].filter(Boolean)
     .flatMap(text => text.match(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/[1-9]\d*/g) ?? []);
-  return { result: Boolean(sections.Result), references };
+  const owner = sections.Owner ?? body.match(/^\*\*Owner\*\*[ \t]*\r?\n([^\r\n]+)/m)?.[1]?.trim();
+  return { result: sections.Result, references, kind: /^Read-only(?:\s|$)/i.test(owner ?? "") ? "read-only" : undefined };
 }
 
 function referencesTicket(pr, ticket) {
@@ -97,6 +98,34 @@ function referencesTicket(pr, ticket) {
   }
   return [...pr.body.matchAll(/^(?:Refs|Closes)[ \t]+([\w.-]+\/[\w.-]+)?#([1-9]\d*)[ \t]*\r?$/gim)]
     .some(([, target, number]) => `https://github.com/${target ?? `${owner}/${repository}`}/issues/${number}`.toLowerCase() === ticket);
+}
+
+async function historicalDelivery(request, issue, ticket, linkedPulls) {
+  if (!issue.result || issue.state !== "CLOSED" || issue.delivery) return issue.delivery;
+  const publications = [...new Set(issue.result.match(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/[1-9]\d*#issuecomment-[1-9]\d*/g) ?? [])];
+  const confirmed = [];
+  for (const publication of publications) {
+    const [url, number] = publication.split("#issuecomment-");
+    const pr = linkedPulls.get(url);
+    if (pr?.state !== "MERGED" || !oid(pr.head) || !oid(pr.mergeCommit) || !issue.result.includes(pr.mergeCommit)) continue;
+    const targets = [...issue.result.matchAll(/\bmerged into `?([^ `\n]+)`? at\b/gi)];
+    if (!targets.some(([, target]) => target === pr.base)) continue;
+    const [, owner, repository, pullNumber] = url.match(pullUrl);
+    const root = `repos/${owner}/${repository}`;
+    const note = await request(["api", `${root}/issues/comments/${number}`]);
+    if (note?.html_url !== publication || note.issue_url !== `https://api.github.com/${root}/issues/${pullNumber}`
+        || !["OWNER", "MEMBER", "COLLABORATOR"].includes(note.author_association)) continue;
+    const [heading, ...body] = (note.body ?? "").trim().split(/\r?\n/);
+    const verdict = heading.match(/^#{2,3} Independent verification (?:—|–|-|·|:) (PASS(?:\+NOTES)?)[ \t]*$/i)?.[1]?.toUpperCase();
+    const identity = body.join("\n").trim().split(/\n\s*\n/)[0];
+    const ticketLinks = identity.match(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/[1-9]\d*/g) ?? [];
+    if (!verdict || !/^Native (?:assignment|verifier) `[\w/.-]+`/i.test(identity)
+        || !ticketLinks.some(link => link.toLowerCase() === ticket)
+        || !body.some(line => /^[-*] (?:Clean pushed head|Exact head|Head)\b/i.test(line) && line.includes(pr.head))) continue;
+    confirmed.push({ type: "landing", ticket, pr: pr.url, target: pr.base, head: pr.head, mergeCommit: pr.mergeCommit,
+      publication, verdict });
+  }
+  return confirmed.length === 1 ? confirmed[0] : undefined;
 }
 
 function deliverySelection({ repository, base, branch, cursor }) {
@@ -201,7 +230,8 @@ export function githubReader(request = gh) {
         if (node?.url?.toLowerCase() !== url || !["OPEN", "CLOSED"].includes(node.state)) return;
         const record = recordedSections(node.body ?? "");
         const delivery = issueRecord({url, body: node.body ?? ""}, "Result");
-        issues[url] = { delivery, state: node.state, result: record.result && node.stateReason !== "NOT_PLANNED", refs: record.references };
+        issues[url] = { delivery, state: node.state, kind: record.kind,
+          result: node.stateReason === "NOT_PLANNED" ? undefined : record.result, refs: record.references };
         pending.push(...fields.map(field => ({ url, field, page: node[field], cursors: new Set() })));
       });
       while (pending.length) {
@@ -221,29 +251,35 @@ export function githubReader(request = gh) {
         pending = next.map((entry, index) => ({ ...entry, page: pages[index]?.issue?.[entry.field] }));
       }
       const missing = [...new Set(Object.values(issues).flatMap(issue => issue.refs
-        .filter(url => !issue.closedByPullRequestsReferences.items.some(pr => pr.url === url))))];
+        .filter(url => (issue.state === "CLOSED" && issue.result && !issue.delivery)
+          || !issue.closedByPullRequestsReferences.items.some(pr => pr.url === url))))];
       const referenced = await batches(request, missing, url => repositoryField(pullUrl, url, "pullRequest", `${prFields} body headRefName`));
       const pullsByUrl = new Map(missing.map((url, index) => [url, referenced[index]?.pullRequest]));
-      return Object.fromEntries(Object.entries(issues).map(([url, issue]) => {
+      return Object.fromEntries(await Promise.all(Object.entries(issues).map(async ([url, issue]) => {
         const closedBy = issue.closedByPullRequestsReferences;
         const pulls = new Map(closedBy.items.map(pr => [pr.url, pr]));
         let complete = closedBy.complete;
+        const linkedPulls = new Map();
         for (const reference of issue.refs) {
-          if (pulls.has(reference)) continue;
           const node = pullsByUrl.get(reference);
+          if (!node && pulls.has(reference)) continue;
           const pr = parsePull(node);
           if (pr?.url !== reference || typeof node.body !== "string") complete = false;
-          else if (referencesTicket(node, url)) pulls.set(reference, pr);
+          else if (referencesTicket(node, url)) {
+            pulls.set(reference, pr);
+            linkedPulls.set(reference, pr);
+          }
         }
         return [url, {
           state: issue.state,
-          delivery: issue.delivery,
-          result: issue.result,
+          delivery: await historicalDelivery(request, issue, url, linkedPulls),
+          kind: issue.kind,
+          result: Boolean(issue.result),
           labels: issue.labels.complete ? issue.labels.items : undefined,
           blockers: issue.blockedBy,
           pulls: { items: [...pulls.values()], complete },
         }];
-      }));
+      })));
     },
 
     async mergeOnBase(pr) {

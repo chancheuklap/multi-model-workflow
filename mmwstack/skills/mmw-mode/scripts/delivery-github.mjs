@@ -50,13 +50,6 @@ export function linked(pr, ticket) {
   return references.some(item => item.number === Number(scope.number) && sameRepo(item.slug) && (item.partial || item.closing));
 }
 
-export function targetTip(scope, branch) {
-  const path = branch.split("/").map(encodeURIComponent).join("/");
-  const sha = api(`${scope.root}/git/ref/heads/${path}`).object?.sha;
-  if (!oid(sha)) throw new Error(`Could not confirm the target branch ${branch}.`);
-  return sha;
-}
-
 const marker = value => `<!-- mmw-delivery ${Buffer.from(JSON.stringify(value)).toString("base64url")} -->`;
 
 function records(body) {

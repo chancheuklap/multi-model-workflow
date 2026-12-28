@@ -16,6 +16,8 @@ Options:
   --interval <n>        Seconds between polls while runs are pending (default: 15)
   --timeout <n>         Seconds before returning partial results (default: 1800, 0 disables overall deadline)
   --since <timestamp>   Observe once using the confirmed merge time for discovery
+  --require-deployment <name>   Require successful runs of this workflow
+  --require-success     Require every observed workflow to conclude success
   -h, --help            Show this help
 
 Exit codes:
@@ -32,6 +34,11 @@ function parseArgs(argv) {
 		const arg = argv[i];
 		if (arg === "-h" || arg === "--help") {
 			opts.help = true;
+		} else if (arg === "--require-success") {
+			opts.requireSuccess = true;
+		} else if (arg === "--require-deployment") {
+			opts.deployment = argv[++i];
+			if (!opts.deployment?.trim()) throw new Error("Expected the name of the required deployment workflow");
 		} else if (arg === "--since") {
 			opts.since = Date.parse(argv[++i]);
 			if (!Number.isFinite(opts.since) || opts.since > Date.now()) throw new Error("Expected a confirmed merge timestamp");
@@ -177,10 +184,15 @@ async function main() {
 			const runs = [...observed.values()];
 			const pending = runs.some((run) => run.status !== "completed");
 			if (!pending && (graceSeconds === 0 || listedAt >= discoveryDeadline)) {
-				if (!runs.length) return report("NO_RUNS", "", 0);
-				if (runs.some((run) => !run.conclusion)) return report("UNKNOWN", "(missing conclusion)", 3);
-				const failed = runs.filter((run) => !PASS_CONCLUSIONS.has(run.conclusion)).length;
+				const required = parsed.opts.deployment ? runs.filter(run => run.name === parsed.opts.deployment)
+					: parsed.opts.requireSuccess ? runs : undefined;
+				if (runs.some(run => !run.conclusion)) return report("UNKNOWN", "(missing conclusion)", 3);
+				const failed = runs.filter(run => !PASS_CONCLUSIONS.has(run.conclusion)).length;
 				if (failed) return report("FAIL", `(${failed} failed, 0 pending)`, 1);
+				if (required && (!required.length || required.some(run => run.conclusion !== "success"))) {
+					return report("PENDING", "(required deployment success not observed)", 2);
+				}
+				if (!runs.length) return report("NO_RUNS", "", 0);
 				return report("PASS", `(${runs.length} runs)`, 0);
 			}
 		} catch (err) {
