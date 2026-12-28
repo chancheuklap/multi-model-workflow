@@ -44,7 +44,7 @@ function graph(query) {
       if (!row) return [alias, { issue: null }];
       log({ action: "read-issue", issue });
       return [alias, { issue: {
-        url: row.html_url, body: row.body, state: row.state.toUpperCase(), stateReason: null,
+        url: row.html_url, body: row.body, state: row.state.toUpperCase(), stateReason: row.stateReason ?? null,
         labels: paged(row.labels), blockedBy: paged((row.blockers ?? []).map(number => ({ url: `${origin}/issues/${number}` }))),
         closedByPullRequestsReferences: paged([]),
       } }];

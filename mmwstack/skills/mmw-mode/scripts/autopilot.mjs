@@ -476,7 +476,8 @@ async function land(url, options) {
   ], { timeout: 85_000 }));
   const saved = issue && issueRecord(issue, "Result");
   const watchKey = watchRequired ? `${actual.mergeCommit}@${deployment ?? "all"}` : actual.mergeCommit;
-  const watched = certified.find(row => row.type === "watch" && row.key === watchKey
+  const watchRecoveryKey = `${watchKey}@PASS`;
+  const watched = certified.findLast(row => row.type === "watch" && (row.key === watchKey || row.key === watchRecoveryKey)
     && (!watchRequired || row.watchRequired === true && row.deployment === deployment));
   const result = { type: "landing", ...(issue && { ticket: issue.url }), pr: url, ...actual,
     verdict: proof.outcome, publication: proof.link, watch: watched?.outcome ?? "pending",
@@ -484,7 +485,7 @@ async function land(url, options) {
 
   if (issue) saveIssueRecord(issue, "Result", result, `Delivered in ${url} at \`${actual.mergeCommit}\`. Evidence: ${proof.link}`, true);
   let observed;
-  if (!watched) {
+  if (!watched || (watchRequired && watched.outcome === "FAIL")) {
     try {
       observed = run(process.execPath, [resource("./watch-merge.mjs"), pr.repository, actual.mergeCommit,
         "--since", actual.mergedAt, ...(deployment ? ["--require-deployment", deployment]
@@ -493,11 +494,14 @@ async function land(url, options) {
       observed = error.stdout;
     }
     const status = observed?.match(/^(PASS|FAIL|NO_RUNS|PENDING|UNKNOWN) /m)?.[1];
-    if (status && (status === "PASS" || status === "FAIL" || (status === "NO_RUNS" && !result.watchRequired))) {
-      note(pr, { type: "watch", key: watchKey, outcome: status, watchRequired, ...(deployment && { deployment }) }, observed, certified);
+    if (status !== watched?.outcome && (status === "PASS" || status === "FAIL" || (status === "NO_RUNS" && !watchRequired))) {
+      note(pr, { type: "watch", key: watched ? watchRecoveryKey : watchKey, outcome: status,
+        watchRequired, ...(deployment && { deployment }) }, observed, certified);
       result.watch = status;
       if (watchRequired) result.deploymentSuccess = status === "PASS";
       if (issue) saveIssueRecord(readIssue(issue.url), "Result", result, "", true);
+    } else if (observed && status === watched?.outcome && watched?.comment.startsWith(`${observed}\n\n`)) {
+      observed = undefined;
     }
   }
   const retainedRelease = certified.find(row => row.type === "release" && row.key === actual.mergeCommit);
@@ -516,7 +520,7 @@ async function land(url, options) {
       advanced = { action: "reconcile-dependents", reason: error.stderr?.trim() || error.message };
     }
   }
-  return { pr: url, ...actual, status: saved && watched && !advanced && !options.release ? "idle" : "merged",
+  return { pr: url, ...actual, status: saved && watched && watched.outcome === result.watch && !advanced && !options.release && !observed ? "idle" : "merged",
     watch: result.watch, ...(observed && { observation: observed }), ...(advanced && { advanced }),
     ...(claim && options.release && !retainedRelease && !options.released ? { release: { action: "native-release", owner: claim.owner, head: actual.head } } : {}) };
 }

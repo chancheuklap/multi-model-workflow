@@ -63,6 +63,7 @@ async function collect(roots, scope, facts, readIssues) {
 
 function descriptionFor(ticket, scope, fact) {
   if (scope[ticket]) return scope[ticket];
+  if (fact?.kind === "read-only") return { kind: "read-only" };
   const delivery = fact?.delivery;
   if (delivery?.type === "landing" && delivery.ticket === ticket && pullUrl.test(delivery.pr) && delivery.target) {
     return { kind: "code", base: delivery.target, repository: repository(delivery.pr, pullUrl) };
@@ -110,7 +111,8 @@ function completion(ticket, scope, facts, completions, verification, onBase) {
     return problem("prerequisite-open", ticket);
   }
   if (description.kind === "code") return completeCode(ticket, description, fact, verification, onBase);
-  if (fact.result !== true || completions[ticket] !== true) return problem("missing-recorded-result", ticket);
+  const confirmed = completions[ticket] ?? (description.kind === "read-only" && fact.readOnlyCompleted);
+  if (fact.result !== true || confirmed !== true) return problem("missing-recorded-result", ticket);
 }
 
 function assess(ticket, scope, facts, input, onBase) {

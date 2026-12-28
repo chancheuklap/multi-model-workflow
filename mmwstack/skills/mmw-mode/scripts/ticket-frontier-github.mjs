@@ -231,6 +231,7 @@ export function githubReader(request = gh) {
         const record = recordedSections(node.body ?? "");
         const delivery = issueRecord({url, body: node.body ?? ""}, "Result");
         issues[url] = { delivery, state: node.state, kind: record.kind,
+          readOnlyCompleted: node.state === "CLOSED" && node.stateReason === "COMPLETED" && record.kind === "read-only" && Boolean(record.result),
           result: node.stateReason === "NOT_PLANNED" ? undefined : record.result, refs: record.references };
         pending.push(...fields.map(field => ({ url, field, page: node[field], cursors: new Set() })));
       });
@@ -274,6 +275,7 @@ export function githubReader(request = gh) {
           state: issue.state,
           delivery: await historicalDelivery(request, issue, url, linkedPulls),
           kind: issue.kind,
+          readOnlyCompleted: issue.readOnlyCompleted,
           result: Boolean(issue.result),
           labels: issue.labels.complete ? issue.labels.items : undefined,
           blockers: issue.blockedBy,
