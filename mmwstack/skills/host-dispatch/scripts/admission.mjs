@@ -119,7 +119,8 @@ export function planAdmission({ jobs, capacity, active = [], records = {}, repor
       { ticket, repository: workspace?.repository ?? identity?.repository, branch: workspace?.branch, workspace: workspace?.id },
     ]),
   ];
-  const hasOutstandingWork = retained.length > 0 || nativeClaims.length > 0 || slotHolders.some(slot => !settled(slot));
+  const hasOutstandingWork = retained.length > 0 || nativeClaims.length > 0
+    || slotHolders.some(slot => slot.occupies === true || slot.state !== "settled" || slot.resultCollected !== true);
   const seen = new Set();
   const blockers = [];
   const needed = [];

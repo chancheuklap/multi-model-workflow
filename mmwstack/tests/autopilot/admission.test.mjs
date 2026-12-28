@@ -294,7 +294,7 @@ test("observed release of settled work precedes a new owner and forecast handoff
 
 test("settled work on a host without close leaves the next eligible native attempt available", () => {
   const capacity = { free: null, close: "unsupported", checkpoint: "unsupported", tryUnknown: true };
-  const collected = { id: "finished-reader", state: "settled", safeToClose: true, resultCollected: true };
+  const collected = { id: "finished-reader", state: "settled", resultCollected: true };
   assert.equal(planAdmission(state([owner], { active: [collected], capacity })).action, "launch");
   const writer = { ...collected, workspace: "prior-workspace", repository, branch: "feat/other" };
   assert.equal(planAdmission(state([owner], { active: [writer], capacity })).code, "capacity-unconfirmed");
@@ -303,4 +303,21 @@ test("settled work on a host without close leaves the next eligible native attem
   const full = planAdmission(state([owner], { active: [staleProgress],
     capacity: { ...capacity, free: 0 } }));
   assert.equal(full.action, "report-capacity-blocker");
+});
+
+
+test("a pinned reader still occupies its slot after its result is collected", () => {
+  const capacity = { free: null, close: "supported", checkpoint: "unsupported", tryUnknown: true };
+  const held = { id: "pinned-reader", state: "settled", safeToClose: true, resultCollected: true, pinned: true, occupies: true };
+  const plan = (active, free = null) => planAdmission(state([owner], { active, capacity: { ...capacity, free } }));
+
+  const unknown = plan([held]);
+  assert.deepEqual([unknown.action, unknown.code, unknown.occupying],
+    ["report-capacity-blocker", "capacity-unconfirmed", [held.id]]);
+  assert.equal(plan([held], 1).code, "no-completion-route");
+  assert.equal(plan([held], 2).action, "launch");
+  const unpinned = plan([{ ...held, pinned: false }]);
+  assert.deepEqual([unpinned.action, unpinned.id], ["close", held.id]);
+  assert.equal(plan([{ ...held, released: true }]).action, "launch");
+  assert.equal(plan([]).action, "launch");
 });
