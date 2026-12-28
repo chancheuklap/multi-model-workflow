@@ -30,7 +30,7 @@ The operator's permission to make decisions and carry out the agreed work withou
 A decision or action the operator reserves, such as landing a particular PR. The operator's **go** authorizes execution of the stated program. Under [mmw-mode Autonomy](../../../skills/mmw-mode/SKILL.md#autonomy), independent, reversible work continues while a required decision waits.
 
 **Root coordinator**:
-The chat responsible for the whole program. In Autopilot it schedules the `ticket frontier`, owns independent verification verdicts, merges verified PRs into `trunk` under **Autopilot-full**, updates and closes GitHub issues, and supervises the queue. Each PR owner writes its branch. [Pull request delivery](../pull-request-delivery/GLOSSARY.md)
+The chat responsible for the whole program. In Autopilot it schedules the `ticket frontier`, reconciles verdicts published by independent PR verifiers, merges verified PRs into `trunk` under **Autopilot-full**, updates and closes GitHub issues, and supervises the queue. Each PR owner writes its branch. [Pull request delivery](../pull-request-delivery/GLOSSARY.md)
 
 **Kickoff**:
 The assignment that gives a worker its goal, write boundaries, prohibited actions, and the evidence that proves completion. It includes the upstream reports that the worker needs, even when those reports came from sibling agents.

@@ -37,4 +37,4 @@ EOF
 
 When `agy` is unavailable, call `invoke_subagent(TypeName="self")`, prepend `Read <path> and follow it in full.` for any static role file (`agents/<role>.md` for specialists, `autopilot-owner.md` and `principles-index.md` for `PR owner`, or just `principles-index.md` for `coder`) plus read-only boundaries when applicable and dynamic routing fields (`Execution environment`, `Ticket URL`, `PR URL`, `Worktree`, `Branch`, `Base branch`), select the exact Gemini model matching `## agy` in `mmwstack-models.md` when `invoke_subagent` exposes explicit Gemini models (otherwise use the closest tier `pro`, `flash`, `flash_lite`, `inherit`), and record the fallback in your report.
 
-Read [agy-lifecycle.md](agy-lifecycle.md) only when debugging Herdr failures, lock or `Stop` hook sweep behavior, live-terminal `--resume` reuse, or `--force` close.
+For failed or uncertain Herdr close or resume, use the [writer shutdown and release decision](agy-lifecycle.md#confirm-writer-shutdown-and-release). Open the other lifecycle details only when debugging settlement, locking, or the `Stop` hook.

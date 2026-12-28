@@ -1,6 +1,6 @@
 # Run work while you sleep
 
-This is the payoff for everything before it. An agent you can trust to verify its own work is an agent you can leave alone with a hard task. What makes that safe isn't hope. It's a checkable finish condition, an isolated workspace in the task's execution environment, and a decision log you audit in the morning.
+This is the payoff for everything before it. A checkable finish condition lets an agent prove progress while you are away. Use an isolated workspace in the task's execution environment and keep evidence you can inspect when you return.
 
 ![She waves goodnight from the door while robots keep the factory running, one updating a DECISION LOG wall board under a BUILD LOOP ACTIVE sign.](./images/overnight.jpg)
 
@@ -62,7 +62,7 @@ When you're back, run [ketchup](../../skills/ketchup/SKILL.md) in the chat that 
 
 The contract above drives one task to one finish condition. Some nights hold more, a queue of independent changes or a whole program.
 
-[Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) drives a queue of execution tickets to merged into `trunk` (`project/<slug>` for a multi-PR spec, closing out via [Shipping](../../skills/mmw-mode/playbooks/shipping.md) step 4 and pausing for your go in chat before merging into the integration branch; or the integration branch for standalone work). Each ticket on the unblocked `ticket frontier` gets one `PR owner` agent that builds, opens, and babysits the PR. The owner dispatches a fresh independent `PR verifier` for the settled head. The verifier checks the original criteria, including the real product surface and applicable formal checks, and publishes directly on the PR. Only a clean verdict plus green CI authorizes the root coordinator to merge, and prompt merges advance `trunk` so downstream `Blocked by` tickets can immediately branch off all completed prerequisite code:
+[Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) assigns each eligible ticket to one PR owner. The owner delivers the PR and dispatches an independent verifier for the settled head. The coordinator checks the verifier’s direct publication, readiness and authorization before merging. For a multi-PR spec, child PRs land on `project/<slug>` and [Project closeout](../../skills/mmw-mode/references/project-closeout.md) waits for your approval of the checked summary PR.
 
 ```text
 /mmw-mode full autopilot on this queue. each item is independent. i want them merged by morning.
@@ -72,13 +72,12 @@ When old and new forms must coexist, [to-tickets](../../skills/to-tickets/refere
 
 ## Run many projects in parallel
 
-Give each project a persistent coordinator conversation. The coordinator doesn't write code. A local coordinator keeps its workers on the user's computer and needs that computer online. For a run that must outlast the laptop going offline, start the coordinator and its workers in the cloud. The coordinator and its wake-up must stay online too. Start your prompts to the coordinator with [mmw-mode](../../skills/mmw-mode/SKILL.md), and the subagents it spawns follow their assigned role boundaries (such as `autopilot-owner.md`), `principles-index.md`, and the shared PR delivery workflow without loading `mmw-mode/SKILL.md`.
+Give each project a persistent coordinator conversation. The coordinator doesn't write code. A local coordinator keeps its workers on the user's computer and needs that computer online. For a run that must outlast the laptop going offline, start the coordinator and its workers in the cloud. The coordinator and its wake-up must stay online too. Start the coordinator with [mmw-mode](../../skills/mmw-mode/SKILL.md). [Host dispatch](../../skills/host-dispatch/SKILL.md) supplies each delegate’s role instructions.
 
 A few habits help:
 
 - Give each body of work its own coordinator, such as a feature, a migration, a perf push, or a tech-debt cleanup. Several can run side by side.
 - Keep related chats, including finished ones, in the project's shared context so each agent can read them.
-- Give each PR an independent verifier before it merges, and let Autopilot-full carry the queue.
 - Ask for a spec backed by data. Use prototypes to resolve open questions.
 
 One prompt can carry a whole project, from research through execution:
