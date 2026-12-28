@@ -10,7 +10,7 @@ The assignee receives a ticket describing the result to deliver. Its PR gives re
 The request to merge the code change for one [execution ticket](../planning-and-tickets/GLOSSARY.md). The **PR owner** links the ticket in `Why`. The main chat records the returned PR URL in the ticket's `Handoff` and writes `Result` (and closes the ticket if GitHub left it open) after merge, so an owner or verifier can find the same change from either record.
 
 **PR owner**:
-The agent role responsible for a code ticket's PR and the sole writer of its branch and PR body in Autopilot (`references/autopilot-owner.md`). It receives the ticket URL and any existing PR URL, drives the branch through `code-ready` and `merge-ready`, reports each pushed head to the **root coordinator** (or **main chat**), and leaves PR merges and GitHub issue updates or closure to the **root coordinator** (or **main chat**). A replacement agent can take over the role.
+The agent responsible for a code ticket’s PR, sole writer of its branch and PR body, and dispatcher of its independent verifier. The [PR owner method](../../../skills/mmw-mode/references/autopilot-owner.md) covers delivery from assignment through verified handoff. The **root coordinator** owns merges and issue updates.
 _Avoid_: owner alone when the operator or the author of an individual finding could be meant.
 
 **Forge**:
@@ -44,7 +44,7 @@ A branch collecting the PRs of one spec before they reach the repository's integ
 The PRs covered by an Autopilot assignment. Autopilot-full schedules unblocked `ticket frontier` PRs in parallel off `trunk` (`project/<slug>` for a multi-PR spec, or the integration branch for standalone work) and merges each verified PR promptly per [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) so downstream `Blocked by` tickets start from complete prerequisite code.
 
 **Merge prep**:
-The **root coordinator**'s targeted pre-merge check right before merging that the verified patch still works on current `trunk`. Clean non-overlapping PRs merge directly; caller, dependency, or lockfile changes are verified on the merge result (a lockfile changed on both sides needs no rebase when a frozen install passes with matching package resolution); conflicts, non-lockfile overlapping files, check-config changes, or failed merge-result checks go back to the **PR owner** for rebase and re-verification.
+The **root coordinator**'s targeted pre-merge check right before merging that the verified patch still works on current `trunk`. Clean non-overlapping PRs merge directly; caller, dependency, or lockfile changes are verified on the merge result (a lockfile changed on both sides needs no rebase when a frozen install passes with matching package resolution); conflicts, other overlap, changed check selection, or failed checks go back to the authorized writer under [Merge preparation](../../../skills/mmw-mode/references/merge-preparation.md).
 
 **Verification across a clean rebase**:
 [Merge preparation](../../../skills/mmw-mode/references/merge-preparation.md) permits reuse when the rebased tree exactly matches the old verified head merged into the new base, the criteria are unchanged, and current checks and affected evidence pass.
@@ -55,7 +55,7 @@ The **root coordinator**'s targeted pre-merge check right before merging that th
 An agent independent of the PR author who checks the agreed outcomes at a named head. The verifier checks the `scripts/check` record against the replayed selection and audits the diff against the acceptance criteria. For follow-ups the verifier decides which prior observations still apply and proves the affected outcomes. The [PR verifier method](../../../skills/mmw-mode/references/pr-verifier.md) defines evidence and direct publication for each tier.
 
 **Shipping verdict**:
-An independent verifier's judgment on a particular PR patch. `PASS` and `PASS+NOTES` clear the PR for landing. `FAIL` blocks landing. A green CI report and an approving bot comment answer different questions.
+An independent verifier's judgment on a particular PR patch. `PASS` or `PASS+NOTES` satisfies the independent verification gate while the evidence applies. `FAIL` blocks landing. [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) checks readiness and approval separately.
 
 **PR verification**:
 The independent judgment on a settled PR head. The verdict identifies the checked revision and the evidence for each outcome, including any evidence carried forward. Review of the complete project branch belongs to project closeout.

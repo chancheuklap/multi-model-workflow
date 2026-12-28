@@ -66,7 +66,7 @@ merged into project/<slug> by morning.
 | [eval](./skills/mmw-mode/playbooks/eval.md) | test how a skill or prompt change affects agent behavior, blinded. |
 | [babysit](./skills/mmw-mode/playbooks/opening-a-pr.md#babysit) | drive a pr to merge-ready: conflicts, review threads, active pr checks. |
 | [shipping](./skills/mmw-mode/playbooks/shipping.md) | independently verify a pr, merge with `gh pr merge --merge`, watch post-merge ci/cd via `watch-merge.mjs`, and close out `project/<slug>` branches. |
-| [autopilot-full](./skills/mmw-mode/playbooks/autopilot-full.md) | run independent prs to merged with one owner per pr. an independent verifier checks each code-ready head, and every later change to the patch gets a fresh check. |
+| [autopilot-full](./skills/mmw-mode/playbooks/autopilot-full.md) | run an authorized ticket queue. each pr owner dispatches an independent verifier for the settled pr. the coordinator reconciles published verdicts and lands authorized heads. |
 | [session pickup](./skills/mmw-mode/playbooks/session-pickup.md) | resume or take over a prior agent's in-flight work. |
 | [pause safely](./skills/mmw-mode/playbooks/pause-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
 | [worktree cleanup](./skills/mmw-mode/playbooks/worktree-cleanup.md) | reclaim disk by pruning merged or abandoned worktrees, safety-gated. |
