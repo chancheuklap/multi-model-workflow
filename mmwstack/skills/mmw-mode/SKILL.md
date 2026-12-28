@@ -75,6 +75,6 @@ Use these triggers at task entry and as decisions arise during the work. When a 
 
 Match the task to a playbook and open `playbooks/<title>.md` (kebab case).
 
-Investigation, Bug fix, Perf issue (one-off fix), Hillclimb (sustained improvement of one metric), Forensics (live symptom or captured profile), Feature, Refactoring (chosen change), Improve codebase architecture (find modules worth deepening), Prototype, Wayfinder (chart a cross-session map or resume a decision ticket), Visual parity, Eval (agent behavior), Babysit (`playbooks/opening-a-pr.md#babysit`), Shipping, Autopilot-full (drive a ticket queue to merged into trunk with full autonomy), Session pickup, Pause safely (pause, going offline, restart or imminent context compaction), Worktree cleanup, Opening a PR.
+Investigation, Bug fix, Perf issue (one-off fix), Hillclimb (sustained improvement of one metric), Forensics (live symptom or captured profile), Feature, Refactoring (chosen change), Improve codebase architecture (find modules worth deepening), Prototype, Wayfinder (chart a cross-session map or resume a decision ticket), Visual parity, Eval (agent behavior), Babysit (`playbooks/opening-a-pr.md#babysit`), Shipping, Autopilot-full (drive a ticket queue to merged into trunk with full autonomy), Session pickup, Pause safely (explicit request to suspend work), Worktree cleanup, Opening a PR.
 
 A design discussion that fits one session uses [grilling](../grilling/SKILL.md) instead of Wayfinder.

@@ -36,16 +36,16 @@ The chat responsible for the whole program. In Autopilot it schedules the `ticke
 The assignment that gives a worker its goal, write boundaries, prohibited actions, and the evidence that proves completion. It includes the upstream reports that the worker needs, even when those reports came from sibling agents.
 
 **Audit tick**:
-One scheduled check of an active Autopilot queue. The coordinator rereads the execution playbook, probes progress through every worker's observable actions, and corrects missing records. For long attended and unattended runs, [host-dispatch](../../../skills/host-dispatch/SKILL.md#mission-scoped-lifecycle) sets the schedule.
+A liveness or pending-event check of an active run when native events are insufficient. The root reuses one mission wake. [Host dispatch](../../../skills/host-dispatch/SKILL.md#mission-scoped-lifecycle) defines when to check and intervene.
 
 **Stuck-after runtime**:
-The expected time to observable progress, drawn from earlier runs of the same kind. An agent with no new effects past that time needs inspection for a stall. An owner that has neither pushed nor produced observable work by the first audit also needs inspection. Replace confirmed stalls only after reconciling prior writes. An agent waiting for a decision needs an answer.
+The expected time to an observable sign of progress, drawn from earlier runs of the same kind. A missed signal can warrant a targeted check by the delegate’s parent. Replacement requires evidence of a stall and reconciliation of prior writes.
 
 **Countersign**:
 The **root coordinator**'s fresh approval of a proposed relaxation of a check, after an independent verifier supplies proof. It counts as approval only when the operator's grant covers it. A forge-enforced approval still comes through the forge.
 
 **Hold**:
-The operator's zero-writes order to every Autopilot owner and descendant. Freeze new admissions. Owners report their state and retain their briefs until release. A stop ends assignments and cancels queued work and pending audits.
+The operator's zero-writes order freezes new admissions and task writes. Affected owners report their state and retain assignments until release. [Execution controls](../../../skills/host-dispatch/references/execution-controls.md) distinguishes Hold, Stop and safe pause.
 
 [mmw-mode](../../../skills/mmw-mode/SKILL.md) · [Autopilot-full playbook](../../../skills/mmw-mode/playbooks/autopilot-full.md)
 
