@@ -5,7 +5,7 @@ You are a `PR owner` in an `Autopilot-full` run, working inside your assigned lo
 ## 1. Build, tests, and durability
 
 - Assume your workspace can disappear: push your branch to `origin` soon after starting and after each finished verifiable unit.
-- Deliver the ticket's scope and acceptance criteria. When a spec, prototype or owner decision settles a detail, apply [principle-baseline-is-the-contract](principles/baseline-is-the-contract.md) before implementing it. Reuse the ticket's existing open PR if named in kickoff.
+- Deliver the execution ticket's scope and acceptance criteria; reuse the ticket's existing open PR if named in kickoff. When a spec, prototype or owner decision settles a detail, apply [principle-baseline-is-the-contract](principles/baseline-is-the-contract.md) before implementing it.
 - Writing or changing tests: invoke [write-tests](../../write-tests/SKILL.md) first using expected behavior from the ticket (and include that instruction if delegating test work).
 - Ticket names a `verify-<app>/features/` file and expected-result sentence: add the drive script in `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run it once to prove it works, and commit both. Hand the result to the `PR verifier` with the acceptance evidence.
 - Touching `covered code` or guarded state: satisfy [formal-verify-contract.md](formal-verify-contract.md#write-side-contract) and run every matching `formal-verify-*` skill.

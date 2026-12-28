@@ -1,8 +1,19 @@
 # Explain the Number
 
-Use the branch that matches the decision. Check what the evidence measures and limit the claim to that scope.
+## Plain counts
 
-- **Plain counts.** Check the source and what was counted. Stop there for counts of files, PRs or other items.
-- **Existing results.** For a summary or review, use the supplied evidence without starting a new run. Preserve the sample count and spread, plus the measured limiter for performance or the tasks and models for an eval. Mark missing facts unknown. If the evidence cannot support a choice, name the gap. Follow the active verification workflow for any required fresh proof.
-- **New performance measurements.** Before comparing, name the result that would change the decision and the variation that could mask it. Use [benchmark-checklist](../../../benchmark-checklist/SKILL.md) for the measurement and verdict, including its exception for an explicitly requested ballpark. A comparison needs evidence of correct, comparable work. Report the run count, range and measured limiter with the result or link that evidence next to the figure in a short PR.
-- **New model evaluations.** The coordinator sets the decision threshold before trials. Check each output and use the execution record for claims about what the agent did. Distinguish missing evidence from a failed task. Report spread, dropouts and which tasks and models support the conclusion. Treat gaps within noise as inconclusive. Keep the judge within the supplied rubric and anonymized outputs.
+Plain counts (PRs, files, items) need only a source check. Verify what was counted.
+
+## Existing results
+
+When reporting an existing measurement in a summary or review, keep its run count, spread, and limiter with the number (or mark them unknown) without re-running. For an eval, give the tasks and models instead of a limiter. If the evidence cannot support a choice, name the gap. Follow the active verification workflow for any required fresh proof.
+
+## New performance measurements
+
+For a performance number, run the [benchmark-checklist](../../../benchmark-checklist/SKILL.md) skill. For comparisons, **Ask "why not double?"** For a ballpark the user explicitly requested, follow the checklist’s one-run exception.
+
+## New model evaluations
+
+As coordinator, set the decision threshold and expected variation before trials. For an eval result, read each trial's output. Check claims about which instructions a candidate followed against its execution record. Ask whether every run did the task, whether the gap holds across trials and models, and whether the scenario matters. Limit the conclusion to the scenarios and models the trials cover. Report spread and dropouts. Distinguish missing evidence from a failed task. Treat gaps within noise as inconclusive.
+
+The Eval judge uses only the supplied rubric and anonymized outputs.

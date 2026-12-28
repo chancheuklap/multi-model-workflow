@@ -31,9 +31,9 @@ For Eval, use a judge from a vendor other than yours unless the active host requ
 
 When passing a decision rule into a fresh brief, include its trigger and a reference the delegate can open. Resolve copied links from their source file using the active host's skill paths.
 
-For delegates repeating the same procedure, share one read-only brief, ticket or skill with their method and boundaries. Give verification criteria only to the roles entitled to see them. Keep Eval candidate prompts organic.
+For delegates repeating the same procedure, share one read-only brief, ticket or skill with their method and boundaries. Give verification criteria only to the roles entitled to see them.
 
-Before dispatching concurrent writers that could change the same file, branch, key or object, apply [principle-separate-before-serializing-shared-state](../mmw-mode/references/principles/separate-before-serializing-shared-state.md). Give independent writes separate targets.
+Before dispatching concurrent writers that could change the same file, branch, key or object, apply [principle-separate-before-serializing-shared-state](../mmw-mode/references/principles/separate-before-serializing-shared-state.md).
 
 Read-only assignments may inspect and test and keep evidence in external scratch space. Redirect test writes outside the project or use a disposable copy. The invoking workflow defines write scope and GitHub duties.
 

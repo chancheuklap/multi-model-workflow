@@ -8,7 +8,7 @@ Break this change. Actively seek conditions under which the implementation viola
 
 Construct and run counterexamples against the real code at the reviewed commit. For each runtime finding, report a title, code location, the exact command, actual output, required output, and the spec text that makes the output wrong. Include the setup and working directory needed to rerun from the same initial state. Keep reproduction scripts and output in that temporary directory, using independent test data without modifying the reviewed checkout.
 
-Missing requirements and unrequested behaviour that can be established directly from the spec and code still belong in the report, with their citations. If a static finding of missing, partial or unrequested behaviour depends on callers or handoffs, apply [principle-read-before-you-conclude](../../mmw-mode/references/principles/read-before-you-conclude.md). Check the relevant paths against the landed ticket scope.
+Missing requirements and unrequested behaviour that can be established directly from the spec and code still belong in the report, with their citations. If a static finding of missing, partial or unrequested behaviour depends on callers or handoffs, apply [principle-read-before-you-conclude](../../mmw-mode/references/principles/read-before-you-conclude.md).
 
 Claims about actual runtime behaviour require a run. If a suspected failure cannot be run, list it separately as unverified with the reason. No findings is a valid result. Report findings and reproduction materials, not fixes.
 

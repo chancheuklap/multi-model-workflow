@@ -2,7 +2,7 @@
 
 Read [principle-test-behavior-not-implementation](../../mmw-mode/references/principles/test-behavior-not-implementation.md) in full and apply it to each test you write or assess.
 
-Use the interface the spec or ticket names when that interface is itself part of the contract. Otherwise choose a public interface that exercises the behavior and distinguishes the expected result from a credible regression. Prefer suitable existing interfaces, and choose the highest practical one among them. A supported read through another interface, such as a query against an external service, can establish an effect that the action's response cannot.
+Choose a public interface where the test can distinguish the expected result from the failure. Use the interface the spec or ticket names when that interface is itself part of the contract. Prefer existing test seams. The fewer test seams across the codebase, the better, provided each failure remains distinguishable. Among those that can distinguish the failure, use the highest practical test seam. A supported read through another interface, such as a query against an external service, can establish an effect that the action's response cannot.
 
 When a plausible failure can produce an apparent success signal, apply [principle-name-the-silent-failure](../../mmw-mode/references/principles/name-the-silent-failure.md).
 

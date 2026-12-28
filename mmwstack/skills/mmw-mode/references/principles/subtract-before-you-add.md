@@ -1,10 +1,16 @@
 # Subtract Before You Add
 
-Remove unnecessary complexity first when the removal stands alone. Keep coupled changes together until the behavior checks pass. Ship the smallest change that meets the requirement. Keep cleanup within the assigned scope.
+When evolving a system, remove complexity first when the removal stands alone, then ship the smallest change that solves the problem. Keep one source of truth instead of threading duplicate flags, layers, or abstractions.
 
-- Cut before polishing. Keep one source of truth for each rule. Remove redundant references once callers can reach the rule directly.
-- During migrations and rewrites, keep the same or smaller public surface where possible. Preserve compatibility while external users or an in-progress migration need it. Remove temporary paths once migration is complete.
-- Require observed usage, failure evidence or an explicit requirement for fixes, cleanup and new validation. Revert unsupported changes. For a guard, name the failure it prevents or the requirement it enforces.
-- For skill edits and model upgrades, follow [writing-for-agents](../../../writing-for-agents/SKILL.md#pruning).
+During planned refactors and migrations, leave the design simpler and more capable behind the same or smaller surface than you found it. On bounded bug fixes or feature tickets, keep subtractions strictly within task scope instead of launching drive-by refactors.
 
-Preserve security, error handling that prevents data loss, accessibility and explicit user requirements.
+- Keep coupled changes together until the behavior checks pass.
+- Cut before you polish (get to the minimum before investing in quality)
+- During planned migrations and rewrites, converge on the target architecture instead of preserving throwaway compatibility shims when neither an external installed base nor an in-progress migration depends on the old form
+- Design for observed usage, not speculative edge cases
+- Simplify prompts on model upgrades and skill edits per [writing-for-agents](../../../writing-for-agents/SKILL.md#pruning).
+- When a reference has no novel content, redirect its callers and delete it rather than leaving a stub
+- Never ship speculative "might help" fixes, cleanups, or belt-and-suspenders tweaks without evidence; revert what evidence does not justify
+- When a fix adds a validator, parser, or guard, name the observed failure it would have prevented or the requirement it enforces.
+
+**Keep intact.** Whatever you simplify, keep security, error handling that prevents data loss, accessibility, and anything the task explicitly asks for.
