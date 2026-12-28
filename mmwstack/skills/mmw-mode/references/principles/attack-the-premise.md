@@ -13,4 +13,4 @@ When repeated edits at one level stop converging, step up one rung on the escala
 3. **Goal and standard.** Define an observable acceptance bar, or lock a reference example before editing further.
 4. **Premise.** Reframe the problem itself under [principle-first-principles-thinking](first-principles-thinking.md).
 
-Do not start the next fix before the shared premise is tested or the escalation rung changes. Investigate unrelated failures separately. Changing an approved goal or acceptance criterion requires a decision from its owner.
+Test the shared premise before proposing another fix that relies on it. Investigate unrelated failures separately. Changing an approved goal or acceptance criterion requires a decision from its owner.
