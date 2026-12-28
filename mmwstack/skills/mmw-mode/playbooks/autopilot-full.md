@@ -15,6 +15,6 @@ For a multi-PR spec, `trunk` is a dedicated `project/<slug>` branch created off 
 
    During delegated work, follow [host-dispatch supervision](../../host-dispatch/SKILL.md#mission-scoped-lifecycle) at every depth. Apply [automatic ketchup](../../ketchup/SKILL.md#automatic-progress-updates) to material changes.
 
-7. **Handle operator controls or close out the project.** On a correction, `Hold`, `Stop`, or an explicit safe pause, apply [execution controls](../../host-dispatch/references/execution-controls.md). After all child PRs land on `project/<slug>`, follow [Shipping](shipping.md) step 4. Cancel the mission wake when the run ends.
+7. **Handle operator controls or close out the project.** On a correction, `Hold`, `Stop`, or an explicit safe pause, apply [execution controls](../../host-dispatch/references/execution-controls.md). For the root project run, enter or resume [Shipping](shipping.md) step 4 after the required child deliveries and post-merge work complete. Cancel the mission wake when the run ends.
 
 **Reply:** Use [automatic ketchup](../../ketchup/SKILL.md#automatic-progress-updates) for changed PR states, verdicts, merges, countersigns and reasons, and parked follow-ups. Link affected PRs and carry forward open operator gates.

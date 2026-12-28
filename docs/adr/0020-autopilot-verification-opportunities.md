@@ -16,3 +16,5 @@ A confirmed start spends the opportunity. A second launch of the same attempt re
 ## Consequences
 
 Revision-based Evidence Reuse still follows [ADR 0016](0016-verify-changes-against-existing-evidence.md) and Shipping. The portable decision helper reads reconciled records. Native dispatch, evidence attribution, approval and the write that records them stay with the authorized callers under [ADR 0014](0014-separate-assignments-from-native-agents.md).
+
+[Project closeout](../../mmwstack/skills/mmw-mode/references/project-closeout.md) applies the recorded opportunities to the frozen project review and its one repair ticket. A repair delivery returns to closeout at upkeep. The summary uses the checked merge result and explicit operator approval of that candidate. This supersedes the ordinary repair-ticket routing in [ADR 0010](0010-unify-shipping-merge-ownership-and-watch-merge.md).
