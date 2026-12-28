@@ -60,13 +60,17 @@ function readPage(page, parse, cursors) {
     : { items, complete: false };
 }
 
-async function batches(request, entries, field) {
+async function batches(request, entries, field, failOnError = false) {
   const output = [];
   for (let offset = 0; offset < entries.length; offset += batchSize) {
     const chunk = entries.slice(offset, offset + batchSize);
     const query = `query { ${chunk.map((entry, index) => `i${index}: ${field(entry)}`).join("\n")} }`;
     const response = await request(["api", "graphql", "-f", `query=${query}`]);
-    chunk.forEach((_, index) => output.push(response?.data?.[`i${index}`]));
+    chunk.forEach((_, index) => {
+      const alias = `i${index}`;
+      const failed = failOnError && response?.errors?.some(error => !error.path || error.path[0] === alias);
+      output.push(failed ? undefined : response?.data?.[alias]);
+    });
   }
   return output;
 }
@@ -94,8 +98,95 @@ function referencesTicket(pr, ticket) {
     .some(([, target, number]) => `https://github.com/${target ?? `${owner}/${repository}`}/issues/${number}`.toLowerCase() === ticket);
 }
 
+function deliverySelection({ repository, base, branch, cursor }) {
+  const [owner, name] = repository.split("/");
+  const ref = name => JSON.stringify(`refs/heads/${name}`);
+  const after = cursor === undefined ? "" : `, after: ${JSON.stringify(cursor)}`;
+  return `repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) {
+    trunk: ref(qualifiedName: ${ref(base)}) { target { oid } }
+    branch: ref(qualifiedName: ${ref(branch)}) { target { oid } }
+    pullRequests(first: ${pageSize}${after}, headRefName: ${JSON.stringify(branch)}, states: [OPEN, MERGED]) {
+      nodes { ${prFields} headRefName headRepository { nameWithOwner } }
+      ${pageInfo}
+    }
+  }`;
+}
+
+function deliveryRef(response) {
+  const sha = response?.target?.oid;
+  if (/^[a-f0-9]{40}$/i.test(sha)) return { status: "current", sha };
+  return { status: response === null ? "absent" : "unknown" };
+}
+
+async function deliveryFacts(request, jobs) {
+  const records = Object.fromEntries(jobs.map(job => [job.id, { pulls: { items: [], complete: false } }]));
+  let pending = jobs.map(job => ({ ...job, cursors: new Set() }));
+  while (pending.length) {
+    const pages = await batches(request, pending, deliverySelection, true);
+    pending = pending.flatMap((job, index) => {
+      const page = pages[index];
+      const record = records[job.id];
+      if (job.cursor === undefined) {
+        record.trunk = { ...deliveryRef(page?.trunk), base: job.base };
+        record.branch = deliveryRef(page?.branch);
+      }
+      const result = readPage(page?.pullRequests, node => {
+        const pr = parsePull(node);
+        if (!pr || !node.headRefName) return;
+        if (node.headRepository?.nameWithOwner?.toLowerCase() !== job.repository.toLowerCase()) {
+          if (!node.headRepository && node.state === "OPEN") return;
+          return null;
+        }
+        return { ...pr, headBranch: node.headRefName, headSha: pr.head };
+      }, job.cursors);
+      record.pulls.items.push(...result.items.filter(Boolean));
+      record.pulls.complete = result.complete;
+      if (result.cursor === undefined) return [];
+      job.cursors.add(result.cursor);
+      return [{ ...job, cursor: result.cursor }];
+    });
+  }
+  return records;
+}
+
+async function readiness(request, url) {
+  const threads = cursor => `reviewThreads(first: ${pageSize}${cursor ? `, after: ${JSON.stringify(cursor)}` : ""}) {
+    nodes { id isResolved } ${pageInfo}
+  }`;
+  const [repo] = await batches(request, [url], url => repositoryField(pullUrl, url, "pullRequest",
+    `url state isDraft mergeable mergeStateStatus reviewDecision headRefOid baseRefName baseRef { target { oid } }
+      commits(last: 1) { nodes { commit { oid statusCheckRollup { state } } } }
+      ${threads()}`), true);
+  const pr = repo?.pullRequest;
+  if (pr?.url !== url) return;
+  const unresolved = [];
+  const cursors = new Set();
+  const parse = node => typeof node?.isResolved === "boolean" && typeof node.id === "string"
+    ? (node.isResolved ? null : node.id) : undefined;
+  let page = readPage(pr.reviewThreads, parse, cursors);
+  while (true) {
+    unresolved.push(...page.items.filter(Boolean));
+    if (!page.cursor) break;
+    cursors.add(page.cursor);
+    const [next] = await batches(request, [url], url => repositoryField(pullUrl, url, "pullRequest",
+      `headRefOid ${threads(page.cursor)}`), true);
+    if (next?.pullRequest?.headRefOid !== pr.headRefOid) return;
+    page = readPage(next.pullRequest.reviewThreads, parse, cursors);
+  }
+  const commit = pr.commits?.nodes?.[0]?.commit;
+  return {
+    pr: pr.url, head: pr.headRefOid, base: pr.baseRefName, targetTip: pr.baseRef?.target?.oid,
+    state: pr.state, draft: pr.isDraft, mergeable: pr.mergeable, mergeState: pr.mergeStateStatus,
+    review: pr.reviewDecision, checks: commit?.oid === pr.headRefOid ? commit.statusCheckRollup?.state : undefined,
+    threads: { unresolved, complete: page.complete },
+  };
+}
+
 export function githubReader(request = gh) {
   return {
+    deliveryFacts: jobs => deliveryFacts(request, jobs),
+    readiness: url => readiness(request, url),
+
     async issues(urls) {
       const fields = Object.keys(connections);
       const first = await batches(request, urls, url => repositoryField(issueUrl, url, "issue",

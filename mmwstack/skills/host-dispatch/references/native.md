@@ -8,7 +8,7 @@ Keep the assignment, model entry and native agent type distinct.
 
 From the active Home Repo, run `scripts/sync-native-agents --host codex --check` before the first fresh launch and after model or profile changes. Confirm Codex registers `pr-owner`, `reader`, `advisor` and `comment-sicko`. Stop affected launches on drift, incompatible Home Repo and mmwstack versions or ambiguous configuration.
 
-For each fresh assignment, including nested work:
+Use a prepared `spawn` from [the Autopilot action command](../../mmw-mode/references/autopilot-actions.md) directly after checking the model and effort. For other fresh assignments, including nested work:
 
 1. Run `scripts/codex-delegate prepare --role '<assignment>'`. Supply `--rules <path>` for an alternate model file. For `arena runners`, prepare `--seat 1` then `--seat 2`. Eval may specify the model under test and uses the configured GPT judge.
 2. Check explicit model and effort against `list_agent_models` when available. If the model, effort or fresh context is unavailable, follow [Not run](../SKILL.md#not-run) without substitution. If all slots are occupied, [queue the assignment](#native-capacity).

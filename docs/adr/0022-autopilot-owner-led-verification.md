@@ -1,5 +1,7 @@
 # Read original criteria and verify from the PR owner assignment
 
+Superseded for Autopilot role ownership and source selection by [ADR 0026](0026-prepare-autopilot-actions.md). This record preserves the earlier decision.
+
 [Execution ticket #2015](https://github.com/chancheuklap/multi-model-workflow/issues/2015) · [Autopilot-full spec #2007](https://github.com/chancheuklap/multi-model-workflow/issues/2007)
 
 The PR owner already has the settled revision and the check record. In Autopilot-full the owner dispatches the configured fresh read-only PR verifier and waits for its result. The verifier publishes independently to the PR. The coordinator reads that publication and its native assignment identity before landing. The coordinator retains issue updates and merge authority. Standalone Shipping dispatches through the coordinator using the same verifier method.

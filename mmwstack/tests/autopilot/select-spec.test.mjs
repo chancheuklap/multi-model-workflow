@@ -63,3 +63,13 @@ test("when selection exceeds the original, return the original", () => {
   const issue = { url, updatedAt, body: "## Testing decisions\nKeep receipts." };
   assert.ok(readSpec([updatedAt, links[2]], issue).endsWith(issue.body + "\n"));
 });
+
+test("an approved selection survives a progress-only edit and falls back for a changed shared requirement", () => {
+  const parent = { url, updatedAt, body: body + "\n## Handoff\nDelivery pending.\n" };
+  const fingerprint = readSpec(["--fingerprint"], parent).trim();
+  assert.match(fingerprint, /^[a-f0-9]{64}$/);
+  const progressed = { ...parent, updatedAt: "2026-12-28T09:16:00Z", body: parent.body.replace("Delivery pending.", "PR opened.") };
+  assert.doesNotMatch(readSpec([fingerprint, ...links], progressed), /Another assignment/);
+  const changed = { ...progressed, body: progressed.body.replace("Cross-repository dependencies", "Cross-branch dependencies") };
+  assert.ok(readSpec([fingerprint, ...links], changed).endsWith(changed.body + "\n"));
+});

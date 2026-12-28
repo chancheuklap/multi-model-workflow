@@ -1,6 +1,6 @@
 # Autopilot-full verification limits
 
-Before a formal Verify or project review axis, the assigning PR owner or coordinator reconciles the original assignment, native dispatch record and independent publication. Use this method for dispatch, lost replies, pickup and merge preparation. Development checks, Comment Sicko, evidence readback and merge-result checks are outside these limits.
+Before a formal Verify or project review axis, the assigning coordinator reconciles the original assignment, native dispatch record and independent publication. Use this method for dispatch, lost replies, pickup and merge preparation. Development checks, Comment Sicko, evidence readback and merge-result checks are outside these limits.
 
 ## Reconcile the original scope
 

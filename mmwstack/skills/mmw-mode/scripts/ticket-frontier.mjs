@@ -196,7 +196,7 @@ export async function queryFrontier(input, reader = {}) {
   if (mode === "event") {
     const event = eventTargets(input.event, tickets, facts, seen, revisions, stale);
     const { selected, changed } = event;
-    if (changed.length === 0) return { report: { changes: [] }, snapshot: { ...previous, seen, revisions } };
+    if (changed.length === 0) return { report: { changes: [] }, eligible: [], snapshot: { ...previous, seen, revisions } };
     targets = selected;
     superseded = event.superseded;
     stale = changed;
@@ -239,6 +239,7 @@ export async function queryFrontier(input, reader = {}) {
   for (const row of rows) outcomes[row.ticket] = row;
   return {
     report: { changes },
+    eligible: rows.filter(row => row.status === "eligible"),
     snapshot: { scope: signature, reconciled: mode === "reconcile" || previous.reconciled === true, facts, outcomes, onBase, seen, revisions },
   };
 }

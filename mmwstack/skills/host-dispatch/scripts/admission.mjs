@@ -92,6 +92,10 @@ function candidate(job, records, active, claims) {
     if (code.workspace && otherClaims.some(claim => claim.workspace === code.workspace)) return "workspace-occupied";
     return code;
   }
+  if (job.kind === "verification") {
+    if (job.role !== "verifier" || !job.launchKey) return "verification-scope-unconfirmed";
+    return { action: "launch", id: job.id, launchKey: job.launchKey, route: job.route, environment: job.environment };
+  }
   if (job.kind === "read-only" && (job.role === "PR owner" || job.frontier?.ticket !== job.id
       || job.frontier.status !== "eligible" || job.frontier.action !== "assign-read-only")) return "frontier-unavailable";
   if (job.kind === "nested" && !active.some(slot => slot.id === job.neededBy)) return "parent-assignment-unconfirmed";
@@ -143,7 +147,7 @@ export function planAdmission({ jobs, capacity, active = [], records = {}, repor
     seen.add(job.id);
     const choice = candidate(job, records, activeSlots, claims);
     if (typeof choice === "string") blockers.push(missing(job.id, choice));
-    else if (job.kind === "nested") needed.push(choice);
+    else if (["nested", "verification"].includes(job.kind)) needed.push(choice);
     else newWork.push({ job, choice });
   }
 

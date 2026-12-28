@@ -119,7 +119,7 @@ Playbooks are step lists inside [mmw-mode](../mmw-mode/SKILL.md), not skills, so
 - "close out project/billing" enters [Project closeout](../mmw-mode/references/project-closeout.md) through Shipping. The coordinator runs one review, delivers any required fix and upkeep, then waits for your approval of the checked summary PR.
 - "take over this branch" runs Session pickup.
 - "pause safely" runs Pause safely.
-- "full autopilot on this queue" runs [Autopilot-full](../mmw-mode/playbooks/autopilot-full.md). Each PR owner requests independent verification. The coordinator uses the original verdict to land each authorized PR. Name any items you want held at verification.
+- "full autopilot on this queue" runs [Autopilot-full](../mmw-mode/playbooks/autopilot-full.md). Each PR owner returns a ready PR. The coordinator dispatches an independent verifier and uses its published verdict to land the authorized PR. Name any items you want held at verification.
 - "run the eval playbook" runs Eval.
 
 The Playbooks section of [mmw-mode](../mmw-mode/SKILL.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.
