@@ -46,8 +46,8 @@ The PRs covered by an Autopilot assignment. Autopilot-full schedules unblocked `
 **Merge prep**:
 The **root coordinator**'s targeted pre-merge check right before merging that the verified patch still works on current `trunk`. Clean non-overlapping PRs merge directly; caller, dependency, or lockfile changes are verified on the merge result (a lockfile changed on both sides needs no rebase when a frozen install passes with matching package resolution); conflicts, non-lockfile overlapping files, check-config changes, or failed merge-result checks go back to the **PR owner** for rebase and re-verification.
 
-**Patch-id rule**:
-Shipping's rule for carrying verification across a clean rebase. The verdict SHA identifies the commit that was checked, and `git patch-id` identifies the change introduced relative to its base. An unchanged `git patch-id` plus passing `scripts/check` preserves the verdict unless the new base touched `covered code` or guarded state, in which case matching formal verification skills rerun.
+**Verification across a clean rebase**:
+[Merge preparation](../../../skills/mmw-mode/references/merge-preparation.md) permits reuse when the rebased tree exactly matches the old verified head merged into the new base, the criteria are unchanged, and current checks and affected evidence pass.
 
 ### Independent judgments on a PR
 

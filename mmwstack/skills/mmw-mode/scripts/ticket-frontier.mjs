@@ -74,7 +74,10 @@ function completeCode(ticket, description, fact, verification, onBase) {
       && ["PASS", "PASS+NOTES"].includes(proof.verdict);
   });
   if (!proven.length) return problem("missing-merge-verification", ticket, candidates[0].url);
-  if (proven.some(pr => onBase[pr.url] === true)) return;
+  if (proven.some(pr => onBase[pr.url] === true)) {
+    if (fact.result !== true) return problem("missing-recorded-result", ticket);
+    return;
+  }
   return problem(proven.every(pr => onBase[pr.url] === false) ? "merge-outside-trunk" : "missing-git-evidence", ticket, proven[0].url);
 }
 

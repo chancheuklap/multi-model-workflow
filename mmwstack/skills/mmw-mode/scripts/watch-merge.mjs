@@ -4,6 +4,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 
 const PASS_CONCLUSIONS = new Set(["success", "skipped", "neutral"]);
 const MAX_LOG_LINES = 120;
+const QUERY_TIMEOUT_MS = 20_000;
 
 const USAGE = `Usage: watch-merge.mjs <owner/repo> <commit-sha> [options]
 
@@ -13,14 +14,14 @@ finishes. Report each conclusion and print --log-failed for failed runs.
 Options:
   --grace-seconds <n>   Allow this long for runs to register (default: 15)
   --interval <n>        Seconds between polls while runs are pending (default: 15)
-  --timeout <n>         Max seconds to watch before exiting 2 (default: 1800)
+  --timeout <n>         Seconds before returning partial results (default: 1800, 0 disables overall deadline)
   -h, --help            Show this help
 
 Exit codes:
-  0  No active workflows, no triggered runs after grace wait, or all runs passed
+  0  No triggered runs after grace wait, or all runs passed
   1  One or more runs failed/cancelled/timed_out/action_required/stale
-  2  Timed out while runs remained pending
-  3  Usage error or repeated gh query failure
+  2  Watch deadline reached with confirmed pending runs
+  3  Unknown outcome or usage error
 `;
 
 function parseArgs(argv) {
@@ -48,28 +49,17 @@ function parseArgs(argv) {
 	return { positional, opts };
 }
 
-function runGh(args) {
-	const res = spawnSync("gh", args, { encoding: "utf8" });
+function runGh(args, timeout = QUERY_TIMEOUT_MS) {
+	const res = spawnSync("gh", args, { encoding: "utf8", timeout, killSignal: "SIGKILL" });
 	return {
 		code: res.status ?? 1,
 		stdout: res.stdout ?? "",
-		stderr: res.stderr ?? "",
-		error: res.error,
+		stderr: res.error?.message ?? res.stderr ?? "",
 	};
 }
 
-function hasActiveWorkflows(repo) {
-	const res = runGh(["api", `repos/${repo}/actions/workflows`]);
-	if (res.code !== 0) {
-		throw new Error(`gh api workflows failed (exit ${res.code}): ${res.stderr.trim()}`);
-	}
-	const parsed = JSON.parse(res.stdout || "{}");
-	const workflows = Array.isArray(parsed.workflows) ? parsed.workflows : [];
-	return workflows.some((wf) => wf && wf.state === "active");
-}
-
-function listCommitRuns(repo, sha, limit = 50) {
-	const res = runGh([
+function listCommitRuns(repo, sha, query, observe, limit = 50) {
+	const res = query([
 		"run",
 		"list",
 		"--repo",
@@ -88,15 +78,16 @@ function listCommitRuns(repo, sha, limit = 50) {
 	if (!Array.isArray(parsed)) {
 		throw new Error("gh run list returned non-array JSON");
 	}
+	observe(parsed);
 	if (parsed.length === limit) {
 		if (limit >= 1000) throw new Error("Cannot confirm complete GitHub run listing at 1000 results");
-		return listCommitRuns(repo, sha, Math.min(limit * 2, 1000));
+		listCommitRuns(repo, sha, query, observe, Math.min(limit * 2, 1000));
 	}
-	return parsed;
 }
 
-function readFailedLog(repo, runId) {
-	const res = runGh(["run", "view", String(runId), "--repo", repo, "--log-failed"]);
+function readFailedLog(repo, runId, query) {
+	const res = query(["run", "view", String(runId), "--repo", repo, "--log-failed"]);
+	if (res.code !== 0) return `(failed log unavailable: ${res.stderr.trim()})`;
 	const text = (res.stdout || res.stderr || "").trim();
 	if (!text) return "(no failed log output)";
 	const lines = text.split(/\r?\n/);
@@ -106,7 +97,7 @@ function readFailedLog(repo, runId) {
 
 function formatRun(run) {
 	const state = run.status === "completed" ? (run.conclusion || "unknown") : run.status;
-	return `- ${run.name} [${state}] ${run.url || `#${run.databaseId}`}`;
+	return `${run.name} [${state}] ${run.url || `#${run.databaseId}`}`;
 }
 
 async function main() {
@@ -128,92 +119,85 @@ async function main() {
 
 	const [repo, sha] = parsed.positional;
 	const { graceSeconds, interval, timeout } = parsed.opts;
-	const startedAt = Date.now();
+	const deadline = timeout > 0 ? Date.now() + timeout * 1000 : Infinity;
+	const query = (args) => {
+		const remaining = Math.ceil(deadline - Date.now());
+		if (remaining <= 0) throw new Error("Watch deadline reached during run discovery");
+		return runGh(args, Math.min(QUERY_TIMEOUT_MS, remaining));
+	};
 
-	let active;
-	try {
-		active = hasActiveWorkflows(repo);
-	} catch (err) {
-		process.stderr.write(`ERROR ${repo} ${sha}: ${err.message}\n`);
-		return 3;
-	}
-	if (!active) {
-		process.stdout.write(`NO_WORKFLOWS ${repo} ${sha}\n`);
-		return 0;
-	}
-
-	let runs;
-	let listedAt;
-	let discoveryDeadline;
-	try {
-		runs = listCommitRuns(repo, sha);
-		listedAt = Date.now();
-		discoveryDeadline = listedAt + graceSeconds * 1000;
-		if (runs.length === 0 && graceSeconds > 0) {
-			await sleep(graceSeconds * 1000);
-			runs = listCommitRuns(repo, sha);
-			listedAt = Date.now();
+	const observed = new Map();
+	const observe = (runs) => {
+		for (const run of runs) {
+			if (!Number.isSafeInteger(run?.databaseId) || !run.status) {
+				throw new Error("GitHub returned an incomplete run record");
+			}
+			const previous = observed.get(run.databaseId);
+			if (run.status === "completed" && run.conclusion &&
+				(previous?.status !== run.status || previous.conclusion !== run.conclusion)) {
+				process.stdout.write(`OBSERVED ${formatRun(run)}\n`);
+			}
+			observed.set(run.databaseId, run);
 		}
-	} catch (err) {
-		process.stderr.write(`ERROR ${repo} ${sha}: ${err.message}\n`);
-		return 3;
-	}
-
-	if (runs.length === 0) {
-		process.stdout.write(`NO_RUNS ${repo} ${sha}\n`);
-		return 0;
-	}
-
-	const observed = new Map(runs.map((run) => [run.databaseId, run]));
-	let consecutiveErrors = 0;
-	while (true) {
-		const failed = runs.filter(
-			(r) => r.status === "completed" && !PASS_CONCLUSIONS.has(String(r.conclusion || "").toLowerCase()),
-		);
-		const pending = runs.filter((r) => r.status !== "completed");
-		const settled = pending.length === 0 && listedAt >= discoveryDeadline;
-
-		if (settled && failed.length > 0) {
-			process.stdout.write(`FAIL ${repo} ${sha} (${failed.length} failed, ${pending.length} pending)\n`);
-			for (const run of runs) process.stdout.write(`${formatRun(run)}\n`);
-			for (const run of failed) {
+	};
+	const report = (status, detail, code) => {
+		process.stdout.write([status, repo, sha, detail].filter(Boolean).join(" ") + "\n");
+		for (const run of observed.values()) process.stdout.write(`- ${formatRun(run)}\n`);
+		for (const run of observed.values()) {
+			if (run.status === "completed" && run.conclusion && !PASS_CONCLUSIONS.has(run.conclusion)) {
 				process.stdout.write(`\n--- Failed log: ${run.name} (${run.databaseId}) ---\n`);
-				process.stdout.write(`${readFailedLog(repo, run.databaseId)}\n`);
+				if (Date.now() < deadline) {
+					try {
+						process.stdout.write(`${readFailedLog(repo, run.databaseId, query)}\n`);
+						continue;
+					} catch (err) {
+						process.stderr.write(`${err.message}\n`);
+					}
+				}
+				process.stdout.write("(watch deadline reached; fetch the failed run log separately)\n");
 			}
-			return 1;
 		}
+		return code;
+	};
 
-		if (settled) {
-			process.stdout.write(`PASS ${repo} ${sha} (${runs.length} runs)\n`);
-			for (const run of runs) process.stdout.write(`${formatRun(run)}\n`);
-			return 0;
-		}
-
-		const elapsedSeconds = (Date.now() - startedAt) / 1000;
-		if (timeout > 0 && elapsedSeconds >= timeout) {
-			process.stdout.write(`TIMEOUT ${repo} ${sha} (${pending.length} pending)\n`);
-			for (const run of runs) process.stdout.write(`${formatRun(run)}\n`);
-			return 2;
-		}
-
-		const discoveryRemaining = discoveryDeadline - Date.now();
-		const wait = pending.length === 0 && discoveryRemaining > 0 ? discoveryRemaining : interval * 1000;
-		if (wait > 0) await sleep(wait);
-
+	let discoveryDeadline;
+	let consecutiveErrors = 0;
+	let lastError;
+	while (Date.now() < deadline) {
+		const listedAt = Date.now();
 		try {
-			const pollStartedAt = Date.now();
-			for (const run of listCommitRuns(repo, sha)) observed.set(run.databaseId, run);
-			runs = [...observed.values()];
-			listedAt = pollStartedAt;
+			listCommitRuns(repo, sha, query, observe);
+			lastError = undefined;
 			consecutiveErrors = 0;
-		} catch (err) {
-			consecutiveErrors += 1;
-			if (consecutiveErrors >= 3) {
-				process.stderr.write(`ERROR ${repo} ${sha}: ${err.message}\n`);
-				return 3;
+			discoveryDeadline ??= Date.now() + graceSeconds * 1000;
+			const runs = [...observed.values()];
+			const pending = runs.some((run) => run.status !== "completed");
+			if (!pending && (graceSeconds === 0 || listedAt >= discoveryDeadline)) {
+				if (!runs.length) return report("NO_RUNS", "", 0);
+				if (runs.some((run) => !run.conclusion)) return report("UNKNOWN", "(missing conclusion)", 3);
+				const failed = runs.filter((run) => !PASS_CONCLUSIONS.has(run.conclusion)).length;
+				if (failed) return report("FAIL", `(${failed} failed, 0 pending)`, 1);
+				return report("PASS", `(${runs.length} runs)`, 0);
 			}
+		} catch (err) {
+			lastError = err;
+			consecutiveErrors += 1;
+			if (consecutiveErrors >= 3) break;
 		}
+		const pending = [...observed.values()].some((run) => run.status !== "completed");
+		const remaining = discoveryDeadline - Date.now();
+		const delay = !lastError && !pending && remaining > 0 ? remaining : interval * 1000 * 2 ** Math.max(0, consecutiveErrors - 1);
+		const wait = Math.min(delay, deadline - Date.now());
+		if (wait > 0) await sleep(wait);
 	}
+
+	if (lastError) {
+		process.stderr.write(`ERROR ${repo} ${sha}: ${lastError.message}\n`);
+		return report("UNKNOWN", "", 3);
+	}
+	const pending = [...observed.values()].filter((run) => run.status !== "completed").length;
+	if (pending) return report("TIMEOUT", `(${pending} pending)`, 2);
+	return report("UNKNOWN", "(discovery incomplete)", 3);
 }
 
 process.exitCode = await main();
