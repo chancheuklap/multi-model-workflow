@@ -436,6 +436,99 @@ for (const differentBase of [false, true]) test(
     assert.equal(JSON.parse(push.stdout).results[0].reused_from.record, after.storage.record);
   });
 
+test('an amended commit retains a later failure for the same tree', t => {
+  const f = fixture(t);
+  const config = cleanConfig();
+  const { ci, ci_reason } = config.checks[0];
+  config.checks.push({ id: 'control', inputs: ['src/**'], tests: [], run: 'true', ci, ci_reason });
+  Object.assign(config.checks[0], {
+    inputs: ['inputs/**'], sources: ['src/**'], select: command('console.log(JSON.stringify(["test/service.test.mjs"]))'),
+    run: 'node {tests}', run_all: 'node test/service.test.mjs',
+  });
+  const calls = join(f.home, 'calls');
+  const serviceDown = join(f.home, 'service-down');
+  f.config(config);
+  f.write('test/service.test.mjs', `import {appendFileSync, existsSync} from 'node:fs';
+    appendFileSync(${JSON.stringify(calls)}, '.');
+    if (existsSync(${JSON.stringify(serviceDown)})) process.exitCode = 1;`);
+  f.commit();
+  const base = f.git('rev-parse', 'HEAD');
+  f.git('push', 'origin', 'main');
+  f.write('src/subject.js', 'change');
+  f.commit();
+  json(f, []);
+  f.write('README.md', 'Explain delivery');
+  f.commit();
+  writeFileSync(serviceDown, '');
+  const failed = json(f, ['--all'], 1);
+  const replay = ['replay', '--range', `${base}..HEAD`, '--export-evidence'];
+  assert.deepEqual(json(f, replay).evidence.rerun, ['unit']);
+  f.git('commit', '--amend', '-m', 'Clarify delivery');
+  const amended = json(f, replay);
+  assert.notEqual(amended.identity.head, failed.identity.head);
+  assert.equal(amended.identity.tree, failed.identity.tree);
+  assert.deepEqual(amended.evidence.rerun, ['unit']);
+  assert.deepEqual(amended.evidence.covered.map(item => item.id), ['control']);
+  const push = { input: `refs/heads/main ${amended.identity.head} refs/heads/main ${base}\n` };
+  assert.deepEqual(json(f, ['--push'], 1, push).results.map(item => [item.id, item.status, item.reused]), [
+    ['unit', 'failed', false], ['control', 'passed', true],
+  ]);
+  assert.equal(readFileSync(calls, 'utf8').length, 3);
+  assert.deepEqual(json(f, [], 1).results.map(item => [item.id, item.status, item.reused]), [
+    ['unit', 'failed', false], ['control', 'passed', true],
+  ]);
+  assert.equal(readFileSync(calls, 'utf8').length, 4);
+  rmSync(serviceDown);
+  assert.deepEqual(json(f, []).results.map(item => [item.id, item.status, item.reused]), [
+    ['unit', 'passed', false], ['control', 'passed', true],
+  ]);
+  assert.equal(readFileSync(calls, 'utf8').length, 5);
+});
+
+test('an independent rerun executes despite an older local pass', t => {
+  const f = fixture(t);
+  const config = cleanConfig();
+  const { ci, ci_reason } = config.checks[0];
+  config.checks.push({ id: 'control', inputs: ['src/**'], tests: [], run: 'true', ci, ci_reason });
+  const calls = join(f.home, 'calls');
+  const serviceDown = join(f.home, 'service-down');
+  config.checks[0].run = command(`const fs = require('node:fs');
+    fs.appendFileSync(${JSON.stringify(calls)}, '.');
+    if (fs.existsSync(${JSON.stringify(serviceDown)})) process.exitCode = 1;`);
+  f.config(config);
+  f.commit();
+  const base = f.git('rev-parse', 'HEAD');
+  f.git('push', 'origin', 'main');
+  f.write('src/subject.js', 'change');
+  f.commit();
+  const head = f.git('rev-parse', 'HEAD');
+  const checkout = join(f.root, 'other');
+  execFileSync('git', ['clone', '--quiet', '--no-local', f.repo, checkout], { env: f.env });
+  const other = {
+    invoke: args => spawnSync(join(checkout, 'scripts/check'), args, { cwd: checkout, env: f.env, encoding: 'utf8' }),
+  };
+  const range = ['replay', '--range', `${base}..${head}`];
+  const bundle = join(f.root, 'bundle.json');
+  json(f, ['--base', base]);
+  writeFileSync(serviceDown, '');
+  json(other, ['--base', base], 1);
+  writeFileSync(bundle, JSON.stringify(json(other, [...range, '--export-evidence']).evidence_bundle));
+  const replay = json(f, [...range, '--evidence', bundle]);
+  assert.deepEqual(replay.evidence.rerun, ['unit']);
+  assert.deepEqual(replay.evidence.covered.map(item => item.id), ['control']);
+  const args = ['--base', base, '--only', replay.evidence.rerun.join(','), '--fresh'];
+  assert.deepEqual(json(f, args, 1).results.map(item => [item.id, item.status, item.reused, item.attempts.length]), [
+    ['unit', 'failed', false, 1],
+  ]);
+  assert.equal(readFileSync(calls, 'utf8').length, 3);
+  rmSync(serviceDown);
+  assert.deepEqual(json(f, args).results.map(item => [item.id, item.status, item.reused]), [
+    ['unit', 'passed', false],
+  ]);
+  assert.equal(readFileSync(calls, 'utf8').length, 4);
+  assert.deepEqual(json(f, [...range, '--evidence', bundle]).evidence.rerun, []);
+});
+
 test('skip, deferral and reuse with a missing original supply no evidence', t => {
   const f = fixture(t);
   const config = cleanConfig();

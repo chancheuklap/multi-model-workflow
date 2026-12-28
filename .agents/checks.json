@@ -123,7 +123,9 @@
         "mmwstack/skills/host-dispatch/scripts/admission*.mjs",
         "mmwstack/skills/host-dispatch/scripts/plan-admission.mjs",
         "mmwstack/skills/host-dispatch/references/{admission,native,codex-cloud}.md",
-        "mmwstack/skills/host-dispatch/SKILL.md"
+        "mmwstack/skills/host-dispatch/SKILL.md",
+        "mmwstack/tests/autopilot/ticket-frontier.test.mjs",
+        "mmwstack/tests/autopilot/admission.test.mjs"
       ],
       "tests": [
         "mmwstack/tests/autopilot/ticket-frontier.test.mjs",

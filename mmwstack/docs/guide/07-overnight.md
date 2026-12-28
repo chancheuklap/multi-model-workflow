@@ -72,7 +72,7 @@ When old and new forms must coexist, [to-tickets](../../skills/to-tickets/refere
 
 ## Run many projects in parallel
 
-Give each project a persistent coordinator conversation. The coordinator doesn't write code. A local coordinator keeps its workers on the user's computer and needs that computer online. For a run that must outlast the laptop going offline, start the coordinator and its workers in the cloud. The coordinator and its wake-up must stay online too. Start the coordinator with [mmw-mode](../../skills/mmw-mode/SKILL.md). [Host dispatch](../../skills/host-dispatch/SKILL.md) supplies each delegate’s role instructions.
+Give each project a persistent coordinator conversation. The coordinator doesn't write code. A local coordinator keeps its workers on the user's computer and needs that computer online. For a run that must outlast the laptop going offline, start the coordinator and its workers in the cloud. The coordinator and its wake-up must stay online too. Start the coordinator with [mmw-mode](../../skills/mmw-mode/SKILL.md). [host-dispatch](../../skills/host-dispatch/SKILL.md) supplies each delegate’s role instructions.
 
 A few habits help:
 

@@ -554,6 +554,7 @@ function parseRequest(args) {
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--all') request.scope = 'all';
+    else if (arg === '--fresh') request.fresh = true;
     else if ((arg === '--only' || arg === '--base') && args[i + 1] && !args[i + 1].startsWith('-')) {
       const value = args[++i];
       if (arg === '--base') request.base = value;
@@ -1916,14 +1917,15 @@ function applicableEvidence(config, facts, entries) {
     if (typeof head !== 'string' || !/^[a-f0-9]{40,64}$/.test(head)) return [];
     if (!changesByHead.has(head)) {
       const actualTree = gitProbe('rev-parse', '--verify', `${head}^{tree}`).stdout.trim();
-      const changes = head === current.head ? [] : isAncestor(head, current.head) ? diffNames(head, current.head) : null;
+      const followsHistory = head === current.head || isAncestor(head, current.head);
+      const changes = actualTree === current.tree ? [] : followsHistory ? diffNames(head, current.head) : null;
       const classifiedChanges = changes && !changes.some(path => affects(path) || !classified(path));
-      changesByHead.set(head, classifiedChanges ? { tree: actualTree, changes } : null);
+      changesByHead.set(head, classifiedChanges ? { tree: actualTree, changes, followsHistory } : null);
     }
     const revision = changesByHead.get(head);
     if (!revision || revision.tree !== tree) return [];
     return [{
-      ...entry, changes: revision.changes,
+      ...entry, changes: revision.changes, followsHistory: revision.followsHistory,
       sameTree: tree === current.tree,
       sameBase: canonicalJson(evidence.bases) === canonicalJson(bases),
     }];
@@ -1942,7 +1944,8 @@ function findEvidence(history, item, facts) {
     entry.evidence.results.filter(result => result.id === check.id).map(result => ({ ...entry, result })));
   const allowFollowUp = facts.request.scope === 'changed' && !facts.request.only;
   for (const candidate of observations) {
-    const { evidence, result, sameTree, sameBase } = candidate;
+    const { evidence, result, followsHistory, sameTree, sameBase } = candidate;
+    if (!followsHistory) continue;
     if (!sameBase && (facts.mode === 'replay' || !sameTree)) continue;
     if (!sameTree && (!allowFollowUp || !evidence.default_selection)) continue;
     if (result.status !== 'passed' || !result.reusable || result.deferred || result.reused_from) continue;
@@ -2049,7 +2052,7 @@ async function execute(config, facts, timeouts) {
   const localLockSlots = new Map();
   const localCountingSlots = new Map();
   const slot = executionSlots(Math.max(1, Math.min(4, Math.floor(cpus().length / 2))));
-  const history = facts.selection.length && checkIdentity(facts, config)
+  const history = !facts.request.fresh && facts.selection.length && checkIdentity(facts, config)
     ? applicableEvidence(config, facts, localEvidence()) : [];
   const planned = facts.selection.map(item => {
     const { check, scope, tests, timeout_s: timeout } = item;
@@ -2396,7 +2399,7 @@ if (typeof process.send === 'function' && args.length === 0) {
   loadedEngineHash = engineHash();
   if (argv.length === 1 && argv[0] === '--help') {
     console.log([
-      'Usage: scripts/check [--all] [--only <ids>] [--base <ref>] [--json]',
+      'Usage: scripts/check [--all] [--only <ids>] [--base <ref>] [--fresh] [--json]',
       '       scripts/check lint [--json]',
       '       scripts/check ensure [--check] [--json]',
       '       scripts/check report | selftest [--json]',
@@ -2408,6 +2411,7 @@ if (typeof process.send === 'function' && args.length === 0) {
       '--all         Run whole checks instead of selecting affected tests.',
       '--only <ids>  Restrict to comma-separated ids; does not force selection without --all.',
       '--base <ref>  Override origin/<integration> for the merge base; no fetch.',
+      '--fresh       Execute the selected checks without reusing prior results.',
       '--json        Print facts for run, lint, ensure, report, replay or selftest.',
       '--check       With ensure, report pending repairs without changing anything.',
       '--help        Show this help.',

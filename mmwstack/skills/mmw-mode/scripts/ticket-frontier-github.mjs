@@ -78,6 +78,12 @@ function recordedSections(body) {
   return { result: Boolean(sections.Result), references };
 }
 
+function referencesTicket(pr, ticket) {
+  const [, owner, repository] = pr.url.match(pullUrl);
+  return [...pr.body.matchAll(/^(?:Refs|Closes)[ \t]+([\w.-]+\/[\w.-]+)?#([1-9]\d*)[ \t]*\r?$/gim)]
+    .some(([, target, number]) => `https://github.com/${target ?? `${owner}/${repository}`}/issues/${number}`.toLowerCase() === ticket);
+}
+
 export function githubReader(request = gh) {
   return {
     async issues(urls) {
@@ -112,17 +118,18 @@ export function githubReader(request = gh) {
       }
       const missing = [...new Set(Object.values(issues).flatMap(issue => issue.refs
         .filter(url => !issue.closedByPullRequestsReferences.items.some(pr => pr.url === url))))];
-      const referenced = await batches(request, missing, url => repositoryField(pullUrl, url, "pullRequest", prFields));
-      const pullsByUrl = new Map(missing.map((url, index) => [url, parsePull(referenced[index]?.pullRequest)]));
+      const referenced = await batches(request, missing, url => repositoryField(pullUrl, url, "pullRequest", `${prFields} body`));
+      const pullsByUrl = new Map(missing.map((url, index) => [url, referenced[index]?.pullRequest]));
       return Object.fromEntries(Object.entries(issues).map(([url, issue]) => {
         const closedBy = issue.closedByPullRequestsReferences;
         const pulls = new Map(closedBy.items.map(pr => [pr.url, pr]));
         let complete = closedBy.complete;
         for (const reference of issue.refs) {
           if (pulls.has(reference)) continue;
-          const pr = pullsByUrl.get(reference);
-          if (pr?.url === reference) pulls.set(reference, pr);
-          else complete = false;
+          const node = pullsByUrl.get(reference);
+          const pr = parsePull(node);
+          if (pr?.url !== reference || typeof node.body !== "string") complete = false;
+          else if (referencesTicket(node, url)) pulls.set(reference, pr);
         }
         return [url, {
           state: issue.state,

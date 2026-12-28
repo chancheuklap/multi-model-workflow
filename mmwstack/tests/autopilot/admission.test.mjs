@@ -373,6 +373,16 @@ test("a pinned reader still occupies its slot after its result is collected", ()
     ["report-capacity-blocker", "capacity-unconfirmed", [held.id]]);
   assert.equal(plan([held], 1).code, "no-completion-route");
   assert.equal(plan([held], 2).action, "launch");
+  const reader = {
+    id: "independent-reader", kind: "read-only", role: "reader", environment: "local",
+    route: { status: "ready", role: "reader", environment: "local" },
+    frontier: { ticket: "independent-reader", status: "eligible", action: "assign-read-only" },
+  };
+  const reading = planAdmission(state([owner, reader], {
+    active: [held], capacity: { ...capacity, free: 1 },
+    records: { ...state([owner]).records, [reader.id]: { identity: { status: "clear" } } },
+  }));
+  assert.deepEqual([reading.action, reading.id], ["launch", reader.id]);
   const unpinned = plan([{ ...held, pinned: false }]);
   assert.deepEqual([unpinned.action, unpinned.id], ["close", held.id]);
   assert.equal(plan([{ ...held, released: true }]).action, "launch");
