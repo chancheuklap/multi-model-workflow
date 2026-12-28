@@ -115,7 +115,7 @@ A narrow change through the layers needed to deliver one result, demonstrable on
 A preparatory change that makes the implementation easier. A shared prerequisite can occupy its own **ticket** when a subsequent assignee can use and verify the result.
 
 **Wide refactor**:
-One mechanical change whose callers cannot all stay working through separate **vertical slices**. If the old and new forms must coexist, an **expand–contract** sequence adds the new form, migrates callers in batches, and removes the old form after the last migration. When batches need a shared integration branch, the final integration **ticket** supplies the combined proof.
+One mechanical change whose callers cannot all stay working through separate **vertical slices**. If the old and new forms must coexist, an **expand–contract** sequence adds the new form, migrates callers in batches, and removes the old form after the last migration. Batches that can only pass checks together are steps within one migration **ticket**, which carries the combined proof.
 
 **Direct blocker**:
 An issue that supplies a result another issue needs before it can start. GitHub records this dependency as **Blocked by**. Two child **tickets** can share a parent and still proceed independently.

@@ -14,7 +14,7 @@ Create an isolated copy of the reviewed commit under the OS temp directory, outs
 
 ## Test seams
 
-Check whether the chosen interface distinguishes the expected result from the failure. Require a particular interface only when the agreed behavior names that interface as part of the contract.
+When the chosen test seam fails to establish the agreed behavior, report the observation or contract requirement the test misses.
 
 Scripts and feature files in the project-local `verify-<app>` skill are the project's verification skill. That skill drives the real app and asserts a sentence copied from the spec. Those files are not tests at a test seam. This axis judges the tests in the assigned change and any existing proof the change relies on. The verifier runs the skill's scripts and checks that asserted sentence. A missing script is the verifier's result. This axis does not run those scripts, does not ask them for a failing-before run, and does not report them as a test seam finding.
 

@@ -9,7 +9,7 @@ Use this skill for standalone offline **HTML artifacts** that help the operator 
 
 ## Audience and grounding
 
-Always apply [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md). Apply conditional principles when triggered: [principle-read-before-you-conclude](../mmw-mode/references/principles/read-before-you-conclude.md) for existing files or systems, [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) for approved wording or designs, and [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) for metrics or numerical comparisons.
+Always apply [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md). Apply conditional principles when triggered: [principle-read-before-you-conclude](../mmw-mode/references/principles/read-before-you-conclude.md) for existing files or systems, [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) for approved wording or designs, and [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) for performance measurements or eval results. Check other numbers against their sources.
 
 ## Visual grammar and legends
 

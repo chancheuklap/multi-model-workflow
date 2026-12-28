@@ -2,7 +2,7 @@
 
 **You own the measurement story. Plan, review, verify the numbers.** Tie every fix to a measurement, don't read source instead of measuring.
 
-1. Before measuring, use [principle-explain-the-number](../references/principles/explain-the-number.md) to identify the result that would change the decision. Capture a baseline trace using the project's `verify-<app>` for the affected surface, or [verify-this](../../verify-this/SKILL.md) if none matches. Vet the baseline, and each later number, with the [benchmark-checklist](../../benchmark-checklist/SKILL.md) skill.
+1. Before measuring, use [principle-explain-the-number](../references/principles/explain-the-number.md) to identify the result that would change the decision. Capture a baseline trace using the project's `verify-<app>` for the affected surface, or [verify-this](../../verify-this/SKILL.md) if none matches. Apply the same measurement criteria to the baseline and each later run.
 2. Trace the code to ground hypotheses. Don't claim a perf ceiling without running it first.
    Try the performance mantras in order, cheapest first:
    1. Don't do it. Stop work whose result nothing uses rather than cheapening it.
@@ -14,7 +14,7 @@
    7. Do it cheaper.
 
    When an earlier mantra meets the target, stop.
-3. Plan the fix from the trace. If it crosses a function boundary, [architect](../../architect/SKILL.md) first. Implement single small fixes directly when context is already loaded, or delegate parallel, isolated, or larger changes to a subagent via [host-dispatch](../../host-dispatch/SKILL.md) with the `coder` assignment. Review the diff. Capture a post-fix trace.
+3. Plan the fix from the trace. If it crosses a function boundary, [architect](../../architect/SKILL.md) first. Implement single small fixes directly when context is already loaded, or delegate parallel, isolated, or larger changes to a subagent via [host-dispatch](../../host-dispatch/SKILL.md) with the `coder` assignment. When delegating measurement or interpretation, include the workload, baseline and [principle-explain-the-number](../references/principles/explain-the-number.md) in the assignment. Review the diff. Capture a post-fix trace.
    Apply [principle-sequence-verifiable-units](../references/principles/sequence-verifiable-units.md), verifying each attempt before trying the next.
 4. Parse and compare the artifacts (JSON to sqlite, diff) per [principle-prove-it-works](../references/principles/prove-it-works.md).
    When the optimization touches `covered code` or guarded state (such as concurrency, locks, retries, or caching), satisfy the [formal verification write-side contract](../references/formal-verify-contract.md#write-side-contract) and confirm each `property` still holds.

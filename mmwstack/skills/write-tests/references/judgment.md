@@ -1,6 +1,10 @@
 # Test judgment
 
-Read [principle-test-behavior-not-implementation](../../mmw-mode/references/principles/test-behavior-not-implementation.md) in full and apply it to every test you write or keep.
+Read [principle-test-behavior-not-implementation](../../mmw-mode/references/principles/test-behavior-not-implementation.md) in full and apply it to each test you write or assess.
+
+Use the interface the spec or ticket names when that interface is itself part of the contract. Otherwise choose a public interface that exercises the behavior and distinguishes the expected result from a credible regression. Prefer suitable existing interfaces, and choose the highest practical one among them. A supported read through another interface, such as a query against an external service, can establish an effect that the action's response cannot.
+
+When a plausible failure can produce an apparent success signal, apply [principle-name-the-silent-failure](../../mmw-mode/references/principles/name-the-silent-failure.md).
 
 - Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.
 - **Mock drift**: a boundary mock returns, raises or writes something the real dependency never would, so the test passes against behavior that doesn't exist. Take the mock's behavior from an independent source of truth too: a recorded response, the dependency's docs or types, a contract test.

@@ -157,7 +157,7 @@ The results a caller, product user, or external service can observe through its 
 A characterization test, snapshot, or equivalence harness that captures current behavior before a refactoring changes the structure. The pin supplies the reference for an equivalence check, which compares the old and new behavior under the same conditions.
 
 **Verifiable unit**:
-A small step with a specific result. Sequence work into verifiable units requires each result to be checked before the next step begins. A behavior-preserving change keeps its checks green. For a bug fix, the check must fail for the intended reason in the reproduction commit and pass after the fix. [principle-sequence-verifiable-units](../../../skills/mmw-mode/references/principles/sequence-verifiable-units.md)
+A small step with a specific result. Sequence work into verifiable units requires each result to be checked before work that depends on it begins. Independent units may proceed in parallel. A behavior-preserving change keeps its checks green. For a bug fix, reproduce the failure for the intended reason before applying the fix and verify the result afterward. [principle-sequence-verifiable-units](../../../skills/mmw-mode/references/principles/sequence-verifiable-units.md)
 
 **Outcome-Oriented Execution**:
 The rule for a planned rewrite or migration with explicit verification boundaries. It permits a scoped, reversible break within a declared phase while the code moves toward the target design. Verify the completed change with static and runtime checks.

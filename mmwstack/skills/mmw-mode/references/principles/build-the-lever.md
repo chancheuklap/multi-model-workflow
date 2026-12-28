@@ -1,8 +1,7 @@
 # Build the Lever
 
-When mechanical, repetitive, batch, or multi-round work is cheaper or safer as a tool (a codemod, script, generator, or rerunnable check) than by hand, build the tool instead of repeating edits manually.
+When mechanical, repetitive, batch or multi-round work is cheaper or safer with a deterministic tool, reuse one or build the smallest script that does or proves the job.
 
-- Do the first unit by hand, then build the tool and prove it by rerunning it on that unit. Make it safe to rerun.
-- A deterministic tool beats fan-out. When you do fan out, put the recipe, verification contract, and fences in one read-only brief, ticket, or skill the delegates follow without editing.
-- Commit the tool only when the work outlives the session.
-- Build the smallest script that does or proves the job, never a framework.
+- Use a representative input with a known expected result. Work one example by hand if needed. Run the tool on the original input and compare the result with that expectation. For edits, make the tool safe to rerun. Check that a second run leaves the result unchanged.
+- Prefer a repeatable tool for mechanical steps. Use delegates for the judgment a script cannot supply.
+- Commit the tool when required by the task or needed for future reuse, handoff or audit. Keep the evidence needed to verify the result even when the tool is disposable.
