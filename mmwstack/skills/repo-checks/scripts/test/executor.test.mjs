@@ -48,6 +48,68 @@ function json(f, args = ['--all'], expected = 0) {
   return JSON.parse(r.stdout);
 }
 
+function denyProcessStart(f) {
+  const profile = '(version 1) (allow default) (deny process-exec (literal "/bin/ps"))';
+  writeFileSync(join(f.home, 'node'), `#!/bin/sh\nexec /usr/bin/sandbox-exec -p ${quote(profile)} ${quote(process.execPath)} "$@"\n`);
+}
+
+test('denied process observation still records selected checks and their clean head', { skip: process.platform !== 'darwin' }, t => {
+  const { f } = setup(t, c => {
+    c.slots = { exclusive: { max: 1 } };
+    c.checks[0].lock = 'exclusive-api';
+    c.checks.push({ ...c.checks[0], id: 'deliberate-failure', lock: undefined, slot: 'exclusive',
+      run: command('console.log("deliberate failure executed");process.exit(7)') });
+  });
+  denyProcessStart(f);
+  const head = f.git('rev-parse', 'HEAD');
+  for (const [args, exit, outcomes] of [
+    [['--only', 'unit'], 0, [['unit', 'passed']]],
+    [['--only', 'unit', '--only', 'deliberate-failure'], 1, [['unit', 'passed'], ['deliberate-failure', 'failed']]],
+  ]) {
+    const facts = json(f, ['--all', ...args], exit);
+    assert.equal(facts.identity.head, head);
+    assert.equal(facts.identity.dirty, false);
+    assert.deepEqual(facts.results.map(result => [result.id, result.status]), outcomes);
+    assert.match(readFileSync(facts.results[0].log, 'utf8'), /checked/);
+    if (exit) assert.match(readFileSync(facts.results[1].log, 'utf8'), /deliberate failure executed/);
+    assert.deepEqual(JSON.parse(readFileSync(facts.storage.record, 'utf8')), facts);
+    assert.ok(existsSync(join(facts.storage.logs, '.completed.json')));
+    assert.equal(existsSync(join(facts.storage.logs, '.active.json')), false);
+    assert.deepEqual(readdirSync(lockCache(f)), []);
+  }
+});
+
+for (const resource of ['lock', 'slot']) {
+  test(`a denied observation retains an unknown ${resource} owner until its real check releases it`, { skip: process.platform !== 'darwin' }, async t => {
+    const { f } = setup(t, (c, repo) => {
+      const held = join(repo.home, 'held');
+      const release = join(repo.home, 'release');
+      if (resource === 'slot') c.slots = { shared: { max: 1 } };
+      c.checks = [
+        { ...c.checks[0], [resource]: 'shared', id: 'holder', timeout_s: 20,
+          run: command(`const fs=require('node:fs');fs.writeFileSync(${JSON.stringify(held)},'yes');const poll=setInterval(()=>{if(fs.existsSync(${JSON.stringify(release)}))clearInterval(poll)},20)`) },
+        { ...c.checks[0], [resource]: 'shared', id: 'contender', timeout_s: 0.5 },
+      ];
+    });
+    denyProcessStart(f);
+    const holder = f.start(['--all', '--only', 'holder']);
+    const contend = ['--all', '--only', 'contender'];
+    try {
+      await until(() => existsSync(join(f.home, 'held')));
+      const blocked = json(f, contend, 2);
+      assert.equal(blocked.results[0].status, 'blocked');
+      assert.equal(blocked.results[0].holder.start, null);
+      assert.equal(holder.child.exitCode, null);
+    } finally {
+      writeFileSync(join(f.home, 'release'), '');
+      const settled = await holder.done;
+      assert.equal(settled.status, 0, settled.stdout + settled.stderr);
+    }
+    assert.equal(json(f, contend).results[0].status, 'passed');
+    assert.deepEqual(readdirSync(lockCache(f)), []);
+  });
+}
+
 test('six sleeping checks overlap within the CPU execution cap and retain selection order', t => {
   const { f } = setup(t, c => {
     c.checks = Array.from({ length: 6 }, (_, i) => ({
@@ -574,6 +636,7 @@ test('60 real runs retain 50 immutable records and 20 completed log sets without
   let logs;
   try {
     await until(() => existsSync(started), 'Expected active run to start before retention loop');
+    if (process.platform === 'darwin') denyProcessStart(f);
     for (let i = 0; i < 60; i++) {
       facts = json(f);
       if (i === 40) immutable = { path: facts.storage.record, bytes: readFileSync(facts.storage.record, 'utf8') };

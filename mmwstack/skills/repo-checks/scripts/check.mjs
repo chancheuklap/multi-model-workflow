@@ -1344,7 +1344,9 @@ function runStorage(facts) {
   mkdirSync(logs, { recursive: true });
   mkdirSync(records, { recursive: true });
   facts.storage = { worktree_dir: folder, record: join(records, `${id}.json`), logs };
-  writeFileSync(join(logs, '.active.json'), JSON.stringify({ pid: process.pid, start: processStart(process.pid) }));
+  const marker = join(logs, '.active.tmp');
+  writeFileSync(marker, JSON.stringify({ pid: process.pid, start: processStart(process.pid) }));
+  renameSync(marker, join(logs, '.active.json'));
 }
 
 function executablePath(name) {
@@ -1454,18 +1456,28 @@ function processStart(pid) {
   if (process.platform === 'linux') {
     try {
       const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
-      return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19];
-    } catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+      return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19] || null;
+    } catch (error) {
+      if (['ENOENT', 'EACCES', 'EPERM'].includes(error.code)) return null;
+      throw error;
+    }
   }
   const probe = process.platform === 'win32'
     ? spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `(Get-Process -Id ${Number(pid)} -ErrorAction SilentlyContinue).StartTime.ToUniversalTime().Ticks`], { encoding: 'utf8', timeout: 5000 })
     : spawnSync('ps', ['-p', String(pid), '-o', 'lstart='], { encoding: 'utf8', timeout: 2000 });
-  if (probe.error) throw probe.error;
-  return probe.status === 0 && probe.stdout.trim() ? probe.stdout.trim() : null;
+  return probe.status === 0 ? probe.stdout?.trim() || null : null;
 }
 
-function liveOwner(owner) {
-  return Boolean(owner?.start && processStart(owner.pid) === owner.start);
+function ownerGone(owner) {
+  if (!Number.isSafeInteger(owner?.pid) || owner.pid <= 0) return false;
+  try {
+    process.kill(owner.pid, 0);
+  } catch (error) {
+    return error.code === 'ESRCH';
+  }
+  if (typeof owner.start !== 'string' || !owner.start) return false;
+  const start = processStart(owner.pid);
+  return Boolean(start && start !== owner.start);
 }
 
 function cacheLocks() {
@@ -1513,7 +1525,7 @@ async function acquireLock(name, timeout, cancelled) {
         if (!tokens.length) { removeToken(canonical, null); continue; }
         const observedToken = tokens[0];
         observed = JSON.parse(readFileSync(join(canonical, observedToken), 'utf8'));
-        if (!liveOwner(observed)) { removeToken(canonical, observedToken); continue; }
+        if (ownerGone(observed)) { removeToken(canonical, observedToken); continue; }
       } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
       if (!waited) { sendWorker({ type: 'event', event: { type: 'WAIT', lock: name, holder: observed } }); waited = true; }
       if (performance.now() >= deadline) return {
@@ -1590,7 +1602,7 @@ async function acquireSlotLease(slot, timeout, cancelled) {
           if (error.code === 'ENOENT') continue;
           throw error;
         }
-        if (!liveOwner(observed)) {
+        if (ownerGone(observed)) {
           removeToken(entryPath, observedToken);
           reaped = true;
           continue;
@@ -2228,9 +2240,11 @@ function retainRuns(folder) {
   for (const entry of readdirSync(logs)) {
     const path = join(logs, entry);
     try {
-      const names = readdirSync(path);
-      const active = names.filter(name => name.endsWith('.active.json')).some(name => liveOwner(readOptionalJson(join(path, name))));
-      if (!active) sets.push({ path, time: readOptionalJson(join(path, '.completed.json'))?.time ?? statSync(path).mtimeMs });
+      const owner = readOptionalJson(join(path, '.active.json'));
+      const completed = readOptionalJson(join(path, '.completed.json'));
+      if (owner ? ownerGone(owner) : completed) {
+        sets.push({ path, time: completed?.time ?? statSync(path).mtimeMs });
+      }
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
   sets.sort((a, b) => b.time - a.time || b.path.localeCompare(a.path));

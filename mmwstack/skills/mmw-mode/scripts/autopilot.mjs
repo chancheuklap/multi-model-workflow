@@ -12,13 +12,13 @@ import {
   comments, directDependents, gh, issuePRs, issueRecord, linked, note, oid, readIssue, readPR, ref, run, saveIssueRecord,
 } from "./delivery-github.mjs";
 import {
-  checkedHead, checkOwnerWorkspace, git, independentWorkspace, ownerWorkspace, packRoot, projectCommand, resource,
+  checkedHead, checkOwnerWorkspace, git, independentWorkspace, ownerWorkspace, packRoot, projectCommand, projectInvocation, resource,
 } from "./delivery-workspace.mjs";
 
 const help = `Usage: node autopilot.mjs <operation>
 
 Coordinator
-  next <ticket-url> [...] --authorize [--base <code-target>] [--slots <available>]
+  next <ticket-url> [...] --authorize [--base <code-target>] [--slots <available>] [--workspace <assigned-writer-path>]
   receive <pr-url> --ticket <ticket-url> --owner <native-task> --authorize [--slots <available>]
   land <pr-url> --ticket <ticket-url> --authorize --verifier <native-task> --publication <comment-url> [--queue <authorized-parent-url> | --next <ticket-url> ...]
   land <pr-url> --authorize --verifier <native-task> --publication <comment-url>    (standalone)
@@ -41,6 +41,12 @@ const claimOf = issue => issueRecord(issue, "Handoff");
 const use = (condition, message) => {
   if (!condition) throw new Error(message);
 };
+const shellCommand = (args) => args.map(arg => `'${arg.replaceAll("'", "'\\''")}'`).join(" ");
+
+function roleCommand(operation, url, assignment, { environment, home, workspace }, ...args) {
+  return shellCommand(["node", resource("./autopilot.mjs"), operation, url, "--assignment", assignment,
+    "--environment", environment, ...(home ? ["--home", home] : []), ...(workspace ? ["--workspace", workspace] : []), ...args]);
+}
 
 function authorized(options, issue) {
   use(options.authorize && !options.reserved, "This mutation requires the coordinator's current authorization.");
@@ -60,29 +66,25 @@ function launch(role, name, brief, options) {
 }
 
 function ownerLaunch(issue, claim, options) {
-  const invocation = `start ${issue.url} --assignment ${claim.owner}`;
+  const invocation = roleCommand("start", issue.url, claim.owner, { ...options, environment: claim.environment });
   const brief = [
-    `Execution environment: ${claim.environment}`,
-    `Ticket URL: ${issue.url}`,
-    claim.pr && `Existing PR URL: ${claim.pr}`,
-    `Branch: ${claim.branch}`,
-    `Base branch: ${claim.base}`,
-    `Run the Autopilot command with ${invocation} and the assigned isolated workspace when provided. Return the ready PR and check record.`,
-  ].filter(Boolean).join("\n");
+    invocation,
+    "Run the command above to get your isolated checkout, original requirements and submit command. Add --workspace only for an already assigned checkout.",
+    "Deliver the ticket and return the ready submit receipt once, with acceptance evidence. If opening leaves a real readiness gate pending, report that opening once.",
+  ].join("\n");
   return launch("PR owner", claim.owner, brief, { ...options, environment: claim.environment });
 }
 
 function verifierLaunch(pr, record, options) {
-  const inspection = `inspect ${pr.url} --assignment ${record.verifier}${record.ticket ? ` --ticket ${record.ticket}` : ""}`;
-  const method = resource("../references/pr-verifier.md");
+  const evidence = options["check-record"] ? ["--check-record", options["check-record"]] : [];
+  const inspection = roleCommand("inspect", pr.url, record.verifier, { environment: record.environment, home: options.home }, ...evidence);
+  const method = readFileSync(resource("../references/pr-verifier.md"), "utf8").trim();
   const brief = [
-    `Execution environment: ${record.environment}`,
-    `PR URL: ${pr.url}`,
+    inspection,
     `Exact head: ${record.head}`,
-    options["check-record"] && `Original development check record: ${options["check-record"]}`,
-    `Read your method at ${method} (packaged mmw-mode reference pr-verifier.md when using Cloud resources).`,
-    `Run the Autopilot command with ${inspection}. Publish your exact-head verdict directly and return its link.`,
-  ].filter(Boolean).join("\n");
+    `Run the command above. Resolve method links relative to ${resource("../references/")}.`,
+    method,
+  ].join("\n\n");
   return launch("verifier", record.verifier, brief, { ...options, environment: record.environment });
 }
 
@@ -108,6 +110,7 @@ async function next(tickets, options) {
     "Bind a project repair to its completed review, original revision and consolidated findings.");
   if (options.needed) return { action: "capacity", reason: "Finish the outstanding native delegation first." };
   use(!options.branch || tickets.length === 1, "An explicit branch belongs to one ticket.");
+  use(!options.workspace || tickets.length === 1, "An explicit writer workspace belongs to one ticket.");
   const urls = [...new Set(tickets.map(url => ref(url, issueUrl).url.toLowerCase()))];
   const facts = await reader.issues(urls);
   const scope = Object.fromEntries(urls.map(url => [url,
@@ -187,7 +190,8 @@ function start(ticket, options) {
   const claim = requireClaim(issue, options);
   const requirements = readOriginals(ticket);
   const workspace = ownerWorkspace(issue, claim, options);
-  return { ticket, workspace, branch: claim.branch, base: claim.base, pr: claim.pr, requirements: requirements.text };
+  return { ticket, workspace, branch: claim.branch, base: claim.base, pr: claim.pr, requirements: requirements.text,
+    submit: roleCommand("submit", ticket, claim.owner, { ...options, workspace }) };
 }
 
 function gates(gate, pr, expected) {
@@ -213,7 +217,7 @@ async function submit(ticket, options) {
   if (!known) use(options.title && options["body-file"], "Use the title and PR body for a new PR.");
   projectCommand("git", ["fetch", "origin", `refs/heads/${claim.base}`], { cwd, environment: claim.environment });
   const localTarget = git(cwd, "rev-parse", `origin/${claim.base}`);
-  const { head, checkRecord, tree } = checkedHead(cwd, claim.environment, claim.base, options.message);
+  const { head, checkRecord, tree, checks } = checkedHead(cwd, claim.environment, claim.base, options.message);
   use(head !== claim.revision || Boolean(known), "There is no settled change to submit.");
   if (known?.head.sha !== head) {
     const tracked = git(cwd, "for-each-ref", "--format=%(objectname)", `refs/remotes/origin/${claim.branch}`);
@@ -253,7 +257,7 @@ async function submit(ticket, options) {
   const receipt = exact?.link ?? note(pr, { type: "ready", key: `${head}@${gate.targetTip}`, head, tree, owner: claim.owner, ticket,
     target: claim.base, targetTip: gate.targetTip, ...(evidence && { evidence }), ...(mergeEvidence && { mergeEvidence }) },
   `Delivery ready at \`${head}\`.${evidence ? `\n\nCheck evidence: ${evidence}` : ""}${mergeEvidence ? `\n\nMerge preparation: ${mergeEvidence}` : ""}`, rows);
-  return { status: "ready", ticket, pr: url, head, owner: claim.owner, checkRecord, readiness: receipt };
+  return { status: "ready", ticket, pr: url, head, owner: claim.owner, checkRecord, checks, readiness: receipt };
 }
 
 function delivery(pr, ticket) {
@@ -394,6 +398,23 @@ function originals(row) {
   return readOriginals(row.source);
 }
 
+function verificationCommands(workspace, row) {
+  let base;
+  try {
+    try { git(workspace, "cat-file", "-e", `${row.targetTip}^{commit}`); }
+    catch { git(workspace, "fetch", "--no-tags", "origin", row.targetTip); }
+    base = git(workspace, "merge-base", row.targetTip, row.head);
+  } catch (error) {
+    return { replay: { reason: error.stderr?.trim() || error.message } };
+  }
+  const diff = shellCommand(["git", "-C", workspace, "diff", base, row.head]);
+  if (!existsSync(join(workspace, "scripts/check"))) return { diff, replay: { base, reason: "No repository check entry in this checkout." } };
+  const record = join(workspace, ".git", "mmw-check-replay.json");
+  const replay = projectInvocation("./scripts/check", ["replay", "--range", `${base}..${row.head}`, "--json"], row.environment);
+  return { diff, replay: { base, record,
+    command: `cd ${shellCommand([workspace])} && ${shellCommand(replay)} > ${shellCommand([record])}` } };
+}
+
 function inspect(url, options) {
   const pr = readPR(url);
   const { row, rows } = reservation(pr, options);
@@ -404,7 +425,9 @@ function inspect(url, options) {
   writeFileSync(join(workspace, ".git", "mmw-verifier.json"), JSON.stringify(receipt), { mode: 0o600, flag: "wx" });
   const ready = rows.find(item => item.type === "ready" && item.head === row.head && item.owner === row.owner && item.targetTip === row.targetTip);
   return { ...receipt, workspace, base: row.target, targetTip: row.targetTip, requirements: text,
-    checkEvidence: ready?.evidence ?? options["check-record"], readiness: ready?.link };
+    checkEvidence: ready?.evidence ?? options["check-record"], readiness: ready?.link,
+    ...verificationCommands(workspace, row),
+    publish: roleCommand("verdict", url, row.verifier, { ...options, workspace }, "--head", row.head) };
 }
 
 function verdict(url, options) {

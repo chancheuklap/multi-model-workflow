@@ -7,12 +7,15 @@ import { oid, run } from "./delivery-github.mjs";
 export const resource = path => fileURLToPath(new URL(path, import.meta.url));
 export const packRoot = resolve(import.meta.dirname, "../../..");
 
-export function projectCommand(command, args, options) {
-  const { environment, cwd } = options;
-  const cloud = resource("../../repo-checks/scripts/cloud.mjs");
-  const needsCloud = environment === "cloud" && command !== process.execPath;
-  return run(needsCloud ? process.execPath : command, needsCloud ? [cloud, "--", command, ...args] : args,
-    { cwd, timeout: 900_000 });
+export function projectInvocation(command, args, environment) {
+  return environment === "cloud" && command !== process.execPath
+    ? [process.execPath, resource("../../repo-checks/scripts/cloud.mjs"), "--", command, ...args]
+    : [command, ...args];
+}
+
+export function projectCommand(command, args, { cwd, environment }) {
+  const [entry, ...invocation] = projectInvocation(command, args, environment);
+  return run(entry, invocation, { cwd, timeout: 900_000 });
 }
 
 export function git(cwd, ...args) {
@@ -102,5 +105,6 @@ export function checkedHead(cwd, environment, base, message) {
   }
   if (!evidence.ok || !evidence.storage?.record || evidence.identity?.head !== head || evidence.identity.dirty
       || git(cwd, "status", "--porcelain")) throw new Error("No passing check record for the clean submitted head.");
-  return { head, checkRecord: evidence.storage.record, tree: git(cwd, "rev-parse", "HEAD^{tree}") };
+  return { head, checkRecord: evidence.storage.record, checks: evidence.results.map(({ id, status }) => ({ id, status })),
+    tree: git(cwd, "rev-parse", "HEAD^{tree}") };
 }
