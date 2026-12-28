@@ -199,7 +199,8 @@ test("a linked review for another ticket cannot satisfy an undelivered prerequis
   };
   const pr = (url, state, ticket) => ({
     url, state, body: `## Why\n\nRefs #${ticket}`, baseRefName: code.base,
-    headRefOid: "a".repeat(40), mergeCommit: state === "MERGED" ? { oid: "b".repeat(40) } : null,
+    headRefName: `feat/${ticket}-delivery`, headRefOid: "a".repeat(40),
+    mergeCommit: state === "MERGED" ? { oid: "b".repeat(40) } : null,
   });
   const pulls = { 80: pr(earlier, "MERGED", 10), 81: pr(delivery, "OPEN", 11) };
   const reader = githubReader(async args => ({
@@ -211,7 +212,13 @@ test("a linked review for another ticket cannot satisfy an undelivered prerequis
     verification: { [earlier]: record(80), [delivery]: record(81) },
     onBase: { [earlier]: true, [delivery]: true },
   };
-  for (const reference of ["", earlier, `[Review](${earlier}#issuecomment-123)`]) {
+  for (const [reference, body] of [
+    ["", "Refs #10"],
+    [earlier, "Refs #10"],
+    [`[Review](${earlier}#issuecomment-123)`, "Refs #10"],
+    [earlier, `Refs #10. Incorporates lessons from [#11](${prerequisite}).`],
+  ]) {
+    pulls[80].body = body;
     nodes[11].body = `## Handoff\n\nDelivery PR ${delivery}\n\n${reference}\n\n## Result\n\nThe delivery PR is still open.`;
     const { report } = await queryFrontier(input, reader);
     assert.deepEqual(report.changes.map(row => [row.ticket, row.status]), [
@@ -221,10 +228,23 @@ test("a linked review for another ticket cannot satisfy an undelivered prerequis
   }
   pulls[81] = pr(delivery, "MERGED", 11);
   nodes[11].body = `## Result\n\nDelivered via ${delivery}.`;
-  const { report } = await queryFrontier(input, reader);
-  assert.deepEqual(report.changes.map(row => [row.ticket, row.status]), [
-    [first, "complete"], [prerequisite, "complete"], [dependent, "eligible"],
-  ]);
+  for (const body of [
+    "Refs #11",
+    "Delivers fixture/work#11",
+    `## Why\n\n[Execution ticket #11](${prerequisite})`,
+  ]) {
+    pulls[81].body = body;
+    const { report } = await queryFrontier(input, reader);
+    assert.deepEqual(report.changes.map(row => [row.ticket, row.status]), [
+      [first, "complete"], [prerequisite, "complete"], [dependent, "eligible"],
+    ], body);
+  }
+  for (const body of ["<!-- Refs #11 -->", "~~~text\nRefs #11\n~~~", "Refs another/repository#11", "Refs #11. Closes #11"]) {
+    pulls[81].body = body;
+    const { report } = await queryFrontier(input, reader);
+    assert.equal(report.changes[2].status, "waiting", body);
+    assert.equal(report.changes[2].reasons[0].code, "undelivered", body);
+  }
 });
 
 test("an authorized issue with no confirmed assignment kind leaves siblings available", async () => {
