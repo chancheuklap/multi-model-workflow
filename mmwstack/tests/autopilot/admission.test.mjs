@@ -207,8 +207,40 @@ test("an outstanding claim prevents another ticket from using the same remote br
   assert.deepEqual(plan(remoteClaim).blockers, [{ id, code: "branch-occupied" }]);
   assert.deepEqual(plan({ identity: claim }).blockers, [{ id, code: "branch-occupied" }]);
   assert.equal(plan({ identity: { ...claim, repository: "fixture/other" } }).action, "launch");
-  const finished = { id: "stopped-writer", repository, branch: owner.branch, workspace: "isolated-20", writerStopped: true };
-  assert.equal(planAdmission(state([owner], { active: [finished] })).action, "launch");
-  assert.equal(planAdmission(state([owner], { active: [{ ...finished, writerStopped: false }] })).blockers[0].code,
-    "branch-occupied");
+});
+
+test("pickup retains a known branch claim until shutdown and outstanding writes are reconciled", () => {
+  const previous = "https://github.com/fixture/work/issues/20";
+  const previousWorkspace = { ...workspace, id: "isolated-20" };
+  const plan = (identity, capacity = { free: 2 }) => planAdmission(state([owner], {
+    capacity, records: { [id]: ownerFacts, [previous]: { identity, workspace: previousWorkspace } },
+  }));
+  const assertOccupied = (decision, input) => {
+    assert.equal(decision.action, "blocked", input);
+    assert.deepEqual(decision.blockers, [{ id, code: "branch-occupied" }], input);
+  };
+  const stopped = { status: "stopped", writerStopped: true, descendantsStopped: true, reconciled: true };
+  for (const identity of [
+    undefined,
+    { status: "unknown" },
+    { ...stopped, writerStopped: false },
+    { ...stopped, descendantsStopped: false },
+    { ...stopped, descendantsStopped: undefined },
+    { ...stopped, reconciled: false },
+  ]) assertOccupied(plan(identity), JSON.stringify(identity));
+  assertOccupied(plan({ status: "unknown" }, { free: null, tryUnknown: true }), "unknown writer and slot count");
+  assertOccupied(plan({ status: "unknown", repository, branch: "feat/different" }),
+    "native and workspace branch records disagree");
+  assert.equal(plan({ status: "clear" }).action, "launch");
+  assert.equal(plan(stopped).action, "launch");
+
+  const slot = { id: "old-native-id", repository, branch: owner.branch, workspace: previousWorkspace.id };
+  const native = facts => planAdmission(state([owner], { active: [{ ...slot, ...facts }] }));
+  for (const facts of [
+    { released: true },
+    { writerStopped: true },
+    { released: true, ...stopped, descendantsStopped: false },
+    { released: true, ...stopped, reconciled: false },
+  ]) assertOccupied(native(facts), JSON.stringify(facts));
+  assert.equal(native(stopped).action, "launch");
 });

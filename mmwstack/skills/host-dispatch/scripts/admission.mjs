@@ -9,6 +9,14 @@ function routeProblem(job) {
   if (job.route.status !== "ready") return "route-unconfirmed";
 }
 
+function shutdownConfirmed(identity) {
+  return identity.writerStopped === true && identity.descendantsStopped === true && identity.reconciled === true;
+}
+
+function retainsBranchClaim(identity) {
+  return identity?.status !== "clear" && !(identity?.status === "stopped" && shutdownConfirmed(identity));
+}
+
 function codeAdmission(job, facts) {
   if (job.frontier?.ticket !== job.id || job.frontier.status !== "eligible") return "frontier-unavailable";
   if (job.role !== "PR owner" || !job.repository || !job.base || !job.branch || job.branch === job.base) return "delivery-scope-unconfirmed";
@@ -18,7 +26,7 @@ function codeAdmission(job, facts) {
   if (!["clear", "stopped"].includes(identity?.status)) return "unknown-owner";
   const replacing = identity.status === "stopped";
   if (replacing) {
-    if (identity.writerStopped !== true || identity.descendantsStopped !== true || identity.reconciled !== true) return "shutdown-unconfirmed";
+    if (!shutdownConfirmed(identity)) return "shutdown-unconfirmed";
     if (["environment", "repository", "branch", "base", "role"].some(key => identity[key] !== job[key])) return "replacement-scope-mismatch";
     if (!identity.checkpoint || !identity.assignmentId) return "replacement-checkpoint-unconfirmed";
   }
@@ -67,20 +75,19 @@ function candidate(job, records, active) {
     const code = codeAdmission(job, records[job.id]);
     if (typeof code === "string") return code;
     const claimed = Object.entries(records)
-      .filter(([id, entry]) => id !== job.id && ["pending", "active"].includes(entry.identity?.status))
-      .map(([, entry]) => ({
-        repository: entry.identity.repository ?? entry.workspace?.repository,
-        branch: entry.identity.branch ?? entry.workspace?.branch,
-        workspace: entry.identity.workspace ?? entry.workspace?.id,
-      }));
-    const occupied = [...active.filter(slot => slot.writerStopped !== true), ...claimed];
+      .filter(([id, entry]) => id !== job.id && retainsBranchClaim(entry.identity))
+      .flatMap(([, { identity, workspace }]) => [
+        { repository: identity?.repository ?? workspace?.repository, branch: identity?.branch, workspace: identity?.workspace },
+        { repository: workspace?.repository ?? identity?.repository, branch: workspace?.branch, workspace: workspace?.id },
+      ]);
+    const occupied = [...active.filter(slot => !shutdownConfirmed(slot)), ...claimed];
     if (occupied.some(slot => branchMatches(job, slot.repository, slot.branch))) return "branch-occupied";
     if (code.workspace && occupied.some(slot => slot.workspace === code.workspace)) return "workspace-occupied";
     return code;
   }
   if (job.kind === "read-only" && (job.role === "PR owner" || job.frontier?.ticket !== job.id
       || job.frontier.status !== "eligible" || job.frontier.action !== "assign-read-only")) return "frontier-unavailable";
-  if (job.kind === "nested" && !active.some(slot => slot.id === job.neededBy)) return "parent-assignment-unconfirmed";
+  if (job.kind === "nested" && !active.some(slot => slot.released !== true && slot.id === job.neededBy)) return "parent-assignment-unconfirmed";
   if (!["nested", "read-only"].includes(job.kind)) return "assignment-kind-unconfirmed";
   const record = records[job.id]?.identity?.status;
   if (record === "pending") return "pending-launch";
@@ -111,7 +118,7 @@ export function planAdmission({ jobs, capacity, active = [], records = {}, repor
   for (const job of ordered) {
     if (!job.id || seen.has(job.id)) continue;
     seen.add(job.id);
-    const choice = candidate(job, records, activeSlots);
+    const choice = candidate(job, records, active);
     if (typeof choice === "string") blockers.push(missing(job.id, choice));
     else ready.push({ job, choice });
   }
