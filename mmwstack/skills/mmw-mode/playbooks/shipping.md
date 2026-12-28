@@ -8,6 +8,8 @@
 
    For a new verdict, collect pending edits into one settled head. Dispatch a fresh read-only `PR verifier` via [host-dispatch](../../host-dispatch/SKILL.md) with the `verifier` role. Supply the PR, ticket, exact SHA, check record, prior verdict, evidence and the **verifier steps** below. For a changed gate, include the original requirement and the proposed change. Inspect the clean head matching `headRefOid`.
 
+   As the recipient of a reported blocker or missing proof, [assess the finding](../references/assess-findings.md) before deciding a repair or what else must wait.
+
    **Verifier steps**
 
    1. Match the current acceptance criteria to the diff and evidence.
@@ -25,7 +27,7 @@
    - **PASS+NOTES** when verification passes with nonblocking findings such as formats outside the agreed scope, optional improvements or unaffected pre-existing defects.
    - **PASS** when verification passes without findings.
 
-   Incomplete verification is `not run`. For a missing report use [verification limits](../references/verification-limits.md) in Autopilot-full and [host-dispatch recovery](../../host-dispatch/SKILL.md#not-run) otherwise. Keep the merge blocked until verification is complete and required check failures are resolved. As the recipient of a reported blocker or missing proof, [assess the finding](../references/assess-findings.md) before deciding a repair or what else must wait.
+   Incomplete verification is `not run`. For a missing report use [verification limits](../references/verification-limits.md) in Autopilot-full and [host-dispatch recovery](../../host-dispatch/SKILL.md#not-run) otherwise. Keep the merge blocked until verification is complete and required check failures are resolved.
 
 2. **Merge only the verified head.** An active Autopilot grant covers its child PRs. For standalone and summary PRs, wait for the operator's go in chat. You perform the merge, never squash.
 
