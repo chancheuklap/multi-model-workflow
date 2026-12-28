@@ -15,12 +15,13 @@ Options:
   --grace-seconds <n>   Allow this long for runs to register (default: 15)
   --interval <n>        Seconds between polls while runs are pending (default: 15)
   --timeout <n>         Seconds before returning partial results (default: 1800, 0 disables overall deadline)
+  --since <timestamp>   Observe once using the confirmed merge time for discovery
   -h, --help            Show this help
 
 Exit codes:
   0  No triggered runs after grace wait, or all runs passed
   1  One or more runs failed/cancelled/timed_out/action_required/stale
-  2  Watch deadline reached with confirmed pending runs
+  2  Runs or discovery pending after a single observation or watch deadline
   3  Unknown outcome or usage error
 `;
 
@@ -31,6 +32,9 @@ function parseArgs(argv) {
 		const arg = argv[i];
 		if (arg === "-h" || arg === "--help") {
 			opts.help = true;
+		} else if (arg === "--since") {
+			opts.since = Date.parse(argv[++i]);
+			if (!Number.isFinite(opts.since) || opts.since > Date.now()) throw new Error("Expected a confirmed merge timestamp");
 		} else if (arg === "--grace-seconds" || arg === "--interval" || arg === "--timeout") {
 			const raw = argv[++i];
 			const val = Number(raw);
@@ -160,7 +164,7 @@ async function main() {
 		return code;
 	};
 
-	let discoveryDeadline;
+	let discoveryDeadline = parsed.opts.since === undefined ? undefined : parsed.opts.since + graceSeconds * 1000;
 	let consecutiveErrors = 0;
 	let lastError;
 	while (Date.now() < deadline) {
@@ -186,6 +190,8 @@ async function main() {
 		}
 		const pending = [...observed.values()].some((run) => run.status !== "completed");
 		const remaining = discoveryDeadline - Date.now();
+		if (parsed.opts.since !== undefined) return lastError ? report("UNKNOWN", "(read failed)", 3)
+			: report("PENDING", "(discovery or runs are in progress)", 2);
 		const delay = !lastError && !pending && remaining > 0 ? remaining : interval * 1000 * 2 ** Math.max(0, consecutiveErrors - 1);
 		const wait = Math.min(delay, deadline - Date.now());
 		if (wait > 0) await sleep(wait);

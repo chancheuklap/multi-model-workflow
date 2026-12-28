@@ -80,7 +80,7 @@ function readIssue(url, fields) {
   return issue;
 }
 
-function readRequirements(url) {
+export function readOriginals(url) {
   const ticket = readIssue(url, "url,updatedAt,body,parent");
   const headings = headingsIn(ticket.body);
   const parentSections = headings.filter(heading => heading.depth === 2 && heading.title === "Parent");
@@ -95,21 +95,25 @@ function readRequirements(url) {
     if (parentSections.length && !/^## Parent\s+(?:None|Standalone)[.\s]*$/i.test(parentText.trim())) {
       throw new Error("Parent section has no confirmed original issue URL.");
     }
-    return source(ticket);
+    return { text: source(ticket, requirementsBody(ticket.body)), revision: fingerprint(ticket.body) };
   }
   const parent = readIssue(parentUrl, "url,updatedAt,body");
   const fingerprints = [...parentText.matchAll(/^Requirements fingerprint: `([a-f0-9]{64})`[ \t]*\r?$/gm)];
   const expected = fingerprints.length === 1 && parentSections.length === 1 ? fingerprints[0][1] : undefined;
   const sections = links.filter(link => link.includes("#")).map(link => `${parent.url}#${link.split("#")[1]}`);
-  return [source(ticket), source(parent, select(parent, expected, sections))].join("\n\n");
+  return {
+    text: [source(ticket, requirementsBody(ticket.body)),
+      source(parent, requirementsBody(select(parent, expected, sections)))].join("\n\n"),
+    revision: fingerprint(`${fingerprint(ticket.body)}\n${parent.url}\n${fingerprint(parent.body)}`),
+  };
 }
 
-try {
+if (import.meta.main) try {
   const [command, ...args] = process.argv.slice(2);
   if (command === "--help") {
     console.log("Usage: select-spec.mjs --requirements <ticket-url> | --fingerprint < parent.json | [fingerprint|updatedAt] [<section-url> ...] < parent.json");
   } else if (command === "--requirements" && args.length === 1) {
-    console.log(readRequirements(args[0]));
+    console.log(readOriginals(args[0]).text);
   } else {
     const issue = JSON.parse(readFileSync(0, "utf8"));
     if (typeof issue.body !== "string" || !issue.url || !issue.updatedAt) {

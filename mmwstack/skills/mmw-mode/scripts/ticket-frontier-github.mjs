@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { issueUrl, pullUrl } from "./ticket-frontier.mjs";
+import { issueRecord } from "./delivery-github.mjs";
 import { branchTicket, isProjectBranch, projectTicketLink, ticketReferences } from "./pr-ticket-reference.mjs";
 
 const exec = promisify(execFile);
@@ -177,7 +178,8 @@ async function readiness(request, url) {
   return {
     pr: pr.url, head: pr.headRefOid, base: pr.baseRefName, targetTip: pr.baseRef?.target?.oid,
     state: pr.state, draft: pr.isDraft, mergeable: pr.mergeable, mergeState: pr.mergeStateStatus,
-    review: pr.reviewDecision, checks: commit?.oid === pr.headRefOid ? commit.statusCheckRollup?.state : undefined,
+    review: pr.reviewDecision, checks: commit?.oid === pr.headRefOid
+      ? (commit.statusCheckRollup === null ? null : commit.statusCheckRollup?.state) : undefined,
     threads: { unresolved, complete: page.complete },
   };
 }
@@ -198,7 +200,8 @@ export function githubReader(request = gh) {
         const url = urls[index];
         if (node?.url?.toLowerCase() !== url || !["OPEN", "CLOSED"].includes(node.state)) return;
         const record = recordedSections(node.body ?? "");
-        issues[url] = { state: node.state, result: record.result && node.stateReason !== "NOT_PLANNED", refs: record.references };
+        const delivery = issueRecord({url, body: node.body ?? ""}, "Result");
+        issues[url] = { delivery, state: node.state, result: record.result && node.stateReason !== "NOT_PLANNED", refs: record.references };
         pending.push(...fields.map(field => ({ url, field, page: node[field], cursors: new Set() })));
       });
       while (pending.length) {
@@ -234,6 +237,7 @@ export function githubReader(request = gh) {
         }
         return [url, {
           state: issue.state,
+          delivery: issue.delivery,
           result: issue.result,
           labels: issue.labels.complete ? issue.labels.items : undefined,
           blockers: issue.blockedBy,

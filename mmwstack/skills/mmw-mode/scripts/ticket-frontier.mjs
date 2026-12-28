@@ -61,6 +61,20 @@ async function collect(roots, scope, facts, readIssues) {
   return seen;
 }
 
+function descriptionFor(ticket, scope, fact) {
+  if (scope[ticket]) return scope[ticket];
+  const delivery = fact?.delivery;
+  if (delivery?.type === "landing" && delivery.ticket === ticket && pullUrl.test(delivery.pr) && delivery.target) {
+    return { kind: "code", base: delivery.target, repository: repository(delivery.pr, pullUrl) };
+  }
+}
+
+function proofFor(pr, fact, verification) {
+  const delivery = fact?.delivery;
+  if (delivery?.type === "landing" && delivery.pr === pr.url && (!delivery.watchRequired || delivery.watch === "PASS")) return delivery;
+  return verification[pr.url];
+}
+
 function completeCode(ticket, description, fact, verification, onBase) {
   if (!description.base) return problem("missing-assigned-base", ticket);
   if (!shows(fact.pulls)) return problem("incomplete-pull-requests", ticket);
@@ -69,7 +83,7 @@ function completeCode(ticket, description, fact, verification, onBase) {
   const candidates = merged.filter(pr => onAssignedBase(pr, ticket, description));
   if (!candidates.length) return problem("wrong-base", ticket, merged[0].url);
   const proven = candidates.filter(pr => {
-    const proof = verification[pr.url];
+    const proof = proofFor(pr, fact, verification);
     return pr.head && pr.mergeCommit && proof?.head === pr.head && proof.mergeCommit === pr.mergeCommit
       && ["PASS", "PASS+NOTES"].includes(proof.verdict);
   });
@@ -85,7 +99,7 @@ function completion(ticket, scope, facts, completions, verification, onBase) {
   const fact = facts[ticket];
   if (!["OPEN", "CLOSED"].includes(fact?.state)) return problem("missing-issue", ticket);
   if (!shows(fact.blockers)) return problem("incomplete-blockers", ticket);
-  const description = scope[ticket];
+  const description = descriptionFor(ticket, scope, fact);
   if (!kinds.has(description?.kind)) return problem("missing-assignment-kind", ticket);
   if (fact.state === "OPEN") {
     if (description.kind === "code" && fact.pulls?.items.some(pr => pr.state === "MERGED")) {
@@ -223,9 +237,10 @@ export async function queryFrontier(input, reader = {}) {
   const reached = await collect(targets, scope, facts, reader.issues);
   const candidatePulls = [...new Map([...reached].flatMap(ticket => {
     const fact = facts[ticket];
-    if (fact?.state !== "CLOSED" || scope[ticket]?.kind !== "code") return [];
+    const description = descriptionFor(ticket, scope, fact);
+    if (fact?.state !== "CLOSED" || description?.kind !== "code") return [];
     return fact.pulls?.items.filter(pr => onBase[pr.url] === undefined && pr.state === "MERGED"
-      && onAssignedBase(pr, ticket, scope[ticket]) && verification[pr.url]?.mergeCommit === pr.mergeCommit)
+      && onAssignedBase(pr, ticket, description) && proofFor(pr, fact, verification)?.mergeCommit === pr.mergeCommit)
       .map(pr => [pr.url, pr]) ?? [];
   })).values()];
   if (reader.mergeOnBase) {
