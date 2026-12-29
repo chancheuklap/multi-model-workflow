@@ -45,6 +45,10 @@ Fluency can give the user an illusory sense of mastery, but storage strength is 
 
 ## Lessons
 
+Use [Reader and source](../technical-writing/references/reader.md) for explanations, practice, feedback and reference sheets. Draft in [Chinese](../technical-writing/references/write-zh.md) by default. Use [English style](../technical-writing/references/write-en.md) only for English passages. Check [short Chinese labels, mixed terms and translations](../technical-writing/references/write-zh-bilingual.md) where applicable. Keep retrieval practice and later review distinct from repeated exposition.
+
+For a diagram or simulation, choose [what to show](../technical-writing/references/visuals.md). For actions and state changes, use [technical instructions](../technical-writing/references/write-technical.md).
+
 A lesson is the main thing you produce: the unit in which knowledge and skills reach the user. Each lesson is one self-contained HTML file, saved to `./lessons/` and titled `0001-<dash-case-name>.html` where the number increments each time.
 
 A lesson should be **beautiful**, with clean, readable typography and layout, since the user will return to these later to review. Think Tufte.
@@ -95,11 +99,15 @@ Knowledge should first be gathered from trusted resources. Use `RESOURCES.md` to
 
 Only cite URLs you have opened this session.
 
+- **Keep contradictions visible**: report conflicting primary sources and their evidence; never silently pick one.
+
 For acquiring knowledge, difficulty is the enemy. It eats working memory you need for understanding.
 
 ## Skills
 
 If knowledge is all about acquisition, skills are about durability and flexibility. Make the knowledge stick.
+
+Digest builds a predictive mental model, not a summary. For concept practice, vary a condition and let the learner predict the result before explaining it in feedback.
 
 For skill acquisition, difficulty is the tool. Effortful retrieval is what builds storage strength. Skills should be taught through interactive lessons. There are several tools at your disposal:
 
