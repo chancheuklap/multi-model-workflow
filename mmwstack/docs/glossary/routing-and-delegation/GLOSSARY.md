@@ -57,7 +57,7 @@ The retention scope assigned to a [delegate](#people-and-instructions) or [owner
 **Mission-end close**:
 The explicit close of a retained `gated` [delegate](#people-and-instructions) or `session`-tier [owner session](#people-and-instructions) through [host-dispatch](../../../skills/host-dispatch/SKILL.md) when its mission ends. Closing triggers include PR merge, verified stack handoff, checkpoint or diff acceptance, stuck replacement, **operator** Stop, and Pause safely.
 
-[mmw-mode](../../../skills/mmw-mode/SKILL.md) · [host-dispatch](../../../skills/host-dispatch/SKILL.md) · [mmw-help](../../../skills/mmw-help/SKILL.md) · [Feature playbook](../../../skills/mmw-mode/playbooks/feature.md) · [ambiguity-scan](../../../skills/ambiguity-scan/SKILL.md)
+[mmw-mode](../../../skills/mmw-mode/SKILL.md) · [host-dispatch](../../../skills/host-dispatch/SKILL.md) · [Feature playbook](../../../skills/mmw-mode/playbooks/feature.md) · [ambiguity-scan](../../../skills/ambiguity-scan/SKILL.md)
 
 ### Worker assignments
 

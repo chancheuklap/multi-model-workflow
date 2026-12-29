@@ -144,7 +144,7 @@ The result of sharpening a task before the operator sends it. It names the origi
 **Lesson**:
 A self-contained HTML file that teaches one thing the learner needs for their mission.
 
-[mmw-help](../../../skills/mmw-help/SKILL.md) · [bro](../../../skills/bro/SKILL.md) · [reframe](../../../skills/reframe/SKILL.md) · [sharpen](../../../skills/sharpen/SKILL.md) · [teach](../../../skills/teach/SKILL.md)
+[bro](../../../skills/bro/SKILL.md) · [reframe](../../../skills/reframe/SKILL.md) · [sharpen](../../../skills/sharpen/SKILL.md) · [teach](../../../skills/teach/SKILL.md)
 
 ### Documentation and prose
 

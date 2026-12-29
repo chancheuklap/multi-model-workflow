@@ -23,7 +23,7 @@ two steps:
 1. [pick a reasoning budget and choose your models](./docs/guide/01-setup.md#pick-your-models) by editing `~/.agents/mmwstack-models.md` or running optional [setup-mmwstack](./skills/setup-mmwstack/SKILL.md).
 2. use [mmw-mode](./skills/mmw-mode/SKILL.md) whenever you're doing anything that requires rigor.
 
-new here? the [mmwstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [mmw-help](./skills/mmw-help/SKILL.md).
+new here? the [mmwstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs.
 
 the [mmwstack glossary map](./docs/GLOSSARY-MAP.md) takes you to the vocabulary for the part of the run you're working on.
 
@@ -101,7 +101,6 @@ to keep [mmw-mode](./skills/mmw-mode/SKILL.md) active across turns, use the sess
 |---|---|
 | [mmw-mode](./skills/mmw-mode/SKILL.md) | default entry point for any non-trivial task. |
 | [setup-mmwstack](./skills/setup-mmwstack/SKILL.md) | optional interactive setup to detect available models, pick a reasoning budget, and save per-role assignments to `~/.agents/mmwstack-models.md`. |
-| [mmw-help](./skills/mmw-help/SKILL.md) | you're new to mmwstack, or unsure which skill, playbook, or principle fits. finds out what you're trying to do, answers that part, and hands you a prompt to type. run it with `/mmw-help`. |
 | [sharpen](./skills/sharpen/SKILL.md) | you want a prompt made deeper, not bigger, before you send it: what a top professional would do that you didn't ask for, the raw material they'd start from, their methods and tools, and an outside check that the result is right. hands back the rewritten prompt, which asks the agent to prototype any choice an experiment can settle and leaves product and preference choices to you. doesn't do the task. run it with `/sharpen`. |
 | [reframe](./skills/reframe/SKILL.md) | you can't name what you're building, so you can't ask an agent for it clearly. starts from your files and your own words. if they could describe more than one problem, it lists the two or three it could be, with the sign that tells each apart, and picks the likeliest. then it gives 8 to 12 expert terms ranked by how much they'd change what you build, each tied to the part of your description it names and to a real project whose link it checked. borrows terms from 2 or 3 neighboring fields that solved the same problem under other names, says where each analogy breaks, then rewrites your description with the new words. run it with `/reframe`. |
 | [recall](./skills/recall/SKILL.md) | you're starting or resuming work and want your recent context on a topic rebuilt from your own chat history and the shared record, handed back as a tight current-state brief. |
@@ -175,7 +174,6 @@ code-review:       /code-review project/billing
 write-tests:       /write-tests implement
 correct:           /correct retro on this session. capture durable lessons in skills or repo checks.
 no-prose:          /no-prose
-help:              /mmw-help which skill should i use to review this branch?
 ```
 
 </details>
