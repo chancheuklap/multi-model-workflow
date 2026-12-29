@@ -1,6 +1,6 @@
 import { existsSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { isAbsolute, join, resolve } from "node:path";
+import { basename, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { oid, run } from "./delivery-github.mjs";
@@ -89,6 +89,60 @@ function checkFacts(args, context) {
   }
 }
 
+const previewSize = 6;
+
+function preview(items = [], field, remainder) {
+  return { ...(items.length && { [field]: items.slice(0, previewSize) }),
+    ...(items.length > previewSize && { [remainder]: items.length - previewSize }) };
+}
+
+function checkPreview(results, field) {
+  const ordered = results.length <= previewSize ? results
+    : [...results.filter(item => item.status !== "passed"), ...results.filter(item => item.status === "passed")];
+  return { [field]: [], ...preview(ordered, field, "moreChecks") };
+}
+
+function testCommand(command, tests) {
+  const match = /^(?:node --test|bun test|python3? -m (?:unittest|pytest)|pytest) (.+)$/.exec(command ?? "");
+  if (!match || command.length > 300 || tests?.length > previewSize) return;
+  const knownPaths = new Set(tests);
+  if (match[1].split(" ").every(argument => {
+    const path = /^(?:'([\w./][\w./-]*)'|([\w./][\w./-]*))$/.exec(argument);
+    return path && knownPaths.has(path[1] ?? path[2]);
+  })) return command;
+}
+
+function selectionEvidence(selected, command, commandTests = selected?.tests, executionScope) {
+  const scope = selected?.scope.kind;
+  return { scope, ...(executionScope && executionScope !== scope && { executionScope }),
+    ...preview(selected?.tests, "tests", "moreTests"),
+    command: testCommand(command, commandTests) };
+}
+
+function reusedCommand(check, { coverage, tests }) {
+  if (coverage.kind === "whole") return check.run_all ?? check.run;
+  return check.run.endsWith(" {tests}")
+    ? check.run.replace(/\{tests\}$/, tests.map(path => `'${path}'`).join(" "))
+    : check.run;
+}
+
+function runEvidence({ selection = [], results = [], identity }) {
+  const selected = new Map(selection.map(item => [item.check.id, item]));
+  return results.map(({ id, status, command, attempts, deferred, reused_from, coverage_tests }) => {
+    const attempt = attempts?.at(-1);
+    const origin = reused_from && { source: "reused", record: basename(reused_from.record),
+      ...(identity.head !== reused_from.head && { head: reused_from.head }) };
+    const executed = reused_from ? reused_from.key?.command : attempt ? command : undefined;
+    return { id, status, ...(origin ?? (attempt && { source: "fresh" })),
+      ...selectionEvidence(selected.get(id), executed, coverage_tests, reused_from?.coverage.kind),
+      ...(deferred && { deferred: true }),
+      ...(status === "failed" && attempt && {
+        ...(Number.isInteger(attempt.exit_code) && { exitCode: attempt.exit_code }),
+        ...(attempt.signal && { signal: attempt.signal }), ...(attempt.reason === "timeout" && { timedOut: true }),
+      }) };
+  });
+}
+
 export function verifierChecks(cwd, { base, head, originalRecord }, environment, bundle) {
   const context = { cwd, environment };
   const range = `${base}..${head}`;
@@ -106,8 +160,16 @@ export function verifierChecks(cwd, { base, head, originalRecord }, environment,
   if (!isDeepStrictEqual([...covered.map(item => item.id), ...rerun].sort(), selectedIds)) {
     return { ...result, status: "incomplete", reason: "Replay evidence did not account for the full selection." };
   }
-  const results = covered.map(({ id, record, head, source }) => ({ id, status: "passed", source, record, head }));
-  Object.assign(result, { results, coverageChanges: replay.coverage_changes, ...(gap && { gap }) });
+  const selected = new Map(replay.selection.map(item => [item.check.id, item]));
+  const results = covered.map(origin => {
+    const { id, record, head, source, tests } = origin;
+    const selection = selected.get(id);
+    return { id, status: "passed", source, record, head,
+      ...selectionEvidence(selection, reusedCommand(selection.check, origin), tests, origin.coverage.kind) };
+  });
+  const coverageChanges = replay.coverage_changes?.map(({ tests, ...change }) => ({ ...change, ...preview(tests, "tests", "moreTests") }));
+  Object.assign(result, checkPreview(results, "results"), preview(replay.changed_paths, "changedPaths", "moreChangedPaths"),
+    preview(coverageChanges, "coverageChanges", "moreCoverageChanges"), gap && { gap });
   if (!rerun.length) return { ...result, status: "passed" };
   result.gap ??= bundle || originalRecord ? "No applicable evidence covered the remaining selection."
     : "No original check evidence was supplied.";
@@ -124,11 +186,10 @@ export function verifierChecks(cwd, { base, head, originalRecord }, environment,
       !isDeepStrictEqual(fresh.results?.map(item => item.id), rerun)) {
     return { ...result, status: "incomplete", reason: "Fresh results did not match the replayed revision and selection." };
   }
-  results.push(...fresh.results.map(({ id, status, log, reason }) => ({ id, source: "fresh", status,
-    ...(status !== "passed" && { log, reason }) })));
+  results.push(...runEvidence(fresh));
   const status = fresh.ok && fresh.results.every(item => item.status === "passed" && item.reused !== true) ? "passed"
     : fresh.results.some(item => item.status === "failed") ? "failed" : "incomplete";
-  return { ...result, status };
+  return { ...result, ...checkPreview(results, "results"), status };
 }
 
 export function checkedHead(cwd, environment, base, message) {
@@ -140,17 +201,15 @@ export function checkedHead(cwd, environment, base, message) {
     projectCommand("git", ["commit", "-m", message], { cwd, environment });
   }
   const head = git(cwd, "rev-parse", "HEAD");
-  let evidence;
-  try {
-    evidence = JSON.parse(projectCommand("./scripts/check", ["--json", "--base", `origin/${base}`], { cwd, environment }));
-  } catch (error) {
-    if (!error.stdout) throw error;
-    const receipt = JSON.parse(error.stdout);
-    const results = receipt.findings ?? receipt.events ?? [];
-    throw new Error(`The repository check did not pass. ${receipt.storage?.record ?? JSON.stringify(results)}`);
+  const evidence = checkFacts(["--base", `origin/${base}`], { cwd, environment });
+  const receipt = { base: evidence.base?.commit, checkRecord: evidence.storage?.record,
+    ...preview(evidence.changed_paths, "changedPaths", "moreChangedPaths"), ...checkPreview(runEvidence(evidence), "checks") };
+  if (!evidence.ok) {
+    const checked = evidence.identity?.head === head && evidence.identity.dirty === false ? { head, ...receipt } : receipt;
+    if (!receipt.checkRecord) checked.reason = "The check engine did not save a run record.";
+    throw new Error(`The repository check did not pass. ${JSON.stringify(checked)}`);
   }
-  if (!evidence.ok || !evidence.storage?.record || evidence.identity?.head !== head || evidence.identity.dirty
+  if (!evidence.storage?.record || evidence.identity?.head !== head || evidence.identity.dirty
       || git(cwd, "status", "--porcelain")) throw new Error("No passing check record for the clean submitted head.");
-  return { head, checkRecord: evidence.storage.record, checks: evidence.results.map(({ id, status }) => ({ id, status })),
-    tree: git(cwd, "rev-parse", "HEAD^{tree}") };
+  return { head, ...receipt, tree: git(cwd, "rev-parse", "HEAD^{tree}") };
 }

@@ -222,7 +222,7 @@ async function submit(ticket, options) {
   if (!known) use(options.title && options["body-file"], "Use the title and PR body for a new PR.");
   projectCommand("git", ["fetch", "origin", `refs/heads/${claim.base}`], { cwd, environment: claim.environment });
   const localTarget = git(cwd, "rev-parse", `origin/${claim.base}`);
-  const { head, checkRecord, tree, checks } = checkedHead(cwd, claim.environment, claim.base, options.message);
+  const { head, tree, ...checkProof } = checkedHead(cwd, claim.environment, claim.base, options.message);
   use(head !== claim.revision || Boolean(known), "There is no settled change to submit.");
   if (known?.head.sha !== head) {
     const tracked = git(cwd, "for-each-ref", "--format=%(objectname)", `refs/remotes/origin/${claim.branch}`);
@@ -247,7 +247,7 @@ async function submit(ticket, options) {
     && pr.head.repo?.full_name?.toLowerCase() === issue.repository.toLowerCase(), "The forge did not confirm the submitted PR.");
   const gate = await reader.readiness(url);
   const pending = options.draft ? "draft-gate" : (gates(gate, pr, head) ?? (gate.targetTip !== localTarget ? "target-changed" : undefined));
-  if (pending) return { status: "opened", ticket, pr: url, head, owner: claim.owner, checkRecord, checks, pending };
+  if (pending) return { status: "opened", ticket, pr: url, head, owner: claim.owner, ...checkProof, pending };
   const evidence = options.evidence;
   if (evidence) use(/^https:\/\//.test(evidence), "Portable evidence must be a link the verifier can read.");
   const rows = comments(pr);
@@ -262,9 +262,9 @@ async function submit(ticket, options) {
   const receipt = exact?.link ?? note(pr, { type: "ready", key: `${head}@${gate.targetTip}`, head, tree, owner: claim.owner, ticket,
     target: claim.base, targetTip: gate.targetTip, ...(evidence && { evidence }), ...(mergeEvidence && { mergeEvidence }) },
   `Delivery ready at \`${head}\`.${evidence ? `\n\nCheck evidence: ${evidence}` : ""}${mergeEvidence ? `\n\nMerge preparation: ${mergeEvidence}` : ""}`, rows);
-  return { status: "ready", ticket, pr: url, head, owner: claim.owner, checkRecord, checks, readiness: receipt,
+  return { status: "ready", ticket, pr: url, head, owner: claim.owner, ...checkProof, readiness: receipt,
     confirmed: "Selected checks accepted for the clean head, pushed head confirmed on the linked PR, and forge readiness confirmed.",
-    receive: operationCommand("receive", url, options, ["--ticket", ticket, "--check-record", checkRecord]) };
+    receive: operationCommand("receive", url, options, ["--ticket", ticket, "--check-record", checkProof.checkRecord]) };
 }
 
 function delivery(pr, ticket) {
@@ -538,6 +538,8 @@ async function land(url, options) {
 
   let closed = issue && saveIssueRecord(issue, "Result", result, `Delivered in ${url} at \`${actual.mergeCommit}\`. Evidence: ${proof.link}`, true);
   let observed;
+  let observation;
+  let watchEvidence = watched?.link;
   if (!watched || (watchRequired && watched.outcome === "FAIL")) {
     try {
       observed = run(process.execPath, [resource("./watch-merge.mjs"), pr.repository, actual.mergeCommit,
@@ -546,9 +548,10 @@ async function land(url, options) {
     } catch (error) {
       observed = error.stdout;
     }
-    const status = observed?.match(/^(PASS|FAIL|NO_RUNS|PENDING|UNKNOWN) /m)?.[1];
+    const headline = observed?.match(/^(PASS|FAIL|NO_RUNS|PENDING|UNKNOWN) .+$/m);
+    const status = headline?.[1];
     if (status !== watched?.outcome && (status === "PASS" || status === "FAIL" || (status === "NO_RUNS" && !watchRequired))) {
-      note(pr, { type: "watch", key: watched ? watchRecoveryKey : watchKey, outcome: status,
+      watchEvidence = note(pr, { type: "watch", key: watched ? watchRecoveryKey : watchKey, outcome: status,
         watchRequired, ...(deployment && { deployment }) }, observed, certified);
       result.watch = status;
       if (watchRequired) result.deploymentSuccess = status === "PASS";
@@ -556,6 +559,7 @@ async function land(url, options) {
     } else if (observed && status === watched?.outcome && watched?.comment.startsWith(`${observed}\n\n`)) {
       observed = undefined;
     }
+    if (observed) observation = headline?.[0];
   }
   const retainedRelease = certified.find(row => row.type === "release" && row.key === actual.mergeCommit);
   if (options.released && !retainedRelease) {
@@ -574,11 +578,12 @@ async function land(url, options) {
     }
   }
   return { pr: url, ...actual, status: saved && watched && watched.outcome === result.watch && !advanced && !options.release && !observed ? "idle" : "merged",
-    verdict: result.verdict, publication: result.publication,
+    confirmed: "Merge into target confirmed by both parents. Base is the first parent at landing.",
+    verifier: proof.key, verdict: result.verdict, publication: result.publication,
     ...(closed && { issue: { url: closed.url, state: closed.state, result: "recorded" } }),
     watch: result.watch, watchRequired, ...(deployment && { deployment }),
     ...(watchRequired && { deploymentSuccess: result.deploymentSuccess }),
-    ...(observed && { observation: observed }), ...(advanced && { advanced }),
+    ...(watchEvidence && { watchEvidence }), ...(observation && { observation }), ...(advanced && { advanced }),
     ...(claim && options.release && !retainedRelease && !options.released ? { release: { action: "native-release", owner: claim.owner, head: actual.head } } : {}) };
 }
 
