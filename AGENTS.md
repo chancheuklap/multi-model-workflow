@@ -2,6 +2,15 @@
 
 When working on mmwstack, follow the [mmwstack glossary map](mmwstack/docs/GLOSSARY-MAP.md) to the relevant definitions and use their terms.
 
+## Release and install mmwstack
+
+1. Merge the approved MMW PR directly into `main`. In `~/multi-model-workflow`, fetch `origin/main` and confirm the release SHA. Skip step 2 only if `git diff --quiet "$(cat ~/.agents/repos/mmwstack-revision)" origin/main -- mmwstack/` exits 0.
+2. In a linked Home worktree on current main, run `~/.agents/scripts/worktree scratch node scripts/install-mmwstack.mjs`, then `scripts/sync-native-agents --check`. Run `scripts/sync-native-agents` only on drift. Verify the pin, contents and modes once. Run selected checks before pushing and merge the verified Home PR with approval.
+3. On MBP-16 and MBP-14, fetch MMW main and fast-forward clean Home main. Confirm the pin, zero managed drift and native profiles per Mac. Run `scripts/sync-herdr` only for affected files. Preserve unrelated edits.
+4. Let the bound Mac publish the private Cloud plugin once. Confirm the matching release receipt. Follow the Home Repo's `AGENTS.md` if confirmation is missing.
+
+Resume at the first missing result. Reuse existing evidence and stop when the requested targets match. Extra trials require a specific evidence gap, failure or operator request.
+
 ## How mmwstack works with the Home Repo
 
 **Respect the Home Repo boundary.** In a paired workspace, agent sessions start in the Home Repo, which holds owner instructions, the model rule, native host adapters, and the installed skill library. `mmwstack` is the portable skill-pack source installed into it. Keep host-specific wiring in the Home Repo's adapters and setup docs. Keep host-specific subagent dispatch in [host-dispatch](mmwstack/skills/host-dispatch/SKILL.md) rather than inside general playbooks or skill bodies.
