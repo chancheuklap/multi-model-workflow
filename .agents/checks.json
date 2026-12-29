@@ -194,6 +194,20 @@
       "ci_reason": "multi-model-workflow has no PR or deployment gate."
     },
     {
+      "id": "formal-autopilot",
+      "run": "node .agents/skills/formal-verify-autopilot/check.mjs",
+      "inputs": [
+        ".agents/skills/formal-verify-autopilot/**",
+        "mmwstack/skills/mmw-mode/scripts/{autopilot,delivery-github,delivery-workspace,pr-ticket-reference,select-spec,ticket-frontier,ticket-frontier-github,verification-limits}.mjs",
+        "mmwstack/skills/mmw-mode/references/{autopilot-actions,project-closeout,verification-limits}.md",
+        "mmwstack/skills/host-dispatch/scripts/admission.mjs"
+      ],
+      "tests": [],
+      "needs": ["cmd:node"],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
       "id": "verification-limits",
       "run": "node --test mmwstack/skills/mmw-mode/scripts/verification-limits.test.mjs",
       "inputs": [

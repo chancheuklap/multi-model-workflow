@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { randomUUID } from "node:crypto";
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { planAdmission } from "../../host-dispatch/scripts/admission.mjs";
 import { githubReader } from "./ticket-frontier-github.mjs";
@@ -661,13 +662,14 @@ async function land(url, options) {
     ...(claim && options.release && !retainedRelease && !options.released ? { release: { action: "native-release", owner: claim.owner, head: actual.head } } : {}) };
 }
 
-const commands = { next, start, submit, receive, inspect, checks, verdict, land };
+export const commands = { next, start, submit, receive, inspect, checks, verdict, land };
 const strings = ["environment", "home", "base", "slots", "branch", "assignment", "workspace", "message", "title", "body-file",
   "ticket", "owner", "source", "head", "outcome", "verifier", "publication", "evidence", "never-started", "check-record",
   "review", "reviewed-revision", "released", "queue", "prepared-target", "merge-evidence", "require-deployment", "host", "can-finish"];
 const booleans = ["help", "authorize", "reserved", "draft", "needed", "repair", "confirmed-unmerged", "require-watch", "release", "pickup", "confirmed-new", "carry-verdict"];
 
-try {
+const entry = process.argv[1];
+if (import.meta.main ?? (entry && existsSync(entry) && pathToFileURL(realpathSync(entry)).href === import.meta.url)) try {
   const [operation, ...args] = process.argv.slice(2);
   if (operation === "--help" || operation === undefined) {
     console.log(help);
