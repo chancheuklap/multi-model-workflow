@@ -12,6 +12,8 @@ The normal entry points assume live GitHub and Git access. Native hosts own spaw
 
 The independent verifier inspects the exact diff before authorizing repository code execution. The checks operation uses repo-checks replay and selected execution to return applicable evidence, fresh results and remaining gaps. The verifier retains judgment and publishes directly. The coordinator acts on the native verifier's publication and the landing receipt reports the verified merge, saved Result, issue closure and watch disposition.
 
+The owner receipt binds the check record into the coordinator's receive command. Local record paths travel through the native handoff and stay out of public PR readiness records. The verifier accepts a portable bundle when one is available and resolves unavailable original evidence through fresh selection. A passing publication returns the coordinator's landing command. Both coordinator operations still require the actual native sender and the current operator grant.
+
 ## Restricted process observation
 
 The Mac sandbox can deny the process start query with `EPERM` while allowing Git and the selected repository checks to run. [Execution ticket #2051](https://github.com/chancheuklap/multi-model-workflow/issues/2051) preserves the selected check runner in that environment. The runner records an unavailable start time as unknown. It retains another owner's logs, lock or counting slot unless the OS confirms the process is gone or a readable start time confirms PID reuse. A completed run or a normal release still cleans up its own markers. Native approvals and check outcomes remain authoritative.

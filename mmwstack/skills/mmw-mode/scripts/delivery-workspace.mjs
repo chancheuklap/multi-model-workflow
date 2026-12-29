@@ -96,7 +96,8 @@ export function verifierChecks(cwd, { base, head, originalRecord }, environment,
   const replay = checkFacts(["replay", "--range", range, ...evidenceArgs], context);
   const replayRecord = join(mkdtempSync(join(cwd, ".git", "mmw-replay-")), "record.json");
   writeFileSync(replayRecord, `${JSON.stringify(replay)}\n`, { mode: 0o600 });
-  const result = { base, head, replayRecord, ...(originalRecord && { originalRecord }) };
+  const result = { base, head, replayRecord,
+    ...(bundle ? { portableEvidence: bundle } : originalRecord ? { originalRecord } : {}) };
   if (!replay.ok || replay.range?.base !== base || replay.identity?.head !== head || replay.identity.dirty !== false || !replay.evidence) {
     return { ...result, status: "incomplete", reason: replay.events?.find(event => event.type === "ERROR")?.message ?? "Selection replay was not confirmed." };
   }
@@ -108,6 +109,8 @@ export function verifierChecks(cwd, { base, head, originalRecord }, environment,
   const results = covered.map(({ id, record, head, source }) => ({ id, status: "passed", source, record, head }));
   Object.assign(result, { results, coverageChanges: replay.coverage_changes, ...(gap && { gap }) });
   if (!rerun.length) return { ...result, status: "passed" };
+  result.gap ??= bundle || originalRecord ? "No applicable evidence covered the remaining selection."
+    : "No original check evidence was supplied.";
 
   const fresh = checkFacts(["--base", base, "--fresh", "--only", rerun.join(",")], context);
   const selection = ({ check, scope, files, tests, timeout_s }) => ({ id: check.id, scope, files, tests, timeout_s });

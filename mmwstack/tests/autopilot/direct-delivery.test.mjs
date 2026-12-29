@@ -128,11 +128,13 @@ test("known ticket delivers through a local worktree, original independent evide
   const started = JSON.parse(f.shell(brief.split("\n")[0]));
   assert.match(started.requirements, /Do not edit unrelated work/);
   assert.equal(started.workspace, workspace);
+  assert.match(started.submission, /commits staged changes.*checks the clean head.*pushes.*opens or reuses/i);
   f.input("owner's checkout/answer.txt", "after\n");
   f.git(workspace, "add", "answer.txt");
   const submit = JSON.parse(f.shell(started.submit, "--message", "Deliver", "--title", "Fixture delivery",
     "--body-file", f.input("pr.md", "Deliver the agreed result.")));
   assert.equal(submit.status, "ready");
+  assert.match(submit.confirmed, /clean head.*pushed.*linked PR.*readiness/i);
   assert.deepEqual(submit.checks, [{ id: "business", status: "passed" }]);
   assert.equal(f.git(workspace, "rev-parse", "HEAD"), submit.head);
   assert.equal(f.git(workspace, "status", "--porcelain"), "");
@@ -151,7 +153,7 @@ test("known ticket delivers through a local worktree, original independent evide
   const refreshed = f.call([...refresh, "--prepared-target", currentTarget, "--merge-evidence", evidenceLink]);
   assert.equal(refreshed.head, submit.head);
   assert.notEqual(refreshed.readiness, submit.readiness);
-  const verify = f.call([...event, "--check-record", submit.checkRecord]);
+  const verify = JSON.parse(f.shell(refreshed.receive, "--owner", owner, "--authorize"));
   const verifyBrief = callerBrief(verify);
   t.diagnostic(`Caller briefs: owner ${Buffer.byteLength(brief)} bytes, verifier ${Buffer.byteLength(verifyBrief)} bytes.`);
   assert.match(verify.task, /^pr_verifier_1_[a-f0-9]{8}$/);
@@ -167,7 +169,7 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.equal(f.git(view.workspace, "rev-parse", "HEAD"), submit.head);
   assert.notEqual(view.workspace, workspace);
   assert.match(view.requirements, /Do not edit unrelated work/);
-  assert.equal(view.checkEvidence, submit.checkRecord);
+  assert.equal(view.checkEvidence, refreshed.checkRecord);
   assert.match(f.shell(view.diff), /\+after\n/);
   const checks = JSON.parse(f.shell(view.checks));
   assert.equal(checks.status, "passed");
@@ -180,6 +182,14 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.equal(replay.identity.dirty, false);
   assert.equal(replay.selection[0].files[0], "answer.txt");
   assert.deepEqual(replay.selection.map(item => item.check.id), ["business"]);
+  const exported = JSON.parse(execFileSync("./scripts/check",
+    ["replay", "--range", `${checks.base}..${submit.head}`, "--export-evidence", "--json"],
+    { cwd: workspace, env: f.env, encoding: "utf8" }));
+  const bundle = f.input("portable-checks.json", JSON.stringify(exported.evidence_bundle));
+  const portable = JSON.parse(f.shell(view.checks, "--evidence", bundle));
+  assert.equal(portable.portableEvidence, bundle);
+  assert.deepEqual(portable.results, checks.results);
+  assert.equal(readFileSync(f.env.MMW_TEST_CHECKS, "utf8"), beforeInspection);
   assert.throws(() => f.git(view.workspace, "symbolic-ref", "HEAD"));
   t.after(() => rmSync(dirname(view.workspace), { force: true, recursive: true }));
   const evidence = f.input("proof.md", "Observed the settled file in the isolated checkout.");
@@ -192,7 +202,7 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.equal(f.state().pulls[1].merged, true);
   assert.equal(f.state().issues[1].state, "open");
   const recovery = [...land, "--authorize", "--queue", f.ticket(8), "--slots", "2"];
-  const monitoring = f.call(recovery);
+  const monitoring = JSON.parse(f.shell(verdict.land, "--verifier", verify.task, "--authorize", "--queue", f.ticket(8), "--slots", "2"));
   assert.equal(f.state().issues[1].state, "closed");
   assert.equal(monitoring.watch, "pending");
   assert.equal(monitoring.advanced.launches.length, 0);
@@ -293,7 +303,7 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   const first = call([...receive, "--slots", "1"]);
   assert.equal(first.spawn.task_name, first.task);
   assert.equal(call(receive).assignment, first.task);
-  const retry = call([...receive, "--never-started", first.task, "--check-record", ready.checkRecord]);
+  const retry = JSON.parse(f.shell(ready.receive, "--owner", owner, "--authorize", "--never-started", first.task));
   assert.notEqual(retry.task, first.task);
   call(["inspect", opened.pr, "--assignment", first.task], /No current independent assignment/);
   const inspect = (launch, name) => {
@@ -322,6 +332,7 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   f.env.DELIVERY_TEST_SETTING = "verifier";
   const freshChecks = JSON.parse(f.shell(view.checks));
   assert.equal(freshChecks.status, "passed");
+  assert.match(freshChecks.gap, /No applicable evidence covered the remaining selection/);
   assert.deepEqual(freshChecks.results.map(({ id, source, status }) => [id, source, status]), [["business", "fresh", "passed"]]);
   assert.ok(retry.spawn.message.includes(`'${binding}' 'inspect' '${opened.pr}' '--assignment' '${retry.task}' '--environment' 'cloud'`));
   const changed = f.state();
@@ -367,6 +378,7 @@ test("standalone Shipping can prepare and publish independently with the origina
   assert.match(view.requirements, /Do not edit unrelated work/);
   const checks = JSON.parse(f.shell(view.checks));
   assert.deepEqual(checks.results.map(({ id, source, status }) => [id, source, status]), [["business", "fresh", "passed"]]);
+  assert.match(checks.gap, /No original check evidence was supplied/);
   const { publication } = f.call(["verdict", url, "--assignment", verifier.task, "--head", view.head,
     "--workspace", view.workspace, "--outcome", "PASS", "--body-file", f.input("verdict.md", "Reviewed the agreed behavior.")]);
   const land = ["land", url, "--verifier", verifier.task, "--publication", publication];

@@ -44,9 +44,14 @@ const use = (condition, message) => {
 };
 const shellCommand = (args) => args.map(arg => `'${arg.replaceAll("'", "'\\''")}'`).join(" ");
 
-function roleCommand(operation, url, assignment, { environment, home, workspace }, ...args) {
-  return shellCommand(["node", resource("./autopilot.mjs"), operation, url, "--assignment", assignment,
-    "--environment", environment, ...(home ? ["--home", home] : []), ...(workspace ? ["--workspace", workspace] : []), ...args]);
+function operationCommand(operation, url, { environment, home }, args, ...extras) {
+  return shellCommand(["node", resource("./autopilot.mjs"), operation, url, ...args,
+    "--environment", environment, ...(home ? ["--home", home] : []), ...extras]);
+}
+
+function roleCommand(operation, url, assignment, options, ...args) {
+  return operationCommand(operation, url, options, ["--assignment", assignment],
+    ...(options.workspace ? ["--workspace", options.workspace] : []), ...args);
 }
 
 function authorized(options, issue) {
@@ -80,8 +85,8 @@ function verifierLaunch(pr, record, options) {
   const inspection = roleCommand("inspect", pr.url, record.verifier, { environment: record.environment, home: options.home }, ...evidence);
   const brief = [
     inspection,
-    "Verify the original criteria independently in the returned checkout. Inspect the diff before running checks. Resolve gaps, exercise affected behavior and required formal checks, and assess any blocker against the original agreement.",
-    "Run publish with --outcome PASS, PASS+NOTES or FAIL and --body-file <evidence>. Return the publication URL and any decision for the coordinator.",
+    "Verify the original criteria independently. Inspect the returned diff before executing project code, then run the returned checks command as emitted. It replays selection, reuses applicable evidence and runs the uncovered checks. Exercise remaining acceptance and formal checks.",
+    "Run publish with --outcome PASS, PASS+NOTES or FAIL and --body-file <evidence>. Return the publication receipt and any decision for the coordinator.",
     `For unresolved evidence or exceptions use ${resource("../references/pr-verifier.md")}.`,
   ].join("\n");
   return launch("verifier", record.verifier, brief, { ...options, environment: record.environment });
@@ -190,7 +195,8 @@ function start(ticket, options) {
   const requirements = readOriginals(ticket);
   const workspace = ownerWorkspace(issue, claim, options);
   return { ticket, workspace, branch: claim.branch, base: claim.base, pr: claim.pr, requirements: requirements.text,
-    submit: roleCommand("submit", ticket, claim.owner, { ...options, workspace }) };
+    submit: roleCommand("submit", ticket, claim.owner, { ...options, workspace }),
+    submission: "Submit commits staged changes with --message, checks the clean head, pushes, and opens or reuses the linked PR." };
 }
 
 function gates(gate, pr, expected) {
@@ -241,7 +247,7 @@ async function submit(ticket, options) {
     && pr.head.repo?.full_name?.toLowerCase() === issue.repository.toLowerCase(), "The forge did not confirm the submitted PR.");
   const gate = await reader.readiness(url);
   const pending = options.draft ? "draft-gate" : (gates(gate, pr, head) ?? (gate.targetTip !== localTarget ? "target-changed" : undefined));
-  if (pending) return { status: "opened", ticket, pr: url, head, owner: claim.owner, pending };
+  if (pending) return { status: "opened", ticket, pr: url, head, owner: claim.owner, checkRecord, checks, pending };
   const evidence = options.evidence;
   if (evidence) use(/^https:\/\//.test(evidence), "Portable evidence must be a link the verifier can read.");
   const rows = comments(pr);
@@ -256,7 +262,9 @@ async function submit(ticket, options) {
   const receipt = exact?.link ?? note(pr, { type: "ready", key: `${head}@${gate.targetTip}`, head, tree, owner: claim.owner, ticket,
     target: claim.base, targetTip: gate.targetTip, ...(evidence && { evidence }), ...(mergeEvidence && { mergeEvidence }) },
   `Delivery ready at \`${head}\`.${evidence ? `\n\nCheck evidence: ${evidence}` : ""}${mergeEvidence ? `\n\nMerge preparation: ${mergeEvidence}` : ""}`, rows);
-  return { status: "ready", ticket, pr: url, head, owner: claim.owner, checkRecord, checks, readiness: receipt };
+  return { status: "ready", ticket, pr: url, head, owner: claim.owner, checkRecord, checks, readiness: receipt,
+    confirmed: "Selected checks accepted for the clean head, pushed head confirmed on the linked PR, and forge readiness confirmed.",
+    receive: operationCommand("receive", url, options, ["--ticket", ticket, "--check-record", checkRecord]) };
 }
 
 function delivery(pr, ticket) {
@@ -419,7 +427,7 @@ function inspect(url, options) {
   writeFileSync(join(workspace, ".git", "mmw-verifier.json"), JSON.stringify(receipt), { mode: 0o600, flag: "wx" });
   const ready = rows.find(item => item.type === "ready" && item.head === row.head && item.owner === row.owner && item.targetTip === row.targetTip);
   return { workspace, head: row.head, target: row.target, requirements: text,
-    checkEvidence: ready?.evidence ?? options["check-record"], ...(gap && { gap }),
+    checkEvidence: receipt.originalRecord, portableEvidence: ready?.evidence, ...(gap && { gap }),
     ...(base && { diff: shellCommand(["git", "-C", workspace, "diff", base, row.head]),
       checks: roleCommand("checks", url, row.verifier, known) }),
     publish: roleCommand("verdict", url, row.verifier, known, "--head", row.head) };
@@ -467,7 +475,9 @@ function verdict(url, options) {
   const publication = note(pr, { type: "verdict", key: row.verifier, head: row.head, target: row.target,
     targetTip: row.targetTip, criteria: revision, outcome: options.outcome, ...(row.ticket ? { ticket: row.ticket } : {}) },
   summary, rows);
-  return { pr: url, head: row.head, verifier: row.verifier, verdict: options.outcome, publication };
+  return { pr: url, head: row.head, verifier: row.verifier, verdict: options.outcome, publication,
+    ...(passing(options.outcome) && { land: operationCommand("land", url, options,
+      [...(row.ticket ? ["--ticket", row.ticket] : []), "--publication", publication]) }) };
 }
 
 function landingArgs(pr, record) {
