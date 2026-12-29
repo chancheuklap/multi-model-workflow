@@ -5,16 +5,17 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { validateTicket } from "../../skills/mmw-mode/scripts/check-output.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.resolve(__dirname, "../../skills/mmw-mode/scripts/check-output.mjs");
 
-function runChecker(kind, filename, content) {
+function runChecker(kind, filename, content, ...options) {
 	const dir = fs.mkdtempSync(path.join(os.tmpdir(), "check-output-test-"));
 	const file = path.join(dir, filename);
 	fs.writeFileSync(file, content, "utf8");
 	try {
-		return spawnSync(process.execPath, [SCRIPT, "--kind", kind, file], {
+		return spawnSync(process.execPath, [SCRIPT, "--kind", kind, file, ...options], {
 			encoding: "utf8",
 		});
 	} finally {
@@ -197,6 +198,8 @@ test("ticket requires a nonempty task item within Acceptance criteria", () => {
 		["later section", "", "## Handoff\n\n- [ ] Replay manually."],
 		["top-level heading", "", "# Notes\n\n- [ ] Replay manually."],
 		["fenced example", "", "```markdown\n- [ ] Replay manually.\n```"],
+		["commented example", "", "<!--\n- [ ] Replay manually.\n-->"],
+		["quoted example", "", "> - [ ] Replay manually."],
 		["empty item", "", "- [ ]    "],
 	]) {
 		const result = runChecker("ticket", "no-criterion.md", `${prefix}${before}\n## Acceptance criteria\n\n${criteria}\n`);
@@ -204,10 +207,106 @@ test("ticket requires a nonempty task item within Acceptance criteria", () => {
 		assert.match(result.stderr, /ticket:no_checkbox/);
 	}
 
-	for (const item of ["- [ ] Replay returns HTTP 200.", "- [x] Replay returns HTTP 200.", "- [X] Replay returns HTTP 200."]) {
+	for (const item of [
+		"- [ ] Replay returns HTTP 200.",
+		"* [x] Replay returns HTTP 200.",
+		"+ [X] Replay returns HTTP 200.",
+		"1. [ ] Replay returns HTTP 200.",
+		"1) [x] Replay returns HTTP 200.",
+	]) {
 		const result = runChecker("ticket", "criterion.md", `${prefix}## Acceptance criteria\n\n${item}\n`);
 		assert.equal(result.status, 0, result.stderr);
 	}
+});
+
+test("ticket rejects the Acceptance criteria template placeholder", () => {
+	const prefix = CLEAN_TICKET.split("## Acceptance criteria")[0];
+	const placeholder = "* [x] <Action or check and its expected result.>";
+	for (const criteria of [placeholder, `1. [ ] Replay returns HTTP 200.\n\n${placeholder}`]) {
+		const result = runChecker("ticket", "template-criterion.md", `${prefix}## Acceptance criteria\n\n${criteria}\n`);
+		assert.equal(result.status, 1);
+		assert.match(result.stderr, /## Acceptance criteria.*checkbox items.*placeholder/);
+	}
+});
+
+test("ticket requires exactly one nonempty Problem, Agreed work, and Acceptance criteria heading", () => {
+	const wrongHeading = CLEAN_TICKET.replace("## Problem", "## Problem statement");
+	const wrong = runChecker("ticket", "wrong-heading.md", wrongHeading);
+	assert.equal(wrong.status, 1);
+	assert.match(wrong.stderr, /missing required section.*## Problem/);
+
+	const duplicatedHeading = `${CLEAN_TICKET}\n## ACCEPTANCE CRITERIA\n\n- [ ] Replay returns HTTP 200.\n`;
+	const duplicate = runChecker("ticket", "duplicated-heading.md", duplicatedHeading);
+	assert.equal(duplicate.status, 1);
+	assert.match(duplicate.stderr, /duplicate.*## Acceptance criteria/);
+
+	const emptySections = "## Problem\n\n## Agreed work\n\n## Acceptance criteria\n";
+	const empty = runChecker("ticket", "empty-sections.md", emptySections);
+	assert.equal(empty.status, 1);
+	assert.match(empty.stderr, /## Problem is empty/);
+	assert.match(empty.stderr, /## Agreed work is empty/);
+	assert.match(empty.stderr, /## Acceptance criteria.*checkbox items/);
+
+	const examplesOnly = "## Problem\n\n---\n\n## Agreed work\n\n<!-- Describe it here. -->\n\n~~~md\nExample description.\n~~~\n\n## Acceptance criteria\n- [ ] Replay returns HTTP 200.";
+	const examples = runChecker("ticket", "examples-only.md", examplesOnly);
+	assert.equal(examples.status, 1);
+	assert.match(examples.stderr, /## Problem is empty/);
+	assert.match(examples.stderr, /## Agreed work is empty/);
+
+	const caseInsensitive = CLEAN_TICKET.replace("## Agreed work", "## AGREED WORK ##");
+	const valid = runChecker("ticket", "valid-heading.md", caseInsensitive);
+	assert.equal(valid.status, 0, valid.stderr);
+});
+
+test("ticket CLI checks the type and queue labels when supplied", () => {
+	for (const queue of ["ready-for-agent", "ready-for-human", "needs-triage"]) {
+		const valid = runChecker("ticket", "ticket.md", CLEAN_TICKET, "--labels", `mmw:ticket, ${queue},bug`);
+		assert.equal(valid.status, 0, valid.stderr);
+	}
+
+	for (const [labels, message] of [
+		["ready-for-agent", /missing.*mmw:ticket/],
+		["mmw:ticket,mmw:spec,ready-for-agent", /remove.*mmw:spec/i],
+		["mmw:ticket,wayfinder:task,ready-for-agent", /remove.*wayfinder:task/i],
+		["mmw:ticket", /missing a queue label/],
+		["mmw:ticket,ready-for-agent,needs-triage", /multiple queue labels/],
+		["", /missing a queue label/],
+	]) {
+		const result = runChecker("ticket", "ticket.md", CLEAN_TICKET, "--labels", labels);
+		assert.equal(result.status, 1, `labels: ${labels}`);
+		assert.match(result.stderr, message);
+	}
+});
+
+test("draft and publication checks agree on visible prose, diagrams and GitHub label case", () => {
+	const labels = ["MMW:Ticket", "Ready-For-Agent", "bug"];
+	for (const [body, error] of [
+		[CLEAN_TICKET + "\n\nAs discussed, accept it.\n", "clarity:unanchored_backref"],
+		[CLEAN_TICKET + "\n\n```mermaid\ngraph LR\n```\n", "ticket:decorative_mermaid"],
+	]) {
+		const draft = runChecker("ticket", "draft.md", body, "--labels", labels.join(","));
+		assert.equal(draft.status, 1);
+		assert.ok(draft.stderr.includes(error));
+		const errors = validateTicket({ body, labels });
+		assert.equal(errors.length, 1);
+		assert.ok(errors[0].includes(error));
+	}
+	assert.deepEqual(validateTicket({ body: CLEAN_TICKET, labels }), []);
+	assert.equal(runChecker("ticket", "draft.md", CLEAN_TICKET, "--labels", labels.join(",")).status, 0);
+});
+
+test("validateTicket checks each supplied input independently and only skips undefined", () => {
+	assert.deepEqual(validateTicket({}), []);
+	assert.deepEqual(validateTicket({ body: CLEAN_TICKET }), []);
+	assert.deepEqual(validateTicket({ labels: ["mmw:ticket", "ready-for-agent", "bug"] }), []);
+	assert.match(validateTicket({ body: "" }).join("\n"), /## Problem/);
+	assert.match(validateTicket({ labels: [] }).join("\n"), /missing a queue label/);
+	assert.match(validateTicket({ body: null }).join("\n"), /Markdown text/);
+	assert.match(validateTicket({ labels: null }).join("\n"), /array of label names/);
+
+	const problems = validateTicket({ body: "", labels: ["mmw:ticket"] });
+	assert.ok(problems.some((problem) => problem.includes("## Problem")));
+	assert.ok(problems.some((problem) => problem.includes("missing a queue label")));
 });
 
 test("html fails on missing dark theme, external CDN, or svg without legend", () => {

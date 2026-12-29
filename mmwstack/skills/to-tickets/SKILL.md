@@ -5,91 +5,54 @@ description: "Open, update, draft, or split GitHub work issues and execution tic
 
 # To Tickets
 
-Use **Open** for a new repository task, **Update** as work progresses, and **Split** to turn an agreed spec into execution tickets. All three use the [issue template](#issue-template).
-
 ## Open
 
-1. If given only an open PR, follow its execution ticket link. Read the supplied or linked issue and comments, and reuse the team's existing work issue for the requested outcome (including follow-ups and retries). Link separate source issues from it and leave the reporter's issue intact.
-2. If no work issue exists, open one with what is known now (a problem can start with title, type label, `Problem`, and available evidence). For an already-agreed delivery assignment, draft and open the reviewed `mmw:ticket` directly.
+Follow a supplied PR to its ticket. Read the issue and comments. Reuse the team's work issue for the same outcome, including retries. Link separate reports and leave the reporter's issue intact.
 
-## Update
-
-Update the issue body whenever findings, agreed work, or outcomes materially change. On a Wayfinder decision ticket, keep discussion in comments and write the answer under `Result`. For durable [research](../research/SKILL.md) reports stored on a dedicated research issue, keep reports `<= 60,000` characters in the issue body, split longer reports into `research-part` comments edited in place and indexed from the body, and close the research issue on completion. On other issues, comment for new evidence, decisions, or direction changes, linking the comment from the body when it holds key reasoning. Use links the next agent and the operator can open. When work changes hands, record who took which assignment and what remained.
-
-When a standalone problem becomes one independently verifiable deliverable (or its execution scope changes), draft an execution ticket on that same issue, preserving original report and evidence, and publish it as `mmw:ticket` once approved. For multiple deliverables, use [Split](#split).
-
-Change only workflow labels (creating missing ones on first use). Rely on confirmed `gh` command output for routine issue, body, comment, and label writes; read back asynchronous or unconfirmed mutations (GraphQL sub-issue and **Blocked by** edges) per [principle-prove-it-works](../mmw-mode/references/principles/prove-it-works.md). The main chat is the single writer for `Handoff`, `Result`, and closure. Record the PR URL in `Handoff` as soon as it opens, return `ready-for-agent` tickets when direct blockers clear, write `Result` and close on verified merge into assigned trunk whenever GitHub did not auto-close (including `project/<slug>` and cross-repo tickets), record operator-handed stacks as awaiting merge, and close a parent when its requested outcome and required child outcomes complete.
-
-## Draft an execution ticket
-
-Respect local ADRs and apply [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) and [technical-writing](../technical-writing/SKILL.md).
-
-Avoid specific implementation file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
-
-Draft single execution tickets to `/tmp/mmw/tickets/<repo>-<slug>.md` and multi-ticket batches under `/tmp/mmw/tickets/<repo>-<slug>/` (unless the operator names a path). Run `node ../mmw-mode/scripts/check-output.mjs --kind ticket <ticket.md>` (resolved relative to this skill directory) and fix every reported line. For a multi-ticket batch, draft every ticket first, run [ambiguity-scan](../ambiguity-scan/SKILL.md) at the **Ticket** stage once on the set together, and resolve open points against source, repository, and approved decisions. Exempt standalone single tickets from `ambiguity-scan` unless explicitly requested and rely on `check-output.mjs`. Publish already-approved scope directly; for new scope, get the operator's approval first and reuse any scan.
+If none exists, use the [issue template](#issue-template). Start with the known problem and evidence or [draft an execution ticket](#draft-an-execution-ticket) directly for an agreed assignment.
 
 ## Issue template
 
-Include every **Must have** field; include **Optional** sections only when their condition holds, and publish clean headings without annotations.
+Title the issue by the behavior, question or result. Use the applicable headings without annotations. Keep the original report and evidence across transitions. Change only workflow labels, creating missing ones as needed.
 
-<issue-template>
+| Purpose | Type and body |
+| --- | --- |
+| Intake or investigation | `mmw:problem` with `## Problem`. Add `needs-triage` only for a pending operator decision. |
+| Execution | `mmw:ticket` with the [ticket fields](references/ticket.md). |
+| Spec | `mmw:spec` with the [reviewed spec](../to-spec/SKILL.md#publish) and original report in Problem Statement. |
+| Wayfinder | [Map or decision ticket](../mmw-mode/references/wayfinder/map-format.md#the-map-body) with its own type and headings. |
 
-**Title (GitHub field). Must have.** Affected behavior, question to answer, or outcome delivered.
+Use one type. Specs, maps and decision tickets have no queue label. Include `## Evidence` for linked or quoted observations and `## Findings and decisions` for settled choices, reasons and sources. Keep spec review decisions on the spec.
 
-**Labels (GitHub field). Must have.** Keep one type label: `mmw:problem` (intake and investigation), `mmw:spec`, `mmw:ticket` (execution), `mmw:map`, or one Wayfinder decision label (`wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task`). Carry at most one queue label: `ready-for-agent` (agent work) or `ready-for-human` (human action) on `mmw:ticket` only, or `needs-triage` on `mmw:problem` or `mmw:ticket` awaiting the operator's decision.
+## Update
 
-## Problem
+Keep material findings, agreed work and outcomes current in the body. Comment on new evidence or decisions and changes of direction. Link key reasoning from the body using links the operator and next agent can open. Keep Wayfinder discussion in comments and the answer in `## Result`. For dedicated research issues follow [research publication and closure](../research/SKILL.md#save-and-hand-over).
 
-**Must have.** What the user observed, wants, or needs answered (preserve the original report on scope transitions; on child tickets, name the parent slice resolved; on spec issues, the opening problem or summary serves this field). Use `Question` for a decision ticket, and the five [Wayfinder map headings](../mmw-mode/references/wayfinder/map-format.md#the-map-body) for a map (`Destination` states the outcome).
+When a problem becomes one independently verifiable assignment or its scope changes, [draft on the same issue](#draft-an-execution-ticket). For multiple outcomes use [Split](#split).
 
-## Evidence
+Trust confirmed `gh` writes. [Read back](../mmw-mode/references/principles/prove-it-works.md) asynchronous or uncertain writes. Compare native GitHub parents and **Blocked by** edges with the intended relationships before dispatch.
 
-**Optional.** Reproduction, trace, measurement, or prototype observations with links or quotes. Preserve across transitions.
+Return `ready-for-agent` tickets when direct blockers clear. Only the main chat writes these sections and closes issues.
 
-## Findings and decisions
+- `## Handoff` — Record the PR URL on open. On transfer name the assignee, remaining work, next action, review links and pending decisions. Mark stacks handed to the operator as awaiting merge.
+- `## Result` — At close record the actual outcome, proof, PR or artifact link, remaining work or reason for exclusion. Even after automatic closure, record verified merges into the assigned trunk, including project branches and cross-repo work. Close delivered issues that remain open. Link child results and close parents only after all required outcomes and the parent goal are met. For maps use `Destination`, `Decisions so far` or `Out of scope`.
 
-**Optional.** Settled findings or decisions, why they hold, and their source. Keep spec-review decisions with the spec.
+## Draft an execution ticket
 
-## Spec
+Use [the ticket fields and proof requirements](references/ticket.md). Unless the operator specifies another path, draft at `/tmp/mmw/tickets/<repo>-<slug>.md` or under `/tmp/mmw/tickets/<repo>-<slug>/` for a batch.
 
-**Must have for a spec issue; optional otherwise.** On a spec issue, publish the reviewed [to-spec](../to-spec/SKILL.md) draft under its own headings in place of `Spec` and `Problem` (carrying the original report into Problem Statement). Elsewhere, link relevant user stories or decisions unless the parent link suffices.
+From this skill directory check each draft with its intended final labels (comma-separated), including conversions and scope edits. Fix every error.
 
-## Agreed work
+```sh
+node ../mmw-mode/scripts/check-output.mjs --kind ticket --labels "$labels" "$draft"
+```
 
-**Must have for an execution ticket; optional otherwise.** End-to-end behavior from the user's perspective, agreed approach, and scope boundaries (or the required human action).
+After all drafts pass, run [Ticket review](../ambiguity-scan/SKILL.md) once on the whole batch. Scan a standalone ticket only on explicit request. Resolve findings against the originals. For draft-only requests, return the draft without publishing. Otherwise publish approved scope directly. Get approval for new scope and reuse the scan.
 
 ## Acceptance criteria
 
-**Must have for an execution ticket; optional otherwise.** Pair each check with one observable result. Copy the spec's expected result verbatim when available. Link approved prototypes and state when to pause for each operator decision.
-
-For each affected surface, name the setup, check, pass condition, and evidence to save. Use the project's `verify-<app>` or [verify-this](../verify-this/SKILL.md) when none matches. For interaction changes, name the screenshots and video for review. For performance, specify the metric, trunk baseline measured first, interleaved probe, and failure threshold.
-
-- [ ] <Action or check and its expected result.>
-
-When changing a user-facing surface in a repo with `verify-<app>/features/`, name the feature-file path. This step does not write the script. When both feature file and expected-result sentence are present, instruct the writer to add a drive script in `verify-<app>/`, record its command in the feature file's `Driving it with <harness>` section, run it, and commit both with the code; omit the script instruction when either is missing.
-
-When touching `covered code` or guarded state, follow the [formal verification ticket contract](../mmw-mode/references/formal-verify-contract.md#spec-and-ticket-contract).
-
-Apply [principle-name-the-silent-failure](../mmw-mode/references/principles/name-the-silent-failure.md) whenever errors fail **silently** (money terminal states, crash recovery, installed-base contracts, security defaults), naming the observation that distinguishes success from failure.
-
-## Parent
-
-**Must have for a child issue; omit for standalone work.** Set GitHub's native sub-issue parent. When written in the body, include the parent title and link. For scoped links to a long spec, follow [Split](references/split.md#draft-the-tickets).
-
-## Blocked by
-
-**Optional.** Set GitHub's native **Blocked by** edge for each direct blocker whose result this work needs before starting, naming the prerequisite result if the link alone is unclear.
-
-## Handoff
-
-**Must have once a code ticket has a PR; optional otherwise.** Record the PR URL on open, active assignee and next action on handoff, relevant review links, or any pending operator decision.
-
-## Result
-
-**Must have at close; optional while open.** State what actually landed or was verified (with PR URL and proof, artifact link, or answered question), what remains, or why a decision ticket fell out of scope. Parent issues link child ticket outcomes; maps record results in `Destination`, `Decisions so far`, or `Out of scope`.
-
-</issue-template>
+Bind each promised outcome to [observable proof](references/ticket.md#acceptance-criteria), including any approved prototype.
 
 ## Split
 
-Read [Split a spec](references/split.md). The operator authorizes execution. The execution playbook assigns tickets and opens one linked PR per code ticket.
+[Split the agreed scope](references/split.md). Only on execution authorization, hand open `ready-for-agent` tickets with completed direct blockers to the execution playbook. Open one linked PR per code ticket. Human and read-only assignments record results on the issue.

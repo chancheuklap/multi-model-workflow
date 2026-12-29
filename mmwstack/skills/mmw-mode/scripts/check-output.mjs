@@ -24,26 +24,46 @@ const SPEC_REQUIRED_HEADINGS = [
 ];
 
 const TICKET_REQUIRED_HEADINGS = [
-	"problem",
-	"agreed work",
-	"acceptance criteria",
+	"Problem",
+	"Agreed work",
+	"Acceptance criteria",
 ];
+const ATX_HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*)|$)/;
+const THEMATIC_BREAK = /^ {0,3}([*_-])(?:[ \t]*\1){2,}[ \t]*$/;
+const TASK_ITEM = /^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+\[[ xX]\][ \t]+(\S.*)$/;
+const TASK_PLACEHOLDER = "<action or check and its expected result.>";
+const TICKET_LABEL = "mmw:ticket";
+const OTHER_TYPE_LABELS = [
+	"mmw:problem", "mmw:spec", "mmw:map",
+	"wayfinder:research", "wayfinder:prototype", "wayfinder:grilling", "wayfinder:task",
+];
+const QUEUE_LABELS = ["ready-for-agent", "ready-for-human", "needs-triage"];
 
 function parseArgs(argv) {
 	let kind = null;
 	let file = null;
+	let labels;
+	let badLabels = false;
 	for (let i = 0; i < argv.length; i++) {
 		if (argv[i] === "--kind") {
 			kind = argv[++i];
+		} else if (argv[i] === "--labels") {
+			const value = argv[++i];
+			if (value === undefined || value.startsWith("--") || labels !== undefined) {
+				badLabels = true;
+			} else {
+				labels = value.split(",").map((label) => label.trim()).filter(Boolean);
+			}
 		} else if (!file) {
 			file = argv[i];
 		}
 	}
-	if (!kind || !VALID_KINDS.has(kind) || !file) {
+	if (!VALID_KINDS.has(kind) || !file || badLabels || (labels !== undefined && kind !== "ticket")) {
 		console.error("Usage: node check-output.mjs --kind <spec|ticket|html|research> <file>");
+		console.error("       node check-output.mjs --kind ticket --labels <comma-separated-labels> <file>");
 		process.exit(2);
 	}
-	return { kind, file };
+	return { kind, file, labels };
 }
 
 function stripInlineCodeAndLinks(line) {
@@ -134,34 +154,24 @@ function countTableCols(sepLine) {
 	return trimmed.split("|").length;
 }
 
-function checkMarkdown(file, kind, rawText, problems) {
-	const raw = rawText.split(/\r?\n/);
-	const fail = (line, rule, detail) => problems.push(`${file}:${line}: ${rule}: ${detail}`);
-
-	let start = 0;
+function markdownStart(raw) {
 	if (raw[0] === "---") {
 		const endFm = raw.indexOf("---", 1);
-		if (endFm !== -1) start = endFm + 1;
+		if (endFm !== -1) return endFm + 1;
 	}
+	return 0;
+}
 
+function* markdownEntries(raw, start, stripComments) {
 	let fence = null;
-	const proseLines = [];
-	const headings = [];
-	let firstDividerIdx = -1;
-	let hasMermaid = false;
-	let mermaidLine = 0;
-	let acceptanceLine = 0;
-	let inAcceptance = false;
-	let hasAcceptanceCheckbox = false;
-	let ticketComment = false;
-	let hasCitation = false;
+	let inComment = false;
 
 	for (let i = start; i < raw.length; i++) {
 		let line = raw[i];
-		if (ticketComment) {
+		if (inComment) {
 			const end = line.indexOf("-->");
 			if (end === -1) continue;
-			ticketComment = false;
+			inComment = false;
 			line = line.slice(end + 3);
 		}
 		const lineNum = i + 1;
@@ -173,29 +183,116 @@ function checkMarkdown(file, kind, rawText, problems) {
 			continue;
 		}
 		if (fenceMatch) {
-			const info = fenceMatch[2].trim().toLowerCase();
-			if (info === "mermaid") {
-				hasMermaid = true;
-				if (!mermaidLine) mermaidLine = lineNum;
-			}
 			fence = { char: fenceMatch[1][0], len: fenceMatch[1].length };
+			yield { lineNum, fenceInfo: fenceMatch[2].trim().toLowerCase() };
 			continue;
 		}
 
-		if (kind === "ticket") {
+		if (stripComments) {
 			line = line.replace(/<!--.*?(?:-->|$)/g, (comment) => {
-				ticketComment = !comment.endsWith("-->");
+				inComment = !comment.endsWith("-->");
 				return "";
 			});
-			const section = /^ {0,3}(#{1,2})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/.exec(line);
-			if (section) {
-				inAcceptance = section[1] === "##" && section[2].toLowerCase() === "acceptance criteria";
-				if (inAcceptance) acceptanceLine = lineNum;
+		}
+		yield { lineNum, line };
+	}
+}
+
+function checkTicketSections(entries, fail) {
+	const sections = new Map(TICKET_REQUIRED_HEADINGS.map((title) => [title.toLowerCase(), {
+		title,
+		line: 0,
+		hasContent: false,
+	}]));
+	let section;
+	for (const { line, lineNum } of entries) {
+		if (line === undefined) continue;
+		const heading = ATX_HEADING.exec(line);
+		if (heading) {
+			if (heading[1].length > 2) continue;
+			const title = (heading[2] ?? "").replace(/(?:^|[ \t]+)#+[ \t]*$/, "").trim().toLowerCase();
+			section = heading[1] === "##" ? sections.get(title) : undefined;
+			if (section?.line) {
+				fail(lineNum, "ticket:duplicate_section", `duplicate heading "## ${section.title}". Merge the sections under one heading`);
+				section = undefined;
+			} else if (section) {
+				section.line = lineNum;
 			}
-			if (inAcceptance && /^ {0,3}(?:[-+*]|\d{1,9}[.)])[ \t]+\[[ xX]\][ \t]+\S/.test(line)) {
-				hasAcceptanceCheckbox = true;
+			continue;
+		}
+		if (!section) continue;
+		if (section.title === "Acceptance criteria") {
+			const item = TASK_ITEM.exec(line);
+			if (!item) continue;
+			section.hasContent = true;
+			if (item[1].trim().toLowerCase() === TASK_PLACEHOLDER) {
+				fail(lineNum, "ticket:placeholder_checkbox", "## Acceptance criteria checkbox items must describe actual checks. Replace the template placeholder with the action and its expected result");
+			}
+		} else if (line.trim() && !/^(?: {4}| {0,3}[\t>])/.test(line) && !THEMATIC_BREAK.test(line)) {
+			section.hasContent = true;
+		}
+	}
+	for (const { title, line, hasContent } of sections.values()) {
+		if (!line) {
+			fail(1, "ticket:missing_section", `missing required section "## ${title}". Add that exact level-two heading and fill it in`);
+		} else if (!hasContent) {
+			if (title === "Acceptance criteria") {
+				fail(line, "ticket:no_checkbox", "## Acceptance criteria needs checkbox items. Add a nonempty - [ ] action and its expected result outside examples");
+			} else {
+				const content = title === "Problem" ? "the problem to solve" : "the work agreed for this ticket";
+				fail(line, "ticket:empty_section", `## ${title} is empty. Describe ${content}`);
 			}
 		}
+	}
+}
+
+function checkTicketLabels(labels, fail) {
+	if (!Array.isArray(labels) || !labels.every((label) => typeof label === "string")) {
+		fail(1, "ticket:invalid_labels", "provide the GitHub labels as an array of label names");
+		return;
+	}
+	const names = new Set(labels.map(label => label.trim().toLowerCase()));
+	if (!names.has(TICKET_LABEL)) {
+		fail(1, "ticket:missing_type_label", `missing the ${TICKET_LABEL} type label. Add ${TICKET_LABEL}`);
+	}
+	const otherTypes = OTHER_TYPE_LABELS.filter((label) => names.has(label));
+	if (otherTypes.length > 0) {
+		fail(1, "ticket:conflicting_type_labels", `remove conflicting type labels (${otherTypes.join(", ")}). Keep ${TICKET_LABEL} as the only type label`);
+	}
+	const queues = QUEUE_LABELS.filter((label) => names.has(label));
+	if (queues.length === 0) {
+		fail(1, "ticket:missing_queue_label", `missing a queue label. Add one of ${QUEUE_LABELS.join(", ")}`);
+	} else if (queues.length > 1) {
+		fail(1, "ticket:multiple_queue_labels", `multiple queue labels (${queues.join(", ")}). Keep only the queue label that applies`);
+	}
+}
+
+export function validateTicket({ body, labels }, file = "ticket") {
+	const problems = [];
+	const fail = (line, rule, detail) => problems.push(`${file}:${line}: ${rule}: ${detail}`);
+	if (typeof body === "string") checkMarkdown(file, "ticket", body, problems);
+	else if (body !== undefined) fail(1, "ticket:invalid_body", "provide the ticket body as Markdown text");
+	if (labels !== undefined) checkTicketLabels(labels, fail);
+	return problems;
+}
+
+function checkMarkdown(file, kind, rawText, problems) {
+	const raw = rawText.split(/\r?\n/);
+	const fail = (line, rule, detail) => problems.push(`${file}:${line}: ${rule}: ${detail}`);
+	const start = markdownStart(raw);
+	const entries = Array.from(markdownEntries(raw, start, kind === "ticket"));
+	const proseLines = [];
+	const headings = [];
+	let firstDividerIdx = -1;
+	let mermaidLine = 0;
+	let hasCitation = false;
+
+	for (const { line, lineNum, fenceInfo } of entries) {
+		if (line === undefined) {
+			if (fenceInfo === "mermaid" && !mermaidLine) mermaidLine = lineNum;
+			continue;
+		}
+		const i = lineNum - 1;
 
 		if (firstDividerIdx === -1 && /^\s*---\s*$/.test(line)) {
 			firstDividerIdx = i;
@@ -263,15 +360,8 @@ function checkMarkdown(file, kind, rawText, problems) {
 	}
 
 	if (kind === "ticket") {
-		for (const req of TICKET_REQUIRED_HEADINGS) {
-			if (req === "acceptance criteria" ? !acceptanceLine : !headings.some((h) => h.title.includes(req))) {
-				fail(1, "ticket:missing_section", `missing required section "## ${req}"`);
-			}
-		}
-		if (!hasAcceptanceCheckbox) {
-			fail(acceptanceLine || 1, "ticket:no_checkbox", "add a nonempty - [ ] criterion under ## Acceptance criteria outside code examples");
-		}
-		if (hasMermaid) {
+		checkTicketSections(entries, fail);
+		if (mermaidLine) {
 			fail(mermaidLine, "ticket:decorative_mermaid", "omit decorative Mermaid diagrams from agent-only execution tickets");
 		}
 	}
@@ -357,18 +447,16 @@ function checkHtml(file, rawText, problems) {
 	}
 }
 
-const { kind, file } = parseArgs(process.argv.slice(2));
-const rawText = fs.readFileSync(file, "utf8");
-const problems = [];
+if (import.meta.main) {
+	const { kind, file, labels } = parseArgs(process.argv.slice(2));
+	const rawText = fs.readFileSync(file, "utf8");
+	const problems = kind === "ticket" ? validateTicket({ body: rawText, labels }, file) : [];
+	if (kind === "html") checkHtml(file, rawText, problems);
+	else if (kind !== "ticket") checkMarkdown(file, kind, rawText, problems);
 
-if (kind === "html") {
-	checkHtml(file, rawText, problems);
-} else {
-	checkMarkdown(file, kind, rawText, problems);
+	if (problems.length > 0) {
+		for (const p of problems) console.error(p);
+		process.exit(1);
+	}
+	console.log(`${kind}: 0 problems (${file})`);
 }
-
-if (problems.length > 0) {
-	for (const p of problems) console.error(p);
-	process.exit(1);
-}
-console.log(`${kind}: 0 problems (${file})`);
