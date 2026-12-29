@@ -61,7 +61,7 @@ Skills aren't the only prose you ship. For docs, RFCs, readmes, PR descriptions,
 /technical-writing review the readme changes
 ```
 
-[technical-writing](../../skills/technical-writing/SKILL.md) picks a tutorial, how-to, reference or explanation for each audience. New material for the operator defaults to [Chinese](../../skills/technical-writing/references/write-zh.md), even when the sources are English. Request another language when needed. Edits follow the original language. A product name or command keeps its exact spelling.
+[technical-writing](../../skills/technical-writing/SKILL.md) picks a tutorial, how-to, reference or explanation for each audience in a document. PR descriptions and commit messages use the language and evidence rules without a document mode. New material for the operator defaults to [Chinese](../../skills/technical-writing/references/write-zh.md), even when the sources are English. Request another language when needed. Edits follow the original language. A product name or command keeps its exact spelling.
 
 [Check the meaning](../../skills/technical-writing/references/reader.md#meaning-check) against what the reader can do. “An operator may restart the service only after validation passes” gives permission. “The service restarts after validation” promises automation. [ambiguity-scan](../../skills/ambiguity-scan/SKILL.md) checks for changes like this before grading wording. The engineering section of a spec keeps its full requirements.
 
