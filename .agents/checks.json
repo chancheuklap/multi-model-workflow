@@ -8,6 +8,7 @@
     "**/test_*.sh"
   ],
   "inert": [
+    ".agents/skills/verify-autopilot-full/**/*.md",
     ".gitignore",
     "CLAUDE.md",
     "archive/**",
@@ -50,8 +51,9 @@
   "checks": [
     {
       "id": "syntax",
-      "run": "python3 scripts/syntax-check.py && python3 -m unittest scripts/test_syntax_check.py scripts/test_package_cloud.py",
+      "run": "python3 scripts/syntax-check.py && python3 scripts/syntax-check.py .agents/skills/verify-autopilot-full/delivery.mjs && python3 -m unittest scripts/test_syntax_check.py scripts/test_package_cloud.py",
       "inputs": [
+        ".agents/skills/verify-autopilot-full/delivery.mjs",
         "scripts/syntax-check.py",
         "scripts/**/*.py",
         "scripts/**/*.sh",

@@ -1,0 +1,27 @@
+# Accept or repair a delivery independently
+
+A fresh PR verifier checks the original agreement against the assigned revision and publishes directly on the PR. An agreed repair returns to the owner once and gets one fresh Verify.
+
+## Sub-features
+
+- `inspect-revision` opens the original requirements and a detached checkout.
+- `publish-verdict` makes the independent verdict and evidence available to the coordinator.
+- `bounded-repair` returns an accepted failure to its owner and holds a second failure for the operator.
+
+## How to get to it (user POV)
+
+- Start from the coordinator's `receive` for a ready Autopilot-full ticket.
+- For standalone Shipping, the coordinator uses `receive "$pr" --source "$original_issue" --authorize` with the original agreed source and reconciles any existing verification history before a fresh Verify.
+
+## Driving it with the Autopilot CLI and native host
+
+Preconditions: The PR head is settled, the original agreement is readable, and the host can start a fresh verifier with its own checkout.
+
+- **Inspect the accepted scope.** Run the emitted `inspect`. Confirm the detached Git HEAD equals the assigned PR head and read the applicable original ticket and parent sections. Use the emitted diff command before deciding what can be safely run.
+- **Publish the judgment.** Run the emitted `checks` for applicable repository evidence, then exercise any remaining criteria. Run the emitted `verdict` with `--outcome "$outcome" --body-file "$evidence"`. Open the original PR comment and compare its authoring assignment, revision, verdict and evidence with the native verifier's completion. The coordinator sees the verifier's own publication without an author approval step. The isolated [delivery driver](../delivery.mjs) exercises this CLI route through a PASS.
+- **Complete a repair.** For a failed criterion, the coordinator supplies the native verifier and original publication to `receive`. If the failure warrants an authorized repair, follow the [failure and repair route](../../../../mmwstack/skills/mmw-mode/references/autopilot-actions.md#accept-owner-delivery) and observe the owner's updated PR and one fresh Verify against that revision. A second failure keeps the scope paused and the original publications visible.
+
+## Gotchas
+
+- The native completion connects the PR comment to the fresh assignment, even when both roles use the same GitHub account.
+- Preserve failed or missing proof as failed or incomplete. Resolve changed original requirements before publishing.
