@@ -16,6 +16,8 @@ Use a prepared `spawn` from [the Autopilot action command](../../mmw-mode/refere
 
 Include `brief_reference` once when returned. Supply the method or rubric for a shared `reader`. Generated `pr-owner`, `advisor` and `comment-sicko` profiles include their instructions. Keep comment deletion in scope and give `advisor` no descendants.
 
+Use `wait_agent` for the native wait on Codex App.
+
 ### Native capacity
 
 - Track active and retained descendants across the assignment tree. Treat running, waiting and reported children as occupying capacity until the host confirms release. Capture one-shot results before closing settled children. Follow the host's retained-session and close controls.
