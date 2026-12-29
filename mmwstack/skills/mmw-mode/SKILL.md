@@ -14,17 +14,13 @@ In Codex Cloud with `mmwstack-cloud`, follow the shared owner rules in Codex Cus
 ## Non-negotiables
 
 - Before multi-step work → restate in your own words what you think the operator's goals are and what problem they're trying to solve. Proceed under Autonomy when the goal and authorization are clear. Pause for unresolved decisions that materially affect the goal, scope or authorization.
-- Multi-round decisions (`grilling`, Wayfinder), cross-session research, or planned code work → Open in [to-tickets](../to-tickets/SKILL.md#open) first and reuse existing work issues (exempt one-off read-only codebase questions and quick lookups). Implementation from an agreed spec → Split in [to-tickets](../to-tickets/SKILL.md#split) before coding.
-- Read-only Investigation → answer from evidence and identify gaps. A fork that requires experimentation within the authorized scope → run `playbooks/prototype.md`. Product or preference call → ask the operator, using an authorized prototype when they need to see or try options.
-- Code across a function boundary → [architect](../architect/SKILL.md) (except throwaway Prototype code). Candidate bakeoff with base selection and grafting → [arena](../arena/SKILL.md).
-- Repository tests → Use `scripts/check` selection and applicable saved passes. Target extra execution to a specific reproduction, uncovered requirement or new behavior, suspected selection miss, or explicit request. Route confirmed misses to [repo-checks](../repo-checks/SKILL.md#fix-a-miss).
-- Writing or changing tests → invoke [write-tests](../write-tests/SKILL.md) before editing them.
-- Review with no objective endpoint (ambiguity scan, code review) → run once per scope, settle findings, and continue; re-run only when asked.
-- Run each agreed check once per scope. Collect all findings together, fix them and advance. Never repeat a review after edits, on pickup or through another role. Preserve test and merge protections. Use [verification limits](references/verification-limits.md) for incomplete evidence.
-- Before the first submission → [deslop](../deslop/SKILL.md). Once on the settled source diff before the first review → [no-comments](../no-comments/SKILL.md).
-- App verification → project `verify-<app>` ([verify-this](../verify-this/SKILL.md) only if none matches), plus every matching `formal verification skill` per [formal-verify-contract.md](references/formal-verify-contract.md) whenever `covered code` or guarded state changes.
-- Subagent dispatch and waiting → [host-dispatch](../host-dispatch/SKILL.md). Use the invoking workflow to decide from the delegate's finished evidence.
-- PR status and review-thread triage → **Babysit** (`playbooks/opening-a-pr.md#babysit`). Merging a PR → **Shipping** (never squash; watch post-merge runs).
+- Multi-round decisions, cross-session research or planned code work → [to-tickets](../to-tickets/SKILL.md#open) Open first. Exempt one-off read-only questions and quick lookups. Agreed spec → [Split](../to-tickets/SKILL.md#split) before coding.
+- Authorized experimental fork → Prototype. Product or preference decisions → ask the operator, offering an authorized prototype when useful.
+- Repository tests → use `scripts/check` selection and saved passes. Run extra tests only for reproduction, coverage gaps, new behavior, suspected selection misses or explicit requests. Confirmed misses → [repo-checks](../repo-checks/SKILL.md#fix-a-miss).
+- Run each agreed check once per scope. Resolve findings together. Edits, pickup and role changes never reset reviews. Repeat open-ended reviews only on operator request. Preserve test and merge protections. Incomplete evidence → [verification limits](references/verification-limits.md).
+- App verification → project `verify-<app>`, falling back to [verify-this](../verify-this/SKILL.md). Changes to `covered code` or guarded state also require every matching [formal verification skill](references/formal-verify-contract.md).
+- Subagent dispatch and waiting → [host-dispatch](../host-dispatch/SKILL.md). The invoking workflow judges the result.
+- PR status and review threads → **Babysit**. PR merges → **Shipping**.
 
 ## Principles
 
