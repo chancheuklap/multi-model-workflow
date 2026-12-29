@@ -2,6 +2,8 @@
 
 Do not restate auto-injected role files (`autopilot-owner.md`, `principles-index.md`, `agents/advisor.md`, `agents/comment-sicko.md`) or routing fields (`Execution environment`, `Worktree`, `Branch`, `Base branch`, `Ticket`, `PR`) in the brief; `scripts/agy-delegate` and `scripts/agy-delegate prepare` assemble both automatically. Use isolated subagents or `scripts/agy-delegate` (not `swarm`), and never pass `--agent` to `agy`. Use `--role 'PR owner'` for full delivery or `--role coder` for scoped coding, with `--assignment-version 2` for either fresh assignment. If the installed adapter or model rule rejects the assignment generation, stop affected launches until the paired versions match.
 
+For Autopilot, if the assigned worktree is missing, run the owner's emitted `start` once to prepare it, then pass that exact worktree to the adapter and add `--workspace <path>` to the owner's start line.
+
 Allow `comment-sicko` to delete comments directly in its assigned scope.
 
 ## AGY Desktop App native dispatch (preferred when available)

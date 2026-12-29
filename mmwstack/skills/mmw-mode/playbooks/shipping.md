@@ -1,6 +1,6 @@
 ### Shipping
 
-**The coordinator owns merge, issue closeout, and post-merge monitoring.** On pickup or an uncertain write, read the PR and saved landing evidence first. A confirmed merge goes directly to step 3.
+**The coordinator owns issue closeout and post-merge monitoring.** On pickup or an uncertain write, read the PR and saved landing evidence first. A confirmed merge goes directly to step 3.
 
 1. **Get the applicable verification evidence.** For a summary PR, use the [checked summary candidate](../references/project-closeout.md#prepare-the-summary) and continue to step 2. For Autopilot-full child, repair and upkeep PRs, use the verifier's publication when available. Prepare a needed verifier from the [ready PR handoff](../references/autopilot-actions.md#accept-owner-delivery) and reconcile outstanding evidence under [verification limits](../references/verification-limits.md). For standalone Shipping requiring a fresh check, run Autopilot `receive <pr-url> --source <original-issue-url> --authorize --confirmed-new` after reconciling the assignment's verification history. For other source types, dispatch the agreed original and the [full verifier method](../references/pr-verifier.md) together through [host-dispatch](../../host-dispatch/SKILL.md).
 
