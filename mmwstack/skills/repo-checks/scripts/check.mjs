@@ -2062,6 +2062,7 @@ function replayEvidence(config, facts, { exportEvidence, evidenceFile, runRecord
         id: item.check.id, record: origin.evidence.id, head: origin.evidence.identity.head,
         source: localIds.has(origin.evidence.id) ? 'retained' : 'original',
         coverage: origin.result.coverage, tests: origin.result.tests, timeout_s: origin.result.timeout_s,
+        command_hash: origin.result.command_hash,
       });
     } else rerun.push(item.check.id);
   }

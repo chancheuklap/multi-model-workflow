@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -88,7 +88,7 @@ if (process.env.DELIVERY_TEST_SETTING === "fail") process.exit(7);
   const readyLabels = [{ name: "mmw:ticket" }, { name: "ready-for-agent" }];
   const issue = (number, body, blockers = []) => ({ html_url: ticket(number), state: "open", body, labels: readyLabels, blockers });
   save({ remote, repository, initialChecks, loseMergeResponse, interruptResult, delayWatch, commentId: 0, events: [], pulls: {}, issues: {
-    1: issue(1, "## Agreed work\nDeliver the selected change.\n\n## Parent\n[Original](https://github.com/example/delivery/issues/8)"),
+    1: issue(1, "## Agreed work\nDeliver the selected change. Run `node --test 'test/business.test.mjs'`.\n\n## Parent\n[Original](https://github.com/example/delivery/issues/8)"),
     2: { ...issue(2, "## Agreed work\nAdvance after the first delivery.", [1]), parent: 8 },
     3: issue(3, "## Agreed work\nIndependent work."),
     8: issue(8, "## Implementation decisions\nDo not edit unrelated work."),
@@ -426,6 +426,41 @@ test("large selections retain exact evidence behind a bounded receipt", { timeou
   assert.equal(readFileSync(f.env.MMW_TEST_CHECKS, "utf8"), "checked\n");
 });
 
+test("a named project script is reported from fresh and reused execution without declared test files", { timeout: 100_000 }, t => {
+  const f = fixture(t);
+  const script = "./scripts/smoke";
+  chmodSync(f.input("seed/scripts/smoke", "#!/bin/sh\nprintf 'checked\\n' >> \"$MMW_TEST_CHECKS\"\n"), 0o755);
+  const config = JSON.parse(readFileSync(join(f.seed, ".agents/checks.json"), "utf8"));
+  config.checks = [{ id: "smoke", run: script, inputs: ["answer.txt"], tests: [], ci: false, ci_reason: "Isolated fixture." }];
+  f.input("seed/.agents/checks.json", JSON.stringify(config));
+  f.git(f.seed, "add", ".");
+  f.git(f.seed, "commit", "-m", "Configure a project script without test files");
+  f.git(f.seed, "push", "origin", f.base);
+  const state = f.state();
+  state.issues[1].body = `## Agreed work\nExecute the project smoke check.\n\n\`\`\`sh\n${script}\n\`\`\`\n`;
+  f.save(state);
+  const ticket = f.ticket(1);
+  const workspace = join(f.path, "owner");
+  const { launches: [{ task: owner }] } = f.call(["next", ticket, "--base", f.base, "--authorize", "--workspace", workspace]);
+  f.git(f.seed, "worktree", "add", "-b", "feat/1-delivery", workspace, f.base);
+  f.input("owner/answer.txt", "Delivered\n");
+  f.git(workspace, "add", "answer.txt");
+  const submit = ["submit", ticket, "--assignment", owner, "--workspace", workspace];
+  const ready = f.call([...submit, "--message", "Deliver", "--title", "Smoke check", "--body-file", f.input("pr.md", "Evidence.")]);
+  assert.deepEqual(ready.checks, [{ id: "smoke", status: "passed", source: "fresh", scope: "whole", command: script }]);
+  const resubmitted = f.call(submit);
+  assert.equal(resubmitted.checks[0].source, "reused");
+  assert.equal(resubmitted.checks[0].command, script);
+  const reader = JSON.parse(f.shell(ready.receive, "--owner", owner, "--authorize"));
+  const view = JSON.parse(f.shell(callerBrief(reader).split("\n")[0], "--workspace", join(f.path, "reader")));
+  const verified = JSON.parse(f.shell(view.checks));
+  assert.equal(verified.status, "passed");
+  assert.equal(verified.results[0].source, "original");
+  assert.equal(verified.results[0].command, script);
+  assert.equal(verified.results[0].tests, undefined);
+  assert.equal(readFileSync(f.env.MMW_TEST_CHECKS, "utf8"), "checked\n");
+});
+
 test("standalone Shipping can prepare and publish independently with the original scope", { timeout: 100_000 }, t => {
   const f = fixture(t);
   const workspace = join(f.path, "seed");
@@ -442,6 +477,7 @@ test("standalone Shipping can prepare and publish independently with the origina
   assert.match(view.requirements, /Do not edit unrelated work/);
   const checks = JSON.parse(f.shell(view.checks));
   assert.deepEqual(checks.results.map(({ id, source, status }) => [id, source, status]), [["business", "fresh", "passed"]]);
+  assert.equal(checks.results[0].command, undefined);
   assert.match(checks.gap, /No original check evidence was supplied/);
   const { publication } = f.call(["verdict", url, "--assignment", verifier.task, "--head", view.head,
     "--workspace", view.workspace, "--outcome", "PASS", "--body-file", f.input("verdict.md", "Reviewed the agreed behavior.")]);

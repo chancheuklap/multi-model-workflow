@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, isAbsolute, join, resolve } from "node:path";
@@ -102,39 +103,21 @@ function checkPreview(results, field) {
   return { [field]: [], ...preview(ordered, field, "moreChecks") };
 }
 
-function testCommand(command, tests) {
-  const match = /^(?:node --test|bun test|python3? -m (?:unittest|pytest)|pytest) (.+)$/.exec(command ?? "");
-  if (!match || command.length > 300 || tests?.length > previewSize) return;
-  const knownPaths = new Set(tests);
-  if (match[1].split(" ").every(argument => {
-    const path = /^(?:'([\w./][\w./-]*)'|([\w./][\w./-]*))$/.exec(argument);
-    return path && knownPaths.has(path[1] ?? path[2]);
-  })) return command;
-}
-
-function selectionEvidence(selected, command, commandTests = selected?.tests, executionScope) {
+function selectionEvidence(selected, command, executionScope) {
   const scope = selected?.scope.kind;
   return { scope, ...(executionScope && executionScope !== scope && { executionScope }),
-    ...preview(selected?.tests, "tests", "moreTests"),
-    command: testCommand(command, commandTests) };
+    ...preview(selected?.tests, "tests", "moreTests"), command };
 }
 
-function reusedCommand(check, { coverage, tests }) {
-  if (coverage.kind === "whole") return check.run_all ?? check.run;
-  return check.run.endsWith(" {tests}")
-    ? check.run.replace(/\{tests\}$/, tests.map(path => `'${path}'`).join(" "))
-    : check.run;
-}
-
-function runEvidence({ selection = [], results = [], identity }) {
+function runEvidence({ selection = [], results = [], identity }, namedCommands) {
   const selected = new Map(selection.map(item => [item.check.id, item]));
-  return results.map(({ id, status, command, attempts, deferred, reused_from, coverage_tests }) => {
+  return results.map(({ id, status, command, attempts, deferred, reused_from }) => {
     const attempt = attempts?.at(-1);
     const origin = reused_from && { source: "reused", record: basename(reused_from.record),
       ...(identity.head !== reused_from.head && { head: reused_from.head }) };
     const executed = reused_from ? reused_from.key?.command : attempt ? command : undefined;
     return { id, status, ...(origin ?? (attempt && { source: "fresh" })),
-      ...selectionEvidence(selected.get(id), executed, coverage_tests, reused_from?.coverage.kind),
+      ...selectionEvidence(selected.get(id), namedCommands.includes(executed) ? executed : undefined, reused_from?.coverage.kind),
       ...(deferred && { deferred: true }),
       ...(status === "failed" && attempt && {
         ...(Number.isInteger(attempt.exit_code) && { exitCode: attempt.exit_code }),
@@ -143,7 +126,7 @@ function runEvidence({ selection = [], results = [], identity }) {
   });
 }
 
-export function verifierChecks(cwd, { base, head, originalRecord }, environment, bundle) {
+export function verifierChecks(cwd, { base, head, originalRecord, namedCommands = [] }, environment, bundle) {
   const context = { cwd, environment };
   const range = `${base}..${head}`;
   const evidenceArgs = bundle ? ["--evidence", bundle] : originalRecord ? ["--run-record", originalRecord] : ["--export-evidence"];
@@ -161,12 +144,11 @@ export function verifierChecks(cwd, { base, head, originalRecord }, environment,
     return { ...result, status: "incomplete", reason: "Replay evidence did not account for the full selection." };
   }
   const selected = new Map(replay.selection.map(item => [item.check.id, item]));
-  const results = covered.map(origin => {
-    const { id, record, head, source, tests } = origin;
-    const selection = selected.get(id);
-    return { id, status: "passed", source, record, head,
-      ...selectionEvidence(selection, reusedCommand(selection.check, origin), tests, origin.coverage.kind) };
-  });
+  const commandsByHash = new Map(namedCommands.map(command => [createHash("sha256").update(command).digest("hex"), command]));
+  const results = covered.map(({ id, record, head, source, coverage, command_hash }) => ({
+    id, status: "passed", source, record, head,
+    ...selectionEvidence(selected.get(id), commandsByHash.get(command_hash), coverage.kind),
+  }));
   const coverageChanges = replay.coverage_changes?.map(({ tests, ...change }) => ({ ...change, ...preview(tests, "tests", "moreTests") }));
   Object.assign(result, checkPreview(results, "results"), preview(replay.changed_paths, "changedPaths", "moreChangedPaths"),
     preview(coverageChanges, "coverageChanges", "moreCoverageChanges"), gap && { gap });
@@ -186,13 +168,13 @@ export function verifierChecks(cwd, { base, head, originalRecord }, environment,
       !isDeepStrictEqual(fresh.results?.map(item => item.id), rerun)) {
     return { ...result, status: "incomplete", reason: "Fresh results did not match the replayed revision and selection." };
   }
-  results.push(...runEvidence(fresh));
+  results.push(...runEvidence(fresh, namedCommands));
   const status = fresh.ok && fresh.results.every(item => item.status === "passed" && item.reused !== true) ? "passed"
     : fresh.results.some(item => item.status === "failed") ? "failed" : "incomplete";
   return { ...result, ...checkPreview(results, "results"), status };
 }
 
-export function checkedHead(cwd, environment, base, message) {
+export function checkedHead(cwd, environment, base, { message, namedCommands }) {
   const unstaged = git(cwd, "diff", "--name-only");
   const untracked = git(cwd, "ls-files", "--others", "--exclude-standard");
   if (unstaged || untracked) throw new Error("Settle unstaged and untracked changes before submitting. Stage only files for the ticket.");
@@ -203,7 +185,7 @@ export function checkedHead(cwd, environment, base, message) {
   const head = git(cwd, "rev-parse", "HEAD");
   const evidence = checkFacts(["--base", `origin/${base}`], { cwd, environment });
   const receipt = { base: evidence.base?.commit, checkRecord: evidence.storage?.record,
-    ...preview(evidence.changed_paths, "changedPaths", "moreChangedPaths"), ...checkPreview(runEvidence(evidence), "checks") };
+    ...preview(evidence.changed_paths, "changedPaths", "moreChangedPaths"), ...checkPreview(runEvidence(evidence, namedCommands), "checks") };
   if (!evidence.ok) {
     const checked = evidence.identity?.head === head && evidence.identity.dirty === false ? { head, ...receipt } : receipt;
     if (!receipt.checkRecord) checked.reason = "The check engine did not save a run record.";

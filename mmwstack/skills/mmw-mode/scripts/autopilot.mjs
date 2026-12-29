@@ -6,7 +6,7 @@ import { parseArgs } from "node:util";
 import { planAdmission } from "../../host-dispatch/scripts/admission.mjs";
 import { githubReader } from "./ticket-frontier-github.mjs";
 import { issueUrl, queryFrontier } from "./ticket-frontier.mjs";
-import { readOriginals } from "./select-spec.mjs";
+import { commandLiterals, readOriginals } from "./select-spec.mjs";
 import { verificationDecision } from "./verification-limits.mjs";
 import {
   comments, directDependents, gh, issuePRs, issueRecord, linked, note, oid, readIssue, readPR, ref, run, saveIssueRecord,
@@ -222,7 +222,8 @@ async function submit(ticket, options) {
   if (!known) use(options.title && options["body-file"], "Use the title and PR body for a new PR.");
   projectCommand("git", ["fetch", "origin", `refs/heads/${claim.base}`], { cwd, environment: claim.environment });
   const localTarget = git(cwd, "rev-parse", `origin/${claim.base}`);
-  const { head, tree, ...checkProof } = checkedHead(cwd, claim.environment, claim.base, options.message);
+  const { head, tree, ...checkProof } = checkedHead(cwd, claim.environment, claim.base,
+    { message: options.message, namedCommands: commandLiterals(issue.body) });
   use(head !== claim.revision || Boolean(known), "There is no settled change to submit.");
   if (known?.head.sha !== head) {
     const tracked = git(cwd, "for-each-ref", "--format=%(objectname)", `refs/remotes/origin/${claim.branch}`);
@@ -423,7 +424,9 @@ function inspect(url, options) {
   let gap;
   try { base = verificationBase(workspace, row); }
   catch (error) { gap = error.stderr?.trim() || error.message; }
-  const receipt = { assignment: row.verifier, pr: url, head: row.head, criteria: revision, base, originalRecord: options["check-record"] };
+  const namedCommands = commandLiterals(text);
+  const receipt = { assignment: row.verifier, pr: url, head: row.head, criteria: revision, base, originalRecord: options["check-record"],
+    ...(namedCommands.length && { namedCommands }) };
   writeFileSync(join(workspace, ".git", "mmw-verifier.json"), JSON.stringify(receipt), { mode: 0o600, flag: "wx" });
   const ready = rows.find(item => item.type === "ready" && item.head === row.head && item.owner === row.owner && item.targetTip === row.targetTip);
   return { workspace, head: row.head, target: row.target, requirements: text,

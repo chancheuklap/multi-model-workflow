@@ -40,6 +40,24 @@ function requirementsBody(body) {
   return body.trimEnd();
 }
 
+export function commandLiterals(requirements) {
+  const visible = requirementsBody(requirements).replace(/<!--[^]*?(?:-->|$)/g, " ");
+  const literals = [];
+  let fence;
+  for (const line of visible.split(/\r?\n/)) {
+    const delimiter = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+    if (fence) {
+      if (delimiter?.[1].startsWith(fence) && !delimiter[2].trim()) fence = undefined;
+      else literals.push(line.trim());
+    } else if (delimiter) {
+      fence = delimiter[1];
+    } else {
+      for (const [, literal] of line.matchAll(/(?<!`)`([^`]+)`(?!`)/g)) literals.push(literal.trim());
+    }
+  }
+  return [...new Set(literals.filter(literal => literal.length && literal.length <= 300 && !/[\u0000-\u001f\u007f]/.test(literal)))];
+}
+
 function fingerprint(body) {
   return createHash("sha256").update(requirementsBody(body)).digest("hex");
 }

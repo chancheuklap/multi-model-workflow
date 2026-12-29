@@ -14,7 +14,7 @@ The independent verifier inspects the exact diff before authorizing repository c
 
 The owner receipt binds the check record into the coordinator's receive command. Local record paths travel through the native handoff and stay out of public PR readiness records. The verifier accepts a portable bundle when one is available and resolves unavailable original evidence through fresh selection. A passing publication returns the coordinator's landing command. Both coordinator operations still require the actual native sender and the current operator grant.
 
-The owner and verifier receipts expose selected test paths, scope, outcome and execution provenance from repo-checks. They preview large selections and leave full evidence at the existing record. Commands are shown only for short test-runner invocations whose arguments are selected repository paths. The landing receipt confirms the merge into the intended branch with both parents. A current branch tip requires its own observation.
+The owner and verifier receipts expose selected test paths, scope, outcome and execution provenance from repo-checks. They preview large selections and leave full evidence at the existing record. They show a short execution command when it matches a literal already named in that role's original requirements. Replayed evidence supplies the recorded command fingerprint so the verifier can confirm the exact literal without receiving arbitrary command text. The landing receipt confirms the merge into the intended branch with both parents. A current branch tip requires its own observation.
 
 ## Restricted process observation
 
