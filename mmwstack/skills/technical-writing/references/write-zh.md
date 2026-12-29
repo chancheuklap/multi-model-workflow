@@ -18,6 +18,8 @@
 
 **保留作者已用的口语词和自己的说法**：作者原文已经在用的「其实」「到底」「折腾」这类口语词、情绪感叹和个人习惯表达，以及刻意起的系列名、栏目名，都是作者的声音，不要以不够严肃、不够规范为由换成正式词。「最高优先级」是不要主动添加，不是要替换掉已有的。要清掉的是公文套话和翻译腔（见下文禁用词），过度去口语化和过度口语化一样糟糕。
 
+For free-form articles and author edits, see [默认禁用](write-zh-article.md#默认禁用举例不完全读起来有同样报告腔的一律适用).
+
 ### Explanations for a business audience
 
 Use these examples for explanations, term lists and case introductions. Keep required tables and steps. Use the closing sentence for a list of rules only when their combined effect needs explaining.

@@ -9,9 +9,9 @@ Apply [Reader and source](references/reader.md) per section. For engineering rea
 
 ## Choose the passage
 
-- Draft operator-facing prose in [Chinese](references/write-zh.md) by default. For short Chinese labels, mixed terms or paired translations, use the matching [language check](references/write-zh-bilingual.md). Use [English style](references/write-en.md) only for English passages.
+- Draft operator-facing prose in [Chinese](references/write-zh.md) by default. For Chinese labels, captions, names with long modifiers, mixed terms or paired translations, use the matching [language check](references/write-zh-bilingual.md). Use [English style](references/write-en.md) only for English passages.
 - For a free-form Chinese article or author edit, use the matching [article examples](references/write-zh-article.md). For authorized edits, long-draft structure or revision comparisons, select the matching [editing section](references/editing.md). For figures, use [visuals](references/visuals.md).
-- When a reader must act, distinguish states or resolve an ambiguity, apply [technical instructions](references/write-technical.md) in either language. Use [commands and navigation paths](references/write-product-localization.md) for literal steps.
+- For actions and system states, apply [technical instructions](references/write-technical.md) in either language. For other ambiguous prose, consult just the [ambiguity catalog](references/write-technical.md#ambiguity-catalog) and [meaning check](references/reader.md#meaning-check). Use [commands and navigation paths](references/write-product-localization.md) for literal steps.
 
 ## Pick the mode first (Diátaxis)
 

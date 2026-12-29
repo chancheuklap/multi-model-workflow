@@ -1,6 +1,6 @@
 # Chinese labels and bilingual text
 
-## Short labels and ambiguous modifiers
+## Chinese labels, captions and names with long modifiers
 
 - **Chinese**: Literal possessives such as "你的 Mac" or "你的设备" when plain "Mac" or "本机" is enough; modifier order that lets a noun read two ways (`原生 Mac 笔记本` reads as MacBook hardware; write `Mac 原生的 Markdown 笔记本`); mixed punctuation; English words with stable Chinese equivalents. Machine-output verbs, platform UI names, and literally translated developer primitives are covered in [write-zh.md](write-zh.md); load it as well when Chinese copy is present.
 

@@ -8,7 +8,7 @@ The user has asked you to teach them something. This is a stateful request - the
 
 ## Teaching Workspace
 
-Treat the current directory as a teaching workspace. Workspace paths (`./lessons/` and the rest) resolve from the directory `/teach` was run in; only the `references/*.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:
+Treat the current directory as a teaching workspace. Resolve workspace paths (`./lessons/` and the rest) from the directory where `/teach` was run. Resolve relative Markdown links in skill instructions, including shared writing references, from the file containing the link. The state of their learning is captured in this directory in several files:
 
 - `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [mission-format.md](references/mission-format.md).
 - `./reference/*.html`: A directory of reference materials. These are the compressed learnings from the lessons - cheat sheets, reference algorithms, syntax, yoga poses, glossaries. They are the raw units of learning. They should be beautiful documents which print out well, and are designed for quick reference.
@@ -45,7 +45,7 @@ Fluency can give the user an illusory sense of mastery, but storage strength is 
 
 ## Lessons
 
-Use [Reader and source](../technical-writing/references/reader.md) for explanations, practice, feedback and reference sheets. Draft in [Chinese](../technical-writing/references/write-zh.md) by default. Use [English style](../technical-writing/references/write-en.md) only for English passages. Check [short Chinese labels, mixed terms and translations](../technical-writing/references/write-zh-bilingual.md) where applicable. Keep retrieval practice and later review distinct from repeated exposition.
+Use [Reader and source](../technical-writing/references/reader.md) for explanations, practice, feedback and reference sheets. Draft in [Chinese](../technical-writing/references/write-zh.md) by default. Use [English style](../technical-writing/references/write-en.md) only for English passages. Check [Chinese labels, captions, names with long modifiers, mixed terms and translations](../technical-writing/references/write-zh-bilingual.md) where applicable. Keep retrieval practice and later review distinct from repeated exposition.
 
 For a diagram or simulation, choose [what to show](../technical-writing/references/visuals.md). For actions and state changes, use [technical instructions](../technical-writing/references/write-technical.md).
 

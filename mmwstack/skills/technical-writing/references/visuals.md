@@ -4,7 +4,7 @@ Pick the representation that serves the reader's question (prose for conclusions
 
 Every element must earn its place by answering a question the user has.
 
-## Numeric columns
+## Numeric columns in number-dense tables
 
 - Number density: many numbers on screen at once is not a problem. Crowding without alignment is. Use `font-variant-numeric: tabular-nums` for all numeric columns. Right-align numbers. Left-align labels.
 
