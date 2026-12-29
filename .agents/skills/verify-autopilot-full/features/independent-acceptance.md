@@ -11,7 +11,7 @@ A fresh PR verifier checks the original agreement against the assigned revision 
 ## How to get to it (user POV)
 
 - Start from the coordinator's `receive` for a ready Autopilot-full ticket.
-- For standalone Shipping, the coordinator uses `receive "$pr" --source "$original_issue" --authorize` with the original agreed source and reconciles any existing verification history before a fresh Verify.
+- For standalone Shipping, the coordinator follows the [Shipping verification step](../../../../mmwstack/skills/mmw-mode/playbooks/shipping.md#shipping). Use its fresh standalone command with the original agreed issue after confirming the scope has no prior launch. Reconcile uncertain history and reuse applicable published evidence.
 
 ## Driving it with the Autopilot CLI and native host
 
