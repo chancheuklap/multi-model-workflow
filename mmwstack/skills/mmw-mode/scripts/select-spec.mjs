@@ -31,7 +31,7 @@ function sectionEnd(headings, start) {
   return headings.find(heading => heading.offset > start.offset && heading.depth <= start.depth)?.offset;
 }
 
-function requirementsBody(body) {
+export function requirementsBody(body) {
   const headings = headingsIn(body);
   for (const heading of headings.filter(heading => heading.depth === 2 && ["Handoff", "Result"].includes(heading.title)).reverse()) {
     const end = sectionEnd(headings, heading);
@@ -62,22 +62,27 @@ function fingerprint(body) {
   return createHash("sha256").update(requirementsBody(body)).digest("hex");
 }
 
+function resolveSections(url, body, links) {
+  const headings = headingsIn(body);
+  const sections = [];
+  for (const link of links) {
+    const [origin, anchor, extra] = link.split("#");
+    if (origin !== url || !anchor || extra !== undefined) return { error: "Expected section links on the original issue." };
+    const matches = headings.filter(heading => heading.anchor === anchor);
+    if (!matches.length) return { error: `No requirements heading has the anchor "${anchor}".` };
+    if (matches.length > 1) return { error: `Multiple requirements headings have the anchor "${anchor}".` };
+    const start = matches[0];
+    sections.push({ title: start.title, link, text: body.slice(start.offset, sectionEnd(headings, start)).trimEnd() });
+  }
+  return { sections, text: [...new Set(sections.map(section => section.text))].join("\n\n") };
+}
+
 function select(issue, expected, links) {
   const contentMatch = /^[a-f0-9]{64}$/.test(expected) && fingerprint(issue.body) === expected;
   if (!links.length || (!contentMatch && issue.updatedAt !== expected)) return issue.body;
   const body = contentMatch ? requirementsBody(issue.body) : issue.body;
-  const headings = headingsIn(body);
-  const sections = new Set();
-  for (const link of links) {
-    const [origin, anchor, extra] = link.split("#");
-    if (origin !== issue.url || !anchor || extra !== undefined) return issue.body;
-    const matches = headings.filter(heading => heading.anchor === anchor);
-    if (matches.length !== 1) return issue.body;
-    const start = matches[0];
-    sections.add(body.slice(start.offset, sectionEnd(headings, start)).trimEnd());
-  }
-  const selected = [...sections].join("\n\n");
-  return Buffer.byteLength(selected) < Buffer.byteLength(issue.body) ? selected : issue.body;
+  const { text } = resolveSections(issue.url, body, links);
+  return text !== undefined && Buffer.byteLength(text) < Buffer.byteLength(issue.body) ? text : issue.body;
 }
 
 function source(issue, body = issue.body) {
@@ -96,6 +101,38 @@ function readIssue(url, fields) {
     throw new Error(`Original issue was not confirmed: ${url}`);
   }
   return issue;
+}
+
+function markdownLink(title, url) {
+  const label = title.trim().replace(/[\r\n]+/g, " ").replace(/[\\[\]()`~*_<>!&]/g, "\\$&");
+  return `[${label}](${url})`;
+}
+
+function prepareParent(url, anchors) {
+  const useFullParent = "Use the full parent issue instead.";
+  if (!url || !anchors.length || anchors.some(anchor => !/^[\p{L}\p{N}_-]+$/u.test(anchor))) {
+    throw new Error(`Supply an original GitHub issue URL and one or more heading anchors without #. ${useFullParent}`);
+  }
+  if (new Set(anchors).size !== anchors.length) {
+    throw new Error(`Supply distinct heading anchors. ${useFullParent}`);
+  }
+  const parent = readIssue(url, "url,updatedAt,body,title");
+  if (typeof parent.title !== "string" || !parent.title.trim()) {
+    throw new Error(`Parent issue title was not confirmed. ${useFullParent}`);
+  }
+  const body = requirementsBody(parent.body);
+  const links = anchors.map(anchor => `${parent.url}#${anchor}`);
+  const { sections, text, error } = resolveSections(parent.url, body, links);
+  if (error) throw new Error(`${error} ${useFullParent}`);
+  if (Buffer.byteLength(text) >= Buffer.byteLength(body)) {
+    throw new Error(`Selected sections are no shorter than the parent requirements. ${useFullParent}`);
+  }
+  const markdown = [
+    "## Parent", "", markdownLink(parent.title, parent.url), "",
+    ...sections.map(section => `- ${markdownLink(section.title, section.link)}`), "",
+    `Requirements fingerprint: \`${fingerprint(parent.body)}\``,
+  ].join("\n");
+  return { markdown, preview: `Selected parent originals. Check coverage before pasting the Parent section.\n\n${source(parent, text)}` };
 }
 
 export function readOriginals(url) {
@@ -129,7 +166,12 @@ export function readOriginals(url) {
 if (import.meta.main) try {
   const [command, ...args] = process.argv.slice(2);
   if (command === "--help") {
-    console.log("Usage: select-spec.mjs --requirements <ticket-url> | --fingerprint < parent.json | [fingerprint|updatedAt] [<section-url> ...] < parent.json");
+    console.log("Usage: select-spec.mjs --prepare-parent <parent-url> <section-anchor> ... | --requirements <ticket-url> | --fingerprint < parent.json | [fingerprint|updatedAt] [<section-url> ...] < parent.json");
+  } else if (command === "--prepare-parent") {
+    const [url, ...anchors] = args;
+    const { markdown, preview } = prepareParent(url, anchors);
+    console.log(markdown);
+    console.error(preview);
   } else if (command === "--requirements" && args.length === 1) {
     console.log(readOriginals(args[0]).text);
   } else {

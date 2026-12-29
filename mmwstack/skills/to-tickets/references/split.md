@@ -10,7 +10,7 @@ Resolve engineering choices against the repository. If an authorized [prototype]
 
 Look for opportunities to prefactor the code to make the implementation easier. "Make the change easy, then make the easy change."
 
-Break work into **vertical slices** per [principle-sequence-verifiable-units](../../mmw-mode/references/principles/sequence-verifiable-units.md).
+Break the work into **tracer bullet** tickets. Use **vertical slices** per [principle-sequence-verifiable-units](../../mmw-mode/references/principles/sequence-verifiable-units.md).
 
 ## Vertical slices
 
@@ -29,17 +29,19 @@ Apply [principle-separate-before-serializing-shared-state](../../mmw-mode/refere
 
 ## Draft the tickets
 
-Draft each outcome per [Draft an execution ticket](../SKILL.md#draft-an-execution-ticket) and the [issue template](../SKILL.md#issue-template), keeping ticket-specific evidence and consequential engineering choices with each draft and shared scope on the parent.
+Draft each outcome per [the execution ticket standard](ticket.md), keeping ticket-specific evidence and consequential engineering choices with each draft and shared scope on the parent.
 
-Include the applicable original story, shared constraints, dependencies and proof obligations. Keep the exact expected results in `Acceptance criteria`. An optional section selection verified against the current parent can shorten [original source retrieval](../../mmw-mode/references/original-requirements.md).
+Keep the exact expected results in `Acceptance criteria`. For repeated reads of a long published spec, [prepare verified sections](parent.md) only when they cover the original story, shared constraints, dependencies and proof at lower total cost.
+
+Give each ticket its **blocking edges**: the other tickets that must complete before it can start. Independent tickets can start in parallel once authorized.
 
 Choose ticket sizes and dependencies yourself. Make a shared prerequisite a ticket when it delivers a usable result. Add a direct blocker only when another ticket needs that result to start. Keep steps within one assignment in `Agreed work`. Assign combined verification when separate checks cannot prove the whole outcome.
 
-Present the proposed breakdown in delivery order (deliverable, direct blockers, owner). Ask one question at a time only for unresolved product, priority, or scope calls (naming outcome, options, and recommendation) and update drafts before moving to the next. Return the breakdown for draft-only requests, or get operator approval for new scope before publishing.
+Present the proposed breakdown as a numbered list in delivery order. For each ticket show **Title**, **Blocked by**, **What it delivers** and owner. Check granularity, genuine blockers and whether to merge or split further. Ask one question at a time only for unresolved product, priority, or scope calls (naming outcome, options, and recommendation) and update drafts before moving to the next. Follow [draft checks and review](../SKILL.md#draft-an-execution-ticket). Return the breakdown for draft-only requests, or get operator approval for new scope before publishing.
 
 ## Publish
 
 - **Standalone problem (one agreed result, no spec):** publish the reviewed ticket on the existing work issue as `mmw:ticket` with its queue label and return its URL.
-- **From a spec:** publish the reviewed [spec](../../to-spec/SKILL.md#publish) first if needed. Publish or reuse child tickets in dependency order (blockers first) as `mmw:ticket` with their queue label. Attach each directly to the spec issue and set native **Blocked by** edges.
+- **From a spec:** publish the reviewed [spec](../../to-spec/SKILL.md#publish) first if needed. Publish or reuse one issue per ticket in dependency order (blockers first) as `mmw:ticket` with their queue label. Attach each directly to the spec issue and set native **Blocked by** edges.
 
-Read back asynchronous or unconfirmed mutations (GraphQL sub-issue parent and **Blocked by** edges) on published tickets, relying on confirmed `gh` output for routine body and label writes, and return links in delivery order plus the parent link. On operator authorization, pass the `ready-for-agent` tickets on the **ticket frontier** (all direct blockers complete) to the execution playbook, which opens one linked [pull request](../../mmw-mode/playbooks/opening-a-pr.md) per code ticket (human actions and read-only tasks record results on the issue without a PR).
+[Read back the relationships](../SKILL.md#update) and return links in delivery order plus the parent link. [Hand off the ticket frontier](../SKILL.md#split) only on operator authorization.
