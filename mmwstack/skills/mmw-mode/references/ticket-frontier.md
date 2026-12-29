@@ -2,7 +2,7 @@
 
 The coordinator supplies the exact authorized issue URLs, assignment types and bases from the grant and tickets. Labels and native issue relationships come from GitHub. A cross-repository prerequisite may be part of the facts without authorization to act on it.
 
-Run `node "<mmw-mode-dir>/scripts/query-ticket-frontier.mjs" --github < request.json` for the GitHub adapter. The command reads current issue state, labels, all native blocker and linked PR pages, and PRs recorded in the ticket's Handoff and Result whose PR body identifies the ticket. For a project PR, apply the [project PR opening rule](../playbooks/opening-a-pr.md) for visible issue references and confirm any ticket number named by the head branch. For standalone PRs without a forge link, use a matching `Refs` or `Closes` line. For a verified merge, it checks the recorded merge commit against the assigned trunk. When using native tools, omit `--github` and supply the equivalent facts below. Keep source requests and responses outside model input where the host can select fields for you.
+Run `node "<mmw-mode-dir>/scripts/query-ticket-frontier.mjs" --github < request.json` for the GitHub adapter. For a project PR, apply the [project PR opening rule](../playbooks/opening-a-pr.md) for visible issue references and confirm any ticket number named by the head branch. For standalone PRs without a forge link, use a matching `Refs` or `Closes` line. When using native tools, omit `--github` and supply the equivalent facts below. Keep source requests and responses outside model input where the host can select fields for you.
 
 ## Request
 
@@ -15,4 +15,4 @@ Use `--save <scratch snapshot>` and `--previous <scratch snapshot>` for repeated
 
 ## Act on the report
 
-`changes` carries the selected tickets, current owners, which evidence is missing, and the next action. A duplicate event emits an empty array. A code blocker is complete after a verified merge into its assigned trunk, issue Result, and closure. Recover missing Result or closure through [Post-merge progress](post-merge-progress.md). A closed human or read-only blocker requires its recorded result. Leave a dependent waiting if any required page, fact, or outcome is missing. Use [the integrated action command](autopilot-actions.md#admit-work) to join eligible work with the native admission facts. The coordinator owns dependency judgments, writes, and launches.
+A code blocker is complete after a verified merge into its assigned trunk, issue Result, and closure. Recover missing Result or closure through [Post-merge progress](post-merge-progress.md). A closed human or read-only blocker requires its recorded result. Leave a dependent waiting if any required page, fact, or outcome is missing. Use [the integrated action command](autopilot-actions.md#admit-work) to join eligible work with the native admission facts. The coordinator owns dependency judgments, writes, and launches.

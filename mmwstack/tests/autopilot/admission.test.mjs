@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { planAdmission } from "../../skills/host-dispatch/scripts/admission.mjs";
 
 const id = "https://github.com/fixture/work/issues/10";
@@ -20,6 +22,86 @@ const ownerFacts = {
 const state = (jobs, overrides = {}) => ({
   jobs, capacity: { free: 3, close: "supported", checkpoint: "unsupported" },
   active: [], records: { [id]: ownerFacts }, ...overrides,
+});
+
+const command = fileURLToPath(new URL("../../skills/host-dispatch/scripts/plan-admission.mjs", import.meta.url));
+const request = (body, ...args) => spawnSync(process.execPath, [command, ...args], {
+  encoding: "utf8", input: JSON.stringify(body),
+});
+
+test("the planner CLI lists the request fields and accepted capacity values in help", () => {
+  const result = request(undefined, "--help");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /capacity\.free\?.*non-negative safe integer or null/);
+  assert.match(result.stdout, /jobs\[\]\.route\?.*object/);
+  assert.match(result.stdout, /records.*identity.*object/);
+  assert.match(result.stdout, /active\[\]\.occupies\?.*boolean/);
+});
+
+test("the planner CLI rejects malformed observations with the field and expected value", async t => {
+  for (const [label, body, path, expected] of [
+    ["request object", null, "request", "object"],
+    ["jobs array", { capacity: {} }, "jobs", "array"],
+    ["capacity object", { jobs: [], capacity: [] }, "capacity", "object"],
+    ...["3", -1, 1.5, Number.MAX_SAFE_INTEGER + 1].map(free => [
+      `free slots ${JSON.stringify(free)}`, state([owner], { capacity: { free, tryUnknown: true } }),
+      "capacity.free", "non-negative safe integer or null",
+    ]),
+    ["close capability", state([owner], { capacity: { free: 0, close: true } }), "capacity.close", "supported"],
+    ["unknown-capacity attempt", state([owner], { capacity: { free: null, tryUnknown: "true" } }), "capacity.tryUnknown", "boolean"],
+    ["native slot ID", state([owner], { active: [{}] }), "active[0].id", "non-empty string"],
+    ["native slot occupancy", state([owner], { active: [{ id: "held", occupies: "true" }] }), "active[0].occupies", "boolean"],
+    ["slot checkpoint", state([owner], { active: [{ id: "held", checkpoint: [] }] }), "active[0].checkpoint", "object"],
+    ["job kind", state([{ ...owner, kind: "owner" }]), "jobs[0].kind", "code"],
+    ["prepared route", state([{ ...owner, route: [] }]), "jobs[0].route", "object"],
+    ["route status", state([{ ...owner, route: { ...route, status: "available" } }]), "jobs[0].route.status", "ready"],
+    ["record map", state([owner], { records: [] }), "records", "object"],
+    ["individual record", state([owner], { records: { [id]: null } }), `records[${JSON.stringify(id)}]`, "object"],
+    ["identity state", state([owner], { records: { [id]: { identity: { status: "waiting" } } } }), "identity.status", "unknown"],
+    ["identity shutdown", state([owner], { records: { [id]: { identity: { writerStopped: "true" } } } }), "identity.writerStopped", "boolean"],
+    ["pull observation", state([owner], { records: { [id]: { ...ownerFacts, pulls: { complete: true, items: [null] } } } }), "pulls.items[0]", "object"],
+    ["pull state", state([owner], { records: { [id]: { ...ownerFacts, pulls: { complete: true, items: [{ state: "merged" }] } } } }), "pulls.items[0].state", "MERGED"],
+  ]) {
+    await t.test(label, () => {
+      const result = request(body);
+      assert.equal(result.status, 1, JSON.stringify({ output: result.stdout.trim(), error: result.stderr.trim() }));
+      assert.equal(result.stdout, "");
+      assert.ok(result.stderr.includes(path), result.stderr);
+      assert.ok(result.stderr.includes(expected), result.stderr);
+      assert.ok(result.stderr.includes("--help"), result.stderr);
+    });
+  }
+});
+
+test("the planner CLI preserves decisions for valid, incomplete, and extended observations", () => {
+  const futureRouteField = { variant: "fixture" };
+  const routes = { ...route, effort: "high", futureRouteField };
+  const launch = state([{ ...owner, route: routes }], {
+    futureRequestField: true,
+    capacity: { free: 2, futureCapability: "fixture" },
+    active: [{ id: "parent", occupies: false, futureSlotField: "fixture" }],
+  });
+  const read = body => {
+    const result = request(body);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stderr, "");
+    return JSON.parse(result.stdout);
+  };
+  assert.deepEqual(read(launch), {
+    action: "launch", id, launchKey: id, route: routes, repository, branch: workspace.branch,
+    base, baseSha, workspace: workspace.id, environment: "local", pr: existingPr, blockers: [],
+  });
+  assert.deepEqual(read({ jobs: [], capacity: {} }), { action: "idle", blockers: [] });
+  assert.deepEqual(read(state([{ ...owner, route: undefined }])), {
+    action: "blocked", blockers: [{ id, code: "route-unconfirmed" }],
+  });
+  assert.deepEqual(read(state([owner], { records: { [id]: { identity: { status: "unknown" } } } })), {
+    action: "blocked", blockers: [{ id, code: "unknown-owner" }],
+  });
+  const prior = { id: "pinned-reader", state: "settled", resultCollected: true, pinned: true, occupies: true };
+  const blocked = read(state([owner], { active: [prior], capacity: { free: null, tryUnknown: true } }));
+  assert.deepEqual([blocked.action, blocked.code, blocked.occupying],
+    ["report-capacity-blocker", "capacity-unconfirmed", [prior.id]]);
 });
 
 test("a lost launch response keeps one writer claim and reuses the existing delivery PR", async t => {

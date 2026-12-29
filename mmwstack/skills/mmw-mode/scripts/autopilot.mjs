@@ -21,8 +21,14 @@ const help = `Usage: node autopilot.mjs <operation>
 
 Coordinator
   next <ticket-url> [...] --authorize [--base <code-target>] [--slots <available>] [--can-finish <native-task>] [--confirmed-human <prerequisite-url>] [--workspace <assigned-writer-path>]
-  receive <pr-url> --ticket <ticket-url> --owner <native-task> --authorize [--slots <available>]
+    Project repair: --review <link> --reviewed-revision <sha> --finding <reference> [--finding <reference> ...]
+  receive <pr-url> --ticket <ticket-url> --owner <native-task> --authorize [--slots <available>] [--check-record <path>]
+    Record failure: --verifier <native-task> --publication <comment-url>
+    After assessing a recorded failure: --repair
+  receive <pr-url> --source <original-issue-url> --authorize [--confirmed-new]    (standalone)
   land <pr-url> --ticket <ticket-url> --authorize --verifier <native-task> --publication <comment-url> [--queue <authorized-parent-url> | --next <ticket-url> ...]
+    Gate dependents: --require-watch or --require-deployment <workflow-name>
+    Refresh target: --prepared-target <sha> --merge-evidence <url> [--carry-verdict --workspace <writer-path>]
   land <pr-url> --authorize --verifier <native-task> --publication <comment-url>    (standalone)
 
 PR owner
@@ -30,9 +36,9 @@ PR owner
   submit <ticket-url> --assignment <task> [--workspace <absolute-path>] [--message <commit-message>] [--title <pr-title> --body-file <pr-body>] [--draft]
 
 PR verifier
-  inspect <pr-url> --assignment <task> [--ticket <ticket-url>] [--workspace <new-absolute-path>]
+  inspect <pr-url> --assignment <task> [--check-record <path>] [--ticket <ticket-url>] [--workspace <new-absolute-path>]
   checks <pr-url> --assignment <task> --workspace <inspected-path> [--evidence <local-bundle>]
-  verdict <pr-url> --assignment <task> --head <inspected-sha> --outcome <PASS|PASS+NOTES|FAIL> --body-file <evidence>
+  verdict <pr-url> --assignment <task> --workspace <inspected-path> --head <inspected-sha> --outcome <PASS|PASS+NOTES|FAIL> --body-file <evidence>
 
 Use --environment local|cloud and --home <absolute-path> when the active host requires them.
 Cloud uses the task repository. If calling from elsewhere, supply --project <absolute-project-path>.
@@ -92,7 +98,7 @@ function verifierLaunch(pr, record, options) {
   const evidence = options["check-record"] ? ["--check-record", options["check-record"]] : [];
   const environment = record.environment;
   const project = environment === "cloud" ? primaryWorktree(options.project) : options.project;
-  const inspection = roleCommand("inspect", pr.url, record.verifier, { environment, project, home: options.home }, ...evidence);
+  const inspection = roleCommand("inspect", pr.url, record.verifier, { environment, project, home: options.home, host: options.host }, ...evidence);
   const brief = [
     inspection,
     `Read and follow ${resource("../references/pr-verifier.md")} before deciding. Use the returned original criteria, diff, checks and publish commands under that method.`,
@@ -117,9 +123,13 @@ async function next(tickets, options) {
   authorized(options);
   use(tickets.length, "Supply the authorized ticket references.");
   let free = slots(options);
-  const repair = options.review && { project: options.review, reviewedRevision: options["reviewed-revision"], findings: options.finding };
-  if (repair) use(tickets.length === 1 && oid(repair.reviewedRevision) && repair.findings?.length,
-    "Bind a project repair to its completed review, original revision and consolidated findings.");
+  let repair;
+  if (options.review !== undefined || options["reviewed-revision"] !== undefined || options.finding !== undefined) {
+    use(tickets.length === 1 && options.review?.trim() && oid(options["reviewed-revision"])
+      && options.finding?.length && options.finding.every(finding => finding.trim()),
+      "For one project repair ticket supply --review <link> --reviewed-revision <sha> --finding <reference> for each finding.");
+    repair = { project: options.review, reviewedRevision: options["reviewed-revision"], findings: options.finding };
+  }
   if (options.needed) return { action: "capacity", reason: "Finish the outstanding native delegation first." };
   use(!options.branch || tickets.length === 1, "An explicit branch belongs to one ticket.");
   use(!options.workspace || tickets.length === 1, "An explicit writer workspace belongs to one ticket.");
@@ -240,7 +250,14 @@ async function submit(ticket, options) {
   const known = before && readPR(before);
   use(!known || linked(known, ticket), "Existing branch PR must link to this execution ticket.");
   use(!claim.pr || before === claim.pr, "The assigned PR changed.");
-  if (!known) use(options.title && options["body-file"], "Use the title and PR body for a new PR.");
+  let description;
+  if (!known) {
+    use(options.title && options["body-file"], "Use the title and PR body for a new PR.");
+    const body = readFileSync(options["body-file"], "utf8");
+    description = `${body.trimEnd()}\n\nRefs ${ticket}\n`;
+    use(linked({ repository: issue.repository, base: { ref: claim.base }, body: description }, ticket),
+      "Use a visible Refs link to the delivery ticket. Remove closing keywords for project PRs.");
+  }
   const { text } = readOriginals(ticket);
   const localTarget = submissionTarget(cwd, claim.base);
   const { head, tree, ...checkProof } = checkedHead(cwd, claim.environment, localTarget,
@@ -254,8 +271,6 @@ async function submit(ticket, options) {
   }
   let url = before;
   if (!url) {
-    const body = readFileSync(options["body-file"], "utf8");
-    const description = `${body.trimEnd()}\n\nRefs ${ticket}\n`;
     try {
       url = gh("pr", "create", "--repo", issue.repository, "--base", claim.base, "--head", claim.branch,
         "--title", options.title, "--body", description, ...(options.draft ? ["--draft"] : []));
@@ -289,12 +304,13 @@ async function submit(ticket, options) {
     receive: operationCommand("receive", url, options, ["--ticket", ticket, "--check-record", checkProof.checkRecord]) };
 }
 
-function delivery(pr, issue) {
+function delivery(pr, issue, environment) {
   if (!issue) return {};
   const claim = claimOf(issue);
   use(linked(pr, issue.url) && claim?.type === "owner" && claim.branch === pr.head.ref && claim.base === pr.base.ref
     && (!claim.pr || claim.pr === pr.url) && pr.head.repo?.full_name?.toLowerCase() === issue.repository.toLowerCase(),
   "PR does not match the recorded delivery assignment.");
+  use(claim.environment === environment, "Use the recorded assignment environment or reconcile an authorized handoff.");
   return { issue, claim };
 }
 
@@ -352,7 +368,7 @@ async function receive(url, options) {
   const issue = ticket && readIssue(ticket);
   authorized(options, issue);
   if (issue && !claimOf(issue)) return { status: "reconcile-assignment-history", pr: url, ticket };
-  const { claim } = delivery(pr, issue);
+  const { claim } = delivery(pr, issue, options.environment);
   if (issue) use(claim.owner === options.owner, "Use the actual native writer's delivery event.");
   const rows = comments(pr);
   const current = history(pr, ticket, rows, claim);
@@ -507,9 +523,10 @@ function verdict(url, options) {
   const publication = note(pr, { type: "verdict", key: row.verifier, head: row.head, target: row.target,
     targetTip: row.targetTip, criteria: revision, outcome: options.outcome, ...(row.ticket ? { ticket: row.ticket } : {}) },
   summary, rows);
+  const operation = passing(options.outcome) ? "land" : "receive";
   return { pr: url, head: row.head, verifier: row.verifier, verdict: options.outcome, publication,
-    ...(passing(options.outcome) && { land: operationCommand("land", url, options,
-      [...(row.ticket ? ["--ticket", row.ticket] : []), "--publication", publication]) }) };
+    [operation]: operationCommand(operation, url, options,
+      [...(row.ticket ? ["--ticket", row.ticket] : []), "--publication", publication]) };
 }
 
 function landingArgs(pr, record) {
@@ -538,7 +555,7 @@ async function land(url, options) {
   const pr = readPR(url);
   const issue = options.ticket && readIssue(options.ticket);
   authorized(options, issue);
-  const { claim } = delivery(pr, issue);
+  const { claim } = delivery(pr, issue, options.environment);
   const rows = comments(pr);
   const record = history(pr, options.ticket, rows, claim);
   const proof = confirmPublication(pr, record, options, rows);

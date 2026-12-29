@@ -11,7 +11,7 @@ One fresh reviewer per applicable axis checks the agreed range. This skill retur
 
 From [Project closeout](../mmw-mode/references/project-closeout.md), use the recorded project tip, integration tip and merge base. On direct invocation, freeze those revisions for the operator's named project and integration branch. Review the diff from that merge base to the recorded project tip.
 
-Read the spec and landed execution tickets for the agreed scope. List undelivered tickets as limitations. If no spec exists, record `Spec: none` and skip that axis. An unreadable spec is missing proof.
+Read the spec and landed execution tickets for the agreed scope. List undelivered tickets as limitations. If no spec exists, record `Spec: none` and skip that axis. In Autopilot-full include the reason. An unreadable spec is missing proof.
 
 ## Fan out
 

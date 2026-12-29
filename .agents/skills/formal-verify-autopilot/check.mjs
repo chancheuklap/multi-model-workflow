@@ -16,6 +16,7 @@ function* events(state) {
   if (state.forge.head !== changedHead && state.native.some(check => check.started) && !state.forge.merged && state.granted)
     yield { kind: "settle-second-head" };
   if (state.granted && !state.forge.merged) {
+    yield { kind: "wrong-environment" };
     yield { kind: "unavailable-history" };
     yield { kind: "unverifiable-writer" };
   }
@@ -74,6 +75,12 @@ function checkNativeDecision(state, check, statuses) {
   const record = { scope, checks: attempts, ...(repair && { repair }) };
   const invocation = { scope, revision: state.forge.head, record };
   const decision = verificationDecision(invocation);
+  if (check.started) {
+    const selfReview = structuredClone(invocation);
+    selfReview.record.checks.at(-1).at(-1).verifier = owner;
+    assert.throws(() => verificationDecision(selfReview), /independent verifier/,
+      "An owner cannot serve as the independent verifier on recovery");
+  }
   const actualStarts = state.native.filter(job => job.started).length;
   assert.equal(decision.counts.checks, actualStarts, "An actual start must spend its opportunity, even without a verdict");
   assert.equal(decision.next, "escalate", "Confirmed interruption or unresolved start must pause the assignment");
@@ -87,6 +94,18 @@ async function coordinator(forge, state, event, coverage) {
   const { kind, task } = event;
   const grant = { authorize: state.granted, host: "native", environment: "local", slots: "1" };
   const options = { ...grant, ticket, owner };
+  if (kind === "wrong-environment") {
+    const before = structuredClone(state.forge);
+    options.environment = "cloud";
+    const passed = state.native.find(check => passing(check.outcome) && check.head === state.forge.head);
+    const operation = passed ? "land" : "receive";
+    if (passed) Object.assign(options, { verifier: passed.id, publication: passed.publication });
+    await assert.rejects(forge.run(state.forge, operation, pull, options), /assignment environment/,
+      `A different environment cannot take over ${operation}`);
+    assert.deepEqual(state.forge, before, "Environment mismatch must leave delivery records and merges untouched");
+    coverage.add(`wrong environment blocks ${operation}`);
+    return;
+  }
   const selected = state.native.find(check => check.id === task);
   const recovery = ["recover-writer", "unverifiable-writer"].includes(kind);
   const landing = ["recover-landing", "uncertain-merge", "prove-unmerged"].includes(kind);
@@ -272,7 +291,8 @@ async function explore(forge, projectRepair) {
       queue.push({ state: after, trace: history });
     }
   }
-  const required = ["attempt 1 reserved", "one proven non-start retry", "non-start retry exhausted",
+  const required = ["wrong environment blocks receive", "wrong environment blocks land",
+    "attempt 1 reserved", "one proven non-start retry", "non-start retry exhausted",
     "interrupted actual start spent", "uncertain native start pauses", "stale wake lacks current grant",
     "retained owner blocks a second writer", "partial history blocks launch", "merged result observed without writing",
     "duplicate verdict observation", "PASS grants landing", "PASS+NOTES grants landing", "uncertain merge blocks another write",

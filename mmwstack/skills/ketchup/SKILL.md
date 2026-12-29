@@ -11,7 +11,7 @@ Use [bro](../bro/SKILL.md)'s voice, not its task: plain words, short sentences, 
 
 ## Automatic progress updates
 
-Compare material facts from the affected work against the last progress update actually delivered to the operator, or the kickoff state before the first update. Use the received event and its confirmed receipts. Read a source only for a changed or contradictory fact or a specific gap the update needs to settle. If nothing material changed, send no update, even when a prior decision is still pending. When something changed, include only the new facts and outstanding decisions, with links needed to act. Advance the comparison point only after delivery. Manual `/ketchup` retains its own history window.
+Compare material facts from the affected work against the last progress update actually delivered to the operator, or the kickoff state before the first update. Use the received event and its confirmed receipts. Read a source only for a changed or contradictory fact or a specific gap the update needs to settle. If nothing material changed, send no update, even when a prior decision is still pending. When something changed, include only the new facts and outstanding decisions, with links needed to act. Advance the comparison point only after delivery.
 
 ## Gather what changed
 

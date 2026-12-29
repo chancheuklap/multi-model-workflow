@@ -55,6 +55,7 @@ function validateLaunches(checks, scope) {
       if (launch.state !== "pending") requireText(launch.evidence, "launch evidence");
       if (startedStates.has(launch.state)) {
         requireText(launch.verifier, "started verifier identity");
+        if (launch.verifier === launch.owner) throw new Error("Use an independent verifier distinct from the assignment owner");
         if (verifiers.has(launch.verifier)) throw new Error("a new check requires a fresh verifier");
         verifiers.add(launch.verifier);
       }
