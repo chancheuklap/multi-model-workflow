@@ -29,6 +29,11 @@ function verdict(outcome, revision = "head-1", id = "1") {
   });
 }
 
+test("an owner's own publication cannot authorize its delivery", () => {
+  const own = { ...verdict("PASS"), verifier: "owner-1" };
+  assert.throws(() => decide({ checks: [[own]] }), /independent verifier/);
+});
+
 for (const outcome of ["PASS", "PASS+NOTES"]) {
   test(`a first ${outcome} ends Verify and preserves the published evidence`, () => {
     assert.equal(decide().next, "launch");
