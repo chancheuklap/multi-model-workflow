@@ -237,11 +237,17 @@ test("known ticket delivers through a local worktree, original independent evide
   push(otherHead);
   assert.equal(f.call(refresh).head, rebasedHead);
   f.call([...land, "--authorize"], /different head requires authorized clean-rebase evidence/);
-  f.call([...land, "--authorize", ...carry, "--require-deployment", "Required deployment"], /Fixture interruption before the issue update/);
+  const queue = f.state();
+  queue.issues[3].blockers = [1];
+  queue.issues[3].parent = 8;
+  f.save(queue);
+  const recovery = [...land, "--authorize", ...carry, "--require-deployment", "Required deployment",
+    "--queue", f.ticket(8), "--slots", "3", "--host", "native"];
+  f.call(recovery, /Fixture interruption before the issue update/);
   assert.equal(f.state().pulls[1].merged, true);
   assert.equal(f.state().issues[1].state, "open");
-  const recovery = [...land, "--authorize", "--queue", f.ticket(8), "--slots", "2"];
-  const monitoring = JSON.parse(f.shell(verdict.land, "--verifier", verify.task, "--authorize", "--queue", f.ticket(8), "--slots", "2"));
+  const monitoring = f.call(recovery);
+  assert.notEqual(monitoring.advanced.action, "reconcile-dependents", monitoring.advanced.reason);
   assert.equal(f.state().issues[1].state, "closed");
   assert.equal(monitoring.watch, "pending");
   assert.equal(monitoring.advanced.launches.length, 0);
@@ -273,8 +279,19 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.equal(separate.watch, "FAIL");
   assert.equal(separate.deploymentSuccess, true);
   assert.match(separate.deploymentEvidence, /#issuecomment-\d+$/);
-  assert.match(separate.advanced.launches[0].task, /^pr_owner_2_/);
-  assert.equal(f.call(recovery).deploymentEvidence, separate.deploymentEvidence);
+  const launches = separate.advanced.launches;
+  assert.deepEqual(launches.map(({ ticket, branch }) => [ticket, branch]).sort(),
+    [[dependent, "feat/2-delivery"], [other, "feat/3-delivery"]]);
+  for (const action of launches) {
+    assert.equal(action.host, "native");
+    assert.equal(action.workspace, undefined);
+    assert.ok(callerBrief(action).includes(action.ticket));
+    assert.doesNotMatch(callerBrief(action), /--workspace/);
+  }
+  assert.notEqual(launches[0].task, launches[1].task);
+  const repeated = f.call(recovery);
+  assert.equal(repeated.deploymentEvidence, separate.deploymentEvidence);
+  assert.deepEqual(repeated.advanced.launches, []);
   const finished = f.state();
   finished.workflowRuns[0].conclusion = "skipped";
   f.save(finished);
@@ -301,7 +318,7 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.equal(after.events.filter(x => x.action === "merge").length, 1);
   assert.deepEqual(f.git(f.seed, "--git-dir", f.remote, "show", "-s", "--format=%P", settled.mergeCommit).split(" "), [rebasedTarget, rebasedHead]);
   const count = after.events.filter(x => x.action === "watch").length;
-  assert.equal(f.call([...land, "--authorize"]).status, "idle");
+  assert.equal(JSON.parse(f.shell(verdict.land, "--verifier", verify.task, "--authorize")).status, "idle");
   assert.equal(f.state().events.filter(x => x.action === "watch").length, count);
 });
 

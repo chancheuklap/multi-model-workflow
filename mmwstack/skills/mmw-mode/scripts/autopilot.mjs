@@ -634,7 +634,18 @@ async function land(url, options) {
     try {
       const authorizedDependents = options.queue && issue ? directDependents(issue, options.queue) : [];
       const tickets = [...new Set([...authorizedDependents, ...(options.next ?? [])])];
-      if (tickets.length) advanced = await next(tickets, { ...options, base: proof.target });
+      if (tickets.length) advanced = await next(tickets, {
+        base: proof.target,
+        authorize: options.authorize,
+        reserved: options.reserved,
+        environment: options.environment,
+        home: options.home,
+        host: options.host,
+        slots: options.slots,
+        needed: options.needed,
+        "can-finish": options["can-finish"],
+        "confirmed-human": options["confirmed-human"],
+      });
     } catch (error) {
       advanced = { action: "reconcile-dependents", reason: error.stderr?.trim() || error.message };
     }
