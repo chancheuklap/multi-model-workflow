@@ -4,7 +4,7 @@ When working on mmwstack, follow the [mmwstack glossary map](mmwstack/docs/GLOSS
 
 ## Release and install mmwstack
 
-1. Merge the approved MMW PR directly into `main`. Fetch `origin/main` in `~/multi-model-workflow` and confirm the merged SHA. Skip installation when the managed files match the Home pin.
+1. Merge the approved MMW PR directly into `main`. In `~/multi-model-workflow`, fetch `origin/main` and confirm the release SHA. Skip step 2 only if `git diff --quiet "$(cat ~/.agents/repos/mmwstack-revision)" origin/main -- mmwstack/` exits 0.
 2. In a linked Home worktree on current main, run `~/.agents/scripts/worktree scratch node scripts/install-mmwstack.mjs`, then `scripts/sync-native-agents --check`. Run `scripts/sync-native-agents` only on drift. Verify the pin, contents and modes once. Run selected checks before pushing and merge the verified Home PR with approval.
 3. On MBP-16 and MBP-14, fetch MMW main and fast-forward clean Home main. Confirm the pin, zero managed drift and native profiles per Mac. Run `scripts/sync-herdr` only for affected files. Preserve unrelated edits.
 4. Let the bound Mac publish the private Cloud plugin once. Confirm the matching release receipt. Follow the Home Repo's `AGENTS.md` if confirmation is missing.
