@@ -46,20 +46,31 @@ function checkout(repository, workspace, branch, revision, fetchRef) {
 
 export function ownerWorkspace(issue, claim, options) {
   const { environment, branch, base, revision } = claim;
-  let cwd = options.workspace ?? (environment === "cloud" ? join(mkdtempSync(join(tmpdir(), "mmw-owner-")), "project") : undefined);
-  if (!cwd && environment === "local") {
+  let cwd = options.workspace;
+  if (!cwd && environment === "cloud" && !options.pickup) cwd = join(mkdtempSync(join(tmpdir(), "mmw-owner-")), "project");
+  if (environment === "local" && (!cwd || options.pickup)) {
     const home = options.home ?? packRoot;
     const match = branch.match(new RegExp(`^([a-z]+)/${issue.number}-(.+)$`));
     if (!match) throw new Error("Use the already assigned worktree for this branch.");
     const [, kind, slug] = match;
-    const start = run(join(home, "scripts/worktree"), ["start", issue.name, issue.number, kind, slug, "--base", base]);
-    cwd = start.match(/^worktree: (.+)$/m)?.[1];
+    const start = run(join(home, "scripts/worktree"), [
+      "start", issue.name, issue.number, kind, slug, "--base", base, options.pickup ? "--pickup" : "--fresh",
+    ], { timeout: 130_000 });
+    const assigned = start.match(/^worktree: (.+)$/m)?.[1];
+    if (cwd && realpathSync(cwd) !== realpathSync(pathProvided(assigned))) {
+      throw new Error("The requested workspace is not the recorded writer worktree.");
+    }
+    cwd = assigned;
   }
   pathProvided(cwd);
-  if (!existsSync(cwd) && environment === "cloud" && !claim.pr) {
+  if (!existsSync(cwd) && environment === "cloud" && !options.pickup) {
     checkout(issue.repository, cwd, branch, revision, `refs/heads/${base}`);
   }
-  return checkOwnerWorkspace(issue, claim, { ...options, workspace: cwd });
+  const workspace = checkOwnerWorkspace(issue, claim, { ...options, workspace: cwd });
+  if (!options.pickup && (git(workspace, "rev-parse", "HEAD") !== revision || git(workspace, "status", "--porcelain"))) {
+    throw new Error("The fresh workspace is not clean at the confirmed assignment tip. Reconcile without discarding work.");
+  }
+  return workspace;
 }
 
 export function checkOwnerWorkspace(issue, claim, options) {

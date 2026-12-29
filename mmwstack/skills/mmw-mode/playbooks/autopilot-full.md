@@ -6,7 +6,7 @@ Delegate all hands-on code changes and debugging for each queued ticket to the a
 
 For a multi-PR spec, `trunk` is a dedicated `project/<slug>` branch created off the repository's integration branch before spawning PR owners; child PRs merge into `project/<slug>`, never directly into `dev` or `main`. For a standalone single-ticket run, `trunk` is the repository's integration branch.
 
-On Codex App, run `"$HOME/.agents/scripts/sync-native-agents" --host codex --check` once per unchanged setup, then run the operations below as `node "$HOME/.agents/skills/mmw-mode/scripts/autopilot.mjs" <operation>`. On Cloud use the packaged `skills/mmw-mode/scripts/autopilot.mjs` with `--environment cloud`. Launch the returned `spawn` with its task name and model settings unchanged. If no spawn is prepared or the host reports capacity, use the [native boundary and recovery](../references/autopilot-actions.md#admit-work).
+On Codex App, run `"$HOME/.agents/scripts/sync-native-agents" --host codex --check` once per unchanged setup, then run the operations below as `node "$HOME/.agents/skills/mmw-mode/scripts/autopilot.mjs" <operation>`. On AGY use `--host agy` and the [native boundary](../references/autopilot-actions.md#admit-work). On Cloud use the packaged `skills/mmw-mode/scripts/autopilot.mjs` with `--environment cloud`. Launch the returned `spawn` with its task name and model settings unchanged. If no spawn is prepared or the host reports capacity, use the [native boundary and recovery](../references/autopilot-actions.md#admit-work).
 
 Before dispatch, read the [host-dispatch lifecycle](../../host-dispatch/SKILL.md#mission-scoped-lifecycle) and apply it at every depth. After each batch or verifier dispatch, use its native wait.
 

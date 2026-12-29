@@ -62,6 +62,10 @@ function records(body) {
 
 const section = name => new RegExp(`^## ${name}[ \\t]*\\r?$\\n([\\s\\S]*?)(?=^#{1,2} |$(?![\\s\\S]))`, "gm");
 
+export function retainedHandoff(issue) {
+  return [...issue.body.matchAll(section("Handoff"))].some(match => match[1].trim());
+}
+
 export function issueRecord(issue, title) {
   const matches = [...issue.body.matchAll(section(title))];
   if (matches.length > 1) throw new Error(`Resolve duplicate ${title} sections on ${issue.url}.`);
