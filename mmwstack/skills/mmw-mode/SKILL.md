@@ -17,12 +17,12 @@ In Codex Cloud with `mmwstack-cloud`, follow the shared owner rules in Codex Cus
 - Multi-round decisions (`grilling`, Wayfinder), cross-session research, or planned code work → Open in [to-tickets](../to-tickets/SKILL.md#open) first and reuse existing work issues (exempt one-off read-only codebase questions and quick lookups). Implementation from an agreed spec → Split in [to-tickets](../to-tickets/SKILL.md#split) before coding.
 - Read-only Investigation → answer from evidence and identify gaps. A fork that requires experimentation within the authorized scope → run `playbooks/prototype.md`. Product or preference call → ask the operator, using an authorized prototype when they need to see or try options.
 - Code across a function boundary → [architect](../architect/SKILL.md) (except throwaway Prototype code). Candidate bakeoff with base selection and grafting → [arena](../arena/SKILL.md).
-- Repository tests → `scripts/check` selects the scope. Target an extra test for a specific reproduction, a new behavior, or a suspected selection miss. Route confirmed misses to [repo-checks](../repo-checks/SKILL.md#fix-a-miss).
+- Repository tests → Use `scripts/check` selection and applicable saved passes. Target extra execution to a specific reproduction, uncovered requirement or new behavior, suspected selection miss, or explicit request. Route confirmed misses to [repo-checks](../repo-checks/SKILL.md#fix-a-miss).
 - Writing or changing tests → invoke [write-tests](../write-tests/SKILL.md) before editing them.
 - Review with no objective endpoint (ambiguity scan, code review) → run once per scope, settle findings, and continue; re-run only when asked.
 - Before commit → [deslop](../deslop/SKILL.md). Before review on source-code changes → [no-comments](../no-comments/SKILL.md).
 - App verification → project `verify-<app>` ([verify-this](../verify-this/SKILL.md) only if none matches), plus every matching `formal verification skill` per [formal-verify-contract.md](references/formal-verify-contract.md) whenever `covered code` or guarded state changes.
-- Subagent dispatch → [host-dispatch](../host-dispatch/SKILL.md). You own every subagent's work: review its diff and write your own summary; for an independent review or second opinion, give the raw question or finished artifact to a fresh agent (without your persuasive narrative) and compare its evidence with yours.
+- Subagent dispatch and waiting → [host-dispatch](../host-dispatch/SKILL.md). Use the invoking workflow to decide from the delegate's finished evidence.
 - PR status and review-thread triage → **Babysit** (`playbooks/opening-a-pr.md#babysit`). Merging a PR → **Shipping** (never squash; watch post-merge runs).
 
 ## Principles
@@ -75,6 +75,6 @@ Use these triggers at task entry and as decisions arise during the work. When a 
 
 Match the task to a playbook and open `playbooks/<title>.md` (kebab case).
 
-Investigation, Bug fix, Perf issue (one-off fix), Hillclimb (sustained improvement of one metric), Forensics (live symptom or captured profile), Feature, Refactoring (chosen change), Improve codebase architecture (find modules worth deepening), Prototype, Wayfinder (chart a cross-session map or resume a decision ticket), Visual parity, Eval (agent behavior), Babysit (`playbooks/opening-a-pr.md#babysit`), Shipping, Autopilot-full (drive a ticket queue to merged into trunk with full autonomy), Session pickup, Pause safely (pause, going offline, restart or imminent context compaction), Worktree cleanup, Opening a PR.
+Investigation, Bug fix, Perf issue (one-off fix), Hillclimb (sustained improvement of one metric), Forensics (live symptom or captured profile), Feature, Refactoring (chosen change), Improve codebase architecture (find modules worth deepening), Prototype, Wayfinder (chart a cross-session map or resume a decision ticket), Visual parity, Eval (agent behavior), Babysit (`playbooks/opening-a-pr.md#babysit`), Shipping, Autopilot-full (drive a ticket queue to merged into trunk with full autonomy), Session pickup, Pause safely (explicit request to suspend work), Worktree cleanup, Opening a PR.
 
 A design discussion that fits one session uses [grilling](../grilling/SKILL.md) instead of Wayfinder.

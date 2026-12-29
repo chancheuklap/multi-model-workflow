@@ -8,6 +8,7 @@
     "**/test_*.sh"
   ],
   "inert": [
+    ".agents/skills/verify-autopilot-full/**/*.md",
     ".gitignore",
     "CLAUDE.md",
     "archive/**",
@@ -50,8 +51,9 @@
   "checks": [
     {
       "id": "syntax",
-      "run": "python3 scripts/syntax-check.py && python3 -m unittest scripts/test_syntax_check.py scripts/test_package_cloud.py",
+      "run": "python3 scripts/syntax-check.py && python3 scripts/syntax-check.py .agents/skills/verify-autopilot-full/delivery.mjs && python3 -m unittest scripts/test_syntax_check.py scripts/test_package_cloud.py",
       "inputs": [
+        ".agents/skills/verify-autopilot-full/delivery.mjs",
         "scripts/syntax-check.py",
         "scripts/**/*.py",
         "scripts/**/*.sh",
@@ -114,10 +116,57 @@
       "ci_reason": "multi-model-workflow has no PR or deployment gate."
     },
     {
+      "id": "autopilot-admission",
+      "run": "node --test mmwstack/tests/autopilot/ticket-frontier.test.mjs mmwstack/tests/autopilot/admission.test.mjs mmwstack/tests/autopilot/direct-delivery.test.mjs",
+      "inputs": [
+        "mmwstack/skills/mmw-mode/scripts/*ticket-frontier*.mjs",
+        "mmwstack/skills/mmw-mode/scripts/autopilot.mjs",
+        "mmwstack/skills/mmw-mode/scripts/{land-pr,select-spec,watch-merge}.mjs",
+        "mmwstack/skills/mmw-mode/scripts/delivery-*.mjs",
+        "mmwstack/tests/autopilot/fixtures/**",
+        "mmwstack/skills/mmw-mode/scripts/verification-limits.mjs",
+        "mmwstack/skills/mmw-mode/references/autopilot-actions.md",
+        "mmwstack/skills/mmw-mode/scripts/pr-ticket-reference.mjs",
+        "mmwstack/skills/mmw-mode/references/ticket-frontier.md",
+        "mmwstack/skills/mmw-mode/playbooks/autopilot-full.md",
+        "mmwstack/skills/host-dispatch/scripts/admission*.mjs",
+        "mmwstack/skills/host-dispatch/scripts/plan-admission.mjs",
+        "mmwstack/skills/host-dispatch/references/{admission,native,codex-cloud}.md",
+        "mmwstack/skills/host-dispatch/SKILL.md",
+        "mmwstack/tests/autopilot/ticket-frontier.test.mjs",
+        "mmwstack/tests/autopilot/direct-delivery.test.mjs",
+        "mmwstack/tests/autopilot/admission.test.mjs"
+      ],
+      "tests": [
+        "mmwstack/tests/autopilot/ticket-frontier.test.mjs",
+        "mmwstack/tests/autopilot/direct-delivery.test.mjs",
+        "mmwstack/tests/autopilot/admission.test.mjs"
+      ],
+      "needs": ["cmd:node"],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
+      "id": "autopilot-requirements",
+      "run": "node --test mmwstack/tests/autopilot/select-spec.test.mjs",
+      "inputs": [
+        "mmwstack/skills/mmw-mode/scripts/select-spec.mjs",
+        "mmwstack/skills/mmw-mode/references/original-requirements.md",
+        "mmwstack/tests/autopilot/select-spec.test.mjs"
+      ],
+      "tests": [
+        "mmwstack/tests/autopilot/select-spec.test.mjs"
+      ],
+      "needs": ["cmd:node"],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
       "id": "check-pr-links",
       "run": "cd mmwstack/skills/mmw-mode/scripts && bun test check-pr-links.test.ts",
       "inputs": [
         "mmwstack/skills/mmw-mode/scripts/check-pr-links.mjs",
+        "mmwstack/skills/mmw-mode/scripts/pr-ticket-reference.mjs",
         "mmwstack/skills/mmw-mode/scripts/check-pr-links.test.ts"
       ],
       "tests": ["mmwstack/skills/mmw-mode/scripts/check-pr-links.test.ts"],
@@ -127,13 +176,47 @@
     },
     {
       "id": "watch-merge",
-      "run": "cd mmwstack/skills/mmw-mode/scripts && bun test watch-merge.test.ts",
+      "run": "cd mmwstack/skills/mmw-mode/scripts && bun test watch-merge.test.ts land-pr.test.ts",
       "inputs": [
         "mmwstack/skills/mmw-mode/scripts/watch-merge.mjs",
-        "mmwstack/skills/mmw-mode/scripts/watch-merge.test.ts"
+        "mmwstack/skills/mmw-mode/scripts/watch-merge.test.ts",
+        "mmwstack/skills/mmw-mode/scripts/land-pr.mjs",
+        "mmwstack/skills/mmw-mode/scripts/land-pr.test.ts",
+        "mmwstack/skills/mmw-mode/playbooks/shipping.md",
+        "mmwstack/skills/mmw-mode/references/{merge-preparation,post-merge-progress}.md"
       ],
-      "tests": ["mmwstack/skills/mmw-mode/scripts/watch-merge.test.ts"],
+      "tests": [
+        "mmwstack/skills/mmw-mode/scripts/watch-merge.test.ts",
+        "mmwstack/skills/mmw-mode/scripts/land-pr.test.ts"
+      ],
       "needs": ["cmd:bun", "cmd:node"],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
+      "id": "formal-autopilot",
+      "run": "node .agents/skills/formal-verify-autopilot/check.mjs",
+      "inputs": [
+        ".agents/skills/formal-verify-autopilot/**",
+        "mmwstack/skills/mmw-mode/scripts/{autopilot,delivery-github,delivery-workspace,pr-ticket-reference,select-spec,ticket-frontier,ticket-frontier-github,verification-limits}.mjs",
+        "mmwstack/skills/mmw-mode/references/{autopilot-actions,project-closeout,verification-limits}.md",
+        "mmwstack/skills/host-dispatch/scripts/admission.mjs"
+      ],
+      "tests": [],
+      "needs": ["cmd:node"],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
+      "id": "verification-limits",
+      "run": "node --test mmwstack/skills/mmw-mode/scripts/verification-limits.test.mjs",
+      "inputs": [
+        "mmwstack/skills/mmw-mode/scripts/verification-limits.mjs",
+        "mmwstack/skills/mmw-mode/scripts/verification-limits.test.mjs",
+        "mmwstack/skills/mmw-mode/references/verification-limits.md"
+      ],
+      "tests": ["mmwstack/skills/mmw-mode/scripts/verification-limits.test.mjs"],
+      "needs": ["cmd:node"],
       "ci": false,
       "ci_reason": "multi-model-workflow has no PR or deployment gate."
     },

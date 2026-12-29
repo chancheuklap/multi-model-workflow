@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+import { execFileSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+
+const file = process.env.MMW_TEST_FORGE;
+const state = JSON.parse(readFileSync(file, "utf8"));
+const args = process.argv.slice(2);
+const repo = state.repository;
+const origin = `https://github.com/${repo}`;
+const value = flag => args[args.indexOf(flag) + 1];
+const field = name => args.find(arg => arg.startsWith(`${name}=`))?.slice(name.length + 1);
+const git = (...args) => execFileSync("git", ["--git-dir", state.remote, ...args], { encoding: "utf8" }).trim();
+const oid = branch => {
+  try { return execFileSync("git", ["--git-dir", state.remote, "rev-parse", "--verify", `refs/heads/${branch}`],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(); }
+  catch { return null; }
+};
+const paged = nodes => ({ nodes, pageInfo: { hasNextPage: false, endCursor: null } });
+const save = () => writeFileSync(file, JSON.stringify(state));
+const output = result => console.log(JSON.stringify(result));
+const log = event => { state.events.push(event); save(); };
+
+for (const [number, pr] of Object.entries(state.pulls)) {
+  const tip = !pr.merged && oid(pr.head.ref);
+  if (tip && tip !== pr.head.sha) {
+    pr.head.sha = tip;
+    git("update-ref", `refs/pull/${number}/head`, tip);
+    save();
+  }
+}
+
+function graphPull(pr) {
+  return { url: pr.html_url, body: pr.body, state: pr.merged ? "MERGED" : pr.state.toUpperCase(),
+    baseRefName: pr.base.ref, headRefOid: pr.head.sha, headRefName: pr.head.ref, headRepository: { nameWithOwner: repo },
+    mergeCommit: pr.merged ? { oid: pr.merge_commit_sha } : null };
+}
+
+function graph(query) {
+  return Object.fromEntries([...query.matchAll(/(i\d+): repository\(([\s\S]*?)(?=\ni\d+: repository|$)/g)].map(([, alias, text]) => {
+    const issue = text.match(/\bissue\(number: (\d+)/)?.[1];
+    const pull = text.match(/\bpullRequest\(number: (\d+)/)?.[1];
+    if (issue) {
+      const row = state.issues[issue];
+      if (!row) return [alias, { issue: null }];
+      log({ action: "read-issue", issue });
+      return [alias, { issue: {
+        url: row.html_url, body: row.body, state: row.state.toUpperCase(), stateReason: row.stateReason ?? null,
+        labels: paged(row.labels), blockedBy: paged((row.blockers ?? []).map(number => ({ url: `${origin}/issues/${number}` }))),
+        closedByPullRequestsReferences: paged([]),
+      } }];
+    }
+    if (pull) {
+      const pr = state.pulls[pull];
+      return [alias, { pullRequest: pr ? { ...graphPull(pr), isDraft: pr.draft,
+        mergeable: "MERGEABLE", mergeStateStatus: pr.checks === "PENDING" ? "UNSTABLE" : "CLEAN", reviewDecision: null,
+        baseRef: { target: { oid: oid(pr.base.ref) } }, reviewThreads: paged(pr.threads ?? []),
+        commits: { nodes: [{ commit: { oid: pr.head.sha, statusCheckRollup: pr.checks ? { state: pr.checks } : null } }] },
+      } : null }];
+    }
+    const [base, branch] = [...text.matchAll(/ref\(qualifiedName: "refs\/heads\/([^"]+)"/g)].map(match => match[1]);
+    const tip = name => oid(name) && { target: { oid: oid(name) } };
+    return [alias, { trunk: tip(base), branch: tip(branch),
+      pullRequests: paged(Object.values(state.pulls).filter(pr => pr.head.ref === branch).map(graphPull)) }];
+  }));
+}
+
+function api(path) {
+  if (path === "graphql") return output({ data: graph(field("query")) });
+  const relative = path.slice(`repos/${repo}/`.length);
+  const [, prerequisite] = relative.match(/^issues\/(\d+)\/dependencies\/blocking/) ?? [];
+  if (prerequisite) return output([Object.values(state.issues).filter(row => row.blockers.includes(Number(prerequisite)))]);
+  const [, comment] = relative.match(/^issues\/comments\/(\d+)$/) ?? [];
+  if (comment) return output(Object.values(state.pulls).flatMap(pr => pr.comments)
+    .find(item => item.html_url.endsWith(`#issuecomment-${comment}`)) ?? null);
+  const [, issue] = relative.match(/^issues\/(\d+)$/) ?? [];
+  const [, comments] = relative.match(/^issues\/(\d+)\/comments/) ?? [];
+  const [, pull] = relative.match(/^pulls\/(\d+)$/) ?? [];
+  const [, merge] = relative.match(/^pulls\/(\d+)\/merge$/) ?? [];
+  if (issue) {
+    const row = state.issues[issue];
+    if (value("--method") === "PATCH") {
+      if (field("state") === "closed" && state.interruptResult) {
+        state.interruptResult = false;
+        log({ action: "interrupt-result", issue });
+        console.error("Fixture interruption before the issue update");
+        process.exit(1);
+      }
+      row.body = field("body");
+      if (field("state")) row.state = field("state");
+      log({ action: "update-issue", issue, state: row.state, body: row.body });
+    }
+    return output(row);
+  }
+  if (comments) {
+    const pr = state.pulls[comments];
+    if (value("--method") === "POST") {
+      const body = field("body");
+      const comment = { html_url: `${pr.html_url}#issuecomment-${++state.commentId}`, body };
+      pr.comments.push(comment);
+      log({ action: "comment", pr: comments, body, url: comment.html_url });
+      return output(comment);
+    }
+    return output([pr.comments]);
+  }
+  if (pull) return output(state.pulls[pull]);
+  if (merge) {
+    const pr = state.pulls[merge];
+    if (pr.merged || field("sha") !== pr.head.sha || field("merge_method") !== "merge") throw new Error("Invalid merge request");
+    const base = oid(pr.base.ref);
+    const tree = git("rev-parse", `${pr.head.sha}^{tree}`);
+    const commit = git("commit-tree", tree, "-p", base, "-p", pr.head.sha, "-m", "Fixture merge");
+    git("update-ref", `refs/heads/${pr.base.ref}`, commit, base);
+    Object.assign(pr, { state: "closed", merged: true, merge_commit_sha: commit, merged_at: new Date(Date.now() - (state.delayWatch ? 0 : 30_000)).toISOString() });
+    log({ action: "merge", pr: merge, commit });
+    if (state.loseMergeResponse) process.exit(1);
+    return output({ merged: true, sha: commit });
+  }
+  if (relative.startsWith("git/commits/")) {
+    const sha = relative.split("/").at(-1);
+    return output({ sha, parents: git("show", "-s", "--format=%P", sha).split(" ").map(sha => ({ sha })) });
+  }
+  if (relative.startsWith("git/ref/heads/")) return output({ object: { sha: oid(decodeURIComponent(relative.split("/").slice(3).join("/"))) } });
+  if (relative.startsWith("compare/")) {
+    const [ancestor, target] = relative.slice(8).split("?")[0].split("...");
+    git("merge-base", "--is-ancestor", ancestor, oid(decodeURIComponent(target)));
+    return output({ base_commit: { sha: ancestor }, merge_base_commit: { sha: ancestor }, status: "ahead" });
+  }
+  throw new Error(`Unsupported GitHub API: ${path}`);
+}
+
+if (args[0] === "api") api(args.find(arg => arg === "graphql" || arg.startsWith("repos/")));
+else if (args[0] === "issue" && args[1] === "view") {
+  const row = state.issues[args[2].split("/").at(-1)];
+  if (!row) process.exit(1);
+  output({ body: row.body, url: row.html_url, updatedAt: "2026-01-01T00:00:00Z", parent: row.parent ? { url: `${origin}/issues/${row.parent}` } : null });
+} else if (args[0] === "pr" && args[1] === "list") {
+  output(Object.values(state.pulls).filter(pr => !pr.merged && pr.head.ref === value("--head"))
+    .map(pr => ({ ...graphPull(pr), isCrossRepository: false })));
+} else if (args[0] === "pr" && args[1] === "create") {
+  const number = String(1 + Object.keys(state.pulls).length);
+  const branch = value("--head");
+  const sha = oid(branch);
+  if (!sha) throw new Error("No pushed head");
+  git("update-ref", `refs/pull/${number}/head`, sha);
+  const pr = { html_url: `${origin}/pull/${number}`, state: "open", merged: false, draft: args.includes("--draft"),
+    body: value("--body"), base: { ref: value("--base") }, head: { ref: branch, sha, repo: { full_name: repo } },
+    comments: [], checks: state.initialChecks ?? null };
+  state.pulls[number] = pr;
+  log({ action: "open-pr", pr: number, head: sha });
+  console.log(pr.html_url);
+} else if (args[0] === "run" && args[1] === "list") {
+  log({ action: "watch", commit: value("--commit") });
+  const workflowRuns = state.workflowRuns ?? [{ name: "Post-merge", conclusion: "success" }];
+  output(workflowRuns.map((item, index) => ({ databaseId: 100 + index, status: "completed",
+    url: `${origin}/actions/runs/${100 + index}`, ...item })));
+} else throw new Error(`Unexpected gh command: ${args.join(" ")}`);

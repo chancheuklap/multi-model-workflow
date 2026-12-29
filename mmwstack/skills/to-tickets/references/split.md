@@ -31,6 +31,8 @@ Apply [principle-separate-before-serializing-shared-state](../../mmw-mode/refere
 
 Draft each outcome per [Draft an execution ticket](../SKILL.md#draft-an-execution-ticket) and the [issue template](../SKILL.md#issue-template), keeping ticket-specific evidence and consequential engineering choices with each draft and shared scope on the parent.
 
+Include the applicable original story, shared constraints, dependencies and proof obligations. Keep the exact expected results in `Acceptance criteria`. An optional section selection verified against the current parent can shorten [original source retrieval](../../mmw-mode/references/original-requirements.md).
+
 Choose ticket sizes and dependencies yourself. Make a shared prerequisite a ticket when it delivers a usable result. Add a direct blocker only when another ticket needs that result to start. Keep steps within one assignment in `Agreed work`. Assign combined verification when separate checks cannot prove the whole outcome.
 
 Present the proposed breakdown in delivery order (deliverable, direct blockers, owner). Ask one question at a time only for unresolved product, priority, or scope calls (naming outcome, options, and recommendation) and update drafts before moving to the next. Return the breakdown for draft-only requests, or get operator approval for new scope before publishing.

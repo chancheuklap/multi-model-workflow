@@ -2,7 +2,7 @@
 import { accessSync, appendFileSync, chmodSync, closeSync, constants, existsSync, globSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, rmdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync, fork, spawn, spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { delimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { cpus, homedir, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
@@ -496,11 +496,50 @@ function ensure(schema, facts) {
 }
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const cloudToolchainVariables = inCloud ? (await import('./cloud-toolchain.mjs')).toolchainVariables : [];
+const cloudToolchainVariables = inCloud || existsSync(join(engineDir, 'cloud-toolchain.mjs'))
+  ? (await import('./cloud-toolchain.mjs')).toolchainVariables : [];
 const cloudToolchainHash = () => inCloud
-  ? hash(JSON.stringify(['PATH', ...cloudToolchainVariables].map(key => [key, process.env[key]])))
+  ? hash(JSON.stringify(['PATH', ...cloudToolchainVariables].map(key => [key, executionSetting(key)])))
   : undefined;
 let loadedEngineHash;
+let runConfig;
+
+function engineHash() {
+  const selectors = globSync('selectors/*.mjs', { cwd: engineDir }).sort();
+  const inputs = ['checks.schema.json', 'cloud-toolchain.mjs', ...selectors];
+  const resources = inputs.filter(path => existsSync(join(engineDir, path)))
+    .map(path => [path, hash(readFileSync(join(engineDir, path)))]);
+  return hash(JSON.stringify([hash(readFileSync(new URL(import.meta.url))), resources]));
+}
+
+function executionSetting(key) {
+  const value = process.env[key];
+  if (key !== 'PATH' || process.env.MMW_REPO_CHECKS_HOOK !== 'pre-push' || !process.env.GIT_EXEC_PATH) return value;
+  const gitPrefix = process.env.GIT_EXEC_PATH + delimiter;
+  return value?.startsWith(gitPrefix) ? value.slice(gitPrefix.length) : value;
+}
+
+function executionEnvironment(config) {
+  const envNeeds = config.checks.flatMap(check => (check.needs ?? [])
+    .filter(need => need.startsWith('env:')).map(need => need.slice(4)));
+  const keys = ['PATH', 'CI', 'LANG', 'LC_ALL', 'TZ', 'NODE_OPTIONS', 'MMW_CHECK_TIMEOUT_S',
+    ...cloudToolchainVariables, ...envNeeds];
+  const tools = [...new Set(config.checks.flatMap(check => (check.needs ?? [])
+    .filter(need => need.startsWith('cmd:')).map(need => need.slice(4))))].sort();
+  return {
+    host: `${process.platform}/${process.arch}`,
+    node: process.version,
+    cloud: inCloud,
+    settings_hash: hash(JSON.stringify([...new Set(keys)].sort().map(key => [key, executionSetting(key)]))),
+    tools_hash: hash(JSON.stringify(tools.map(name => {
+      const path = executablePath(name);
+      if (!path) return [name, null];
+      const { size, mtimeMs } = statSync(path);
+      return [name, realpathSync(path), size, mtimeMs];
+    }))),
+  };
+}
+
 const shellQuote = value => `'${value.replaceAll("'", "'\\''")}'`;
 
 class RequestError extends Error {
@@ -515,6 +554,7 @@ function parseRequest(args) {
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--all') request.scope = 'all';
+    else if (arg === '--fresh') request.fresh = true;
     else if ((arg === '--only' || arg === '--base') && args[i + 1] && !args[i + 1].startsWith('-')) {
       const value = args[++i];
       if (arg === '--base') request.base = value;
@@ -807,7 +847,7 @@ function audit(record) {
 
 async function staged() {
   if (!existsSync('prek.toml') && !existsSync('.pre-commit-config.yaml')) return 0;
-  if (!commandExists('prek')) {
+  if (!executablePath('prek')) {
     console.error('Install prek: brew install prek (or uv tool install prek).');
     return 2;
   }
@@ -958,11 +998,17 @@ function report(facts) {
   return facts;
 }
 
+const replayUsage = 'Usage: scripts/check replay <pr> | replay --range <base>..<head> [--evidence <file> | --run-record <file> | --export-evidence] [--json].';
+
 async function replay(schema, facts, args) {
-  if (!json && args.length === 3 && args[1] === '--range') {
+  const exportEvidence = args[3] === '--export-evidence' && args.length === 4 && json;
+  const evidenceFile = args[3] === '--evidence' && args.length === 5 ? args[4] : null;
+  const runRecord = args[3] === '--run-record' && args.length === 5 ? args[4] : null;
+  const compareEvidence = exportEvidence || evidenceFile || runRecord;
+  if (args[1] === '--range' && (args.length === 3 || compareEvidence)) {
     const parts = args[2].split('..');
     if (parts.length !== 2 || parts.some(ref => !ref || ref.startsWith('-') || ref.startsWith('.'))) {
-      throw new RequestError('Usage: scripts/check replay --range <base>..<head>.', 'usage');
+      throw new RequestError(replayUsage, 'usage');
     }
     let [base, head] = parts;
     try {
@@ -971,7 +1017,7 @@ async function replay(schema, facts, args) {
       facts.changed_paths = [...new Set(diffNames(base, head))].sort();
     } catch (error) { throw new RequestError(`Cannot read local replay range ${base}..${head}: ${error.message}`); }
     facts.range = { base, head };
-  } else if (!json && args.length === 2 && /^[1-9]\d*$/.test(args[1])) {
+  } else if (args.length === 2 && /^[1-9]\d*$/.test(args[1])) {
     let pr;
     try {
       pr = JSON.parse(execFileSync('gh', ['pr', 'view', args[1], '--json', 'state'], {
@@ -986,14 +1032,32 @@ async function replay(schema, facts, args) {
       facts.changed_paths = [...new Set(pages.flat().flatMap(file =>
         file.previous_filename ? [file.filename, file.previous_filename] : [file.filename]))].sort();
     } catch (error) { throw new RequestError(`Cannot read merged PR ${args[1]} files: ${error.message}`); }
-  } else throw new RequestError('Usage: scripts/check replay <pr> | replay --range <base>..<head>.', 'usage');
+  } else throw new RequestError(replayUsage, 'usage');
   let config;
-  try { config = JSON.parse(readFileSync(configPath, 'utf8')); }
+  let configBytes;
+  try {
+    configBytes = readFileSync(configPath);
+    config = JSON.parse(configBytes);
+  }
   catch (error) { throw new RequestError(`${configPath}: ${error.message}`); }
   const findings = configFindings(config, schema);
   if (!findings.length) findings.push(...protectedFindings(config));
   if (findings.length) throw new RequestError(findings.map(finding => finding.message).join('\n'));
-  await selectChecks(config, facts, loadCloudConfig(config).timeouts);
+  const cloud = loadCloudConfig(config);
+  facts.identity = currentIdentity(facts.mode, config);
+  facts.identity.config_hash = hash(configBytes);
+  facts.identity.engine_hash = loadedEngineHash;
+  facts.identity.cloud_config_hash = cloud.hash;
+  if (compareEvidence && (facts.identity.dirty || facts.identity.head !== facts.range.head ||
+      !isAncestor(facts.range.base, facts.range.head))) {
+    throw new RequestError('Evidence replay requires a clean checkout of the requested head and an ancestor base.');
+  }
+  await selectChecks(config, facts, cloud.timeouts);
+  facts.identity_after = currentIdentity(facts.mode, config);
+  if (facts.range) {
+    facts.coverage_changes = coverageChanges(config, facts.range.base);
+    if (compareEvidence) replayEvidence(config, facts, { exportEvidence, evidenceFile, runRecord });
+  }
   facts.ok = true;
   facts.exit_code = 0;
 }
@@ -1258,7 +1322,16 @@ async function selectChecks(config, facts, timeouts) {
       const tests = await selectorTests(check, files, facts);
       if (tests.length) facts.selection.push({ check, reason: `sources ${files[0]}`, scope: { kind: 'narrowed', files, tests } });
     }
-    facts.events.push(...facts.selection.map(({ check, reason }) => ({ type: 'SELECT', id: check.id, reason })));
+    const repoFiles = facts.selection.some(({ check, scope }) => scope.kind === 'whole' && check.tests.length)
+      ? git('ls-files', '--cached', '--others', '--exclude-standard', '-z').split('\0').filter(path => path && existsSync(path)).sort()
+      : [];
+    for (const item of facts.selection) {
+      const { check, reason, scope } = item;
+      item.files = scope.files ?? facts.changed_paths;
+      item.tests = scope.tests ?? (check.tests.length ? repoFiles.filter(patternsMatch(check.tests)) : []);
+      item.timeout_s = timeouts.get(check.id) ?? check.timeout_s ?? 600;
+      facts.events.push({ type: 'SELECT', id: check.id, reason });
+    }
   } finally {
     facts.timing.select_ms += performance.now() - start - facts.timing.selector_ms;
   }
@@ -1273,23 +1346,25 @@ function runStorage(facts) {
   mkdirSync(logs, { recursive: true });
   mkdirSync(records, { recursive: true });
   facts.storage = { worktree_dir: folder, record: join(records, `${id}.json`), logs };
-  writeFileSync(join(logs, '.active.json'), JSON.stringify({ pid: process.pid, start: processStart(process.pid) }));
+  const marker = join(logs, '.active.tmp');
+  writeFileSync(marker, JSON.stringify({ pid: process.pid, start: processStart(process.pid) }));
+  renameSync(marker, join(logs, '.active.json'));
 }
 
-function commandExists(name) {
+function executablePath(name) {
   const extensions = process.platform === 'win32' ? ['', ...(process.env.PATHEXT ?? '.COM;.EXE;.BAT;.CMD').split(';')] : [''];
   for (const folder of (process.env.PATH ?? '').split(delimiter)) {
     for (const extension of extensions) {
       const path = join(folder, `${name}${extension}`);
       try {
         accessSync(path, constants.X_OK);
-        if (statSync(path).isFile()) return true;
+        if (statSync(path).isFile()) return path;
       } catch (error) {
         if (!['ENOENT', 'ENOTDIR', 'EACCES'].includes(error.code)) throw error;
       }
     }
   }
-  return false;
+  return null;
 }
 
 function needSatisfied(need) {
@@ -1301,7 +1376,7 @@ function needSatisfied(need) {
   const colon = need.indexOf(':');
   const kind = need.slice(0, colon);
   const value = need.slice(colon + 1);
-  if (kind === 'cmd') return commandExists(value);
+  if (kind === 'cmd') return executablePath(value) !== null;
   if (kind === 'os') return (process.platform === 'win32' ? 'windows' : process.platform) === value;
   if (kind === 'env') return Object.hasOwn(process.env, value);
   if (kind === 'path') return existsSync(value);
@@ -1383,18 +1458,28 @@ function processStart(pid) {
   if (process.platform === 'linux') {
     try {
       const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
-      return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19];
-    } catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+      return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19] || null;
+    } catch (error) {
+      if (['ENOENT', 'EACCES', 'EPERM'].includes(error.code)) return null;
+      throw error;
+    }
   }
   const probe = process.platform === 'win32'
     ? spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `(Get-Process -Id ${Number(pid)} -ErrorAction SilentlyContinue).StartTime.ToUniversalTime().Ticks`], { encoding: 'utf8', timeout: 5000 })
     : spawnSync('ps', ['-p', String(pid), '-o', 'lstart='], { encoding: 'utf8', timeout: 2000 });
-  if (probe.error) throw probe.error;
-  return probe.status === 0 && probe.stdout.trim() ? probe.stdout.trim() : null;
+  return probe.status === 0 ? probe.stdout?.trim() || null : null;
 }
 
-function liveOwner(owner) {
-  return Boolean(owner?.start && processStart(owner.pid) === owner.start);
+function ownerGone(owner) {
+  if (!Number.isSafeInteger(owner?.pid) || owner.pid <= 0) return false;
+  try {
+    process.kill(owner.pid, 0);
+  } catch (error) {
+    return error.code === 'ESRCH';
+  }
+  if (typeof owner.start !== 'string' || !owner.start) return false;
+  const start = processStart(owner.pid);
+  return Boolean(start && start !== owner.start);
 }
 
 function cacheLocks() {
@@ -1442,7 +1527,7 @@ async function acquireLock(name, timeout, cancelled) {
         if (!tokens.length) { removeToken(canonical, null); continue; }
         const observedToken = tokens[0];
         observed = JSON.parse(readFileSync(join(canonical, observedToken), 'utf8'));
-        if (!liveOwner(observed)) { removeToken(canonical, observedToken); continue; }
+        if (ownerGone(observed)) { removeToken(canonical, observedToken); continue; }
       } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
       if (!waited) { sendWorker({ type: 'event', event: { type: 'WAIT', lock: name, holder: observed } }); waited = true; }
       if (performance.now() >= deadline) return {
@@ -1519,7 +1604,7 @@ async function acquireSlotLease(slot, timeout, cancelled) {
           if (error.code === 'ENOENT') continue;
           throw error;
         }
-        if (!liveOwner(observed)) {
+        if (ownerGone(observed)) {
           removeToken(entryPath, observedToken);
           reaped = true;
           continue;
@@ -1731,105 +1816,264 @@ function addEvent(facts, event) {
   streamFacts(facts);
 }
 
-function currentIdentity(mode) {
+function currentIdentity(mode, config) {
   return {
     head: git('rev-parse', 'HEAD').trim(),
     tree: git('rev-parse', 'HEAD^{tree}').trim(),
     config_hash: existsSync(configPath) ? hash(readFileSync(configPath)) : null,
     cloud_config_hash: cloudConfigHash(inCloud ? readCloudConfig(mode === 'push' ? 'HEAD' : null) : null),
     cloud_toolchain_hash: cloudToolchainHash(),
-    engine_hash: hash(readFileSync(new URL(import.meta.url))),
+    environment: executionEnvironment(config),
+    engine_hash: engineHash(),
     dirty: git('status', '--ignore-submodules=none', '--porcelain', '-z', '--untracked-files=all').length > 0,
   };
 }
 
-function checkIdentity(facts) {
-  const current = currentIdentity(facts.mode);
-  facts.identity_after = current;
-  const stable = !facts.identity.dirty && !current.dirty &&
-    ['head', 'tree', 'config_hash', 'cloud_config_hash', 'cloud_toolchain_hash', 'engine_hash'].every(key => current[key] === facts.identity[key]);
+const executionFields = ['config_hash', 'cloud_config_hash', 'cloud_toolchain_hash', 'engine_hash', 'environment'];
+const sameFields = (before, after, fields) => fields.every(key => canonicalJson(before[key]) === canonicalJson(after[key]));
+const stableIdentity = (before, after) => before && after && before.dirty === false && after.dirty === false &&
+  sameFields(before, after, ['head', 'tree', ...executionFields]);
+
+function checkIdentity(facts, config) {
+  facts.identity_after = currentIdentity(facts.mode, config);
+  const stable = stableIdentity(facts.identity, facts.identity_after);
   facts.reuse_eligible = facts.reuse_eligible !== false && stable;
   return facts.reuse_eligible;
 }
 
 function reuseKey(id, command, identity) {
-  const { tree, config_hash, cloud_config_hash, cloud_toolchain_hash, engine_hash } = identity;
-  return { id, command, tree, config_hash, cloud_config_hash, cloud_toolchain_hash, engine_hash };
+  const { tree, config_hash, cloud_config_hash, cloud_toolchain_hash, engine_hash, environment } = identity;
+  return { id, command, tree, config_hash, cloud_config_hash, cloud_toolchain_hash, engine_hash, environment };
 }
 
-function followUpChanges(config, facts, prior) {
-  if (!prior.ok || prior.request?.scope !== 'changed' || prior.request.only ||
-      facts.request.scope !== 'changed' || facts.request.only ||
-      facts.events.some(event => event.type === 'WIDEN')) return null;
-  const bases = selectionBaseCommits(facts);
-  const previousBases = selectionBaseCommits(prior);
-  if (bases.length !== 1 || previousBases.length !== 1 || bases[0] !== previousBases[0]) return null;
-  const head = prior.identity.head;
-  if (!isAncestor(head, facts.identity.head)) return null;
-  const changes = diffNames(head, facts.identity.head);
-  const { affects, classified } = pathRules(config);
-  if (changes.some(path => affects(path) || !classified(path))) return null;
-  return changes;
+function coverageChanges(config, base) {
+  const previous = readBaseConfig(base);
+  if (!Array.isArray(previous?.checks)) return [];
+  const oldPaths = git('ls-tree', '-r', '--name-only', '-z', base).split('\0').filter(Boolean);
+  const trackedPaths = git('ls-files', '--cached', '-z').split('\0').filter(path => path && existsSync(path));
+  const current = new Map(config.checks.map(check => [check.id, check]));
+  return previous.checks.flatMap(check => {
+    const next = current.get(check.id);
+    if (!next) return [{ id: check.id, kind: 'removed-check' }];
+    const remaining = new Set(trackedPaths.filter(patternsMatch(next.tests)));
+    const removed = oldPaths.filter(patternsMatch(check.tests ?? [])).filter(path => !remaining.has(path));
+    const fields = ['inputs', 'sources', 'tests', 'select', 'run', 'run_all']
+      .filter(key => canonicalJson(check[key]) !== canonicalJson(next[key]));
+    return [
+      ...(removed.length ? [{ id: check.id, kind: 'removed-tests', tests: removed }] : []),
+      ...(fields.length ? [{ id: check.id, kind: 'definition-changed', fields }] : []),
+    ];
+  });
 }
 
-function reuseHistory(config, facts) {
-  if (!facts.selection.length || !checkIdentity(facts)) return [];
-  const records = join(facts.storage.worktree_dir, 'records');
-  const history = [];
-  const files = readdirSync(records).filter(name => name.endsWith('.json')).sort().reverse();
-  for (const file of files) {
-    const path = join(records, file);
-    const record = readOptionalJson(path);
-    if (record?.record_version !== 1 || !record.reuse_eligible ||
-        record.identity?.worktree !== facts.identity.worktree ||
-        record.identity.engine_hash !== facts.identity.engine_hash ||
-        record.identity.config_hash !== facts.identity.config_hash ||
-        record.identity.cloud_config_hash !== facts.identity.cloud_config_hash ||
-        record.identity.cloud_toolchain_hash !== facts.identity.cloud_toolchain_hash ||
-        record.preparation_stamp !== facts.preparation_stamp) continue;
-    if (record.identity.tree === facts.identity.tree) {
-      history.push({ record, path });
-    } else if (file === files[0]) {
-      const changes = followUpChanges(config, facts, record);
-      if (changes) return [{ record, path, changes }];
-    }
+function worktreeRecords() {
+  const worktree = git('rev-parse', '--show-toplevel').trim();
+  const common = resolve(git('rev-parse', '--git-common-dir').trim());
+  return join(common, 'repo-checks', hash(worktree).slice(0, 24), 'records');
+}
+
+function portableIdentity(identity) {
+  const { worktree, ...portable } = identity;
+  return portable;
+}
+
+function portableRecord(record, id) {
+  if (record?.record_version !== 1 || !record.reuse_eligible || !Number.isFinite(record.completed_at) ||
+      !stableIdentity(record.identity, record.identity_after)) return null;
+  const selection = new Map(record.selection.map(item => [item.check.id, item]));
+  return {
+    id, completed_at: record.completed_at, bases: selectionBaseCommits(record).sort(),
+    default_selection: record.request.scope === 'changed' && !record.request.only,
+    changed_paths: record.changed_paths,
+    selection: record.selection.map(({ check, tests }) => ({ id: check.id, tests })),
+    identity: portableIdentity(record.identity), identity_after: portableIdentity(record.identity_after),
+    preparation_stamp: record.preparation_stamp,
+    results: record.results.map(result => ({
+      id: result.id, status: result.status, coverage: result.coverage ?? result.scope,
+      observed_at: result.observed_at ?? record.completed_at,
+      tests: result.coverage_tests ?? selection.get(result.id)?.tests,
+      command_hash: hash(result.command),
+      timeout_s: result.timeout_s ?? selection.get(result.id)?.timeout_s,
+      reusable: result.reusable === true, deferred: result.deferred === true,
+      reused_from: result.reused_from ? basename(result.reused_from.record) : null,
+      attempts: result.attempts.map(({ exit_code, signal, reason, seconds }) => ({
+        exit_code, signal, seconds, timed_out: reason === 'timeout', interrupted: Boolean(reason),
+      })),
+    })),
+  };
+}
+
+function retainedEvidence(folder, worktree) {
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder).filter(file => /^\d+-[a-f0-9-]+\.json$/.test(file)).flatMap(file => {
+    const path = join(folder, file);
+    const raw = readOptionalJson(path);
+    if (raw?.identity?.worktree !== worktree) return [];
+    const evidence = portableRecord(raw, file);
+    return evidence ? [{ evidence, raw, path }] : [];
+  });
+}
+
+function localEvidence() {
+  return retainedEvidence(worktreeRecords(), git('rev-parse', '--show-toplevel').trim());
+}
+
+function originalEvidence(path, { base, head }) {
+  const recordPath = realpathSync(path);
+  const folder = dirname(recordPath);
+  const anchor = readOptionalJson(recordPath);
+  const worktree = anchor?.identity?.worktree;
+  if (typeof worktree !== 'string' || !isAbsolute(worktree) || basename(folder) !== 'records' ||
+      basename(dirname(folder)) !== hash(worktree).slice(0, 24) || basename(dirname(dirname(folder))) !== 'repo-checks' ||
+      anchor.identity.head !== head || anchor.identity.dirty !== false || !selectionBaseCommits(anchor).includes(base)) {
+    throw new Error('record does not describe the clean head and range under review');
   }
-  return history;
+  const entries = retainedEvidence(folder, worktree);
+  if (!entries.some(entry => entry.path === recordPath)) throw new Error('record is not stable retained evidence');
+  return entries;
 }
 
-function findReuse(facts, history, check, scope, command) {
-  const wholeCommand = check.run_all ?? check.run;
-  for (const { record, path, changes } of history) {
-    if (changes && changes.some(patternsMatch([...check.inputs, ...(check.sources ?? []), ...check.tests]))) continue;
-    for (const result of record.results) {
-      if (result.id !== check.id) continue;
-      const whole = result.coverage?.kind === 'whole';
-      if (scope.kind === 'whole' && !whole) continue;
-      if (!whole && JSON.stringify(scope) !== JSON.stringify(result.coverage)) continue;
-      if (result.status !== 'passed' || !result.reusable) return null;
-      const coveredCommand = whole ? wholeCommand : command;
-      const priorKey = reuseKey(check.id, coveredCommand, record.identity);
-      if (JSON.stringify(result.reuse_key) !== JSON.stringify(priorKey)) continue;
-      return { result, record: path, head: record.identity.head, key: reuseKey(check.id, coveredCommand, facts.identity) };
+function applicableEvidence(config, facts, entries) {
+  if (!stableIdentity(facts.identity, facts.identity_after) || facts.reuse_eligible === false) return [];
+  const bases = selectionBaseCommits(facts).sort();
+  const { affects, classified } = pathRules(config);
+  const changesByHead = new Map();
+  const current = facts.identity;
+  return entries.flatMap(entry => {
+    const { evidence } = entry;
+    if (!stableIdentity(evidence.identity, evidence.identity_after) ||
+        !sameFields(evidence.identity, current, executionFields) ||
+        evidence.preparation_stamp !== facts.preparation_stamp) return [];
+    const { head, tree } = evidence.identity;
+    if (typeof head !== 'string' || !/^[a-f0-9]{40,64}$/.test(head)) return [];
+    if (!changesByHead.has(head)) {
+      const actualTree = gitProbe('rev-parse', '--verify', `${head}^{tree}`).stdout.trim();
+      const followsHistory = head === current.head || isAncestor(head, current.head);
+      const changes = actualTree === current.tree ? [] : followsHistory ? diffNames(head, current.head) : null;
+      const classifiedChanges = changes && !changes.some(path => affects(path) || !classified(path));
+      changesByHead.set(head, classifiedChanges ? { tree: actualTree, changes, followsHistory } : null);
     }
+    const revision = changesByHead.get(head);
+    if (!revision || revision.tree !== tree) return [];
+    return [{
+      ...entry, changes: revision.changes, followsHistory: revision.followsHistory,
+      sameTree: tree === current.tree,
+      sameBase: canonicalJson(evidence.bases) === canonicalJson(bases),
+    }];
+  }).sort((a, b) => b.evidence.completed_at - a.evidence.completed_at);
+}
+
+function overlappingCoverage(a, b) {
+  return a.coverage.kind === 'whole' || b.coverage.kind === 'whole' ||
+    a.tests.some(path => b.tests.includes(path));
+}
+
+function findEvidence(history, item, facts) {
+  const { check, scope, tests, timeout_s } = item;
+  const relevant = patternsMatch([...check.inputs, ...(check.sources ?? []), ...check.tests]);
+  const observations = history.flatMap(entry => entry.changes.some(relevant) ? [] :
+    entry.evidence.results.filter(result => result.id === check.id).map(result => ({ ...entry, result })));
+  const allowFollowUp = facts.request.scope === 'changed' && !facts.request.only;
+  for (const candidate of observations) {
+    const { evidence, result, followsHistory, sameTree, sameBase } = candidate;
+    if (!followsHistory) continue;
+    if (!sameBase && (facts.mode === 'replay' || !sameTree)) continue;
+    if (!sameTree && (!allowFollowUp || !evidence.default_selection)) continue;
+    if (result.status !== 'passed' || !result.reusable || result.deferred || result.reused_from) continue;
+    const attempt = result.attempts.at(-1);
+    if (attempt?.exit_code !== 0 || attempt.signal || attempt.interrupted) continue;
+    const whole = result.coverage.kind === 'whole';
+    if (whole ? !tests.every(path => result.tests.includes(path)) :
+      canonicalJson(result.coverage) !== canonicalJson(scope) || canonicalJson(result.tests) !== canonicalJson(tests)) continue;
+    const coveredScope = whole ? { kind: 'whole' } : scope;
+    const command = expandCommand(whole ? check.run_all ?? check.run : check.run, coveredScope);
+    if (hash(command) !== result.command_hash || result.timeout_s !== timeout_s) continue;
+    const invalidated = observations.some(other => other !== candidate &&
+      other.result.observed_at >= result.observed_at &&
+      (other.result.status !== 'passed' || other.result.deferred || !other.result.reusable) &&
+      overlappingCoverage(result, other.result));
+    if (!invalidated) return { ...candidate, command };
   }
   return null;
 }
 
+function readEvidence(path) {
+  try {
+    const bundle = JSON.parse(readFileSync(path, 'utf8'));
+    if (bundle.version !== 1 || !Array.isArray(bundle.records)) throw new Error('expected a version 1 evidence bundle');
+    const seen = new Set();
+    for (const record of bundle.records) {
+      if (typeof record.id !== 'string' || !/^\d+-[a-f0-9-]+\.json$/.test(record.id) || seen.has(record.id) ||
+          !Number.isFinite(record.completed_at) || !Array.isArray(record.bases) || !Array.isArray(record.results) ||
+          !Array.isArray(record.selection) || !Array.isArray(record.changed_paths) ||
+          record.selection.some(item => !Array.isArray(item.tests)) ||
+          record.results.some(result => !Number.isFinite(result.observed_at) || !Array.isArray(result.tests) || !Array.isArray(result.attempts) ||
+            !['whole', 'narrowed'].includes(result.coverage?.kind))) throw new Error('invalid or duplicate run record');
+      seen.add(record.id);
+    }
+    return bundle.records.map(evidence => ({ evidence }));
+  } catch (error) { throw new RequestError(`Cannot read evidence: ${error.message}`); }
+}
+
+function selectionContractions(facts, entries) {
+  const currentPaths = new Set(facts.changed_paths);
+  const head = facts.identity.head;
+  const previous = entries.map(entry => entry.evidence)
+    .filter(record => record.default_selection && record.bases.length === 1 &&
+      record.bases[0] === facts.range.base && record.changed_paths.every(path => currentPaths.has(path)) &&
+      /^[a-f0-9]{40,64}$/.test(record.identity?.head) && isAncestor(record.identity.head, head))
+    .sort((a, b) => b.completed_at - a.completed_at)[0];
+  if (!previous) return [];
+  const selected = new Map(facts.selection.map(item => [item.check.id, new Set(item.tests)]));
+  return previous.selection.flatMap(item => {
+    const next = selected.get(item.id);
+    const tests = item.tests.filter(path => !next?.has(path));
+    return !next || tests.length
+      ? [{ id: item.id, kind: next ? 'selected-tests-removed' : 'no-longer-selected', tests }]
+      : [];
+  });
+}
+
+function replayEvidence(config, facts, { exportEvidence, evidenceFile, runRecord }) {
+  if (!stableIdentity(facts.identity, facts.identity_after)) {
+    throw new RequestError('Checkout, configuration, engine or environment changed during selection replay.');
+  }
+  facts.preparation_stamp = config.prepare && facts.selection.length ? preparationHash(config.prepare) : null;
+  const local = localEvidence();
+  if (exportEvidence) {
+    facts.evidence_bundle = { version: 1, records: local.map(entry => entry.evidence) };
+  }
+  let imported = evidenceFile ? readEvidence(evidenceFile) : [];
+  let gap;
+  if (runRecord) {
+    try { imported = originalEvidence(runRecord, facts.range); }
+    catch (error) { gap = `Original run unavailable for reuse: ${error.message}`; }
+  }
+  const entries = [...new Map([...imported, ...local].map(entry => [entry.evidence.id, entry])).values()];
+  const localIds = new Set(local.map(entry => entry.evidence.id));
+  facts.coverage_changes.push(...selectionContractions(facts, entries));
+  const history = applicableEvidence(config, facts, entries);
+  const covered = [];
+  const rerun = [];
+  for (const item of facts.selection) {
+    const origin = findEvidence(history, item, facts);
+    if (origin && (item.check.needs ?? []).every(needSatisfied)) {
+      covered.push({
+        id: item.check.id, record: origin.evidence.id, head: origin.evidence.identity.head,
+        source: localIds.has(origin.evidence.id) ? 'retained' : 'original',
+        coverage: origin.result.coverage, tests: origin.result.tests, timeout_s: origin.result.timeout_s,
+        command_hash: origin.result.command_hash,
+      });
+    } else rerun.push(item.check.id);
+  }
+  facts.evidence = { covered, rerun, ...(gap && { gap }) };
+}
+
 function writeSelectionManifest(facts, planned) {
-  const manifestScope = item => item.kind === 'reused' ? item.outcome.coverage : item.scope;
-  const needWhole = planned.some(item => item.kind !== 'skipped' && manifestScope(item).kind === 'whole' && item.check.tests.length);
-  const repoFiles = needWhole
-    ? git('ls-files', '--cached', '--others', '--exclude-standard', '-z').split('\0').filter(path => path && existsSync(path)).sort()
-    : [];
   const lines = [];
   for (const item of planned) {
     if (item.kind === 'skipped') continue;
-    const scope = manifestScope(item);
-    const tests = scope.kind === 'whole'
-      ? (item.check.tests.length ? repoFiles.filter(patternsMatch(item.check.tests)) : [])
-      : [...new Set(scope.tests)].sort();
-    for (const path of tests) lines.push(`${item.check.id} ${path}`);
+    for (const path of [...new Set(item.tests)].sort()) lines.push(`${item.check.id} ${path}`);
   }
   const manifestPath = join(facts.storage.logs, 'selection-manifest.txt');
   writeFileSync(manifestPath, lines.length ? `${lines.join('\n')}\n` : '');
@@ -1846,41 +2090,44 @@ async function execute(config, facts, timeouts) {
   const localLockSlots = new Map();
   const localCountingSlots = new Map();
   const slot = executionSlots(Math.max(1, Math.min(4, Math.floor(cpus().length / 2))));
-  const history = reuseHistory(config, facts);
-  const planned = facts.selection.map(({ check, scope }) => {
+  const history = !facts.request.fresh && facts.selection.length && checkIdentity(facts, config)
+    ? applicableEvidence(config, facts, localEvidence()) : [];
+  const planned = facts.selection.map(item => {
+    const { check, scope, tests, timeout_s: timeout } = item;
     const command = expandCommand(scope.kind === 'whole' ? check.run_all ?? check.run : check.run, scope);
     const cloudTimeout = timeouts.get(check.id);
-    const timeout = cloudTimeout ?? check.timeout_s ?? 600;
     const missing = (check.needs ?? []).filter(need => !needSatisfied(need));
     if (missing.length) {
       const outcome = {
         id: check.id, status: 'skipped', reason: `needs ${missing.join(', ')}`,
         missing_needs: missing, gate_runs_it: check.ci,
         ci: check.ci, ci_reason: check.ci_reason ?? null,
-        command, scope, seconds: 0, log: null, tail: [], attempts: [],
+        command, scope, observed_at: Date.now(), seconds: 0, log: null, tail: [], attempts: [],
       };
       addEvent(facts, { type: 'SKIP', ...outcome });
       return { kind: 'skipped', check, scope, outcome };
     }
     const log = join(facts.storage.logs, `${hash(check.id).slice(0, 24)}.log`);
-    const previous = findReuse(facts, history, check, scope, command);
-    if (previous && checkIdentity(facts)) {
-      const prior = previous.result;
+    const previous = findEvidence(history, item, facts);
+    if (previous && checkIdentity(facts, config)) {
+      const prior = previous.raw.results.find(result => result.id === check.id);
+      const coverageTests = previous.result.tests;
       let bytes;
       try { bytes = readFileSync(prior.log); }
       catch (error) { if (error.code !== 'ENOENT') throw error; bytes = `${prior.tail.join('\n')}\n`; }
       writeFileSync(log, bytes);
       const outcome = {
         id: check.id, status: 'passed', seconds: 0, command, scope, log, tail: prior.tail,
-        ...(inCloud ? { timeout_s: timeout } : {}),
+        timeout_s: timeout,
         ci: check.ci, ci_reason: check.ci_reason ?? null, attempts: [], recovered: false,
-        reused: true, reusable: true, reuse_key: previous.key, coverage: prior.coverage,
-        reused_from: { record: previous.record, head: previous.head, coverage: prior.coverage, key: prior.reuse_key },
+        reused: true, reusable: true, reuse_key: reuseKey(check.id, previous.command, facts.identity),
+        coverage: prior.coverage, coverage_tests: coverageTests,
+        reused_from: { record: previous.path, head: previous.evidence.identity.head, coverage: prior.coverage, key: prior.reuse_key },
       };
       addEvent(facts, { type: 'PASS', ...outcome });
-      return { kind: 'reused', check, scope, outcome };
+      return { kind: 'reused', check, scope, outcome, tests: coverageTests };
     }
-    return { kind: 'run', check, scope, command, log, timeout, cloudTimeout };
+    return { kind: 'run', check, scope, command, log, timeout, cloudTimeout, tests };
   });
   const manifestPath = writeSelectionManifest(facts, planned);
   const settled = await Promise.allSettled(planned.map(async item => {
@@ -1908,8 +2155,9 @@ async function execute(config, facts, timeouts) {
     } finally {
       release?.();
     }
+    const observed_at = Date.now();
     if (result.blocked) {
-      const outcome = { id: check.id, status: 'blocked', reason: result.reason, holder: result.holder,
+      const outcome = { id: check.id, status: 'blocked', reason: result.reason, holder: result.holder, observed_at,
         command, scope, seconds: 0, log: null, tail: [], attempts: [], ci: check.ci, ci_reason: check.ci_reason ?? null };
       addEvent(facts, { type: 'BLOCKED', ...outcome });
       return outcome;
@@ -1920,11 +2168,11 @@ async function execute(config, facts, timeouts) {
     try { tail = readFileSync(log, 'utf8').replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n').slice(-40); }
     catch (error) { return internalOutcome(facts, { check, scope }, error, { log, ...result }); }
     const outcome = {
-      id: check.id, status, seconds: result.seconds, command, scope, log, tail, reason: last.reason,
+      id: check.id, status, observed_at, seconds: result.seconds, command, scope, log, tail, reason: last.reason,
       timeout_s: timeout,
       ci: check.ci, ci_reason: check.ci_reason ?? null,
       attempts: result.attempts, recovered: status === 'passed' && result.attempts.length > 1,
-      reused: false, reusable: checkIdentity(facts) && status === 'passed' && !result.deferred,
+      reused: false, deferred: result.deferred, reusable: checkIdentity(facts, config) && status === 'passed' && !result.deferred,
       reuse_key: reuseKey(check.id, command, facts.identity), coverage: scope,
     };
     addEvent(facts, { type: status === 'passed' ? 'PASS' : 'FAIL', ...outcome });
@@ -1973,9 +2221,9 @@ async function prepare(config, facts) {
   return false;
 }
 
-function finishRun(facts) {
+function finishRun(facts, config) {
   let stable = false;
-  try { stable = checkIdentity(facts); }
+  try { stable = checkIdentity(facts, config); }
   catch (error) {
     facts.reuse_eligible = false;
     facts.events.push({ type: 'ERROR', rule: 'engine', message: error.message });
@@ -1990,6 +2238,7 @@ function finishRun(facts) {
   facts.exit_code = facts.summary['internal-error'] || facts.events.some(event => event.type === 'ERROR' && event.rule === 'engine')
     ? 70 : uncovered || facts.summary.blocked ? 2 : facts.summary.failed ? 1 : 0;
   facts.ok = facts.exit_code === 0;
+  facts.completed_at = Date.now();
   facts.events.push(...facts.lanes.map(lane => ({ type: 'LANE', ...lane })));
   facts.events.push({ type: 'SUMMARY', ...facts.summary });
   const temporary = `${facts.storage.record}.tmp`;
@@ -2017,9 +2266,11 @@ function retainRuns(folder) {
   for (const entry of readdirSync(logs)) {
     const path = join(logs, entry);
     try {
-      const names = readdirSync(path);
-      const active = names.filter(name => name.endsWith('.active.json')).some(name => liveOwner(readOptionalJson(join(path, name))));
-      if (!active) sets.push({ path, time: readOptionalJson(join(path, '.completed.json'))?.time ?? statSync(path).mtimeMs });
+      const owner = readOptionalJson(join(path, '.active.json'));
+      const completed = readOptionalJson(join(path, '.completed.json'));
+      if (owner ? ownerGone(owner) : completed) {
+        sets.push({ path, time: completed?.time ?? statSync(path).mtimeMs });
+      }
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
   sets.sort((a, b) => b.time - a.time || b.path.localeCompare(a.path));
@@ -2045,8 +2296,10 @@ async function run(schema, facts) {
   const cloud = loadCloudConfig(config, facts.mode === 'push' ? 'HEAD' : null);
   await collectChanges(config, facts, hash(configBytes));
   facts.identity.cloud_config_hash = cloud.hash;
+  facts.identity.environment = executionEnvironment(config);
   await selectChecks(config, facts, cloud.timeouts);
   facts.lanes = config.lanes;
+  runConfig = config;
   runStorage(facts);
   streamFacts(facts);
   try {
@@ -2112,6 +2365,12 @@ function emit(facts, json) {
     for (const finding of facts.findings) console.log(`SELFTEST ${finding.rule} ${finding.message}`);
   } else if (facts.mode === 'replay') {
     streamFacts(facts);
+    for (const { check, scope, files, tests } of facts.selection) {
+      console.log(`COVERAGE ${check.id} ${scope.kind} ${JSON.stringify({ files, tests })}`);
+    }
+    for (const change of facts.coverage_changes ?? []) console.log(`COVERAGE_CHANGE ${JSON.stringify(change)}`);
+    for (const item of facts.evidence?.covered ?? []) console.log(`EVIDENCE ${item.id} ${item.record} ${item.head}`);
+    for (const id of facts.evidence?.rerun ?? []) console.log(`RERUN ${id}`);
     if (facts.ok) console.log(facts.selection.length ? `SUMMARY ${facts.selection.length} selected (replay; no checks run)` : 'SUMMARY nothing selected');
   } else {
     streamFacts(facts);
@@ -2144,7 +2403,7 @@ function unexpected(error) {
 }
 function finalOutput() {
   process.once('beforeExit', () => {
-    try { if (facts.storage) finishRun(facts); }
+    try { if (facts.storage) finishRun(facts, runConfig); }
     catch (error) { unexpected(error); }
     emit(facts, json);
   });
@@ -2170,21 +2429,21 @@ for (const stream of [process.stdout, process.stderr]) stream.on('error', error 
 if (typeof process.send === 'function' && args.length === 0) {
   process.once('message', async ({ task }) => {
     try {
-      loadedEngineHash = hash(readFileSync(new URL(import.meta.url)));
+      loadedEngineHash = engineHash();
       await worker(task);
     } catch (error) { unexpected(error); }
   });
 } else try {
   process.on('SIGINT', () => interrupt('SIGINT'));
   process.on('SIGTERM', () => interrupt('SIGTERM'));
-  loadedEngineHash = hash(readFileSync(new URL(import.meta.url)));
+  loadedEngineHash = engineHash();
   if (argv.length === 1 && argv[0] === '--help') {
     console.log([
-      'Usage: scripts/check [--all] [--only <ids>] [--base <ref>] [--json]',
+      'Usage: scripts/check [--all] [--only <ids>] [--base <ref>] [--fresh] [--json]',
       '       scripts/check lint [--json]',
       '       scripts/check ensure [--check] [--json]',
       '       scripts/check report | selftest [--json]',
-      '       scripts/check replay <pr> | replay --range <base>..<head>',
+      '       scripts/check replay <pr> | replay --range <base>..<head> [--evidence <file> | --run-record <file> | --export-evidence] [--json]',
       '       scripts/check --staged | --push [--json]',
       '       scripts/check --help',
       '',
@@ -2192,7 +2451,8 @@ if (typeof process.send === 'function' && args.length === 0) {
       '--all         Run whole checks instead of selecting affected tests.',
       '--only <ids>  Restrict to comma-separated ids; does not force selection without --all.',
       '--base <ref>  Override origin/<integration> for the merge base; no fetch.',
-      '--json        Print facts for run, lint, ensure, report or selftest.',
+      '--fresh       Execute the selected checks without reusing prior results.',
+      '--json        Print facts for run, lint, ensure, report, replay or selftest.',
       '--check       With ensure, report pending repairs without changing anything.',
       '--help        Show this help.',
       '--staged      Run prek on staged files when a prek config exists.',

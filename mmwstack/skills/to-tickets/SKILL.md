@@ -74,7 +74,7 @@ Apply [principle-name-the-silent-failure](../mmw-mode/references/principles/name
 
 ## Parent
 
-**Must have for a child issue; omit for standalone work.** Set GitHub's native sub-issue parent (when written in body, include parent title and reference).
+**Must have for a child issue; omit for standalone work.** Set GitHub's native sub-issue parent. When written in the body, include the parent title and link. For scoped links to a long spec, follow [Split](references/split.md#draft-the-tickets).
 
 ## Blocked by
 

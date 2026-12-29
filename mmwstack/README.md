@@ -65,8 +65,8 @@ merged into project/<slug> by morning.
 | [visual parity](./skills/mmw-mode/playbooks/visual-parity.md) | pixel-exact ui equivalence between two implementations. |
 | [eval](./skills/mmw-mode/playbooks/eval.md) | test how a skill or prompt change affects agent behavior, blinded. |
 | [babysit](./skills/mmw-mode/playbooks/opening-a-pr.md#babysit) | drive a pr to merge-ready: conflicts, review threads, active pr checks. |
-| [shipping](./skills/mmw-mode/playbooks/shipping.md) | independently verify a pr, merge with `gh pr merge --merge`, watch post-merge ci/cd via `watch-merge.mjs`, and close out `project/<slug>` branches. |
-| [autopilot-full](./skills/mmw-mode/playbooks/autopilot-full.md) | run independent prs to merged with one owner per pr. an independent verifier checks each code-ready head, and every later change to the patch gets a fresh check. |
+| [shipping](./skills/mmw-mode/playbooks/shipping.md) | verify and land the authorized pr revision, recover post-merge work, and close out project branches. |
+| [autopilot-full](./skills/mmw-mode/playbooks/autopilot-full.md) | run an authorized ticket queue. the coordinator dispatches a fresh independent verifier after each owner returns a ready pr, then lands authorized heads. |
 | [session pickup](./skills/mmw-mode/playbooks/session-pickup.md) | resume or take over a prior agent's in-flight work. |
 | [pause safely](./skills/mmw-mode/playbooks/pause-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
 | [worktree cleanup](./skills/mmw-mode/playbooks/worktree-cleanup.md) | reclaim disk by pruning merged or abandoned worktrees, safety-gated. |
@@ -112,7 +112,7 @@ to keep [mmw-mode](./skills/mmw-mode/SKILL.md) active across turns, use the sess
 | [codebase-dic](./skills/codebase-dic/SKILL.md) | look up the shared vocabulary for deep modules, dependency seams, and tests at the interface. |
 | [arena](./skills/arena/SKILL.md) | you want two parallel attempts at the same thing, then to grab the best parts of each. |
 | [advisor](./skills/advisor/SKILL.md) | you want an independent advisor's verdict before a major decision or when the agent is stuck. ask once, or say `advisor on` to consult it at those points for the conversation. |
-| [code-review](./skills/code-review/SKILL.md) | a project branch is finished and you want one review of it on three axes: standards, spec and tests. the code review playbook repairs once and stops. |
+| [code-review](./skills/code-review/SKILL.md) | you want read-only findings from one review of a finished project branch on the applicable Standards, Spec and Tests axes. |
 | [grilling](./skills/grilling/SKILL.md) | interview the operator across a design tree in whole-frontier rounds, and update the project's glossary and ADRs inline with [domain-modeling](./skills/domain-modeling/SKILL.md). |
 | [domain-modeling](./skills/domain-modeling/SKILL.md) | sharpen the project's terms and record settled meanings and architectural decisions. |
 | [research](./skills/research/SKILL.md) | investigate code mechanics, git/PR history, or external primary sources and return a cited answer or saved report. |

@@ -1,21 +1,21 @@
 ---
 name: code-review
-description: "One-shot project branch review on Standards, Spec, and Tests. Use only when the operator asks."
+description: "Read-only project branch review on Standards, Spec, and Tests. Use on operator request or from Shipping project closeout."
 ---
 
 # Code review
 
-Three fresh reviewers check a finished project branch, each on one axis. The review runs once. This skill returns the checked findings to its invoker and changes nothing.
+One fresh reviewer per applicable axis checks the agreed range. This skill returns checked findings to its invoker. The caller owns any subsequent delivery.
 
 ## Frame
 
-The operator names the project branch. The scope is the diff from its merge base with trunk to its tip. Record the tip as the reviewed commit.
+From [Project closeout](../mmw-mode/references/project-closeout.md), use the recorded project tip, integration tip and merge base. On direct invocation, freeze those revisions for the operator's named project and integration branch. Review the diff from that merge base to the recorded project tip.
 
-Find the spec issue the branch's tickets draw on, and the execution tickets whose PRs merged into the branch. A ticket still open or a PR not merged is outside the review. List each as a limitation. When no spec issue exists, say `Spec: none` and skip the Spec axis.
+Read the spec and landed execution tickets for the agreed scope. List undelivered tickets as limitations. If no spec exists, record `Spec: none` and skip that axis. An unreadable spec is missing proof.
 
 ## Fan out
 
-Reuse an existing clean checkout already at the reviewed commit, or create one detached-HEAD read-only checkout at that commit with no review branches. Spawn one fresh subagent for each axis in parallel and assign all three to that shared checkout. Dispatch via [host-dispatch](../host-dispatch/SKILL.md) with the `code review` role. Give each the shared checkout path, the diff, the reviewed commit, the spec and the landed tickets, the standards files that govern the changed paths (including root or path-scoped agent instruction files, `CODING_STANDARDS.md`, `docs/RULES.md`, and referenced ADRs), and the reference for its axis. The reviewer leaves the reviewed files unchanged and pushes nothing.
+Reuse an existing clean checkout already at the reviewed commit, or create one detached-HEAD read-only checkout at that commit with no review branches. In Autopilot-full, use [verification limits](../mmw-mode/references/verification-limits.md) to recover reports and reserve only eligible axis launches. Dispatch the eligible axes in parallel via [host-dispatch](../host-dispatch/SKILL.md) with the `code review` role. Give each the shared checkout path, frozen diff range, spec and landed tickets, the standards files that govern the changed paths (including root or path-scoped agent instruction files, `CODING_STANDARDS.md`, `docs/RULES.md`, and referenced ADRs), and the reference for its axis. The reviewer leaves the reviewed files unchanged and pushes nothing. Include the instruction to [assess the finding](../mmw-mode/references/assess-findings.md) before reporting a blocker.
 
 | Axis | Reference |
 | --- | --- |
@@ -23,20 +23,18 @@ Reuse an existing clean checkout already at the reviewed commit, or create one d
 | Spec | [references/spec-reviewer.md](references/spec-reviewer.md) |
 | Tests | [references/tests-reviewer.md](references/tests-reviewer.md) |
 
-Wait for every report; treat any missing report as `not run` per [host-dispatch](../host-dispatch/SKILL.md).
+Wait for every applicable report. Use the saved axis report when available. For a missing report use the applicable recovery route: [verification limits](../mmw-mode/references/verification-limits.md) in Autopilot-full or the recovery steps in [host-dispatch](../host-dispatch/SKILL.md#not-run) for a direct call. Report missing proof with the unresolved axis.
 
 ## Check
 
-Check each finding against the reviewed commit. Do not review the diff again. Read the cited rule or requirement and the code. Keep a finding the commit supports. Drop one it does not, with the reason. Keep a runtime claim when a rerun shows the failure. When a reproduction cannot be rerun, mark it unverified and say why.
-
-For each kept finding, name the approved requirement it affects. Say whether the evidence shows a defect this work introduced, an existing defect, or an uncertain cause. A valid finding does not authorize a repair by itself.
+[Assess the findings](../mmw-mode/references/assess-findings.md) against the reviewed commit and the cited rules, requirements and code. For each supported finding, say whether the change introduced the defect, the defect already existed, or its cause is uncertain. A valid finding does not authorize a repair by itself.
 
 A **hard finding** is a documented-standard breach, a spec finding, or a test finding you kept. A **judgement call** is a baseline smell.
 
-After you check every finding and rerun any runtime reproductions, remove the temporary detached checkout if this review created it.
+Remove a checkout created for the review after its reviewers have stopped and the evidence has been retained.
 
 ## Report
 
 Return to the invoker the reviewed commit and, for each axis, the supported finding count, the dropped findings with reasons, and what stayed unverified. Mark each kept finding a hard finding or a judgement call, and keep judgement calls under their axis.
 
-Do not send the axes or any reviewer again. A second review needs a new request from the operator.
+Any new review requires a new operator request. Issue writes and repairs belong to the caller's authorized delivery workflow.

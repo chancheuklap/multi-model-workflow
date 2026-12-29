@@ -10,7 +10,7 @@ The [engine](../scripts/check.mjs), [schema](../scripts/checks.schema.json), and
 | Push run | The pre-push hook passes stdin to `scripts/check --push`. Each pushed branch contributes its merge-base range against `origin/<integration>`. Deletions and non-branch remote refs contribute nothing. | The union of committed paths selects affected checks. Renames contribute old and new paths. The run reads the committed HEAD Check Config and executes in the current worktree. Dirty files or a pushed tip different from HEAD print `DIRTY` and disable reuse, but do not change selection. |
 | Deploy gate | A GitHub workflow runs all clean-runner checks on the exact commit before deployment or publication. | The deploy or publish job depends on the gate through `needs`. A repository without deployment or publication has no deploy gate. CI runs repository commands directly, without the engine. |
 
-A manual `scripts/check` uses the current Check Config and combines committed changes since the merge base with staged, unstaged, and untracked files. `--base <ref>` overrides the base and avoids a fetch. `--all` runs whole checks. `--only <ids>` restricts selection and needs `--all` to force a check.
+A manual `scripts/check` uses the current Check Config and combines committed changes since the merge base with staged, unstaged, and untracked files. `--base <ref>` overrides the base and avoids a fetch. `--all` runs whole checks. `--only <ids>` restricts selection and needs `--all` to force selection. `--fresh` executes selected checks without reusing prior results.
 
 When a local branch sets `git config branch.<name>.mmw-base`, both `scripts/check` and `scripts/check --push` diff that branch against `origin/<mmw-base>` instead of `origin/<integration>`. If `mmw-base` is unset, invalid, equal to `<name>` or `<integration>`, missing on `origin`, or behind `origin/<integration>`, the engine falls back to `origin/<integration>`. `--base <ref>` overrides both `mmw-base` and `origin/<integration>` without fetching.
 
@@ -22,9 +22,24 @@ For a follow-up commit the engine also considers the latest successful ordinary 
 
 ### Independent review
 
-`scripts/check --json` stores the full result at `storage.record`. Share that path and its logs with the verifier, who can inspect them from a separate checkout. At the clean PR head, run `scripts/check replay --range <merge-base>..<head>` to select checks without running them.
+The PR owner runs `scripts/check --json` on the clean revision before pushing and shares the run's `storage.record` when the verifier can read it. Where the checkouts cannot share local records, the owner exports a compact bundle from the execution checkout using the run's merge base and revision:
 
-Match the completed default run to the PR head and merge base. Check `identity` and `identity_after` for the same clean tree, engine and configuration. Confirm the environment still applies and each selected check has a covering pass. Inspect narrowed scopes and follow `reused_from` to the original evidence. A later failure or a gap in that evidence calls for a fresh `scripts/check`.
+```sh
+scripts/check replay --range "$base..$head" --export-evidence --json |
+  jq -e '.evidence_bundle // error("evidence export failed")' > "$evidence"
+```
+
+The bundle contains retained execution metadata, including original run IDs and newer outcomes. Share it through an artifact location the verifier can read. Bundle paths are repository-relative and the bundle omits logs, expanded commands and environment values. Use evidence from a known execution. Inspect a specific accessible log when the outcome needs supporting detail.
+
+At the clean PR head, the verifier uses the same engine and execution policy to replay the actual selection. In Cloud, use the [command-scoped launcher](../SKILL.md#codex-cloud) for both execution and replay.
+
+```sh
+scripts/check replay --range "$base..$head" --evidence "$evidence" --json
+```
+
+With an accessible owner's run record, use `--run-record <path>` in place of `--evidence`. Replay checks the retained history around the record, including the original execution behind `reused_from` and newer failures. An unsuitable record produces an evidence gap and gives no credit to its history. For a narrowed check, `files` lists selector inputs and `tests` lists the selector output. For a whole check, `files` lists the change set and `tests` lists repository files claimed by the check's test patterns.
+
+With a bundle, read `evidence.covered` for original passing executions and `evidence.rerun` for checks lacking applicable evidence. Each covered result includes the saved execution's `command_hash`, the SHA-256 fingerprint of its command text. Credit requires the declared prerequisites to be present. The base must match to credit an original pass during independent replay. A newer failure still invalidates an older overlapping pass when the check's inputs and execution settings still match, even if the failure selected from a different base or its commit message changed without changing the tree. A timeout appears in the execution attempts. A selector error stops replay before evidence is credited. Save the replay result and run the remaining selected checks with `scripts/check --base "$base" --only "$ids" --fresh --json` using comma-separated IDs. Check that each requested ID executed and inspect its result. Recheck uncertain paths and acceptance criteria independently, including changes outside the declared check inputs. Examine `coverage_changes` for removed checks, removed tests, or changed definitions and carry the finding into the merge decision.
 
 ### CI placement
 

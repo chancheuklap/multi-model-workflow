@@ -1,0 +1,42 @@
+# Autopilot-full verification limits
+
+Before a formal Verify or project review axis, the assigning coordinator reconciles the original assignment, native dispatch record and independent publication. Use this method for dispatch, lost replies, pickup and merge preparation. Development checks, Comment Sicko, evidence readback and merge-result checks are outside these limits.
+
+## Reconcile the original scope
+
+Identify the original repository, assignment and agreed outcome from the existing records. Use the same identity after a new head, rebase, reopened PR, ticket split, owner change, context compaction, rollback or move between hosts. For a project repair, bind the original project, reviewed commit and consolidated finding set. For project review, bind each applicable Standards, Spec and Tests axis to the original project review and reviewed commit. Record an inapplicable Spec axis with the reason and skip dispatch for that axis.
+
+Read back the native assignment and any evidence published on the PR before interpreting a missing result. Confirm the exact revision, original criteria, identity of the responsible owner and independent verifier or reviewer, and direct publication. A shared forge identity alone does not establish independence. Recover an existing verdict, or ask the same verifier to publish the existing result. Preserve each FAIL and its evidence. An incomplete or unavailable record leaves the operation unresolved. Establish that the scope has no prior work before using an empty history.
+
+Use the existing dispatch or PR record to preserve the original scope and supply missing recovery facts. Preserve the repair allocation, launch intent, spent attempts and pause beside that record. On pickup, read and reconcile the current record before acting. The existing single-owner dispatch boundary must hold across that read and the launch reservation. Save the new attempt or retry with its launch identity before using the native tool. A lost response leaves that launch pending until reconciled. Keep the same allocation on transfer, and update only facts that changed.
+
+## Decide from the saved facts
+
+| Saved facts | Next action |
+| --- | --- |
+| Ordinary Verify or applicable axis has no attempt | Allocate the first launch after checking scope, readiness and dispatch eligibility. |
+| A launch is pending, or a check has started and is still active | Reconcile the pending launch or wait for the active check. Count a check once its start is proven. |
+| Native evidence proves the first launch did not start and can no longer start | Reserve and try one fresh launch of that same check with the configured role and model. |
+| The retry cannot start, the start remains uncertain after reconciliation, or a started check cannot produce a result | Preserve the evidence and report `not run`. Pause and escalate the affected scope. A completed result found later can still be recovered from its original verifier. |
+| The reviewer or verifier has a result to publish | Let that same agent publish the existing result. |
+| A formal Verify passes with `PASS` or `PASS+NOTES` | Reuse the applicable independent evidence. If a head changes, apply [Shipping](../playbooks/shipping.md) to determine whether evidence carries. If evidence cannot support the current head, record an `invalidated-pass` pause and escalate. |
+| The first ordinary Verify fails | [Assess the reported failures](assess-findings.md). Use the single repair allocation only for supported failures. Complete that repair before launching one fresh independent Verify of the repaired revision. |
+| A project repair is assigned | Start with the repair already allocated. Complete it and launch one independent Verify against the findings and affected original criteria. |
+| A Verify after repair fails | Record `FAIL` and pause. The coordinator receives the failed criterion, revision and evidence, repair and remaining issue, and checkpoint. |
+| A project review axis has published its report | Reuse that axis report. The coordinator judges supported findings and authorizes any project repair under the original scope. |
+
+A pause blocks automatic repair, verification and merge for that scope and advancement of its dependents. Continue independent siblings. Save the pause before notifying the coordinator, and use the stable pause identity to reconcile a missing receipt before attempting delivery. Record the original receipt in the assignment. Keep the pause until explicit operator direction changes the disposition. Recovering an existing publication leaves the pause and past outcomes intact.
+
+## Run the decision helper
+
+Provide reconciled facts on stdin to [`verification-limits.mjs`](../scripts/verification-limits.mjs). Use the same decision table with native tools when the script is unavailable. The JSON input is `{ scope, revision, record }`. All identities, revisions and evidence references are nonempty strings. `revision` is the current candidate head, and `record.scope` is the original scope saved in the existing assignment record.
+
+- `scope` contains `repository` (canonical `owner/repo`), original `assignment` (for example, the issue URL), `outcome` (the agreed outcome), `criteria` (the reference identifying the original criteria) and `kind`. Use `verify`, `project-repair` or `review-axis`. The latter two also require `project` (the original reviewed project identity) and `reviewedRevision`. A project repair requires `findings` (stable references for the original findings). A review axis requires `axis` (`Standards`, `Spec` or `Tests`).
+- `record.checks` is a list of attempts in order, each represented by its list of one or two launches. Use `[]` only for a confirmed new scope with no launches. Each launch has `id`, `owner`, `revision` and `state`. Use `pending` for reserved or submitted launches with an unresolved start, `never-started` for proof the launch never started and cannot still start, `started` for a live check, `publication-ready` for an existing result the same agent can publish, `published` for a directly published result, `unknown-start` for an unresolved start after reconciliation, and `interrupted` for a confirmed start with an unresolved completion. Each state except `pending` requires an `evidence` reference to its native or published proof. The four known-start states require `verifier`, the native assignment identity. For `published`, supply `outcome`: `PASS`, `PASS+NOTES`, `FAIL`, or `reviewed` for a review axis report.
+- `record.repair` is the single allocation with `id` and `owner`. At completion add `revision` and `evidence`. If the head changes before the repair check can start, reconcile the repair proof under the same allocation.
+- `record.pause` carries `outcome`, `revision` and `evidence` for an existing pause. Keep `pause.id` from the decision when recording or sending it. After delivering the escalation, supply `record.escalationEvidence` from the coordinator receipt. A pause survives an update to a launch's status.
+- `record.carriedVerdict` is optional. Supply `revision`, `verdictEvidence` (the original publication reference) and `evidence` (the coordinator's record of accepted reuse) only after the Shipping reuse conditions pass for the exact revision.
+
+Read `next` before acting. `launch` and `retry-launch` allow recording that intent. `repair` permits one allocation if the evidence supports a repair, and `finish-repair` continues the existing allocation. `reconcile-launch`, `wait` and `publish-existing` refer to the already recorded launch or verifier. `use-review` returns the published axis report in `verdicts`. `use-verdict` includes the applicable `mergeEvidence`; use it through the normal Shipping gates. `reconcile-passed-revision` requires evidence reconciliation. `escalate` returns a pause to record and deliver once. `paused` means a receipt already exists. If `recoverPublication` is present, allow that existing verifier to publish its result while the pause remains in force.
+
+`counts.launches` counts recorded launch attempts, including reserved intents awaiting reconciliation. `counts.checks` counts known actual starts. `counts.repairs` counts the allocation once. `verdicts` retains directly published outcomes. A nonzero exit rejects inconsistent scope or history and requires reconciliation before acting. The helper returns a decision over supplied facts. The caller confirms evidence, persists records and performs only the authorized action through native tools.

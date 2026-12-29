@@ -180,3 +180,48 @@ test('Cloud rejects malformed or project-controlled toolchain settings before la
   f.write('toolchain.json', JSON.stringify({ path: [f.home] }));
   assert.equal(f.cloud('echo', 'started').status, 2);
 });
+
+test('Cloud replay compares the launched toolchain and project deadline with original execution', t => {
+  const f = cloudFixture(t);
+  const config = cleanConfig();
+  config.checks[0].run = 'sleep 0.25';
+  config.checks[0].timeout_s = 0.1;
+  f.config(config);
+  f.write('.agents/checks.cloud.json', JSON.stringify({ timeout_s: { unit: 5 } }));
+  f.commit();
+  const base = f.git('rev-parse', 'HEAD');
+  f.git('push', 'origin', 'main');
+  f.write('src/main.js', 'change');
+  f.commit();
+  f.env.MMW_CLOUD_TOOLCHAIN = join(f.root, 'toolchain.json');
+  delete f.env.RUSTUP_TOOLCHAIN;
+  const cloud = (args, status = 0) => {
+    const result = f.cloud('./scripts/check', ...args, '--json');
+    assert.equal(result.status, status, result.stdout + result.stderr);
+    return JSON.parse(result.stdout);
+  };
+  writeFileSync(f.env.MMW_CLOUD_TOOLCHAIN, JSON.stringify({ env: { RUSTUP_TOOLCHAIN: 'first' } }));
+  assert.equal(cloud([]).results[0].timeout_s, 5);
+  const range = ['replay', '--range', `${base}..HEAD`];
+  const exported = cloud([...range, '--export-evidence']);
+  assert.deepEqual(exported.evidence.covered.map(({ id, timeout_s }) => [id, timeout_s]), [['unit', 5]]);
+  const bundle = join(f.root, 'evidence.json');
+  writeFileSync(bundle, JSON.stringify(exported.evidence_bundle));
+  writeFileSync(f.env.MMW_CLOUD_TOOLCHAIN, JSON.stringify({ env: { RUSTUP_TOOLCHAIN: 'second' } }));
+  const replay = cloud([...range, '--evidence', bundle]);
+  assert.deepEqual(replay.evidence.rerun, ['unit']);
+  assert.deepEqual(replay.selection, exported.selection);
+  const local = f.cli('--json');
+  assert.equal(local.status, 1, local.stdout + local.stderr);
+  assert.equal(JSON.parse(local.stdout).results[0].attempts[0].reason, 'timeout');
+
+  f.write('.agents/checks.cloud.json', JSON.stringify({ timeout_s: { unit: 0.1 } }));
+  f.commit();
+  const timedOut = cloud([], 1);
+  assert.equal(timedOut.results[0].attempts[0].reason, 'timeout');
+  assert.equal(timedOut.results[0].timeout_s, 0.1);
+  const reducedDeadline = cloud([...range, '--export-evidence']);
+  assert.deepEqual(reducedDeadline.evidence.rerun, ['unit']);
+  assert.equal(reducedDeadline.selection[0].timeout_s, 0.1);
+  assert.ok(reducedDeadline.evidence_bundle.records.some(record => record.results[0]?.attempts[0]?.timed_out));
+});

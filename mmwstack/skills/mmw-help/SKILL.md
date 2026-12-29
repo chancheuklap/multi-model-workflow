@@ -115,11 +115,11 @@ Playbooks are step lists inside [mmw-mode](../mmw-mode/SKILL.md), not skills, so
 - "babysit this pr" or "check on pr 123" runs Babysit. It drives the PR to merge-ready and stops there. It doesn't merge unless the user asks to merge, land, or ship.
 - "use Wayfinder to map the open decisions" or "continue Wayfinder with this decision ticket" runs [Wayfinder](../mmw-mode/playbooks/wayfinder.md).
 - "find modules worth deepening" runs [Improve codebase architecture](../mmw-mode/playbooks/improve-codebase-architecture.md).
-- "ship this pr" or "merge pr 123" runs [Shipping](../mmw-mode/playbooks/shipping.md) (verify, merge with `--merge`, watch post-merge CI/CD).
-- "close out project/billing" runs [Shipping](../mmw-mode/playbooks/shipping.md) step 4 (read-only `code-review`, verified repairs, upkeep PRs, summary PR).
+- "ship this pr" or "merge pr 123" runs [Shipping](../mmw-mode/playbooks/shipping.md) for verified, authorized landing and post-merge monitoring.
+- "close out project/billing" enters [Project closeout](../mmw-mode/references/project-closeout.md) through Shipping. The coordinator runs one review, delivers any required fix and upkeep, then waits for your approval of the checked summary PR.
 - "take over this branch" runs Session pickup.
 - "pause safely" runs Pause safely.
-- "full autopilot on this queue" runs [Autopilot-full](../mmw-mode/playbooks/autopilot-full.md). When a spec spans several PRs, the coordinator merges verified child PRs into `project/<slug>`, then runs Shipping step 4 and waits for your approval before merging the summary PR. Name any items you want held at verification.
+- "full autopilot on this queue" runs [Autopilot-full](../mmw-mode/playbooks/autopilot-full.md). Each PR owner returns a ready PR. The coordinator dispatches an independent verifier and uses its published verdict to land the authorized PR. Name any items you want held at verification.
 - "run the eval playbook" runs Eval.
 
 The Playbooks section of [mmw-mode](../mmw-mode/SKILL.md) lists every playbook. [Guide page 6](../../docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.

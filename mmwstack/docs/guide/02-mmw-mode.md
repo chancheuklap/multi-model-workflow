@@ -119,7 +119,7 @@ A long chat accumulates context from the last task. When you change subjects, sa
 
 ## Isolate parallel work in the task's execution environment
 
-The main chat's assigned workspace sets the execution environment for the whole task. In a local task, give each parallel writer a separate branch and worktree on the user's computer. Separate ports and build output when workers run the app together. In a cloud task, give each parallel writer a separate cloud workspace and branch. Helpers and replacements inherit the same environment. When a helper cannot run a required step or its same-environment fallback, it replies `needs:` with the step and inputs.
+The main chat's assigned workspace sets the execution environment for the whole task. In a local task, give each parallel writer a separate branch and worktree on the user's computer. Separate ports and build output when workers run the app together. In a cloud task, give each parallel writer a linked worktree and branch in the task repository. Helpers and replacements inherit the same environment. When a helper cannot run a required step or its same-environment fallback, it replies `needs:` with the step and inputs.
 
 For a local task with a specific base, name the worktree in the request:
 
