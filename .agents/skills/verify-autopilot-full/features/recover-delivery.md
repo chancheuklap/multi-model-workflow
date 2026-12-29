@@ -17,7 +17,7 @@ A confirmed merge survives an interrupted issue update. The coordinator resumes 
 
 Preconditions: [Launch and Doctor](../SKILL.md#launch) pass. The fixture has an open delivery ticket, a dependent, an unrelated ticket, and a successful simulated workflow. Its next issue closure loses the update after Git has recorded the merge.
 
-- **Deliver and interrupt.** Run `delivery.mjs drive` inside the Launch command. The driver advances the queue, submits the notice change, and publishes the independent verdict before the coordinator invokes `land`. The first landing attempt leaves the Git merge present, the ticket open and the Result absent.
+- **Deliver and interrupt.** Run the [Mac or Codex Cloud journey](../SKILL.md#launch). The driver advances the queue, submits the notice change, and publishes the independent verdict before the coordinator invokes `land`. The first landing attempt leaves the Git merge present, the ticket open and the Result absent.
 - **Resume the delivery.** The driver repeats the same emitted `land` with the original publication and grant. It reads back the same PR merge and verdict, the closed ticket with its Result, the workflow for that commit, and the newly eligible dependent. Recovery uses the existing merge and publication.
 - **Confirm the final result.** In `delivery.json`, compare the original requirement to the merged settings, both Git parents to the authorized target tip and accepted head, and the saved Result to the original publication and confirmed commit. Read the workflow observation and use `actions.jsonl` for the operations behind each saved fact.
 

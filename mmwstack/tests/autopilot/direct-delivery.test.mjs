@@ -183,6 +183,8 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.equal(readFileSync(f.env.MMW_TEST_SELECTION, "utf8"), selections);
   assert.equal(f.git(view.workspace, "rev-parse", "HEAD"), submit.head);
   assert.notEqual(view.workspace, workspace);
+  assert.equal(f.git(view.workspace, "rev-parse", "--path-format=absolute", "--git-common-dir"),
+    f.git(workspace, "rev-parse", "--path-format=absolute", "--git-common-dir"));
   assert.match(view.requirements, /Do not edit unrelated work/);
   assert.equal(view.checkEvidence, refreshed.checkRecord);
   assert.match(f.shell(view.diff), /\+after\n/);
@@ -355,6 +357,8 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   assert.ok(spawn.message.includes(`'${binding}' 'start' '${ticket}' '--assignment' '${owner}' '--environment' 'cloud'`));
   const workspace = join(f.path, "owner");
   assert.match(call(["start", ticket, "--assignment", owner, "--workspace", workspace]).requirements, /Do not edit unrelated work/);
+  assert.equal(f.git(workspace, "rev-parse", "--path-format=absolute", "--git-common-dir"),
+    f.git(f.seed, "rev-parse", "--path-format=absolute", "--git-common-dir"));
   f.input("owner/answer.txt", "failure fixture\n");
   assert.equal(call(["start", ticket, "--assignment", owner, "--workspace", workspace, "--pickup"]).workspace, workspace);
   assert.equal(readFileSync(join(workspace, "answer.txt"), "utf8"), "failure fixture\n");

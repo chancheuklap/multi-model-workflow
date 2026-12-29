@@ -1,6 +1,6 @@
 # Verify a settled PR independently
 
-Use the separate checkout from the brief's `inspect` command. Apply [original requirements](original-requirements.md) to the supplied criteria, including applicable linked originals, and inspect the diff before executing project code. If `inspect` is unavailable, use the same method with the coordinator's agreed source and a clean isolated checkout of the agreed head.
+Use the clean detached worktree from the brief's `inspect` command. Apply [original requirements](original-requirements.md) to the supplied criteria, including applicable linked originals, and inspect the diff before executing project code. If `inspect` is unavailable, use the same method with the coordinator's agreed source and a clean isolated checkout of the agreed head.
 
 1. Match the current acceptance criteria to the diff and evidence.
    - Before accepting a prior or current performance or eval result as proof, apply [principle-explain-the-number](principles/explain-the-number.md).

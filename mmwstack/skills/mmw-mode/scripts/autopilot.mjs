@@ -13,7 +13,8 @@ import {
   comments, directDependents, gh, issuePRs, issueRecord, linked, note, oid, readIssue, readPR, ref, retainedHandoff, run, saveIssueRecord,
 } from "./delivery-github.mjs";
 import {
-  checkedHead, checkOwnerWorkspace, git, independentWorkspace, ownerWorkspace, packRoot, projectCommand, resource, verifierChecks,
+  checkedHead, checkOwnerWorkspace, git, gitDir, independentWorkspace, obtainCommit, ownerWorkspace, packRoot, primaryWorktree,
+  projectCommand, resource, submissionTarget, verifierChecks,
 } from "./delivery-workspace.mjs";
 
 const help = `Usage: node autopilot.mjs <operation>
@@ -34,6 +35,7 @@ PR verifier
   verdict <pr-url> --assignment <task> --head <inspected-sha> --outcome <PASS|PASS+NOTES|FAIL> --body-file <evidence>
 
 Use --environment local|cloud and --home <absolute-path> when the active host requires them.
+Cloud uses the task repository. If calling from elsewhere, supply --project <absolute-project-path>.
 Local --host codex|agy|native selects the active native route.
 See the active playbook for native-only launches, operator authorization and exceptions.`;
 
@@ -46,9 +48,9 @@ const use = (condition, message) => {
 };
 const shellCommand = (args) => args.map(arg => `'${arg.replaceAll("'", "'\\''")}'`).join(" ");
 
-function operationCommand(operation, url, { environment, home, host }, args, ...extras) {
+function operationCommand(operation, url, { environment, home, host, project }, args, ...extras) {
   return shellCommand(["node", resource("./autopilot.mjs"), operation, url, ...args,
-    "--environment", environment, ...(home ? ["--home", home] : []), ...(host ? ["--host", host] : []), ...extras]);
+    "--environment", environment, ...(home ? ["--home", home] : []), ...(host ? ["--host", host] : []), ...(project ? ["--project", project] : []), ...extras]);
 }
 
 function roleCommand(operation, url, assignment, options, ...args) {
@@ -75,7 +77,9 @@ function launch(role, name, brief, options) {
 }
 
 function ownerLaunch(issue, claim, options) {
-  const invocation = roleCommand("start", issue.url, claim.owner, { ...options, environment: claim.environment });
+  const environment = claim.environment;
+  const project = environment === "cloud" ? primaryWorktree(options.project) : options.project;
+  const invocation = roleCommand("start", issue.url, claim.owner, { ...options, environment, project });
   const brief = [
     invocation,
     `Read and follow ${resource("../references/autopilot-owner.md")}. Return the ready submit receipt and remaining acceptance evidence once.`,
@@ -86,7 +90,9 @@ function ownerLaunch(issue, claim, options) {
 
 function verifierLaunch(pr, record, options) {
   const evidence = options["check-record"] ? ["--check-record", options["check-record"]] : [];
-  const inspection = roleCommand("inspect", pr.url, record.verifier, { environment: record.environment, home: options.home }, ...evidence);
+  const environment = record.environment;
+  const project = environment === "cloud" ? primaryWorktree(options.project) : options.project;
+  const inspection = roleCommand("inspect", pr.url, record.verifier, { environment, project, home: options.home }, ...evidence);
   const brief = [
     inspection,
     `Read and follow ${resource("../references/pr-verifier.md")} before deciding. Use the returned original criteria, diff, checks and publish commands under that method.`,
@@ -236,9 +242,8 @@ async function submit(ticket, options) {
   use(!claim.pr || before === claim.pr, "The assigned PR changed.");
   if (!known) use(options.title && options["body-file"], "Use the title and PR body for a new PR.");
   const { text } = readOriginals(ticket);
-  projectCommand("git", ["fetch", "origin", `refs/heads/${claim.base}`], { cwd, environment: claim.environment });
-  const localTarget = git(cwd, "rev-parse", `origin/${claim.base}`);
-  const { head, tree, ...checkProof } = checkedHead(cwd, claim.environment, claim.base,
+  const localTarget = submissionTarget(cwd, claim.base);
+  const { head, tree, ...checkProof } = checkedHead(cwd, claim.environment, localTarget,
     { message: options.message, namedCommands: commandLiterals(text) });
   use(head !== claim.revision || Boolean(known), "There is no settled change to submit.");
   if (known?.head.sha !== head) {
@@ -431,17 +436,16 @@ function originals(row) {
 }
 
 function verificationBase(workspace, row) {
-  try { git(workspace, "cat-file", "-e", `${row.targetTip}^{commit}`); }
-  catch { git(workspace, "fetch", "--no-tags", "origin", row.targetTip); }
+  obtainCommit(workspace, row.targetTip);
   return git(workspace, "merge-base", row.targetTip, row.head);
 }
 
-function inspect(url, options) {
+async function inspect(url, options) {
   const pr = readPR(url);
   const { row, rows } = reservation(pr, options);
   use(!options.ticket || options.ticket === row.ticket, "The ticket does not match the independent assignment.");
   const { text, revision } = originals(row);
-  const workspace = independentWorkspace(pr, options.workspace);
+  const workspace = await independentWorkspace(pr, row, options);
   const known = { ...options, workspace };
   let base;
   let gap;
@@ -450,7 +454,7 @@ function inspect(url, options) {
   const namedCommands = commandLiterals(text);
   const receipt = { assignment: row.verifier, pr: url, head: row.head, criteria: revision, base, originalRecord: options["check-record"],
     ...(namedCommands.length && { namedCommands }) };
-  writeFileSync(join(workspace, ".git", "mmw-verifier.json"), JSON.stringify(receipt), { mode: 0o600, flag: "wx" });
+  writeFileSync(join(gitDir(workspace), "mmw-verifier.json"), JSON.stringify(receipt), { mode: 0o600, flag: "wx" });
   const ready = rows.find(item => item.type === "ready" && item.head === row.head && item.owner === row.owner && item.targetTip === row.targetTip);
   return { workspace, head: row.head, target: row.target, requirements: text,
     checkEvidence: receipt.originalRecord, portableEvidence: ready?.evidence, ...(gap && { gap }),
@@ -460,8 +464,10 @@ function inspect(url, options) {
 }
 
 function verifiedCheckout(cwd, pr, row) {
-  const record = join(cwd, ".git", "mmw-verifier.json");
+  const record = join(gitDir(cwd), "mmw-verifier.json");
   const checkout = JSON.parse(readFileSync(record, "utf8"));
+  use(realpathSync(git(cwd, "rev-parse", "--show-toplevel")) === realpathSync(cwd)
+    && !git(cwd, "branch", "--show-current"), "Use the assigned detached worktree.");
   use(checkout.assignment === row.verifier && checkout.pr === pr.url && checkout.head === row.head
     && git(cwd, "rev-parse", "HEAD") === row.head && !git(cwd, "status", "--porcelain"),
   "Use the clean, isolated checkout for your assigned revision.");
@@ -641,6 +647,7 @@ async function land(url, options) {
         reserved: options.reserved,
         environment: options.environment,
         home: options.home,
+        project: options.project,
         host: options.host,
         slots: options.slots,
         needed: options.needed,
@@ -663,7 +670,7 @@ async function land(url, options) {
 }
 
 export const commands = { next, start, submit, receive, inspect, checks, verdict, land };
-const strings = ["environment", "home", "base", "slots", "branch", "assignment", "workspace", "message", "title", "body-file",
+const strings = ["environment", "home", "project", "base", "slots", "branch", "assignment", "workspace", "message", "title", "body-file",
   "ticket", "owner", "source", "head", "outcome", "verifier", "publication", "evidence", "never-started", "check-record",
   "review", "reviewed-revision", "released", "queue", "prepared-target", "merge-evidence", "require-deployment", "host", "can-finish"];
 const booleans = ["help", "authorize", "reserved", "draft", "needed", "repair", "confirmed-unmerged", "require-watch", "release", "pickup", "confirmed-new", "carry-verdict"];

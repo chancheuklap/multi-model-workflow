@@ -1,6 +1,6 @@
 # Run Autopilot operations
 
-Run `node "<mmw-mode-dir>/scripts/autopilot.mjs" <operation>`. Use `--help` for the command forms. Resolve the directory from the active installation or Cloud package. Use the [active host route](../../host-dispatch/SKILL.md#host-references) at the native boundary. On Codex App check the native profiles once per unchanged configuration. On Cloud use `--environment cloud` or the package's environment binding.
+Run `node "<mmw-mode-dir>/scripts/autopilot.mjs" <operation>`. Use `--help` for the command forms. Resolve the directory from the active installation or Cloud package. Use the [active host route](../../host-dispatch/SKILL.md#host-references) at the native boundary. On Codex App check the native profiles once per unchanged configuration. On Cloud run from the task repository with `--environment cloud` or the package's environment binding. The emitted role command carries the project path. If calling manually from elsewhere, pass `--project <absolute-project-path>`.
 
 ## Admit work
 
@@ -16,7 +16,7 @@ Give the verified publication URL and the actual native verifier that returned i
 
 ## Owner fallback
 
-For an owner brief without a command, run `start <ticket-url> --assignment <native-task>`. New local assignments use Home's `worktree start --fresh` and require a clean checkout of the confirmed tip. For a confirmed pickup of the same assignment, use `--pickup` and reuse its recorded worktree. Give the assigned `--workspace` and `--environment cloud` for Cloud pickup. Preserve dirty or committed assigned work. Reconcile an unknown owner or checkout before using either path.
+For an owner brief without a command, run `start <ticket-url> --assignment <native-task>`. Local assignments use Home's managed start. Cloud creates the owner's branch in a linked worktree of the task repository. Fresh starts require the confirmed tip. For pickup use the same assignment and `--pickup`. Supply `--workspace` if the assignment used an explicit path. Pickup preserves dirty or committed work. Reconcile an unknown owner or checkout before using either path.
 
 ## Land and recover
 

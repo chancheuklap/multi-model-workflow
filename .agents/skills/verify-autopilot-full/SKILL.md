@@ -9,37 +9,37 @@ Use this skill from the MMW project checkout when acting as coordinator, PR owne
 
 ## Launch
 
-Run from the revision under review with Node 24, Git, and the Home Repo's `worktree scratch` available. The local recipe launches fresh Git and forge fixtures, runs Doctor, then drives one complete delivery and recovery. Each Autopilot command starts a short-lived process from the checkout under review.
+Run from the candidate revision with Node 24 and Git. Choose a new absolute proof directory outside the checkout and scratch. On Mac, use the paired Home Repo checkout that provides managed worktree operations.
 
 ```sh
-evidence_root="$HOME/.local/state/mmwstack/verification"
-mkdir -p "$evidence_root"
-proof="$(mktemp -d "$evidence_root/autopilot-full.XXXXXXXX")/delivery"
-"$HOME/.agents/scripts/worktree" scratch sh -c '
-  driver=.agents/skills/verify-autopilot-full/delivery.mjs
-  "$driver" launch "$1" && "$driver" doctor && "$driver" drive
-' verify-autopilot-full "$proof"
+node .agents/skills/verify-autopilot-full/delivery.mjs run local "$proof" "$paired_home"
 ```
 
-Launch prints the MMW revision and disposable fixture path. Only the local file transport is enabled for Git, and the fixture supplies `gh`. The driver seeds the assigned writer's repository and creates its linked worktree when the coordinator admits the ticket. Native workspace preparation belongs to the host route.
+In a native Codex Cloud task, use the same candidate revision. The driver prepares the candidate Cloud check launcher from its canonical templates and uses the fixture's task repository.
+
+```sh
+node .agents/skills/verify-autopilot-full/delivery.mjs run cloud "$proof"
+```
+
+Both runs launch a fresh Git and forge fixture, run Doctor, then drive one delivery and recovery. Git only permits local file transport. Role commands execute code from the candidate. The prepared project checkout predates the assigned base, and a second owner has a separate linked worktree.
 
 ## Doctor
 
-`delivery.mjs doctor` inside the launched scratch session checks the checkout revision, fixture target, open ticket, and Autopilot CLI availability without a delivery write. Compare the printed revision with the intended candidate. Drive starts only after Doctor exits successfully.
+The Doctor step checks the checkout revision, fixture target, open ticket, and Autopilot CLI availability without a delivery write. Compare the printed revision with the intended candidate. Drive starts only after Doctor exits successfully.
 
 ## Drive
 
-`delivery.mjs drive` inside the same scratch session follows the actual commands emitted for the PR owner, coordinator, and PR verifier. [Recover interrupted delivery](features/recover-delivery.md) describes the complete fixture journey. Follow the matching feature file for other entry points and report every unexercised surface as such.
+Drive follows the actual commands emitted for the PR owner, coordinator, and PR verifier. [Recover interrupted delivery](features/recover-delivery.md) describes the complete fixture journey. Follow the matching feature file for other entry points and report every unexercised surface as such.
 
 ## Evidence
 
 Keep `actions.jsonl` (commands, outputs, and exit codes), `owner-check.json`, `verifier-check.json`, and `delivery.json` under the printed proof path. Compare the independent publication, merged content and ordered Git parents, saved ticket Result, and watch disposition. A failed drive keeps the partial transcript. Mark the missing observation as a gap.
 
-Git objects, check selection, and Autopilot operations run for real. The local forge simulates GitHub responses, merge creation, and workflows. The driver plays the roles using separate checkouts. Native task identity, isolation as enforced by the host, Comment Sicko, launch and wait, and real GitHub policy or workflows require their own observation. Use an existing authorized native run where available.
+Git, the linked worktrees, selected checks, and Autopilot operations run for real. The fixture simulates the forge, workflow results, and role starts and releases. The CLI route does not invoke Comment Sicko. Observe native task identity, Comment Sicko, host-enforced permissions, waits and actual GitHub policy separately. Review `delivery.json` for per-worktree indexes and the observed Git object and Node compile caches. The fixture has no package dependency or shared background service.
 
 ## Cleanup
 
-The scratch wrapper removes the fixture repositories and checkouts when the command exits, including on failure. Confirm the `scratch` path recorded in `launch.json` is gone and the proof files still open. The driver starts no background service.
+The fixture first removes the finished detached worktree and requests release of the finished writer worktree. A retained locked worktree tests scoped cleanup. On Mac, read the actual Home release result in `delivery.json`. The scratch wrapper removes the entire disposable fixture on exit. Confirm the `scratch` path in `launch.json` is gone and the proof files still open.
 
 ## Helpers
 
