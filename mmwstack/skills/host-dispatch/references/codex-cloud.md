@@ -1,6 +1,6 @@
 # Codex Cloud dispatch
 
-The coordinator and any child that delegates in Codex Cloud use the `mmwstack-cloud` plugin. Open peer skills by name in the native catalog. Resolve resources from the named skill through the host's skill resource interface when the plugin has no local path.
+Coordinators and delegating children use this same procedure. Open `host-dispatch` and peer skills by name in the `mmwstack-cloud` catalog. Without a local plugin path, read resources through their owning skill.
 
 ## Fresh assignments
 
@@ -13,10 +13,10 @@ For root Autopilot assignments use [the packaged Autopilot action command](../..
    node "<host-dispatch-dir>/scripts/prepare.mjs" --role '<assignment>' --task-name '<name>' --message="$brief"
    ```
 
-   Pass `--seat 1` or `--seat 2` for `arena runners`. The helper combines the checked assignment instructions and project access rules with the brief in `spawn.message` and resolves the model from the packaged model rule. If preparation fails, follow [Not run](../SKILL.md#not-run).
-3. Check explicit model and effort against `list_agent_models`. If the model, effort or fresh context is unavailable, follow [Not run](../SKILL.md#not-run). Pass the `spawn` object unchanged to `spawn_agent`. The object contains `task_name`, `message`, `fork_turns: "none"` and any explicit `model` and `reasoning_effort`.
+   Pass `--seat 1` or `--seat 2` for `arena runners`. If preparation fails, follow [Not run](../SKILL.md#not-run).
+3. Check explicit model and effort against `list_agent_models`. If the model, effort or fresh context is unavailable, follow [Not run](../SKILL.md#not-run). Pass the `spawn` object unchanged to `spawn_agent`.
 
-Children follow the assignment instructions and the brief's scope within the stated project access. Claim host enforcement only when independent evidence confirms it. A child that delegates loads `host-dispatch` from the plugin catalog and follows the same Cloud route.
+Children follow the assignment instructions and the brief's scope within the stated project access. Claim host enforcement only when independent evidence confirms it.
 
 ## Reports and follow-ups
 
