@@ -1,37 +1,39 @@
 #!/usr/bin/env node
 import { randomUUID } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { planAdmission } from "../../host-dispatch/scripts/admission.mjs";
 import { githubReader } from "./ticket-frontier-github.mjs";
 import { issueUrl, queryFrontier } from "./ticket-frontier.mjs";
-import { readOriginals } from "./select-spec.mjs";
+import { commandLiterals, readOriginals } from "./select-spec.mjs";
 import { verificationDecision } from "./verification-limits.mjs";
 import {
-  comments, directDependents, gh, issuePRs, issueRecord, linked, note, oid, readIssue, readPR, ref, run, saveIssueRecord,
+  comments, directDependents, gh, issuePRs, issueRecord, linked, note, oid, readIssue, readPR, ref, retainedHandoff, run, saveIssueRecord,
 } from "./delivery-github.mjs";
 import {
-  checkedHead, checkOwnerWorkspace, git, independentWorkspace, ownerWorkspace, packRoot, projectCommand, resource,
+  checkedHead, checkOwnerWorkspace, git, independentWorkspace, ownerWorkspace, packRoot, projectCommand, resource, verifierChecks,
 } from "./delivery-workspace.mjs";
 
 const help = `Usage: node autopilot.mjs <operation>
 
 Coordinator
-  next <ticket-url> [...] --authorize [--base <code-target>] [--slots <available>]
+  next <ticket-url> [...] --authorize [--base <code-target>] [--slots <available>] [--can-finish <native-task>] [--confirmed-human <prerequisite-url>] [--workspace <assigned-writer-path>]
   receive <pr-url> --ticket <ticket-url> --owner <native-task> --authorize [--slots <available>]
   land <pr-url> --ticket <ticket-url> --authorize --verifier <native-task> --publication <comment-url> [--queue <authorized-parent-url> | --next <ticket-url> ...]
   land <pr-url> --authorize --verifier <native-task> --publication <comment-url>    (standalone)
 
 PR owner
-  start <ticket-url> --assignment <task> [--workspace <absolute-path>]
+  start <ticket-url> --assignment <task> [--workspace <absolute-path>] [--pickup]
   submit <ticket-url> --assignment <task> [--workspace <absolute-path>] [--message <commit-message>] [--title <pr-title> --body-file <pr-body>] [--draft]
 
 PR verifier
   inspect <pr-url> --assignment <task> [--ticket <ticket-url>] [--workspace <new-absolute-path>]
+  checks <pr-url> --assignment <task> --workspace <inspected-path> [--evidence <local-bundle>]
   verdict <pr-url> --assignment <task> --head <inspected-sha> --outcome <PASS|PASS+NOTES|FAIL> --body-file <evidence>
 
 Use --environment local|cloud and --home <absolute-path> when the active host requires them.
+Local --host codex|agy|native selects the active native route.
 See the active playbook for native-only launches, operator authorization and exceptions.`;
 
 const reader = githubReader();
@@ -41,6 +43,17 @@ const claimOf = issue => issueRecord(issue, "Handoff");
 const use = (condition, message) => {
   if (!condition) throw new Error(message);
 };
+const shellCommand = (args) => args.map(arg => `'${arg.replaceAll("'", "'\\''")}'`).join(" ");
+
+function operationCommand(operation, url, { environment, home, host }, args, ...extras) {
+  return shellCommand(["node", resource("./autopilot.mjs"), operation, url, ...args,
+    "--environment", environment, ...(home ? ["--home", home] : []), ...(host ? ["--host", host] : []), ...extras]);
+}
+
+function roleCommand(operation, url, assignment, options, ...args) {
+  return operationCommand(operation, url, options, ["--assignment", assignment],
+    ...(options.workspace ? ["--workspace", options.workspace] : []), ...args);
+}
 
 function authorized(options, issue) {
   use(options.authorize && !options.reserved, "This mutation requires the coordinator's current authorization.");
@@ -53,6 +66,7 @@ function launch(role, name, brief, options) {
   const adapter = cloud ? resource("../../host-dispatch/scripts/prepare.mjs")
     : join(options.home ?? packRoot, "scripts/codex-delegate");
   const action = { action: "launch", role, task: name };
+  if (!cloud && options.host && options.host !== "codex") return { ...action, host: options.host, brief };
   if (!existsSync(adapter)) return { ...action, brief };
   const args = cloud ? ["--role", role, "--task-name", name, "--message", brief] : ["prepare", "--role", role];
   const prepared = JSON.parse(run(process.execPath, [adapter, ...args]));
@@ -60,29 +74,22 @@ function launch(role, name, brief, options) {
 }
 
 function ownerLaunch(issue, claim, options) {
-  const invocation = `start ${issue.url} --assignment ${claim.owner}`;
+  const invocation = roleCommand("start", issue.url, claim.owner, { ...options, environment: claim.environment });
   const brief = [
-    `Execution environment: ${claim.environment}`,
-    `Ticket URL: ${issue.url}`,
-    claim.pr && `Existing PR URL: ${claim.pr}`,
-    `Branch: ${claim.branch}`,
-    `Base branch: ${claim.base}`,
-    `Run the Autopilot command with ${invocation} and the assigned isolated workspace when provided. Return the ready PR and check record.`,
-  ].filter(Boolean).join("\n");
-  return launch("PR owner", claim.owner, brief, { ...options, environment: claim.environment });
+    invocation,
+    `Read and follow ${resource("../references/autopilot-owner.md")}. Return the ready submit receipt and remaining acceptance evidence once.`,
+  ].join("\n");
+  const action = launch("PR owner", claim.owner, brief, { ...options, environment: claim.environment });
+  return action.host ? { ...action, ticket: issue.url, workspace: options.workspace, base: claim.base, branch: claim.branch } : action;
 }
 
 function verifierLaunch(pr, record, options) {
-  const inspection = `inspect ${pr.url} --assignment ${record.verifier}${record.ticket ? ` --ticket ${record.ticket}` : ""}`;
-  const method = resource("../references/pr-verifier.md");
+  const evidence = options["check-record"] ? ["--check-record", options["check-record"]] : [];
+  const inspection = roleCommand("inspect", pr.url, record.verifier, { environment: record.environment, home: options.home }, ...evidence);
   const brief = [
-    `Execution environment: ${record.environment}`,
-    `PR URL: ${pr.url}`,
-    `Exact head: ${record.head}`,
-    options["check-record"] && `Original development check record: ${options["check-record"]}`,
-    `Read your method at ${method} (packaged mmw-mode reference pr-verifier.md when using Cloud resources).`,
-    `Run the Autopilot command with ${inspection}. Publish your exact-head verdict directly and return its link.`,
-  ].filter(Boolean).join("\n");
+    inspection,
+    `Read and follow ${resource("../references/pr-verifier.md")} before deciding. Use the returned original criteria, diff, checks and publish commands under that method.`,
+  ].join("\n");
   return launch("verifier", record.verifier, brief, { ...options, environment: record.environment });
 }
 
@@ -108,11 +115,19 @@ async function next(tickets, options) {
     "Bind a project repair to its completed review, original revision and consolidated findings.");
   if (options.needed) return { action: "capacity", reason: "Finish the outstanding native delegation first." };
   use(!options.branch || tickets.length === 1, "An explicit branch belongs to one ticket.");
+  use(!options.workspace || tickets.length === 1, "An explicit writer workspace belongs to one ticket.");
   const urls = [...new Set(tickets.map(url => ref(url, issueUrl).url.toLowerCase()))];
   const facts = await reader.issues(urls);
   const scope = Object.fromEntries(urls.map(url => [url,
     { kind: facts[url]?.kind ?? "code", base: options.base, authorized: true }]));
-  const result = await queryFrontier({ tickets: scope, facts, ...(urls.length === 1 ? { mode: "known", ticket: urls[0] } : {}) }, reader);
+  const completions = {};
+  for (const value of options["confirmed-human"] ?? []) {
+    const url = ref(value, issueUrl).url.toLowerCase();
+    scope[url] = { ...scope[url], kind: "human" };
+    completions[url] = true;
+  }
+  const result = await queryFrontier({ tickets: scope, facts, completions,
+    ...(urls.length === 1 ? { mode: "known", ticket: urls[0] } : {}) }, reader);
   const blocked = result.report.changes.filter(row => row.status !== "eligible" && row.status !== "complete");
   const candidates = new Map();
   const records = {};
@@ -123,6 +138,10 @@ async function next(tickets, options) {
       continue;
     }
     const retained = claimOf(issue);
+    if (!retained && retainedHandoff(issue)) {
+      blocked.push({ ticket: issue.url, reason: "reconcile-assignment-history" });
+      continue;
+    }
     const retry = retained && options["never-started"] === retained.owner && !retained.ownerRetry && !retained.pr;
     const kind = scope[row.ticket].kind;
     use(!repair || kind === "code", "A project repair requires a code delivery ticket.");
@@ -151,9 +170,11 @@ async function next(tickets, options) {
   const deliveryFacts = await reader.deliveryFacts(readRemote);
   for (const job of readRemote) Object.assign(records[job.id], deliveryFacts[job.id]);
 
+  use(!options["can-finish"] || free !== null, "The observed completion route requires observed native capacity.");
+  const active = options["can-finish"] ? [{ id: options["can-finish"], state: "running", occupies: true, canFinishWithoutLaunch: true }] : [];
   const launches = [];
   while (jobs.length) {
-    const choice = planAdmission({ jobs, records, capacity: { free, tryUnknown: true } });
+    const choice = planAdmission({ jobs, records, active, capacity: { free, tryUnknown: true } });
     if (!["launch", "prepare-workspace"].includes(choice.action)) {
       blocked.push(...choice.blockers);
       if (!launches.length && choice.action === "report-capacity-blocker") return { action: "capacity", blocked, waiting: choice.waiting };
@@ -165,7 +186,7 @@ async function next(tickets, options) {
       owner: task(job.kind === "code" ? "pr_owner" : "reader", issue.number),
       environment: job.environment,
       ...(retry && { ownerRetry: retained.owner }),
-      ...(job.kind === "code" && { base: job.base, revision: choice.baseSha, branch: job.branch, ...((retained?.repair ?? repair) && { repair: retained?.repair ?? repair }) }),
+      ...(job.kind === "code" && { fresh: !retry || retained.fresh === true, base: job.base, revision: choice.baseSha, branch: job.branch, ...((retained?.repair ?? repair) && { repair: retained?.repair ?? repair }) }),
     };
     const action = job.kind === "code" ? ownerLaunch(issue, claim, options)
       : launch(job.role, claim.owner, [
@@ -187,7 +208,9 @@ function start(ticket, options) {
   const claim = requireClaim(issue, options);
   const requirements = readOriginals(ticket);
   const workspace = ownerWorkspace(issue, claim, options);
-  return { ticket, workspace, branch: claim.branch, base: claim.base, pr: claim.pr, requirements: requirements.text };
+  return { ticket, workspace, branch: claim.branch, base: claim.base, pr: claim.pr, requirements: requirements.text,
+    submit: roleCommand("submit", ticket, claim.owner, { ...options, workspace }),
+    submission: "Submit commits staged changes with --message, checks the clean head, pushes, and opens or reuses the linked PR." };
 }
 
 function gates(gate, pr, expected) {
@@ -211,9 +234,11 @@ async function submit(ticket, options) {
   use(!known || linked(known, ticket), "Existing branch PR must link to this execution ticket.");
   use(!claim.pr || before === claim.pr, "The assigned PR changed.");
   if (!known) use(options.title && options["body-file"], "Use the title and PR body for a new PR.");
+  const { text } = readOriginals(ticket);
   projectCommand("git", ["fetch", "origin", `refs/heads/${claim.base}`], { cwd, environment: claim.environment });
   const localTarget = git(cwd, "rev-parse", `origin/${claim.base}`);
-  const { head, checkRecord, tree } = checkedHead(cwd, claim.environment, claim.base, options.message);
+  const { head, tree, ...checkProof } = checkedHead(cwd, claim.environment, claim.base,
+    { message: options.message, namedCommands: commandLiterals(text) });
   use(head !== claim.revision || Boolean(known), "There is no settled change to submit.");
   if (known?.head.sha !== head) {
     const tracked = git(cwd, "for-each-ref", "--format=%(objectname)", `refs/remotes/origin/${claim.branch}`);
@@ -238,7 +263,7 @@ async function submit(ticket, options) {
     && pr.head.repo?.full_name?.toLowerCase() === issue.repository.toLowerCase(), "The forge did not confirm the submitted PR.");
   const gate = await reader.readiness(url);
   const pending = options.draft ? "draft-gate" : (gates(gate, pr, head) ?? (gate.targetTip !== localTarget ? "target-changed" : undefined));
-  if (pending) return { status: "opened", ticket, pr: url, head, owner: claim.owner, pending };
+  if (pending) return { status: "opened", ticket, pr: url, head, owner: claim.owner, ...checkProof, pending };
   const evidence = options.evidence;
   if (evidence) use(/^https:\/\//.test(evidence), "Portable evidence must be a link the verifier can read.");
   const rows = comments(pr);
@@ -253,14 +278,15 @@ async function submit(ticket, options) {
   const receipt = exact?.link ?? note(pr, { type: "ready", key: `${head}@${gate.targetTip}`, head, tree, owner: claim.owner, ticket,
     target: claim.base, targetTip: gate.targetTip, ...(evidence && { evidence }), ...(mergeEvidence && { mergeEvidence }) },
   `Delivery ready at \`${head}\`.${evidence ? `\n\nCheck evidence: ${evidence}` : ""}${mergeEvidence ? `\n\nMerge preparation: ${mergeEvidence}` : ""}`, rows);
-  return { status: "ready", ticket, pr: url, head, owner: claim.owner, checkRecord, readiness: receipt };
+  return { status: "ready", ticket, pr: url, head, owner: claim.owner, ...checkProof, readiness: receipt,
+    confirmed: "Selected checks accepted for the clean head, pushed head confirmed on the linked PR, and forge readiness confirmed.",
+    receive: operationCommand("receive", url, options, ["--ticket", ticket, "--check-record", checkProof.checkRecord]) };
 }
 
-function delivery(pr, ticket) {
-  if (!ticket) return {};
-  const issue = readIssue(ticket);
+function delivery(pr, issue) {
+  if (!issue) return {};
   const claim = claimOf(issue);
-  use(linked(pr, ticket) && claim?.type === "owner" && claim.branch === pr.head.ref && claim.base === pr.base.ref
+  use(linked(pr, issue.url) && claim?.type === "owner" && claim.branch === pr.head.ref && claim.base === pr.base.ref
     && (!claim.pr || claim.pr === pr.url) && pr.head.repo?.full_name?.toLowerCase() === issue.repository.toLowerCase(),
   "PR does not match the recorded delivery assignment.");
   return { issue, claim };
@@ -308,25 +334,32 @@ function confirmPublication(pr, record, options, rows) {
     && verdict.targetTip === launch.targetTip && verdict.ticket === launch.ticket,
   "A native sibling's original publication for the reserved head is required.");
   use(!rows.some(item => item.type === "never-started" && item.key === verifier), "This verifier was superseded before it started.");
-  note(pr, { type: "verdict-received", key: verifier, publication, outcome: verdict.outcome },
-    `Confirmed independent verdict from ${verifier}: ${publication}`, rows);
+  const receipt = { type: "verdict-received", key: verifier, publication, outcome: verdict.outcome };
+  const link = note(pr, receipt, `Confirmed independent verdict from ${verifier}: ${publication}`, rows);
+  if (!rows.some(item => item.type === receipt.type && item.key === verifier)) rows.push({ ...receipt, link });
   return verdict;
 }
 
 async function receive(url, options) {
   const pr = readPR(url);
   const ticket = options.ticket;
-  const { issue, claim } = delivery(pr, ticket);
+  const issue = ticket && readIssue(ticket);
   authorized(options, issue);
-  if (issue) {
-    use(claim.owner === options.owner, "Use the actual native writer's delivery event.");
-    if (!claim.pr) assign(issue, { ...claim, pr: url });
-  }
+  if (issue && !claimOf(issue)) return { status: "reconcile-assignment-history", pr: url, ticket };
+  const { claim } = delivery(pr, issue);
+  if (issue) use(claim.owner === options.owner, "Use the actual native writer's delivery event.");
   const rows = comments(pr);
+  const current = history(pr, ticket, rows, claim);
+  const unboundHistory = rows.some(row => ["verdict", "verdict-received", "never-started"].includes(row.type)
+    && !current.launches.some(launch => launch.verifier === row.key))
+    || current.launches.length === 0 && rows.some(row => row.type === "repair");
+  if (unboundHistory || (!current.launches.length && !claim?.fresh && !options["confirmed-new"])) {
+    return { status: "reconcile-verification-history", pr: url, ticket };
+  }
+  if (issue && !claim.pr) assign(issue, { ...claim, pr: url });
   const ready = ticket ? rows.filter(row => row.type === "ready" && row.head === pr.head.sha
     && row.owner === claim.owner && row.ticket === ticket && row.target === pr.base.ref) : [];
   if (ticket && !ready.length) return { status: "waiting-for-owner-readiness", pr: url };
-  const current = history(pr, ticket, rows, claim);
   if (options.publication || options.verifier) {
     const verdict = confirmPublication(pr, current, options, rows);
     return { status: "verdict", pr: url, head: verdict.head, verdict: verdict.outcome, publication: verdict.link };
@@ -369,11 +402,13 @@ ${decision.pause.evidence}`, rows);
   if (slots(options) === 0 || options.needed) return { action: "capacity", pr: url, role: "verifier" };
   use(oid(gate.targetTip) && (!ticket || ready.some(receipt => receipt.targetTip === gate.targetTip)),
     "The target moved. Apply merge preparation before requesting a verifier.");
-  use(ticket || issueUrl.test(options.source), "Standalone verification requires the agreed original issue URL.");
+  const source = last?.source ?? options.source;
+  use(ticket || (issueUrl.test(source) && (!options.source || options.source === source)),
+    "Standalone verification requires the same agreed original issue URL.");
   const verifier = task("pr_verifier", pr.number);
   const launchRecord = { type: "verify", key: verifier, verifier, owner: claim?.owner ?? options.owner ?? "standalone-writer",
     head: pr.head.sha, target: pr.base.ref, targetTip: gate.targetTip, attempt: decision.attempt,
-    environment: options.environment, ...(ticket ? { ticket } : { source: options.source }) };
+    environment: options.environment, ...(ticket ? { ticket } : { source }) };
   const action = verifierLaunch(pr, launchRecord, options);
   note(pr, launchRecord, `Independent verification reserved for ${verifier} at \`${pr.head.sha}\`.`, rows);
   return { ...action, pr: url, head: pr.head.sha };
@@ -394,80 +429,148 @@ function originals(row) {
   return readOriginals(row.source);
 }
 
+function verificationBase(workspace, row) {
+  try { git(workspace, "cat-file", "-e", `${row.targetTip}^{commit}`); }
+  catch { git(workspace, "fetch", "--no-tags", "origin", row.targetTip); }
+  return git(workspace, "merge-base", row.targetTip, row.head);
+}
+
 function inspect(url, options) {
   const pr = readPR(url);
   const { row, rows } = reservation(pr, options);
   use(!options.ticket || options.ticket === row.ticket, "The ticket does not match the independent assignment.");
   const { text, revision } = originals(row);
   const workspace = independentWorkspace(pr, options.workspace);
-  const receipt = { assignment: row.verifier, pr: url, head: row.head, criteria: revision };
+  const known = { ...options, workspace };
+  let base;
+  let gap;
+  try { base = verificationBase(workspace, row); }
+  catch (error) { gap = error.stderr?.trim() || error.message; }
+  const namedCommands = commandLiterals(text);
+  const receipt = { assignment: row.verifier, pr: url, head: row.head, criteria: revision, base, originalRecord: options["check-record"],
+    ...(namedCommands.length && { namedCommands }) };
   writeFileSync(join(workspace, ".git", "mmw-verifier.json"), JSON.stringify(receipt), { mode: 0o600, flag: "wx" });
   const ready = rows.find(item => item.type === "ready" && item.head === row.head && item.owner === row.owner && item.targetTip === row.targetTip);
-  return { ...receipt, workspace, base: row.target, targetTip: row.targetTip, requirements: text,
-    checkEvidence: ready?.evidence ?? options["check-record"], readiness: ready?.link };
+  return { workspace, head: row.head, target: row.target, requirements: text,
+    checkEvidence: receipt.originalRecord, portableEvidence: ready?.evidence, ...(gap && { gap }),
+    ...(base && { diff: shellCommand(["git", "-C", workspace, "diff", base, row.head]),
+      checks: roleCommand("checks", url, row.verifier, known) }),
+    publish: roleCommand("verdict", url, row.verifier, known, "--head", row.head) };
+}
+
+function verifiedCheckout(cwd, pr, row) {
+  const record = join(cwd, ".git", "mmw-verifier.json");
+  const checkout = JSON.parse(readFileSync(record, "utf8"));
+  use(checkout.assignment === row.verifier && checkout.pr === pr.url && checkout.head === row.head
+    && git(cwd, "rev-parse", "HEAD") === row.head && !git(cwd, "status", "--porcelain"),
+  "Use the clean, isolated checkout for your assigned revision.");
+  return { record, checkout };
+}
+
+function checks(url, options) {
+  const pr = readPR(url);
+  const { row } = reservation(pr, options);
+  const cwd = options.workspace ?? process.cwd();
+  const { record, checkout } = verifiedCheckout(cwd, pr, row);
+  if (!oid(checkout.base) || !existsSync(join(cwd, "scripts/check"))) {
+    return { status: "incomplete", reason: "No repository check entry or assigned range. Verify with the project's checks." };
+  }
+  const result = verifierChecks(cwd, checkout, row.environment, options.evidence);
+  if (result.status === "failed" || result.status === "passed") {
+    const temporary = `${record}.${randomUUID()}.tmp`;
+    writeFileSync(temporary, JSON.stringify({ ...checkout, checks: result.status }), { mode: 0o600, flag: "wx" });
+    renameSync(temporary, record);
+  }
+  return result;
 }
 
 function verdict(url, options) {
   const pr = readPR(url);
   const { row, rows } = reservation(pr, options);
   const cwd = options.workspace ?? process.cwd();
-  const checkout = JSON.parse(readFileSync(join(cwd, ".git", "mmw-verifier.json"), "utf8"));
-  use(checkout.assignment === row.verifier && checkout.pr === url && checkout.head === row.head && options.head === row.head
-    && git(cwd, "rev-parse", "HEAD") === row.head && !git(cwd, "status", "--porcelain"),
-  "Publish from the clean, isolated checkout for your assigned revision.");
+  const { checkout } = verifiedCheckout(cwd, pr, row);
+  use(options.head === row.head, "Publish for the assigned revision.");
   const { revision } = originals(row);
   use(revision === checkout.criteria, "The original requirements changed. Reconcile the current agreement before publishing.");
   use(["PASS", "PASS+NOTES", "FAIL"].includes(options.outcome) && options["body-file"], "Supply the verdict and its evidence.");
+  use(!passing(options.outcome) || checkout.checks !== "failed", "Resolve the failed independent checks before publishing a passing verdict.");
   const body = readFileSync(options["body-file"], "utf8").trim();
   use(body.length > 0, "The independent verdict needs an evidence body.");
   const summary = `**${options.outcome}** · \`${row.head}\` · ${row.verifier}\n\n${body}`;
   const publication = note(pr, { type: "verdict", key: row.verifier, head: row.head, target: row.target,
     targetTip: row.targetTip, criteria: revision, outcome: options.outcome, ...(row.ticket ? { ticket: row.ticket } : {}) },
   summary, rows);
-  return { pr: url, head: row.head, verifier: row.verifier, verdict: options.outcome, publication };
+  return { pr: url, head: row.head, verifier: row.verifier, verdict: options.outcome, publication,
+    ...(passing(options.outcome) && { land: operationCommand("land", url, options,
+      [...(row.ticket ? ["--ticket", row.ticket] : []), "--publication", publication]) }) };
 }
 
 function landingArgs(pr, record) {
   return [resource("./land-pr.mjs"), pr.repository, pr.number, record.target, record.targetTip, record.head];
 }
 
+function carryVerdict(pr, issue, claim, rows, proof, target, evidence, options) {
+  use(issue && options.workspace && options["carry-verdict"] && /^https:\/\//.test(evidence ?? "")
+    && oid(target) && target !== proof.targetTip,
+  "A different head requires authorized clean-rebase evidence and the assigned checkout.");
+  const head = pr.head.sha;
+  const ready = rows.find(row => row.type === "ready" && row.head === head && row.owner === claim.owner
+    && row.ticket === issue.url && row.target === pr.base.ref && row.targetTip === target);
+  use(ready, "The rebased head needs its own ready check receipt for the prepared target.");
+  const workspace = checkOwnerWorkspace(issue, claim, options);
+  use(git(workspace, "rev-parse", "HEAD") === head && !git(workspace, "status", "--porcelain"),
+    "Use the clean checkout of the rebased head.");
+  use(git(workspace, "merge-base", target, head) === target, "The rebased head must descend from the prepared target.");
+  const tree = git(workspace, "merge-tree", "--write-tree", target, proof.head);
+  use(oid(tree) && tree === ready.tree && tree === git(workspace, "rev-parse", "HEAD^{tree}"),
+    "The rebased tree differs from the verified merge result.");
+}
+
 async function land(url, options) {
   authorized(options);
   const pr = readPR(url);
-  const { issue, claim } = delivery(pr, options.ticket);
+  const issue = options.ticket && readIssue(options.ticket);
   authorized(options, issue);
+  const { claim } = delivery(pr, issue);
   const rows = comments(pr);
   const record = history(pr, options.ticket, rows, claim);
   const proof = confirmPublication(pr, record, options, rows);
-  use(passing(proof.outcome) && proof.head === pr.head.sha, "Landing requires a passing verdict for the exact current head.");
+  use(passing(proof.outcome), "Landing requires a passing verdict.");
   const launch = record.launches.find(item => item.verifier === proof.key);
-  const certified = comments(pr);
-  const verification = history(pr, options.ticket, certified, claim);
-  const decision = verificationDecision({ scope: verification.scope, revision: pr.head.sha, record: verification });
-  use(decision.next === "use-verdict" && decision.mergeEvidence === proof.link, "The applicable independent attempt must authorize the exact head.");
+  const certified = rows;
   const pending = certified.find(row => row.type === "pending-merge");
+  const head = pr.head.sha;
+  const carried = head !== proof.head;
   const preparedTarget = pending?.targetTip ?? options["prepared-target"] ?? proof.targetTip;
+  const mergeEvidence = pending?.mergeEvidence ?? options["merge-evidence"];
   const deployment = pending?.deployment ?? options["require-deployment"];
   const watchRequired = pending?.watchRequired ?? Boolean(options["require-watch"] || deployment);
-  use(!pending || (pending.head === proof.head && pending.publication === proof.link
+  use(!pending || (pending.head === head && pending.publication === proof.link && pending.verifiedHead === (carried ? proof.head : undefined)
     && (!options["prepared-target"] || options["prepared-target"] === preparedTarget)
     && (!options["require-watch"] || watchRequired)
     && (!options["require-deployment"] || options["require-deployment"] === deployment)),
   "Reconcile the outstanding merge against its exact authorized revision.");
-  const prepared = { ...proof, targetTip: preparedTarget };
+  const verification = history(pr, options.ticket, certified, claim);
+  if (carried) {
+    if (!pending) carryVerdict(pr, issue, claim, certified, proof, preparedTarget, mergeEvidence, options);
+    verification.carriedVerdict = { revision: head, verdictEvidence: proof.link, evidence: mergeEvidence };
+  }
+  const decision = verificationDecision({ scope: verification.scope, revision: head, record: verification });
+  use(decision.next === "use-verdict" && decision.mergeEvidence === (carried ? mergeEvidence : proof.link),
+    "The applicable independent attempt must authorize the exact head.");
+  const prepared = { ...proof, head, targetTip: preparedTarget };
   if (!pr.merged) {
     use(proof.criteria === originals(launch).revision, "The original requirements changed after verification.");
     use(!pending || options["confirmed-unmerged"], "Reconcile the pending merge before another write.");
     const gate = await reader.readiness(url);
-    const blocked = gates(gate, pr, proof.head);
+    const blocked = gates(gate, pr, head);
     use(!blocked, `Landing blocked: ${blocked}.`);
     use(oid(preparedTarget) && gate.targetTip === preparedTarget, "The target changed. Apply merge preparation before landing.");
-    const mergeEvidence = pending?.mergeEvidence ?? options["merge-evidence"];
     use(preparedTarget === proof.targetTip || /^https:\/\//.test(mergeEvidence ?? ""),
       "A refreshed target requires the coordinator's evidence for the prepared combination.");
-    note(pr, { type: "pending-merge", key: proof.head, head: proof.head, targetTip: preparedTarget, publication: proof.link,
-      watchRequired, ...(deployment && { deployment }), ...(mergeEvidence && { mergeEvidence }) },
-    `Authorized merge of \`${proof.head}\` onto \`${preparedTarget}\`.\n\n${[proof.link, mergeEvidence].filter(Boolean).join("\n")}`, certified);
+    note(pr, { type: "pending-merge", key: head, head, targetTip: preparedTarget, publication: proof.link,
+      watchRequired, ...(deployment && { deployment }), ...(mergeEvidence && { mergeEvidence }), ...(carried && { verifiedHead: proof.head }) },
+    `Authorized merge of \`${head}\` onto \`${preparedTarget}\`.\n\n${[proof.link, mergeEvidence].filter(Boolean).join("\n")}`, certified);
   } else {
     use(pending, "The merge has no retained Autopilot landing authorization.");
   }
@@ -479,12 +582,17 @@ async function land(url, options) {
   const watchRecoveryKey = `${watchKey}@PASS`;
   const watched = certified.findLast(row => row.type === "watch" && (row.key === watchKey || row.key === watchRecoveryKey)
     && (!watchRequired || row.watchRequired === true && row.deployment === deployment));
+  const deploymentRecord = deployment && certified.find(row => row.type === "deployment" && row.key === watchKey);
   const result = { type: "landing", ...(issue && { ticket: issue.url }), pr: url, ...actual,
-    verdict: proof.outcome, publication: proof.link, watch: watched?.outcome ?? "pending",
-    watchRequired, ...(deployment && { deployment }), ...(watchRequired && { deploymentSuccess: watched?.outcome === "PASS" }) };
+    verdict: proof.outcome, publication: proof.link, ...(carried && { verifiedHead: proof.head, mergeEvidence }),
+    watch: watched?.outcome ?? "pending", watchRequired, ...(deployment && { deployment }),
+    ...(watchRequired && { deploymentSuccess: Boolean(deploymentRecord || watched?.outcome === "PASS") }) };
 
-  if (issue) saveIssueRecord(issue, "Result", result, `Delivered in ${url} at \`${actual.mergeCommit}\`. Evidence: ${proof.link}`, true);
+  let closed = issue && saveIssueRecord(issue, "Result", result, `Delivered in ${url} at \`${actual.mergeCommit}\`. Evidence: ${proof.link}`, true);
   let observed;
+  let observation;
+  let watchEvidence = watched?.link;
+  let deploymentEvidence = deploymentRecord?.link;
   if (!watched || (watchRequired && watched.outcome === "FAIL")) {
     try {
       observed = run(process.execPath, [resource("./watch-merge.mjs"), pr.repository, actual.mergeCommit,
@@ -493,16 +601,27 @@ async function land(url, options) {
     } catch (error) {
       observed = error.stdout;
     }
-    const status = observed?.match(/^(PASS|FAIL|NO_RUNS|PENDING|UNKNOWN) /m)?.[1];
+    const report = observed?.match(/^(PASS|FAIL|NO_RUNS|PENDING|UNKNOWN) [^\n]+(?:\n(DEPLOYMENT PASS [^\n]+))?/m);
+    const status = report?.[1];
+    const deploymentPassed = deployment && !result.deploymentSuccess
+      && report?.[2] === `DEPLOYMENT PASS ${pr.repository} ${actual.mergeCommit}`;
+    if (deploymentPassed) {
+      deploymentEvidence = note(pr, { type: "deployment", key: watchKey },
+        `Required workflow ${deployment} succeeded for \`${actual.mergeCommit}\`.`, certified);
+      result.deploymentSuccess = true;
+    }
     if (status !== watched?.outcome && (status === "PASS" || status === "FAIL" || (status === "NO_RUNS" && !watchRequired))) {
-      note(pr, { type: "watch", key: watched ? watchRecoveryKey : watchKey, outcome: status,
+      watchEvidence = note(pr, { type: "watch", key: watched ? watchRecoveryKey : watchKey, outcome: status,
         watchRequired, ...(deployment && { deployment }) }, observed, certified);
       result.watch = status;
-      if (watchRequired) result.deploymentSuccess = status === "PASS";
-      if (issue) saveIssueRecord(readIssue(issue.url), "Result", result, "", true);
+      if (watchRequired && !deployment) result.deploymentSuccess = status === "PASS";
     } else if (observed && status === watched?.outcome && watched?.comment.startsWith(`${observed}\n\n`)) {
       observed = undefined;
     }
+    if (closed && (deploymentPassed || result.watch !== (watched?.outcome ?? "pending"))) {
+      closed = saveIssueRecord(closed, "Result", result, "", true);
+    }
+    if (observed) observation = report?.[0].split("\n")[0];
   }
   const retainedRelease = certified.find(row => row.type === "release" && row.key === actual.mergeCommit);
   if (options.released && !retainedRelease) {
@@ -515,21 +634,38 @@ async function land(url, options) {
     try {
       const authorizedDependents = options.queue && issue ? directDependents(issue, options.queue) : [];
       const tickets = [...new Set([...authorizedDependents, ...(options.next ?? [])])];
-      if (tickets.length) advanced = await next(tickets, { ...options, base: proof.target });
+      if (tickets.length) advanced = await next(tickets, {
+        base: proof.target,
+        authorize: options.authorize,
+        reserved: options.reserved,
+        environment: options.environment,
+        home: options.home,
+        host: options.host,
+        slots: options.slots,
+        needed: options.needed,
+        "can-finish": options["can-finish"],
+        "confirmed-human": options["confirmed-human"],
+      });
     } catch (error) {
       advanced = { action: "reconcile-dependents", reason: error.stderr?.trim() || error.message };
     }
   }
   return { pr: url, ...actual, status: saved && watched && watched.outcome === result.watch && !advanced && !options.release && !observed ? "idle" : "merged",
-    watch: result.watch, ...(observed && { observation: observed }), ...(advanced && { advanced }),
+    confirmed: "Merge into target confirmed by both parents. Base is the first parent at landing.",
+    verifier: proof.key, verdict: result.verdict, publication: result.publication,
+    ...(carried && { verifiedHead: proof.head, mergeEvidence }),
+    ...(closed && { issue: { url: closed.url, state: closed.state, result: "recorded" } }),
+    watch: result.watch, watchRequired, ...(deployment && { deployment }),
+    ...(watchRequired && { deploymentSuccess: result.deploymentSuccess }),
+    ...(watchEvidence && { watchEvidence }), ...(deploymentEvidence && { deploymentEvidence }), ...(observation && { observation }), ...(advanced && { advanced }),
     ...(claim && options.release && !retainedRelease && !options.released ? { release: { action: "native-release", owner: claim.owner, head: actual.head } } : {}) };
 }
 
-const commands = { next, start, submit, receive, inspect, verdict, land };
+const commands = { next, start, submit, receive, inspect, checks, verdict, land };
 const strings = ["environment", "home", "base", "slots", "branch", "assignment", "workspace", "message", "title", "body-file",
   "ticket", "owner", "source", "head", "outcome", "verifier", "publication", "evidence", "never-started", "check-record",
-  "review", "reviewed-revision", "released", "queue", "prepared-target", "merge-evidence", "require-deployment"];
-const booleans = ["help", "authorize", "reserved", "draft", "needed", "repair", "confirmed-unmerged", "require-watch", "release"];
+  "review", "reviewed-revision", "released", "queue", "prepared-target", "merge-evidence", "require-deployment", "host", "can-finish"];
+const booleans = ["help", "authorize", "reserved", "draft", "needed", "repair", "confirmed-unmerged", "require-watch", "release", "pickup", "confirmed-new", "carry-verdict"];
 
 try {
   const [operation, ...args] = process.argv.slice(2);
@@ -541,6 +677,7 @@ try {
       ...Object.fromEntries(strings.map(name => [name, { type: "string" }])),
       ...Object.fromEntries(booleans.map(name => [name, { type: "boolean" }])),
       next: { type: "string", multiple: true },
+      "confirmed-human": { type: "string", multiple: true },
       finding: { type: "string", multiple: true },
     } });
     const { values, positionals } = parsed;
@@ -548,6 +685,8 @@ try {
     else {
       values.environment ??= process.env.MMW_AUTOPILOT_ENV ?? "local";
       use(["local", "cloud"].includes(values.environment), "Execution environment must be local or cloud.");
+      use(!values.host || values.environment === "local" && ["codex", "agy", "native"].includes(values.host),
+        "Select codex, agy or native only for the local environment.");
       use(positionals.length >= 1 && (operation === "next" || positionals.length === 1), help);
       console.log(JSON.stringify(await commands[operation](operation === "next" ? positionals : positionals[0], values)));
     }

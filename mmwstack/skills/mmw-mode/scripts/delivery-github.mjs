@@ -62,6 +62,10 @@ function records(body) {
 
 const section = name => new RegExp(`^## ${name}[ \\t]*\\r?$\\n([\\s\\S]*?)(?=^#{1,2} |$(?![\\s\\S]))`, "gm");
 
+export function retainedHandoff(issue) {
+  return [...issue.body.matchAll(section("Handoff"))].some(match => match[1].trim());
+}
+
 export function issueRecord(issue, title) {
   const matches = [...issue.body.matchAll(section(title))];
   if (matches.length > 1) throw new Error(`Resolve duplicate ${title} sections on ${issue.url}.`);
@@ -111,8 +115,9 @@ export function note(pr, record, body, existing = comments(pr)) {
     return saved.link;
   }
   try {
-    const comment = api(`${pr.root}/issues/${pr.number}/comments`, "--method", "POST", "-f", `body=${body}\n\n${marker(record)}`);
-    if (!comment.html_url?.startsWith(`${pr.url}#issuecomment-`)) throw new Error("No confirmed PR comment link.");
+    const text = `${body}\n\n${marker(record)}`;
+    const comment = api(`${pr.root}/issues/${pr.number}/comments`, "--method", "POST", "-f", `body=${text}`);
+    if (comment.body !== text || !comment.html_url?.startsWith(`${pr.url}#issuecomment-`)) throw new Error("PR comment receipt did not confirm the saved record.");
     return comment.html_url;
   } catch (error) {
     const actual = match(comments(pr));

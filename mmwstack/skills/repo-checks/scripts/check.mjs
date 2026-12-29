@@ -998,12 +998,14 @@ function report(facts) {
   return facts;
 }
 
-const replayUsage = 'Usage: scripts/check replay <pr> | replay --range <base>..<head> [--evidence <file> | --export-evidence] [--json].';
+const replayUsage = 'Usage: scripts/check replay <pr> | replay --range <base>..<head> [--evidence <file> | --run-record <file> | --export-evidence] [--json].';
 
 async function replay(schema, facts, args) {
   const exportEvidence = args[3] === '--export-evidence' && args.length === 4 && json;
   const evidenceFile = args[3] === '--evidence' && args.length === 5 ? args[4] : null;
-  if (args[1] === '--range' && (args.length === 3 || exportEvidence || evidenceFile)) {
+  const runRecord = args[3] === '--run-record' && args.length === 5 ? args[4] : null;
+  const compareEvidence = exportEvidence || evidenceFile || runRecord;
+  if (args[1] === '--range' && (args.length === 3 || compareEvidence)) {
     const parts = args[2].split('..');
     if (parts.length !== 2 || parts.some(ref => !ref || ref.startsWith('-') || ref.startsWith('.'))) {
       throw new RequestError(replayUsage, 'usage');
@@ -1046,7 +1048,7 @@ async function replay(schema, facts, args) {
   facts.identity.config_hash = hash(configBytes);
   facts.identity.engine_hash = loadedEngineHash;
   facts.identity.cloud_config_hash = cloud.hash;
-  if ((exportEvidence || evidenceFile) && (facts.identity.dirty || facts.identity.head !== facts.range.head ||
+  if (compareEvidence && (facts.identity.dirty || facts.identity.head !== facts.range.head ||
       !isAncestor(facts.range.base, facts.range.head))) {
     throw new RequestError('Evidence replay requires a clean checkout of the requested head and an ancestor base.');
   }
@@ -1054,7 +1056,7 @@ async function replay(schema, facts, args) {
   facts.identity_after = currentIdentity(facts.mode, config);
   if (facts.range) {
     facts.coverage_changes = coverageChanges(config, facts.range.base);
-    if (exportEvidence || evidenceFile) replayEvidence(config, facts, { exportEvidence, evidenceFile });
+    if (compareEvidence) replayEvidence(config, facts, { exportEvidence, evidenceFile, runRecord });
   }
   facts.ok = true;
   facts.exit_code = 0;
@@ -1344,7 +1346,9 @@ function runStorage(facts) {
   mkdirSync(logs, { recursive: true });
   mkdirSync(records, { recursive: true });
   facts.storage = { worktree_dir: folder, record: join(records, `${id}.json`), logs };
-  writeFileSync(join(logs, '.active.json'), JSON.stringify({ pid: process.pid, start: processStart(process.pid) }));
+  const marker = join(logs, '.active.tmp');
+  writeFileSync(marker, JSON.stringify({ pid: process.pid, start: processStart(process.pid) }));
+  renameSync(marker, join(logs, '.active.json'));
 }
 
 function executablePath(name) {
@@ -1454,18 +1458,28 @@ function processStart(pid) {
   if (process.platform === 'linux') {
     try {
       const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
-      return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19];
-    } catch (error) { if (error.code === 'ENOENT') return null; throw error; }
+      return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19] || null;
+    } catch (error) {
+      if (['ENOENT', 'EACCES', 'EPERM'].includes(error.code)) return null;
+      throw error;
+    }
   }
   const probe = process.platform === 'win32'
     ? spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `(Get-Process -Id ${Number(pid)} -ErrorAction SilentlyContinue).StartTime.ToUniversalTime().Ticks`], { encoding: 'utf8', timeout: 5000 })
     : spawnSync('ps', ['-p', String(pid), '-o', 'lstart='], { encoding: 'utf8', timeout: 2000 });
-  if (probe.error) throw probe.error;
-  return probe.status === 0 && probe.stdout.trim() ? probe.stdout.trim() : null;
+  return probe.status === 0 ? probe.stdout?.trim() || null : null;
 }
 
-function liveOwner(owner) {
-  return Boolean(owner?.start && processStart(owner.pid) === owner.start);
+function ownerGone(owner) {
+  if (!Number.isSafeInteger(owner?.pid) || owner.pid <= 0) return false;
+  try {
+    process.kill(owner.pid, 0);
+  } catch (error) {
+    return error.code === 'ESRCH';
+  }
+  if (typeof owner.start !== 'string' || !owner.start) return false;
+  const start = processStart(owner.pid);
+  return Boolean(start && start !== owner.start);
 }
 
 function cacheLocks() {
@@ -1513,7 +1527,7 @@ async function acquireLock(name, timeout, cancelled) {
         if (!tokens.length) { removeToken(canonical, null); continue; }
         const observedToken = tokens[0];
         observed = JSON.parse(readFileSync(join(canonical, observedToken), 'utf8'));
-        if (!liveOwner(observed)) { removeToken(canonical, observedToken); continue; }
+        if (ownerGone(observed)) { removeToken(canonical, observedToken); continue; }
       } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
       if (!waited) { sendWorker({ type: 'event', event: { type: 'WAIT', lock: name, holder: observed } }); waited = true; }
       if (performance.now() >= deadline) return {
@@ -1590,7 +1604,7 @@ async function acquireSlotLease(slot, timeout, cancelled) {
           if (error.code === 'ENOENT') continue;
           throw error;
         }
-        if (!liveOwner(observed)) {
+        if (ownerGone(observed)) {
           removeToken(entryPath, observedToken);
           reaped = true;
           continue;
@@ -1889,17 +1903,34 @@ function portableRecord(record, id) {
   };
 }
 
-function localEvidence() {
-  const folder = worktreeRecords();
+function retainedEvidence(folder, worktree) {
   if (!existsSync(folder)) return [];
-  const worktree = git('rev-parse', '--show-toplevel').trim();
-  return readdirSync(folder).filter(file => file.endsWith('.json')).flatMap(file => {
+  return readdirSync(folder).filter(file => /^\d+-[a-f0-9-]+\.json$/.test(file)).flatMap(file => {
     const path = join(folder, file);
     const raw = readOptionalJson(path);
     if (raw?.identity?.worktree !== worktree) return [];
     const evidence = portableRecord(raw, file);
     return evidence ? [{ evidence, raw, path }] : [];
   });
+}
+
+function localEvidence() {
+  return retainedEvidence(worktreeRecords(), git('rev-parse', '--show-toplevel').trim());
+}
+
+function originalEvidence(path, { base, head }) {
+  const recordPath = realpathSync(path);
+  const folder = dirname(recordPath);
+  const anchor = readOptionalJson(recordPath);
+  const worktree = anchor?.identity?.worktree;
+  if (typeof worktree !== 'string' || !isAbsolute(worktree) || basename(folder) !== 'records' ||
+      basename(dirname(folder)) !== hash(worktree).slice(0, 24) || basename(dirname(dirname(folder))) !== 'repo-checks' ||
+      anchor.identity.head !== head || anchor.identity.dirty !== false || !selectionBaseCommits(anchor).includes(base)) {
+    throw new Error('record does not describe the clean head and range under review');
+  }
+  const entries = retainedEvidence(folder, worktree);
+  if (!entries.some(entry => entry.path === recordPath)) throw new Error('record is not stable retained evidence');
+  return entries;
 }
 
 function applicableEvidence(config, facts, entries) {
@@ -2003,7 +2034,7 @@ function selectionContractions(facts, entries) {
   });
 }
 
-function replayEvidence(config, facts, { exportEvidence, evidenceFile }) {
+function replayEvidence(config, facts, { exportEvidence, evidenceFile, runRecord }) {
   if (!stableIdentity(facts.identity, facts.identity_after)) {
     throw new RequestError('Checkout, configuration, engine or environment changed during selection replay.');
   }
@@ -2012,9 +2043,14 @@ function replayEvidence(config, facts, { exportEvidence, evidenceFile }) {
   if (exportEvidence) {
     facts.evidence_bundle = { version: 1, records: local.map(entry => entry.evidence) };
   }
-  const entries = evidenceFile
-    ? [...new Map([...readEvidence(evidenceFile), ...local].map(entry => [entry.evidence.id, entry])).values()]
-    : local;
+  let imported = evidenceFile ? readEvidence(evidenceFile) : [];
+  let gap;
+  if (runRecord) {
+    try { imported = originalEvidence(runRecord, facts.range); }
+    catch (error) { gap = `Original run unavailable for reuse: ${error.message}`; }
+  }
+  const entries = [...new Map([...imported, ...local].map(entry => [entry.evidence.id, entry])).values()];
+  const localIds = new Set(local.map(entry => entry.evidence.id));
   facts.coverage_changes.push(...selectionContractions(facts, entries));
   const history = applicableEvidence(config, facts, entries);
   const covered = [];
@@ -2024,11 +2060,13 @@ function replayEvidence(config, facts, { exportEvidence, evidenceFile }) {
     if (origin && (item.check.needs ?? []).every(needSatisfied)) {
       covered.push({
         id: item.check.id, record: origin.evidence.id, head: origin.evidence.identity.head,
+        source: localIds.has(origin.evidence.id) ? 'retained' : 'original',
         coverage: origin.result.coverage, tests: origin.result.tests, timeout_s: origin.result.timeout_s,
+        command_hash: origin.result.command_hash,
       });
     } else rerun.push(item.check.id);
   }
-  facts.evidence = { covered, rerun };
+  facts.evidence = { covered, rerun, ...(gap && { gap }) };
 }
 
 function writeSelectionManifest(facts, planned) {
@@ -2228,9 +2266,11 @@ function retainRuns(folder) {
   for (const entry of readdirSync(logs)) {
     const path = join(logs, entry);
     try {
-      const names = readdirSync(path);
-      const active = names.filter(name => name.endsWith('.active.json')).some(name => liveOwner(readOptionalJson(join(path, name))));
-      if (!active) sets.push({ path, time: readOptionalJson(join(path, '.completed.json'))?.time ?? statSync(path).mtimeMs });
+      const owner = readOptionalJson(join(path, '.active.json'));
+      const completed = readOptionalJson(join(path, '.completed.json'));
+      if (owner ? ownerGone(owner) : completed) {
+        sets.push({ path, time: completed?.time ?? statSync(path).mtimeMs });
+      }
     } catch (error) { if (error.code !== 'ENOENT') throw error; }
   }
   sets.sort((a, b) => b.time - a.time || b.path.localeCompare(a.path));
@@ -2403,7 +2443,7 @@ if (typeof process.send === 'function' && args.length === 0) {
       '       scripts/check lint [--json]',
       '       scripts/check ensure [--check] [--json]',
       '       scripts/check report | selftest [--json]',
-      '       scripts/check replay <pr> | replay --range <base>..<head> [--evidence <file> | --export-evidence] [--json]',
+      '       scripts/check replay <pr> | replay --range <base>..<head> [--evidence <file> | --run-record <file> | --export-evidence] [--json]',
       '       scripts/check --staged | --push [--json]',
       '       scripts/check --help',
       '',

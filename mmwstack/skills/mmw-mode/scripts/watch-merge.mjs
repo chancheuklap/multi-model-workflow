@@ -108,7 +108,7 @@ function readFailedLog(repo, runId, query) {
 
 function formatRun(run) {
 	const state = run.status === "completed" ? (run.conclusion || "unknown") : run.status;
-	return `${run.name} [${state}] ${run.url || `#${run.databaseId}`}`;
+	return `${run.name} [${state}] ${run.url || `#${run.databaseId}`}`.replace(/[\r\n]+/g, " ");
 }
 
 async function main() {
@@ -151,8 +151,10 @@ async function main() {
 			observed.set(run.databaseId, run);
 		}
 	};
+	let deploymentPassed = false;
 	const report = (status, detail, code) => {
 		process.stdout.write([status, repo, sha, detail].filter(Boolean).join(" ") + "\n");
+		if (deploymentPassed) process.stdout.write(`DEPLOYMENT PASS ${repo} ${sha}\n`);
 		for (const run of observed.values()) process.stdout.write(`- ${formatRun(run)}\n`);
 		for (const run of observed.values()) {
 			if (run.status === "completed" && run.conclusion && !PASS_CONCLUSIONS.has(run.conclusion)) {
@@ -176,6 +178,7 @@ async function main() {
 	let lastError;
 	while (Date.now() < deadline) {
 		const listedAt = Date.now();
+		deploymentPassed = false;
 		try {
 			listCommitRuns(repo, sha, query, observe);
 			lastError = undefined;
@@ -183,9 +186,12 @@ async function main() {
 			discoveryDeadline ??= Date.now() + graceSeconds * 1000;
 			const runs = [...observed.values()];
 			const pending = runs.some((run) => run.status !== "completed");
-			if (!pending && (graceSeconds === 0 || listedAt >= discoveryDeadline)) {
-				const required = parsed.opts.deployment ? runs.filter(run => run.name === parsed.opts.deployment)
-					: parsed.opts.requireSuccess ? runs : undefined;
+			const discoveryComplete = graceSeconds === 0 || listedAt >= discoveryDeadline;
+			const deployment = parsed.opts.deployment && runs.filter(run => run.name === parsed.opts.deployment);
+			deploymentPassed = discoveryComplete && deployment?.length
+				&& deployment.every(run => run.status === "completed" && run.conclusion === "success");
+			if (!pending && discoveryComplete) {
+				const required = deployment || (parsed.opts.requireSuccess ? runs : undefined);
 				if (runs.some(run => !run.conclusion)) return report("UNKNOWN", "(missing conclusion)", 3);
 				const failed = runs.filter(run => !PASS_CONCLUSIONS.has(run.conclusion)).length;
 				if (failed) return report("FAIL", `(${failed} failed, 0 pending)`, 1);
