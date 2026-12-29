@@ -22,7 +22,7 @@ For a follow-up commit the engine also considers the latest successful ordinary 
 
 ### Independent review
 
-For manual evidence handoff, share `storage.record` from the owner's clean pre-push `scripts/check --json` run when the verifier can read it. Where the checkouts cannot share local records, the owner exports a compact bundle from the execution checkout using the run's merge base and revision:
+The PR owner runs `scripts/check --json` on the clean revision before pushing and shares the run's `storage.record` when the verifier can read it. Where the checkouts cannot share local records, the owner exports a compact bundle from the execution checkout using the run's merge base and revision:
 
 ```sh
 scripts/check replay --range "$base..$head" --export-evidence --json |
@@ -31,7 +31,7 @@ scripts/check replay --range "$base..$head" --export-evidence --json |
 
 The bundle contains retained execution metadata, including original run IDs and newer outcomes. Share it through an artifact location the verifier can read. Bundle paths are repository-relative and the bundle omits logs, expanded commands and environment values. Use evidence from a known execution. Inspect a specific accessible log when the outcome needs supporting detail.
 
-For manual replay at the clean PR head, use the same engine and execution policy. In Cloud, use the [command-scoped launcher](../SKILL.md#codex-cloud) for both execution and replay.
+At the clean PR head, the verifier uses the same engine and execution policy to replay the actual selection. In Cloud, use the [command-scoped launcher](../SKILL.md#codex-cloud) for both execution and replay.
 
 ```sh
 scripts/check replay --range "$base..$head" --evidence "$evidence" --json

@@ -88,7 +88,7 @@ function ownerLaunch(issue, claim, options) {
   const invocation = roleCommand("start", issue.url, claim.owner, { ...options, environment, project });
   const brief = [
     invocation,
-    `Read and follow ${resource("../references/autopilot-owner.md")}.`,
+    `Read and follow ${resource("../references/autopilot-owner.md")}. Return the ready submit receipt and remaining acceptance evidence once.`,
   ].join("\n");
   const action = launch("PR owner", claim.owner, brief, { ...options, environment: claim.environment });
   return action.host ? { ...action, ticket: issue.url, workspace: options.workspace, base: claim.base, branch: claim.branch } : action;
@@ -101,7 +101,7 @@ function verifierLaunch(pr, record, options) {
   const inspection = roleCommand("inspect", pr.url, record.verifier, { environment, project, home: options.home, host: options.host }, ...evidence);
   const brief = [
     inspection,
-    `Read and follow ${resource("../references/pr-verifier.md")} before deciding.`,
+    `Read and follow ${resource("../references/pr-verifier.md")} before deciding. Use the returned original criteria, diff, checks and publish commands under that method.`,
   ].join("\n");
   return launch("verifier", record.verifier, brief, { ...options, environment: record.environment });
 }
