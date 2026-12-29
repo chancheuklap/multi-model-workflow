@@ -220,10 +220,11 @@ async function submit(ticket, options) {
   use(!known || linked(known, ticket), "Existing branch PR must link to this execution ticket.");
   use(!claim.pr || before === claim.pr, "The assigned PR changed.");
   if (!known) use(options.title && options["body-file"], "Use the title and PR body for a new PR.");
+  const { text } = readOriginals(ticket);
   projectCommand("git", ["fetch", "origin", `refs/heads/${claim.base}`], { cwd, environment: claim.environment });
   const localTarget = git(cwd, "rev-parse", `origin/${claim.base}`);
   const { head, tree, ...checkProof } = checkedHead(cwd, claim.environment, claim.base,
-    { message: options.message, namedCommands: commandLiterals(issue.body) });
+    { message: options.message, namedCommands: commandLiterals(text) });
   use(head !== claim.revision || Boolean(known), "There is no settled change to submit.");
   if (known?.head.sha !== head) {
     const tracked = git(cwd, "for-each-ref", "--format=%(objectname)", `refs/remotes/origin/${claim.branch}`);

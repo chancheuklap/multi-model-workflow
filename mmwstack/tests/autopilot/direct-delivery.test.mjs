@@ -426,31 +426,46 @@ test("large selections retain exact evidence behind a bounded receipt", { timeou
   assert.equal(readFileSync(f.env.MMW_TEST_CHECKS, "utf8"), "checked\n");
 });
 
-test("a named project script is reported from fresh and reused execution without declared test files", { timeout: 100_000 }, t => {
+test("owner and verifier report a project script named only in the applicable parent scope", { timeout: 100_000 }, t => {
   const f = fixture(t);
   const script = "./scripts/smoke";
+  const background = "./scripts/background";
   chmodSync(f.input("seed/scripts/smoke", "#!/bin/sh\nprintf 'checked\\n' >> \"$MMW_TEST_CHECKS\"\n"), 0o755);
+  chmodSync(f.input("seed/scripts/background", "#!/bin/sh\nexit 0\n"), 0o755);
   const config = JSON.parse(readFileSync(join(f.seed, ".agents/checks.json"), "utf8"));
-  config.checks = [{ id: "smoke", run: script, inputs: ["answer.txt"], tests: [], ci: false, ci_reason: "Isolated fixture." }];
+  config.checks = [["smoke", script], ["background", background]].map(([id, run]) =>
+    ({ id, run, inputs: ["answer.txt"], tests: [], ci: false, ci_reason: "Isolated fixture." }));
   f.input("seed/.agents/checks.json", JSON.stringify(config));
   f.git(f.seed, "add", ".");
   f.git(f.seed, "commit", "-m", "Configure a project script without test files");
   f.git(f.seed, "push", "origin", f.base);
   const state = f.state();
-  state.issues[1].body = `## Agreed work\nExecute the project smoke check.\n\n\`\`\`sh\n${script}\n\`\`\`\n`;
+  const parent = f.ticket(8);
+  state.issues[8].body = `## Acceptance\nRun \`${script}\`.\n\n## Unrelated scope\nRun \`${background}\`.\n`;
+  const fingerprint = execFileSync(process.execPath, [join(pack, "skills/mmw-mode/scripts/select-spec.mjs"), "--fingerprint"], {
+    input: JSON.stringify({ url: parent, updatedAt: "2026-12-28T00:00:00Z", body: state.issues[8].body }), encoding: "utf8",
+  }).trim();
+  state.issues[1].body = `## Agreed work\nExecute the required project check.\n\n## Parent\n[Acceptance](${parent}#acceptance)\n\nRequirements fingerprint: \`${fingerprint}\`\n`;
   f.save(state);
   const ticket = f.ticket(1);
   const workspace = join(f.path, "owner");
   const { launches: [{ task: owner }] } = f.call(["next", ticket, "--base", f.base, "--authorize", "--workspace", workspace]);
   f.git(f.seed, "worktree", "add", "-b", "feat/1-delivery", workspace, f.base);
+  const started = f.call(["start", ticket, "--assignment", owner, "--workspace", workspace]);
+  assert.ok(started.requirements.includes(script));
+  assert.ok(!started.requirements.includes(background));
   f.input("owner/answer.txt", "Delivered\n");
   f.git(workspace, "add", "answer.txt");
   const submit = ["submit", ticket, "--assignment", owner, "--workspace", workspace];
   const ready = f.call([...submit, "--message", "Deliver", "--title", "Smoke check", "--body-file", f.input("pr.md", "Evidence.")]);
-  assert.deepEqual(ready.checks, [{ id: "smoke", status: "passed", source: "fresh", scope: "whole", command: script }]);
+  assert.deepEqual(ready.checks, [
+    { id: "smoke", status: "passed", source: "fresh", scope: "whole", command: script },
+    { id: "background", status: "passed", source: "fresh", scope: "whole" },
+  ]);
   const resubmitted = f.call(submit);
   assert.equal(resubmitted.checks[0].source, "reused");
   assert.equal(resubmitted.checks[0].command, script);
+  assert.equal(resubmitted.checks[1].command, undefined);
   const reader = JSON.parse(f.shell(ready.receive, "--owner", owner, "--authorize"));
   const view = JSON.parse(f.shell(callerBrief(reader).split("\n")[0], "--workspace", join(f.path, "reader")));
   const verified = JSON.parse(f.shell(view.checks));
@@ -458,6 +473,7 @@ test("a named project script is reported from fresh and reused execution without
   assert.equal(verified.results[0].source, "original");
   assert.equal(verified.results[0].command, script);
   assert.equal(verified.results[0].tests, undefined);
+  assert.equal(verified.results[1].command, undefined);
   assert.equal(readFileSync(f.env.MMW_TEST_CHECKS, "utf8"), "checked\n");
 });
 
