@@ -25,6 +25,8 @@ STE-inspired clarity is useful here; a universal controlled-English grammar is n
 
 Terminology consistency is scoped to the document and its product model, not a global one-word-one-meaning dictionary. Define an unfamiliar term only when the audience needs it and the source establishes its meaning; do not append a glossary to every output. Prefer the real interface term over an easier synonym that users cannot find on screen. For UI navigation paths, follow the breadcrumb rule in [write-product-localization.md](write-product-localization.md).
 
+For commands or configuration, see [commands and navigation](write-product-localization.md).
+
 ## Unresolved readings
 
 Apply the [meaning check](reader.md#meaning-check) in the assigned role. Route unresolved questions through the caller.
@@ -34,5 +36,3 @@ For an unresolved ambiguity, a review names the competing readings; a rewrite as
 ## Sources and Boundary
 
 This is an original adaptation informed by [asd-ste100-skill's writing-rule summary](https://github.com/danyuchn/asd-ste100-skill/blob/master/references/writing-rules.md) and its [scope and preservation guidance](https://github.com/danyuchn/asd-ste100-skill/blob/master/SKILL.md). It uses selected clarity principles, not that project's strict or STE-flavored modes. Waza does not reproduce the approved dictionary or certify ASD-STE100 compliance.
-
-When explicitly asked to assess compliance with a writing standard, consult its primary text at the applicable version and identify that version in the assessment. Report the requirements actually checked and any coverage gaps. Partial checks support only partial conclusions; missing source text or evidence rules out a claim of overall compliance. For STE, use the [official ASD-STE100 source](https://www.asd-ste100.org/). The [STEMG white paper on STE and AI](https://www.asd-ste100.org/assets/files/WhitePaper-ASD-STE100_and_AI.pdf) discusses the limits of AI-assisted technical writing and review.

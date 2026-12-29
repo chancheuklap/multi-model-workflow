@@ -63,10 +63,6 @@ Examples, not exhaustive -- any construction that performs insight rather than d
 > NO: "Imagine a world where every tool you use has a quiet intelligence behind it..." / "This will fundamentally reshape how we think about everything." / "will define the next era of computing"
 > OK: Describe what actually exists, what you're actually proposing, or what it actually does.
 
-**False vulnerability**: performative self-awareness:
-> NO: "And yes, I'm openly in love with the platform model"
-> OK: Real vulnerability is specific and uncomfortable. Skip the polish.
-
 **Vague attributions:**
 > NO: "Experts argue..." / "Industry reports suggest..." / "Observers have cited..."
 > OK: Name the expert, link the report, quote the person. If you can't, you don't have a source.
@@ -75,20 +71,9 @@ Examples, not exhaustive -- any construction that performs insight rather than d
 > NO: "the supervision paradox" / "the acceleration trap" / "workload creep"
 > OK: Describe the thing directly. Don't name it as if it's an established term.
 
-**The dead metaphor**: one metaphor used 10 times across a piece:
-> NO: "The ecosystem needs ecosystems to build ecosystem value."
-> OK: Use a metaphor once, then move on.
-
-**One-point dilution**: same argument restated 10 ways across 4000 words:
-> OK: Say it once. Add evidence or move on.
-
 **"Despite its challenges..." formula:**
 > NO: "Despite these challenges, the initiative continues to thrive."
 > OK: Either address the challenges or don't raise them.
-
-**Meta figure and diagram explanations:**
-> NO: "This diagram lists the sensor stack of a humanoid robot. With it in view, the previous problems become easier to place."
-> OK: The image or timeline itself. Let the surrounding judgment or personal project anchor carry the weight. Keep creation-process details only if they are themselves part of the story.
 
 ## Free-form articles and revisions
 

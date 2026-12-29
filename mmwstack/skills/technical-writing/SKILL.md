@@ -10,8 +10,9 @@ Apply [Reader and source](references/reader.md) per section. For engineering rea
 ## Choose the passage
 
 - Draft operator-facing prose in [Chinese](references/write-zh.md) by default. For Chinese labels, captions, names with long modifiers, mixed terms or paired translations, use the matching [language check](references/write-zh-bilingual.md). Use [English style](references/write-en.md) only for English passages.
-- For a free-form Chinese article or author edit, use the matching [article examples](references/write-zh-article.md). For authorized edits, long-draft structure or revision comparisons, select the matching [editing section](references/editing.md). For figures, use [visuals](references/visuals.md).
-- For actions and system states, apply [technical instructions](references/write-technical.md) in either language. For other ambiguous prose, consult just the [ambiguity catalog](references/write-technical.md#ambiguity-catalog) and [meaning check](references/reader.md#meaning-check). Use [commands and navigation paths](references/write-product-localization.md) for literal steps.
+- For a Chinese article, use [article examples](references/write-zh-article.md). For long-draft structure, use [structural review](references/long-form.md). For figures, use [visuals](references/visuals.md).
+- For edits, see [editing guidance](references/editing.md) and, for Chinese revisions, [author examples](references/write-zh-editing.md). Use [revision review](references/revision-review.md) only when asked to compare versions.
+- For actions and system states, apply [technical instructions](references/write-technical.md) in either language. For other ambiguous prose, consult just the [ambiguity catalog](references/write-technical.md#ambiguity-catalog) and [meaning check](references/reader.md#meaning-check). For literal steps or configuration explanations use [commands and navigation](references/write-product-localization.md).
 
 ## Pick the mode first (Diátaxis)
 
@@ -22,7 +23,7 @@ Use one mode per document, or per section when a required template serves multip
 - **Reference: facts for lookup.** Only describe. Be dry, complete, and sure. Mirror the structure of the thing described.
 - **Explanation: understanding and why.** One bounded topic. Give context: design decisions, history, constraints, alternatives. Opinion is allowed here and nowhere else.
 
-Have a view in explanation. Keep reference dry.
+Have a view in explanation.
 
 ## Procedures and layout
 
