@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, isAbsolute, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { oid, run } from "./delivery-github.mjs";
 
@@ -31,23 +31,69 @@ function pathProvided(workspace) {
   return workspace;
 }
 
-function checkout(repository, workspace, branch, revision, fetchRef) {
-  pathProvided(workspace);
-  if (existsSync(workspace)) throw new Error("Use a new isolated workspace for the requested checkout.");
-  git(process.cwd(), "init", workspace);
-  git(workspace, "remote", "add", "origin", `https://github.com/${repository}.git`);
-  git(workspace, "fetch", "--no-tags", "origin", fetchRef);
-  if (git(workspace, "rev-parse", "FETCH_HEAD") !== revision) throw new Error("The remote changed before isolated checkout.");
-  git(workspace, "checkout", ...(branch ? ["-b", branch, revision] : ["--detach", revision]));
-  if (branch) git(workspace, "config", `branch.${branch}.mmw-base`, fetchRef.split("/").slice(2).join("/"));
+export const gitDir = cwd => git(cwd, "rev-parse", "--absolute-git-dir");
+const commonGitDir = cwd => git(cwd, "rev-parse", "--path-format=absolute", "--git-common-dir");
 
-  return workspace;
+export function primaryWorktree(cwd = process.cwd()) {
+  return git(pathProvided(cwd), "worktree", "list", "--porcelain", "-z").split("\0")[0].slice("worktree ".length);
+}
+
+function linkedPath(project, name) {
+  return join(`${project}.worktrees`, name);
+}
+
+function addWorktree(project, cwd, args, revision) {
+  pathProvided(cwd);
+  if (existsSync(cwd)) throw new Error("Use a new isolated workspace for the requested checkout.");
+  git(project, "worktree", "add", ...args, "--", cwd, revision);
+}
+
+function remoteRefs(cwd, ...refs) {
+  return new Map(git(cwd, "ls-remote", "--refs", "origin", ...refs).split("\n")
+    .filter(Boolean).map(line => line.split("\t").reverse()));
+}
+
+export function obtainCommit(cwd, revision, ref = revision) {
+  if (!oid(revision)) throw new Error("Cannot confirm the requested Git revision.");
+  try { git(cwd, "cat-file", "-e", `${revision}^{commit}`); }
+  catch {
+    git(cwd, "fetch", "--no-tags", "--no-write-fetch-head", "--refmap=", "origin", ref);
+    git(cwd, "cat-file", "-e", `${revision}^{commit}`);
+  }
+  return revision;
+}
+
+export function submissionTarget(cwd, base) {
+  const ref = `refs/heads/${base}`;
+  return obtainCommit(cwd, remoteRefs(cwd, ref).get(ref), ref);
+}
+
+function cloudOwner(issue, claim, options) {
+  const { branch, base, revision } = claim;
+  const project = primaryWorktree(options.project);
+  verifyOrigin(project, issue.repository);
+  const cwd = options.workspace ?? linkedPath(project, branch.slice(branch.indexOf("/") + 1));
+  if (options.pickup) {
+    if (commonGitDir(cwd) !== commonGitDir(project)) throw new Error("Use the retained worktree in the assigned project.");
+    const recordedBase = git(cwd, "config", "--get", `branch.${branch}.mmw-base`);
+    if (recordedBase !== base) throw new Error("The retained writer worktree has a different assigned base.");
+    return cwd;
+  }
+  const baseRef = `refs/heads/${base}`;
+  const branchRef = `refs/heads/${branch}`;
+  obtainCommit(project, revision, baseRef);
+  const refs = remoteRefs(project, baseRef, branchRef);
+  if (refs.get(baseRef) !== revision || refs.has(branchRef)) {
+    throw new Error("The remote base or writer branch changed. Reconcile the assignment.");
+  }
+  addWorktree(project, cwd, ["--no-track", "-b", branch], revision);
+  git(cwd, "config", `branch.${branch}.mmw-base`, base);
+  return cwd;
 }
 
 export function ownerWorkspace(issue, claim, options) {
   const { environment, branch, base, revision } = claim;
-  let cwd = options.workspace;
-  if (!cwd && environment === "cloud" && !options.pickup) cwd = join(mkdtempSync(join(tmpdir(), "mmw-owner-")), "project");
+  let cwd = environment === "cloud" ? cloudOwner(issue, claim, options) : options.workspace;
   if (environment === "local" && (!cwd || options.pickup)) {
     const home = options.home ?? packRoot;
     const match = branch.match(new RegExp(`^([a-z]+)/${issue.number}-(.+)$`));
@@ -62,10 +108,6 @@ export function ownerWorkspace(issue, claim, options) {
     }
     cwd = assigned;
   }
-  pathProvided(cwd);
-  if (!existsSync(cwd) && environment === "cloud" && !options.pickup) {
-    checkout(issue.repository, cwd, branch, revision, `refs/heads/${base}`);
-  }
   const workspace = checkOwnerWorkspace(issue, claim, { ...options, workspace: cwd });
   if (!options.pickup && (git(workspace, "rev-parse", "HEAD") !== revision || git(workspace, "status", "--porcelain"))) {
     throw new Error("The fresh workspace is not clean at the confirmed assignment tip. Reconcile without discarding work.");
@@ -78,7 +120,8 @@ export function checkOwnerWorkspace(issue, claim, options) {
   verifyOrigin(cwd, issue.repository);
   if (realpathSync(git(cwd, "rev-parse", "--show-toplevel")) !== cwd
       || git(cwd, "branch", "--show-current") !== claim.branch
-      || (claim.environment === "local" && git(cwd, "rev-parse", "--git-dir") === git(cwd, "rev-parse", "--git-common-dir"))) {
+      || gitDir(cwd) === commonGitDir(cwd)
+      || (options.project && commonGitDir(cwd) !== commonGitDir(pathProvided(options.project)))) {
     throw new Error("Use the assigned isolated writer checkout and branch.");
   }
   const head = git(cwd, "rev-parse", "HEAD");
@@ -87,10 +130,28 @@ export function checkOwnerWorkspace(issue, claim, options) {
   return cwd;
 }
 
-export function independentWorkspace(pr, workspace) {
-  const cwd = workspace ?? join(mkdtempSync(join(tmpdir(), "mmw-verifier-")), "project");
-  checkout(pr.repository, cwd, undefined, pr.head.sha, `refs/pull/${pr.number}/head`);
-  return cwd;
+async function verificationProject(repository, options) {
+  if (options.project || options.environment === "cloud") return primaryWorktree(options.project);
+  try {
+    const project = primaryWorktree();
+    verifyOrigin(project, repository);
+    return project;
+  } catch {
+    const registry = pathToFileURL(join(options.home ?? packRoot, "scripts/lib/registry.mjs"));
+    const { loadRegistry } = await import(registry);
+    const repo = loadRegistry().all.find(entry => entry.slug?.toLowerCase() === repository.toLowerCase());
+    if (!repo) throw new Error(`No registered local checkout for ${repository}.`);
+    return repo.path;
+  }
+}
+
+export async function independentWorkspace(pr, row, options) {
+  const project = await verificationProject(pr.repository, options);
+  verifyOrigin(project, pr.repository);
+  const cwd = options.workspace ?? linkedPath(project, `verify-${row.verifier}`);
+  obtainCommit(project, row.head, `refs/pull/${pr.number}/head`);
+  addWorktree(project, cwd, ["--detach"], row.head);
+  return realpathSync(cwd);
 }
 
 function checkFacts(args, context) {
@@ -142,7 +203,7 @@ export function verifierChecks(cwd, { base, head, originalRecord, namedCommands 
   const range = `${base}..${head}`;
   const evidenceArgs = bundle ? ["--evidence", bundle] : originalRecord ? ["--run-record", originalRecord] : ["--export-evidence"];
   const replay = checkFacts(["replay", "--range", range, ...evidenceArgs], context);
-  const replayRecord = join(mkdtempSync(join(cwd, ".git", "mmw-replay-")), "record.json");
+  const replayRecord = join(mkdtempSync(join(gitDir(cwd), "mmw-replay-")), "record.json");
   writeFileSync(replayRecord, `${JSON.stringify(replay)}\n`, { mode: 0o600 });
   const result = { base, head, replayRecord,
     ...(bundle ? { portableEvidence: bundle } : originalRecord ? { originalRecord } : {}) };
@@ -194,7 +255,7 @@ export function checkedHead(cwd, environment, base, { message, namedCommands }) 
     projectCommand("git", ["commit", "-m", message], { cwd, environment });
   }
   const head = git(cwd, "rev-parse", "HEAD");
-  const evidence = checkFacts(["--base", `origin/${base}`], { cwd, environment });
+  const evidence = checkFacts(["--base", base], { cwd, environment });
   const receipt = { base: evidence.base?.commit, checkRecord: evidence.storage?.record,
     ...preview(evidence.changed_paths, "changedPaths", "moreChangedPaths"), ...checkPreview(runEvidence(evidence, namedCommands), "checks") };
   if (!evidence.ok) {
@@ -202,7 +263,8 @@ export function checkedHead(cwd, environment, base, { message, namedCommands }) 
     if (!receipt.checkRecord) checked.reason = "The check engine did not save a run record.";
     throw new Error(`The repository check did not pass. ${JSON.stringify(checked)}`);
   }
-  if (!evidence.storage?.record || evidence.identity?.head !== head || evidence.identity.dirty
-      || git(cwd, "status", "--porcelain")) throw new Error("No passing check record for the clean submitted head.");
+  if (!evidence.storage?.record || evidence.base?.commit !== git(cwd, "merge-base", head, base)
+      || evidence.identity?.head !== head || !evidence.reuse_eligible
+      || git(cwd, "rev-parse", "HEAD") !== head || git(cwd, "status", "--porcelain")) throw new Error("No passing check record for the clean submitted head.");
   return { head, ...receipt, tree: git(cwd, "rev-parse", "HEAD^{tree}") };
 }
