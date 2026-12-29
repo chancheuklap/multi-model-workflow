@@ -127,6 +127,20 @@ test("a project repair requires the entire review binding before reserving its o
   }
   const [owner] = f.call([...command, ...review, "--finding", "blocker", "--finding", "second blocker"]).launches;
   assert.equal(owner.role, "PR owner");
+  const workspace = join(f.path, "repair-owner");
+  f.git(f.seed, "worktree", "add", "-b", "feat/1-delivery", workspace, f.base);
+  f.input("repair-owner/answer.txt", "fixed project findings\n");
+  f.git(workspace, "add", "answer.txt");
+  const submit = ["submit", ticket, "--assignment", owner.task, "--workspace", workspace];
+  const ready = f.call([...submit, "--message", "Resolve findings", "--title", "Project repair", "--body-file", f.input("pr.md", "Fixed.")]);
+  const receive = ["receive", ready.pr, "--ticket", ticket, "--owner", owner.task, "--authorize"];
+  assert.equal(f.call(receive).status, "finish-repair");
+  const fixed = f.call([...submit, "--resolves", f.ticket(8)]);
+  const end = f.call(receive);
+  assert.equal(end.resolution, fixed.resolution);
+  const result = JSON.parse(f.shell(end.land, "--authorize"));
+  assert.equal(result.verdict, "REPAIRED");
+  assert.equal(result.originalOutcome, "PROJECT_REVIEW");
 });
 
 test("project submission rejects a closing link before commit, push or PR creation", t => {
@@ -392,6 +406,9 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   assert.match(call(["start", ticket, "--assignment", owner, "--workspace", workspace]).requirements, /Do not edit unrelated work/);
   assert.equal(f.git(workspace, "rev-parse", "--path-format=absolute", "--git-common-dir"),
     f.git(f.seed, "rev-parse", "--path-format=absolute", "--git-common-dir"));
+  const comment = ["comment-pass", ticket, "--assignment", owner, "--workspace", workspace];
+  assert.equal(call(comment).role, "comment-sicko");
+  assert.equal(call(comment).status, "already-assigned");
   f.input("owner/answer.txt", "failure fixture\n");
   assert.equal(call(["start", ticket, "--assignment", owner, "--workspace", workspace, "--pickup"]).workspace, workspace);
   assert.equal(readFileSync(join(workspace, "answer.txt"), "utf8"), "failure fixture\n");
@@ -482,18 +499,32 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   assert.equal(call(receive).status, "assess-failure");
   assert.equal(call([...receive, "--repair"]).action, "resume-owner");
   assert.equal(call(receive).status, "finish-repair");
+  call([...submit, "--resolves", failure.publication], /corrected head/);
   const failureLanding = ["land", opened.pr, "--ticket", ticket, "--authorize", "--verifier", retry.task, "--publication", failure.publication];
   call(failureLanding, /requires a passing verdict/);
   f.input("owner/answer.txt", "fixed\n");
   f.git(workspace, "add", "answer.txt");
   const repaired = call([...submit, "--message", "Consolidated repair"]);
   assert.notEqual(repaired.head, ready.head);
-  const second = call(receive);
-  const after = inspect(second, "verify-second");
-  const terminal = publish(second.task, after, "FAIL");
-  assert.equal(JSON.parse(f.shell(terminal.receive, "--owner", owner, "--verifier", second.task, "--authorize")).verdict, "FAIL");
-  assert.equal(call([...receive, "--repair"]).status, "escalate");
-  assert.equal(f.state().events.filter(item => item.action === "merge").length, 0);
+  assert.equal(call(comment).status, "already-assigned");
+  assert.equal(call(receive).status, "finish-repair");
+  call([...submit, "--resolves", ready.readiness], /repair source/);
+  const fixed = call([...submit, "--resolves", failure.publication]);
+  const end = call(receive);
+  assert.equal(end.status, "repair-ready");
+  assert.equal(end.resolution, fixed.resolution);
+  assert.equal(call(receive).resolution, end.resolution);
+  const land = ["land", opened.pr, "--ticket", ticket, "--authorize", "--owner", owner, "--resolution"];
+  call([...land, ready.readiness], /resolution/);
+  const delivered = f.state();
+  f.save({ ...delivered, issues: material.issues });
+  call([...land, end.resolution], /requirements changed/);
+  f.save(delivered);
+  const result = JSON.parse(f.shell(end.land, "--authorize"));
+  assert.equal(result.verdict, "REPAIRED");
+  assert.equal(result.publication, failure.publication);
+  assert.equal(result.resolution, fixed.resolution);
+  assert.equal(f.state().events.filter(item => item.action === "merge").length, 1);
 });
 
 test("large selections retain exact evidence behind a bounded receipt", { timeout: 100_000 }, t => {

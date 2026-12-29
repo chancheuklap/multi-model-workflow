@@ -27,13 +27,15 @@ Coordinator
     After assessing a recorded failure: --repair
   receive <pr-url> --source <original-issue-url> --authorize [--confirmed-new]    (standalone)
   land <pr-url> --ticket <ticket-url> --authorize --verifier <native-task> --publication <comment-url> [--queue <authorized-parent-url> | --next <ticket-url> ...]
+    Owner repair: replace --verifier and --publication with --owner <native-task> --resolution <comment-url>
     Gate dependents: --require-watch or --require-deployment <workflow-name>
     Refresh target: --prepared-target <sha> --merge-evidence <url> [--carry-verdict --workspace <writer-path>]
   land <pr-url> --authorize --verifier <native-task> --publication <comment-url>    (standalone)
 
 PR owner
   start <ticket-url> --assignment <task> [--workspace <absolute-path>] [--pickup]
-  submit <ticket-url> --assignment <task> [--workspace <absolute-path>] [--message <commit-message>] [--title <pr-title> --body-file <pr-body>] [--draft]
+  comment-pass <ticket-url> --assignment <task> --workspace <absolute-path>
+  submit <ticket-url> --assignment <task> [--workspace <absolute-path>] [--message <commit-message>] [--title <pr-title> --body-file <pr-body>] [--draft] [--resolves <failure-or-review-link>]
 
 PR verifier
   inspect <pr-url> --assignment <task> [--check-record <path>] [--ticket <ticket-url>] [--workspace <new-absolute-path>]
@@ -125,10 +127,10 @@ async function next(tickets, options) {
   let free = slots(options);
   let repair;
   if (options.review !== undefined || options["reviewed-revision"] !== undefined || options.finding !== undefined) {
-    use(tickets.length === 1 && options.review?.trim() && oid(options["reviewed-revision"])
+    use(tickets.length === 1 && /^https:\/\/\S+$/.test(options.review ?? "") && oid(options["reviewed-revision"])
       && options.finding?.length && options.finding.every(finding => finding.trim()),
       "For one project repair ticket supply --review <link> --reviewed-revision <sha> --finding <reference> for each finding.");
-    repair = { project: options.review, reviewedRevision: options["reviewed-revision"], findings: options.finding };
+    repair = { criteria: readOriginals(tickets[0]).revision, project: options.review, reviewedRevision: options["reviewed-revision"], findings: options.finding };
   }
   if (options.needed) return { action: "capacity", reason: "Finish the outstanding native delegation first." };
   use(!options.branch || tickets.length === 1, "An explicit branch belongs to one ticket.");
@@ -226,8 +228,29 @@ function start(ticket, options) {
   const requirements = readOriginals(ticket);
   const workspace = ownerWorkspace(issue, claim, options);
   return { ticket, workspace, branch: claim.branch, base: claim.base, pr: claim.pr, requirements: requirements.text,
+    commentPass: roleCommand("comment-pass", ticket, claim.owner, { ...options, workspace }),
+    ...(claim.repair && { repair: claim.repair }),
     submit: roleCommand("submit", ticket, claim.owner, { ...options, workspace }),
     submission: "Submit commits staged changes with --message, checks the clean head, pushes, and opens or reuses the linked PR." };
+}
+
+function commentPass(ticket, options) {
+  const issue = readIssue(ticket);
+  const claim = requireClaim(issue, options);
+  const cwd = checkOwnerWorkspace(issue, claim, options);
+  const reservation = join(git(cwd, "rev-parse", "--path-format=absolute", "--git-common-dir"), `mmw-comments-${issue.number}`);
+  const spent = { status: "already-assigned", ticket };
+  if (claim.repair || existsSync(reservation) || claim.pr || issuePRs(issue, claim.branch, claim.base)) return spent;
+  const name = task("comment_sicko", issue.number);
+  const action = launch("comment-sicko", name,
+    `Use only ${cwd}. Inspect the settled working diff against ${claim.revision} once. Delete eligible comments directly where writable. Return one report and stop.`, options);
+  try {
+    writeFileSync(reservation, JSON.stringify({ ticket, name }), { mode: 0o600, flag: "wx" });
+  } catch (error) {
+    if (error.code === "EEXIST") return spent;
+    throw error;
+  }
+  return action;
 }
 
 function gates(gate, pr, expected) {
@@ -258,11 +281,18 @@ async function submit(ticket, options) {
     use(linked({ repository: issue.repository, base: { ref: claim.base }, body: description }, ticket),
       "Use a visible Refs link to the delivery ticket. Remove closing keywords for project PRs.");
   }
-  const { text } = readOriginals(ticket);
+  const { text, revision: criteria } = readOriginals(ticket);
+  const source = options.resolves && (claim.repair ?? (known && history(known, ticket, comments(known), claim).repair));
+  if (options.resolves) {
+    use(source && options.resolves === (source.project ?? source.source), "Use the allocated repair source.");
+    use(source.criteria === criteria, "The original requirements changed before repair.");
+  }
   const localTarget = submissionTarget(cwd, claim.base);
   const { head, tree, ...checkProof } = checkedHead(cwd, claim.environment, localTarget,
     { message: options.message, namedCommands: commandLiterals(text) });
   use(head !== claim.revision || Boolean(known), "There is no settled change to submit.");
+  if (source) use(head !== (source.reviewedRevision ?? source.originalHead) && head !== claim.revision,
+    "The owner resolution requires a corrected head.");
   if (known?.head.sha !== head) {
     const tracked = git(cwd, "for-each-ref", "--format=%(objectname)", `refs/remotes/origin/${claim.branch}`);
     const remote = git(cwd, "ls-remote", "--heads", "origin", `refs/heads/${claim.branch}`).split("\t")[0];
@@ -299,7 +329,11 @@ async function submit(ticket, options) {
   const receipt = exact?.link ?? note(pr, { type: "ready", key: `${head}@${gate.targetTip}`, head, tree, owner: claim.owner, ticket,
     target: claim.base, targetTip: gate.targetTip, ...(evidence && { evidence }), ...(mergeEvidence && { mergeEvidence }) },
   `Delivery ready at \`${head}\`.${evidence ? `\n\nCheck evidence: ${evidence}` : ""}${mergeEvidence ? `\n\nMerge preparation: ${mergeEvidence}` : ""}`, rows);
-  return { status: "ready", ticket, pr: url, head, owner: claim.owner, ...checkProof, readiness: receipt,
+  const resolution = options.resolves && note(pr, {
+    type: "resolution", key: receipt, ticket, owner: claim.owner, source: options.resolves, head, tree, criteria,
+    target: claim.base, targetTip: gate.targetTip,
+  }, `Owner ${claim.owner} addressed all findings from ${options.resolves} at \`${head}\`. Readiness: ${receipt}`, rows);
+  return { status: "ready", ticket, resolution, pr: url, head, owner: claim.owner, ...checkProof, readiness: receipt,
     confirmed: "Selected checks accepted for the clean head, pushed head confirmed on the linked PR, and forge readiness confirmed.",
     receive: operationCommand("receive", url, options, ["--ticket", ticket, "--check-record", checkProof.checkRecord]) };
 }
@@ -328,23 +362,39 @@ function history(pr, ticket, rows, claim) {
   const checks = [];
   for (const launch of launches) {
     const { verifier, attempt, head, owner } = launch;
+    use(attempt === 1, "Reconcile historical Verify attempts without relaunching.");
     const skip = ignored.find(item => item.key === verifier);
     const evidence = certified.find(item => item.key === verifier);
     const item = { id: verifier, owner, revision: head, state: "pending" };
     if (skip) Object.assign(item, { state: "never-started", evidence: skip.link });
     if (evidence) Object.assign(item, { state: "published", verifier, evidence: evidence.publication, outcome: evidence.outcome });
-    checks[attempt - 1] ??= [];
-    checks[attempt - 1].push(item);
+    checks[0] ??= [];
+    checks[0].push(item);
   }
-  const repair = rows.find(row => row.type === "repair");
-  const finished = launches.find(row => row.attempt === 2);
-  if (claim?.repair) return { scope, checks, launches, repair: {
-    id: claim.repair.project, owner: claim.owner, revision: launches[0]?.head ?? pr.head.sha,
-    evidence: launches[0]?.link ?? claim.repair.project,
-  } };
-  return { scope, checks, launches, ...(repair && { repair: {
-    id: repair.link, owner: repair.owner, ...(finished && { revision: finished.head, evidence: finished.link }),
-  } }) };
+  const record = { scope, checks, launches };
+  const allocation = rows.find(row => row.type === "repair");
+  const project = claim?.repair;
+  if (!allocation && !project) return record;
+  const failed = checks[0]?.at(-1);
+  const verdict = rows.find(row => row.type === "verdict" && row.link === failed?.evidence);
+  if (allocation) {
+    use(!project && claim && allocation.owner === claim.owner && allocation.key === ticket
+      && failed?.outcome === "FAIL" && verdict?.key === failed.verifier && verdict.head === failed.revision
+      && verdict.outcome === "FAIL" && verdict.ticket === ticket && verdict.target === pr.base.ref
+      && (!allocation.source || allocation.source === verdict.link), "Reconcile the original repair allocation.");
+  }
+  const source = project?.project ?? verdict.link;
+  const criteria = project ? project.criteria : verdict.criteria;
+  const originalHead = project?.reviewedRevision ?? failed.revision;
+  const resolution = rows.findLast(row => row.type === "resolution" && row.source === source && row.owner === claim.owner
+    && row.head === pr.head.sha && row.head !== originalHead && row.head !== claim.revision && row.ticket === ticket
+    && row.target === pr.base.ref && row.criteria === criteria && oid(row.tree) && oid(row.targetTip)
+    && rows.some(ready => ready.type === "ready" && ready.link === row.key && ready.head === row.head
+      && ready.tree === row.tree && ready.owner === row.owner && ready.ticket === ticket
+      && ready.target === row.target && ready.targetTip === row.targetTip));
+  record.repair = { id: project?.project ?? allocation.link, owner: claim.owner, source, criteria, originalHead,
+    ...(resolution && { revision: resolution.head, evidence: resolution.link }) };
+  return record;
 }
 
 function confirmPublication(pr, record, options, rows) {
@@ -371,10 +421,14 @@ async function receive(url, options) {
   const { claim } = delivery(pr, issue, options.environment);
   if (issue) use(claim.owner === options.owner, "Use the actual native writer's delivery event.");
   const rows = comments(pr);
+  if (rows.some(row => row.type === "repair") && !rows.some(row => row.type === "verify" && row.ticket === ticket)) {
+    return { status: "reconcile-verification-history", pr: url, ticket };
+  }
   const current = history(pr, ticket, rows, claim);
   const unboundHistory = rows.some(row => ["verdict", "verdict-received", "never-started"].includes(row.type)
     && !current.launches.some(launch => launch.verifier === row.key))
-    || current.launches.length === 0 && rows.some(row => row.type === "repair");
+    || rows.some(row => row.type === "resolution" && !current.repair)
+    || rows.some(row => row.type === "verify" && row.ticket !== ticket);
   if (unboundHistory || (!current.launches.length && !claim?.fresh && !options["confirmed-new"])) {
     return { status: "reconcile-verification-history", pr: url, ticket };
   }
@@ -395,17 +449,18 @@ async function receive(url, options) {
     rows.push({ ...receipt, link });
   }
   const record = history(pr, ticket, rows, claim);
-  if (record.repair && !record.repair.revision && last?.head !== pr.head.sha) {
-    record.repair.revision = pr.head.sha;
-    record.repair.evidence = ready.at(-1)?.link;
-  }
   const decision = verificationDecision({ scope: record.scope, revision: pr.head.sha, record });
+  if (decision.next === "use-repair") {
+    const resolution = decision.mergeEvidence;
+    return { status: "repair-ready", pr: url, resolution, publication: record.repair.source,
+      land: operationCommand("land", url, options, ["--ticket", ticket, "--owner", claim.owner, "--resolution", resolution]) };
+  }
   if (decision.next === "repair") {
     if (!options.repair) return { status: "assess-failure", pr: url, verdict: decision.verdicts.at(-1).evidence };
     use(issue && decision.verdicts.at(-1).revision === pr.head.sha, "Repair must start from the confirmed failed delivery.");
-    const repair = note(pr, { type: "repair", key: ticket, owner: claim.owner },
+    const repair = note(pr, { type: "repair", key: ticket, owner: claim.owner, source: decision.verdicts[0].evidence },
       `One consolidated repair authorized for ${claim.owner}.\n\n${decision.verdicts.at(-1).evidence}`, rows);
-    return { action: "resume-owner", owner: claim.owner, pr: url, repair };
+    return { action: "resume-owner", owner: claim.owner, pr: url, repair, resolves: decision.verdicts[0].evidence };
   }
   if (decision.next === "escalate") {
     const prior = rows.find(row => row.type === "pause" && row.key === decision.pause.evidence);
@@ -558,11 +613,18 @@ async function land(url, options) {
   const { claim } = delivery(pr, issue, options.environment);
   const rows = comments(pr);
   const record = history(pr, options.ticket, rows, claim);
-  const proof = confirmPublication(pr, record, options, rows);
-  use(passing(proof.outcome), "Landing requires a passing verdict.");
-  const launch = record.launches.find(item => item.verifier === proof.key);
-  const certified = rows;
-  const pending = certified.find(row => row.type === "pending-merge");
+  const repaired = Boolean(options.resolution);
+  let proof;
+  if (repaired) {
+    use(claim && options.owner === claim.owner && !options.verifier && !options.publication
+      && record.repair?.evidence === options.resolution, "Use the assigned owner's exact resolution.");
+    proof = { ...rows.find(row => row.link === options.resolution), outcome: "REPAIRED" };
+  } else {
+    proof = confirmPublication(pr, record, options, rows);
+    use(passing(proof.outcome), "Landing requires a passing verdict.");
+  }
+  const launch = repaired ? proof : record.launches.find(item => item.verifier === proof.key);
+  const pending = rows.find(row => row.type === "pending-merge");
   const head = pr.head.sha;
   const carried = head !== proof.head;
   const preparedTarget = pending?.targetTip ?? options["prepared-target"] ?? proof.targetTip;
@@ -574,14 +636,14 @@ async function land(url, options) {
     && (!options["require-watch"] || watchRequired)
     && (!options["require-deployment"] || options["require-deployment"] === deployment)),
   "Reconcile the outstanding merge against its exact authorized revision.");
-  const verification = history(pr, options.ticket, certified, claim);
+  const verification = history(pr, options.ticket, rows, claim);
   if (carried) {
-    if (!pending) carryVerdict(pr, issue, claim, certified, proof, preparedTarget, mergeEvidence, options);
+    if (!pending) carryVerdict(pr, issue, claim, rows, proof, preparedTarget, mergeEvidence, options);
     verification.carriedVerdict = { revision: head, verdictEvidence: proof.link, evidence: mergeEvidence };
   }
   const decision = verificationDecision({ scope: verification.scope, revision: head, record: verification });
-  use(decision.next === "use-verdict" && decision.mergeEvidence === (carried ? mergeEvidence : proof.link),
-    "The applicable independent attempt must authorize the exact head.");
+  use(decision.next === (repaired ? "use-repair" : "use-verdict") && decision.mergeEvidence === (carried ? mergeEvidence : proof.link),
+    "The applicable verdict or owner resolution must authorize the exact head.");
   const prepared = { ...proof, head, targetTip: preparedTarget };
   if (!pr.merged) {
     use(proof.criteria === originals(launch).revision, "The original requirements changed after verification.");
@@ -594,7 +656,7 @@ async function land(url, options) {
       "A refreshed target requires the coordinator's evidence for the prepared combination.");
     note(pr, { type: "pending-merge", key: head, head, targetTip: preparedTarget, publication: proof.link,
       watchRequired, ...(deployment && { deployment }), ...(mergeEvidence && { mergeEvidence }), ...(carried && { verifiedHead: proof.head }) },
-    `Authorized merge of \`${head}\` onto \`${preparedTarget}\`.\n\n${[proof.link, mergeEvidence].filter(Boolean).join("\n")}`, certified);
+    `Authorized merge of \`${head}\` onto \`${preparedTarget}\`.\n\n${[proof.link, mergeEvidence].filter(Boolean).join("\n")}`, rows);
   } else {
     use(pending, "The merge has no retained Autopilot landing authorization.");
   }
@@ -604,15 +666,18 @@ async function land(url, options) {
   const saved = issue && issueRecord(issue, "Result");
   const watchKey = watchRequired ? `${actual.mergeCommit}@${deployment ?? "all"}` : actual.mergeCommit;
   const watchRecoveryKey = `${watchKey}@PASS`;
-  const watched = certified.findLast(row => row.type === "watch" && (row.key === watchKey || row.key === watchRecoveryKey)
+  const watched = rows.findLast(row => row.type === "watch" && (row.key === watchKey || row.key === watchRecoveryKey)
     && (!watchRequired || row.watchRequired === true && row.deployment === deployment));
-  const deploymentRecord = deployment && certified.find(row => row.type === "deployment" && row.key === watchKey);
+  const deploymentRecord = deployment && rows.find(row => row.type === "deployment" && row.key === watchKey);
+  const evidence = repaired ? { publication: record.repair.source, resolution: proof.link,
+    owner: claim.owner, reviewedHead: record.repair.originalHead, originalOutcome: claim.repair ? "PROJECT_REVIEW" : "FAIL" }
+    : { publication: proof.link, verifier: proof.key };
   const result = { type: "landing", ...(issue && { ticket: issue.url }), pr: url, ...actual,
-    verdict: proof.outcome, publication: proof.link, ...(carried && { verifiedHead: proof.head, mergeEvidence }),
+    verdict: proof.outcome, ...evidence, ...(carried && { verifiedHead: proof.head, mergeEvidence }),
     watch: watched?.outcome ?? "pending", watchRequired, ...(deployment && { deployment }),
     ...(watchRequired && { deploymentSuccess: Boolean(deploymentRecord || watched?.outcome === "PASS") }) };
 
-  let closed = issue && saveIssueRecord(issue, "Result", result, `Delivered in ${url} at \`${actual.mergeCommit}\`. Evidence: ${proof.link}`, true);
+  let closed = issue && saveIssueRecord(issue, "Result", result, `Delivered in ${url} at \`${actual.mergeCommit}\`. ${result.verdict}: ${result.publication}${repaired ? " → " + proof.link : ""}`, true);
   let observed;
   let observation;
   let watchEvidence = watched?.link;
@@ -631,12 +696,12 @@ async function land(url, options) {
       && report?.[2] === `DEPLOYMENT PASS ${pr.repository} ${actual.mergeCommit}`;
     if (deploymentPassed) {
       deploymentEvidence = note(pr, { type: "deployment", key: watchKey },
-        `Required workflow ${deployment} succeeded for \`${actual.mergeCommit}\`.`, certified);
+        `Required workflow ${deployment} succeeded for \`${actual.mergeCommit}\`.`, rows);
       result.deploymentSuccess = true;
     }
     if (status !== watched?.outcome && (status === "PASS" || status === "FAIL" || (status === "NO_RUNS" && !watchRequired))) {
       watchEvidence = note(pr, { type: "watch", key: watched ? watchRecoveryKey : watchKey, outcome: status,
-        watchRequired, ...(deployment && { deployment }) }, observed, certified);
+        watchRequired, ...(deployment && { deployment }) }, observed, rows);
       result.watch = status;
       if (watchRequired && !deployment) result.deploymentSuccess = status === "PASS";
     } else if (observed && status === watched?.outcome && watched?.comment.startsWith(`${observed}\n\n`)) {
@@ -647,11 +712,11 @@ async function land(url, options) {
     }
     if (observed) observation = report?.[0].split("\n")[0];
   }
-  const retainedRelease = certified.find(row => row.type === "release" && row.key === actual.mergeCommit);
+  const retainedRelease = rows.find(row => row.type === "release" && row.key === actual.mergeCommit);
   if (options.released && !retainedRelease) {
     use(claim?.owner === options.released, "The confirmed native release must match the writer assignment.");
     note(pr, { type: "release", key: actual.mergeCommit, owner: claim.owner },
-      `Native host confirmed release of ${claim.owner}.`, certified);
+      `Native host confirmed release of ${claim.owner}.`, rows);
   }
   let advanced;
   if (!options.released) {
@@ -677,7 +742,7 @@ async function land(url, options) {
   }
   return { pr: url, ...actual, status: saved && watched && watched.outcome === result.watch && !advanced && !options.release && !observed ? "idle" : "merged",
     confirmed: "Merge into target confirmed by both parents. Base is the first parent at landing.",
-    verifier: proof.key, verdict: result.verdict, publication: result.publication,
+    verdict: result.verdict, ...evidence,
     ...(carried && { verifiedHead: proof.head, mergeEvidence }),
     ...(closed && { issue: { url: closed.url, state: closed.state, result: "recorded" } }),
     watch: result.watch, watchRequired, ...(deployment && { deployment }),
@@ -686,8 +751,8 @@ async function land(url, options) {
     ...(claim && options.release && !retainedRelease && !options.released ? { release: { action: "native-release", owner: claim.owner, head: actual.head } } : {}) };
 }
 
-export const commands = { next, start, submit, receive, inspect, checks, verdict, land };
-const strings = ["environment", "home", "project", "base", "slots", "branch", "assignment", "workspace", "message", "title", "body-file",
+export const commands = { next, start, "comment-pass": commentPass, submit, receive, inspect, checks, verdict, land };
+const strings = ["resolves", "resolution", "environment", "home", "project", "base", "slots", "branch", "assignment", "workspace", "message", "title", "body-file",
   "ticket", "owner", "source", "head", "outcome", "verifier", "publication", "evidence", "never-started", "check-record",
   "review", "reviewed-revision", "released", "queue", "prepared-target", "merge-evidence", "require-deployment", "host", "can-finish"];
 const booleans = ["help", "authorize", "reserved", "draft", "needed", "repair", "confirmed-unmerged", "require-watch", "release", "pickup", "confirmed-new", "carry-verdict"];

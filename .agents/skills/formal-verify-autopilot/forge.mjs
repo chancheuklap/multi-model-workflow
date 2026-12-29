@@ -20,9 +20,9 @@ export function record(comment) {
   return JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
 }
 
-export function seed(projectRepair, beforePR = false) {
+export function seed(projectRepair, beforePR = false, criteria) {
   const claim = { type: "owner", environment: "local", base: target, branch, fresh: true, owner, pr: beforePR ? undefined : pull,
-    ...(projectRepair && { repair: { project: `${ticket}/review`, reviewedRevision: targetTip, findings: ["Blocking project finding"] } }) };
+    ...(projectRepair && { repair: { criteria, project: `${ticket}/review`, reviewedRevision: targetTip, findings: ["Blocking project finding"] } }) };
   const state = {
     issueBody: `## Acceptance criteria\nDeliver the agreed change.\n${beforePR ? "" : `\n## Handoff\n\n${pull}\n${marker(claim)}\n`}`,
     beforePR,
@@ -39,7 +39,12 @@ function comment(state, body) {
 }
 
 export function ready(state) {
-  comment(state, marker({ type: "ready", key: state.head, head: state.head, owner, ticket, target, targetTip }));
+  comment(state, marker({ type: "ready", tree: state.head, key: state.head, head: state.head, owner, ticket, target, targetTip }));
+}
+
+export function resolve(state, source, criteria) {
+  const readiness = state.comments.findLast(row => record(row).type === "ready");
+  return comment(state, marker({ ...record(readiness), type: "resolution", key: readiness.html_url, source, criteria }));
 }
 
 export function publish(state, task, head, outcome, criteria) {

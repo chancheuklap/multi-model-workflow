@@ -1,6 +1,6 @@
 # Preserve Autopilot verification opportunities in existing assignment records
 
-- **Status:** Accepted
+- **Status:** The repair and repeat verification policy is superseded by [ADR 0029](0029-single-review.md). Other recovery rules remain in force.
 - **Decision:** [Autopilot-full spec #2007](https://github.com/chancheuklap/multi-model-workflow/issues/2007), Stories 8 and 9. [Execution ticket #2013](https://github.com/chancheuklap/multi-model-workflow/issues/2013).
 
 ## Context

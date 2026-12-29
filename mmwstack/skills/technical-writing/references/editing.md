@@ -16,4 +16,4 @@ Strip AI patterns from prose and rewrite it to sound human. Do not improve vocab
 | What happened | Rule |
 |---|---|
 | Fixed only the one word flagged as "not my voice" | Sweep the whole text for the same smell class and register |
-| Copy-fix batch broke fixed-width fit or restored old defects | Re-review the fix diff on rewritten paragraphs; flag defects in restored text instead of silently re-editing |
+| Copy-fix batch broke fixed-width fit or restored old defects | Correct the affected paragraphs directly and report any unresolved defects in restored text |

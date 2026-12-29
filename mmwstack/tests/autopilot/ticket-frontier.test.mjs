@@ -15,6 +15,25 @@ const merged = (number, base = code.base) => ({
 });
 const record = number => ({ head: "a".repeat(40), mergeCommit: "b".repeat(40), verdict: "PASS" });
 
+test("only a delivered correction with distinct source, owner and resolution releases dependents", async () => {
+  const delivery = { ...record(1), type: "landing", verdict: "REPAIRED", pr: pull(1), ticket: issue(1), target: code.base,
+    owner: "writer", reviewedHead: "c".repeat(40), originalOutcome: "FAIL",
+    publication: pull(1) + "#issuecomment-1", resolution: pull(1) + "#issuecomment-2" };
+  const run = async change => {
+    const facts = { [issue(1)]: ready([], { state: "CLOSED", result: true, pulls: batch([merged(1)]),
+      delivery: { ...delivery, ...change } }), [issue(2)]: ready([issue(1)]) };
+    const result = await queryFrontier({ mode: "reconcile", tickets: { [issue(1)]: code, [issue(2)]: code } },
+      { issues: async () => facts, mergeOnBase: async () => true });
+    return result.eligible.map(row => row.ticket);
+  };
+  assert.deepEqual(await run({}), [issue(2)]);
+  assert.deepEqual(await run({ originalOutcome: "PROJECT_REVIEW", publication: issue(8) }), [issue(2)]);
+  for (const change of [{ resolution: delivery.publication }, { resolution: null }, { owner: "" },
+    { reviewedHead: delivery.head }, { ticket: issue(2) }, { target: "main" }, { watchRequired: true }]) {
+    assert.deepEqual(await run(change), []);
+  }
+});
+
 test("the ticket frontier lists each eligible assignment and isolates incomplete evidence", async t => {
   const outside = issue(1, "fixture/prerequisites");
   const tickets = Object.fromEntries(Array.from({ length: 15 }, (_, i) => [issue(i + 1), { ...code }]));

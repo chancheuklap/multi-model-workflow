@@ -37,7 +37,6 @@ function describeScope(scope) {
 
 function validateLaunches(checks, scope) {
   const launchIds = new Set();
-  const verifiers = new Set();
   for (const launches of checks) {
     if (!Array.isArray(launches) || !launches.length || launches.length > 2) {
       throw new Error("each check has one launch and at most one retry");
@@ -56,8 +55,6 @@ function validateLaunches(checks, scope) {
       if (startedStates.has(launch.state)) {
         requireText(launch.verifier, "started verifier identity");
         if (launch.verifier === launch.owner) throw new Error("Use an independent verifier distinct from the assignment owner");
-        if (verifiers.has(launch.verifier)) throw new Error("a new check requires a fresh verifier");
-        verifiers.add(launch.verifier);
       }
       if (scope.kind === "review-axis" && launch.revision !== scope.reviewedRevision) {
         throw new Error("review axis must check the originally reviewed revision");
@@ -73,25 +70,21 @@ function validateLaunches(checks, scope) {
   }
 }
 
-function validateRepair(scope, record, firstFailed) {
-  const { checks, repair } = record;
-  if (scope.kind === "project-repair" && !repair) throw new Error("project repair requires its allocated repair");
-  if (checks.length === 2 && (!firstFailed || !repair?.revision)) {
-    throw new Error("second Verify requires a first FAIL and completed repair");
-  }
+function validateRepair(scope, { repair }, last) {
+  const project = scope.kind === "project-repair";
+  if (project && repair?.id !== scope.project) throw new Error("project repair requires its allocated repair");
   if (!repair) return;
-  if (scope.kind !== "project-repair" && !firstFailed) throw new Error("ordinary repair requires a first FAIL");
   requireText(repair.id, "repair ID");
   requireText(repair.owner, "repair owner");
-  const repairCheck = scope.kind === "project-repair" ? checks[0] : checks[1];
-  if (repair.revision !== undefined) {
-    requireText(repair.revision, "repaired revision");
-    requireText(repair.evidence, "repair evidence");
+  if (!project && (last?.outcome !== "FAIL" || last.owner !== repair.owner)) {
+    throw new Error("ordinary repair requires the assigned owner's published FAIL");
   }
-  if (repairCheck && (!repair.revision || (
-    repairCheck.at(-1).state !== "never-started" && repairCheck.at(-1).revision !== repair.revision
-  ))) {
-    throw new Error("repair verification requires the completed repair revision");
+  if (repair.revision === undefined && repair.evidence === undefined) return;
+  requireText(repair.revision, "repaired revision");
+  requireText(repair.evidence, "repair evidence");
+  if (repair.revision === (project ? scope.reviewedRevision : last.revision)
+      || repair.evidence === (project ? scope.project : last.evidence)) {
+    throw new Error("repair needs a new revision and distinct evidence");
   }
 }
 
@@ -112,21 +105,17 @@ export function verificationDecision({ scope, revision, record }) {
   const saved = describeScope(record?.scope);
   if (original.key !== saved.key || original.binding !== saved.binding) throw new Error("record does not match original scope");
   const { checks, repair, carriedVerdict } = record;
-  const ordinary = scope.kind === "verify";
-  const limit = ordinary ? 2 : 1;
-  if (!Array.isArray(checks) || checks.length > limit) {
-    throw new Error(ordinary ? "ordinary Verify allows at most two checks" : "this scope allows at most one check");
-  }
+  if (!Array.isArray(checks) || checks.length > 1) throw new Error("this scope allows at most one check");
+  if (scope.kind === "project-repair" && checks.length) throw new Error("project repair cannot reopen review");
   validateLaunches(checks, scope);
   const launches = checks.flat();
   const verdicts = launches.filter((launch) => launch.state === "published");
   const last = launches.at(-1);
-  const firstFailed = checks[0]?.at(-1)?.outcome === "FAIL";
-  validateRepair(scope, record, firstFailed);
+  validateRepair(scope, record, last);
   const result = {
     scopeKey: original.key,
     next: "launch",
-    attempt: checks.length || 1,
+    attempt: 1,
     revision: scope.kind === "review-axis" ? scope.reviewedRevision : revision,
     counts: {
       launches: launches.length,
@@ -136,10 +125,12 @@ export function verificationDecision({ scope, revision, record }) {
     verdicts,
   };
   if (record.pause) return pauseDecision(result, record, record.pause, last);
+  if (repair) return repair.revision === revision
+    ? { ...result, next: "use-repair", mergeEvidence: repair.evidence }
+    : { ...result, next: "finish-repair" };
   const pauseOn = (outcome) => pauseDecision(result, record, { outcome, evidence: last.evidence, revision: last.revision }, last);
   switch (last?.state) {
     case undefined:
-      if (repair && repair.revision !== revision) return { ...result, next: "finish-repair" };
       return result;
     case "pending":
       return { ...result, next: "reconcile-launch", launch: last.id };
@@ -149,18 +140,12 @@ export function verificationDecision({ scope, revision, record }) {
       return { ...result, next: "publish-existing", verifier: last.verifier };
     case "never-started":
       if (checks.at(-1).length === 2) return pauseOn("not run");
-      if (repair && repair.revision !== revision) return { ...result, next: "finish-repair" };
       return { ...result, next: "retry-launch" };
     case "unknown-start":
     case "interrupted":
       return pauseOn("not run");
   }
-  if (last.outcome === "FAIL") {
-    if (checks.length === limit) return pauseOn("FAIL");
-    if (!repair) return { ...result, next: "repair" };
-    if (repair.revision !== revision) return { ...result, next: "finish-repair" };
-    return { ...result, attempt: 2 };
-  }
+  if (last.outcome === "FAIL") return { ...result, next: "repair" };
   if (scope.kind === "review-axis") return { ...result, next: "use-review" };
   if (last.revision === revision) {
     return { ...result, next: "use-verdict", mergeEvidence: last.evidence };

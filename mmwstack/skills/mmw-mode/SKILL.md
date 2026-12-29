@@ -20,7 +20,8 @@ In Codex Cloud with `mmwstack-cloud`, follow the shared owner rules in Codex Cus
 - Repository tests → Use `scripts/check` selection and applicable saved passes. Target extra execution to a specific reproduction, uncovered requirement or new behavior, suspected selection miss, or explicit request. Route confirmed misses to [repo-checks](../repo-checks/SKILL.md#fix-a-miss).
 - Writing or changing tests → invoke [write-tests](../write-tests/SKILL.md) before editing them.
 - Review with no objective endpoint (ambiguity scan, code review) → run once per scope, settle findings, and continue; re-run only when asked.
-- Before commit → [deslop](../deslop/SKILL.md). Before review on source-code changes → [no-comments](../no-comments/SKILL.md).
+- Run each agreed check once per scope. Collect all findings together, fix them and advance. Never repeat a review after edits, on pickup or through another role. Preserve test and merge protections. Use [verification limits](references/verification-limits.md) for incomplete evidence.
+- Before the first submission → [deslop](../deslop/SKILL.md). Once on the settled source diff before the first review → [no-comments](../no-comments/SKILL.md).
 - App verification → project `verify-<app>` ([verify-this](../verify-this/SKILL.md) only if none matches), plus every matching `formal verification skill` per [formal-verify-contract.md](references/formal-verify-contract.md) whenever `covered code` or guarded state changes.
 - Subagent dispatch and waiting → [host-dispatch](../host-dispatch/SKILL.md). Use the invoking workflow to decide from the delegate's finished evidence.
 - PR status and review-thread triage → **Babysit** (`playbooks/opening-a-pr.md#babysit`). Merging a PR → **Shipping** (never squash; watch post-merge runs).
