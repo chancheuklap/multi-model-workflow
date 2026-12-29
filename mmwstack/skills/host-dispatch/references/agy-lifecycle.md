@@ -11,32 +11,15 @@ Use the relevant section for uncertain close or resume, or to diagnose settlemen
 - `agy` CLI stores authentication and settings separately from AGY App. If `scripts/agy-delegate` fails with an authentication error inside a logged-in AGY App session, report that `agy` CLI needs re-authentication rather than retrying as a network error.
 - When searching local AGY history (such as in `recall`), inspect both `~/.gemini/antigravity/` and `~/.gemini/antigravity-cli/` when present.
 
-## Lifecycle classes and `--lifecycle auto` routing
+## Lifecycle and settlement
 
-Mission-scoped roles follow [host-dispatch](../SKILL.md#mission-scoped-lifecycle). Under `scripts/agy-delegate`, `Main chat` and `Root coordinator` remain `top-level`, while Herdr child terminals run as:
+Follow the [lifecycle](../SKILL.md#mission-scoped-lifecycle) returned by the adapter. Preserve the original assignment and class on pre-migration resumes. For explicit overrides, use `--lifecycle session` for multi-turn owners or `--lifecycle ephemeral` for one-shot helpers.
 
-| Class | Herdr close behavior (always preserves on-disk transcript and SQLite history) |
-| --- | --- |
-| `ephemeral` | Auto-closes terminal and Herdr Core record after settlement (never if `herdr.pinned`; deferred while focused until focus moves away). |
-| `gated` | Stays live for parent review or follow-up; closes via explicit `close` or parent `Stop` hook fallback sweep once settled, consumed, unpinned, unfocused, and `done` or `idle`. |
-| `session` | Survives across parent turns, `Hold`, and `Audit tick` until explicit `close` at mission end, stuck replacement, operator `Stop`, `Pause safely`, or parent exit. |
-
-Read the resolved `lifecycle` from the command output. A live `--resume` keeps the terminal's class unless explicitly overridden. Preserve the original assignment and class for pre-migration conversations. Use `--lifecycle session` for multi-turn owners and `--lifecycle ephemeral` for one-shot helpers when overriding defaults.
-
-## Per-turn `turn_token` and settlement
-
-On a clean Herdr turn, `scripts/agy-delegate` locks the terminal, writes `agy_delegate_settled=1` and a fresh `agy_delegate_turn_token`, and emits `turn_token` in stdout JSON. The parent `Stop` hook sweep matches `agy_delegate_turn_token` in the parent transcript (falling back to terminal address or `agy_conversation_id` if absent) before closing a `gated` child.
-
-`turn_token` is `null` for headless runs, already-`finished` terminals, or when token writing is skipped (fresh `hc get` shows `working` or `blocked`, lock timeout, or `hc label` failure).
+Herdr can auto-close settled one-shot children. The parent `Stop` hook can also sweep settled, consumed `gated` children. To diagnose missed sweeps, match `turn_token` against the parent transcript. A null token alone proves nothing about settlement. Check the terminal address or conversation ID when the label is absent. Keep `session` children across turns, `Hold` and `Audit tick`. Check ownership after parent exit.
 
 ## Live-terminal reuse on `--resume`
 
-In Herdr interactive mode, `--resume <conversation_id>` acquires the conversation lock and inspects live direct children matching `agy_conversation_id=<conversation_id>`. Non-`not_found` errors from `hc ls` or `hc get` and lock timeouts fail closed without spawning a duplicate.
-
-- **Busy rejection.** Fails fast non-zero (naming terminal address and status) if any matching child has `agy_delegate_settled=0` or status other than `done` or `idle` (`working`, `blocked`, `booting`, or missing).
-- **Compatible reuse.** If a settled child matches explicit `--model` or `--model-role` constraints, locks it, sends the follow-up via `hc send`, returns only the new turn output, and restores prior labels before releasing the lock on `hc send` failure instead of leaving the child corrupted. Keeps existing `agy_delegate_lifecycle` unless overridden.
-- **Model mismatch.** Locks and closes the old child before cold-starting the new model (inheriting `agy_delegate_lifecycle` under `auto`). Fails fast non-zero without spawning if the old child is `herdr.pinned`, focused, busy, or cannot close.
-- **Cold resume.** Starts `agy --conversation <id>` only after the writer shutdown and release decision below permits it. Headless resume checks previous Herdr ownership when a Herdr endpoint is supplied.
+Resume the CLI conversation through the adapter. A compatible settled child keeps its class unless overridden and returns only the new turn. If busy, unsettled, locked or unreadable, resolve the existing child before retrying. Never start a duplicate to bypass a refusal. Model changes and cold resumes require confirmed release, including prior Herdr ownership when a headless resume has a Herdr endpoint.
 
 ## Confirm writer shutdown and release
 
@@ -44,12 +27,8 @@ Use the adapter's observed outcome on close, replacement, and cold resume. A tur
 
 Use confirmed process stop and terminal record removal for shutdown and release. Treat `terminal_closed: false`, `deferred`, or a failed or unknown cleanup result as unresolved. Use the active host's capacity observation separately when deciding whether another assignment can start.
 
-Only the parent session (`HC_TERMINAL_ID`) closes its direct children; every close preserves the on-disk transcript and SQLite history. Automatic cleanup and non-forced close commands never kill a terminal that is `working`, post-boot `blocked` (`Needs you`), or `herdr.pinned`, and defer closing while the operator views or peeks it.
+Only the parent (`HC_TERMINAL_ID`) closes direct children. Terminal cleanup preserves transcripts and SQLite history.
 
-| Command | Behavior |
-| --- | --- |
-| `scripts/agy-delegate close <target>` | Closes an unpinned, unfocused `done` or `idle` direct child (including named `session`) via `hc kill` and `hc rm`. Fails non-zero if `working`, `blocked`, or `herdr.pinned`; exits 0 with `deferred` if focused. |
-| `scripts/agy-delegate close --all-mine` | Closes all eligible non-`session` direct children (`ephemeral`, `gated`, focus-deferred) and reaps `finished` records; skips `session`, `working`, `blocked`, `herdr.pinned`, and defers focused. |
-| `... --force` | Use only for operator `Stop`, `Pause safely`, or stuck-agent replacement (including active `PR owner` sessions). `close <target> --force` can target a pinned child. `close --all-mine --force` can target session, working, blocked and focused children and skips pinned children. Both require confirmed release. |
-
-Failure paths (non-zero exit, lost process, `error`, model mismatch, `--timeout`, or `authTimeout` after a 15-second startup `auth` block) return error detail, screen output, and `transcript_path`. Failure cleanup locks the terminal and re-checks fresh `hc get`, skipping kill with `terminal_closed: false` on `herdr.pinned`, lock timeout, or non-`not_found` `hc get` error; on `authTimeout` it also skips when `working` or non-`auth` post-boot `blocked`; on `error` or model mismatch it also skips when `working` or any `blocked` (`--timeout` kills unpinned children even if `working`); otherwise it attempts cleanup and reads back the result. Retriable `# fallback:` attempts require confirmed release before trying the next model candidate.
+- **Normal close.** Use `scripts/agy-delegate close <target>` for a settled child, including a named `session`, or `close --all-mine` for eligible non-session children and finished records. Leave working, blocked and pinned children alone. A detected view or peek defers closure even on exit 0.
+- **Forced close.** Reserve `--force` for operator `Stop`, `Pause safely` or stuck-agent replacement. A targeted force can close a pinned child. Bulk force skips pinned children but can close active, blocked, focused and session children. Confirm release in both cases.
+- **Failure cleanup.** Check the error, screen output and `transcript_path`. Focus offers no protection. A positive `--timeout` can kill an unpinned working child. Confirm release before trying the next `# fallback:` candidate.

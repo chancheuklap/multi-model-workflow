@@ -17,8 +17,8 @@ For a formal Autopilot Verify or project review axis, [verification limits](../m
 
 ## Dispatch context
 
-On hosts that use the Home Repo and accept a session root, keep each delegate rooted in the Home Repo workspace so hooks, skills, and role definitions stay active. Pass target worktrees as absolute paths.
-Resolve each assignment once. Verify that the host supports the task's `local` or `cloud` environment and keep it for replacements and nested work. An explicitly authorized [handoff across environments](references/admission.md#reconcile-identity-before-launch) follows pickup and admission. Use only existing dispatch records.
+On hosts using the Home Repo, set it as the session root where supported to keep hooks, skills and roles active. Use absolute worktree paths.
+Resolve each assignment once. Use only existing dispatch records. Verify host support for the assigned `local` or `cloud` environment. Keep it for replacements and nested work unless explicitly authorized to [transfer via pickup and admission](references/admission.md#reconcile-identity-before-launch).
 
 For Eval, use a judge from a vendor other than yours unless the active host requires the configured GPT judge.
 
@@ -26,16 +26,14 @@ For Eval, use a judge from a vendor other than yours unless the active host requ
 
 - **Ticket-bound.** Pass the execution environment, ticket URL, existing PR URL if any, absolute worktree, branch, base branch, authorized scope, stopping point and temporary constraints once. The PR owner and verifier each read the [original requirements](../mmw-mode/references/original-requirements.md). Keep requirements, file lists, acceptance criteria and decisions in the [ticket](../to-tickets/SKILL.md#update). [Open a separate ticket](../to-tickets/SKILL.md#open) for review repairs.
 - **Ticketless.** Give the execution environment, goal, scope, evidence, expected result, completion condition, authorization and parent issue URL if any.
-- **Scoped coding.** When a playbook specifies a decision rule for the coder, put the task-specific condition and principle name with the relevant work in the ticket or ticketless brief. The coding index supplies the full links.
+- **Decision rules.** Give fresh delegates the trigger and a usable reference. Resolve copied links from their source against the host's skill paths. For scoped coding, put the playbook condition and principle name alongside the work in the ticket or brief. The coding index supplies the links.
 - **Independent review, verification or grading.** Supply only the finished artifact, its sources or baseline and the rubric or check. Omit the author's rationale and dead ends.
 
-When passing a decision rule into a fresh brief, include its trigger and a reference the delegate can open. Resolve copied links from their source file using the active host's skill paths.
-
-For delegates repeating the same procedure, share one read-only brief, ticket or skill with their method and boundaries. Give verification criteria only to the roles entitled to see them.
+Share one read-only brief, ticket or skill for repeated procedures and boundaries. Restrict verification criteria to entitled roles.
 
 Before dispatching concurrent writers that could change the same file, branch, key or object, apply [principle-separate-before-serializing-shared-state](../mmw-mode/references/principles/separate-before-serializing-shared-state.md).
 
-Read-only assignments may inspect and test and keep evidence in external scratch space. Redirect test writes outside the project or use a disposable copy. The invoking workflow defines write scope and GitHub duties.
+The invoking workflow sets write scope and GitHub duties. Read-only delegates may inspect and test. Keep evidence and test writes in external scratch space or a disposable copy.
 
 ## Autopilot admission
 
@@ -47,29 +45,25 @@ An accepted assignment is exclusive until its delegate returns it, hands it off 
 
 After dispatching an Autopilot-full batch or verifier, the coordinator's next action is the native wait. Only authorized, ready tickets already in the queue and independent of live assignments may join dispatch. Defer supervision, preparation and reads until an event requires a decision. On a progress-only wake, relay material changes as required and return to the native wait. Other workflows may pursue outcomes independent of live assignments and their pending results, using native waits and completion events otherwise.
 
-The root reuses one mission wake for long runs where supported. Prefer native events and add a 30-minute liveness and pending-event check only when events are insufficient. Apply the [wake entry check](references/execution-controls.md#wake-entry) before acting. An unchanged wake ends quietly. Reopen instructions only when missing, changed or needed for an exception. If no wake can keep the run going unattended, continue work allowed by the invoking workflow and disclose the limitation before handoff. Cancel the wake when delegated work ends.
+The root prefers native events and reuses one mission wake for long runs where supported. Add a 30-minute liveness and pending-event check only if events fall short. Run the [wake entry check](references/execution-controls.md#wake-entry) before acting. Stay quiet if unchanged. Reopen instructions only if missing, changed or needed for an exception. Without unattended wake support, continue authorized work and disclose the limitation before handoff. Cancel the wake when delegation ends.
 
-Each immediate parent answers its child's request and acts on a reported host error or credible sign of a stall. Use the smallest relevant observation, such as the active build's state or the affected assignment's native status. A missed progress signal beyond the configured `stuck-after runtime` can justify a targeted check. A healthy build, pending input, or capacity wait keeps the assignment in place. Time alone never permits interruption. After confirming a stall, reconcile the checkpoint and prior writes before replacement. On a reported blocker or missing required proof, [assess the finding](../mmw-mode/references/assess-findings.md).
+Each parent answers its direct children. On a reported host error or credible stall, act on the smallest relevant observation, such as build or assignment status. A missed signal past `stuck-after runtime` can justify that check. Elapsed time alone never justifies interruption. Preserve healthy assignments and those awaiting input or capacity. [Assess blockers and missing proof](../mmw-mode/references/assess-findings.md).
 
-Track work as queued, running, waiting, reported and released. A report is distinct from release. If the host lacks a close control, follow its reference at each lifecycle milestone.
+Track queued, running, waiting, reported and released assignments. Reporting does not release a slot. Apply each child's own lifecycle regardless of its parent's tier. Without a close control, follow the host reference at each milestone.
 
-- One-shot `ephemeral` delegates close after the parent collects the result. Preserve access to the report.
-- Retained `gated` delegates (`advisor`, scoped implementation or fix workers) stay live for parent review or a bounded follow-up, reuse their live session on authorized resume, and close when their checkpoint settles.
-- Long-lived `session` delegates (`PR owner`, multi-phase `Feature` single owner using a retained `coder`) stay live across parent turns and close explicitly at mission end.
-- Nested `ephemeral` and `gated` children under a `session`-tier parent close under their own lifecycle rules without waiting for the parent to close.
-- Never force-close a `working`, human-blocked, or pinned delegate outside operator `Stop`, `Pause safely`, or stuck-agent replacement.
+- `ephemeral` — Collect and preserve the one-shot report, then close.
+- `gated` — Retain `advisor` agents and scoped implementation or fix workers for review and authorized follow-up in the same session. Close when the checkpoint settles.
+- `session` — Retain `PR owner` agents and single-owner multi-phase `Feature` coders across turns. Close explicitly at mission end.
 
-For corrections, `Hold`, `Stop`, and safe pause, use [execution controls](references/execution-controls.md).
+Use [execution controls](references/execution-controls.md) for corrections, `Hold`, `Stop` and safe pause. Never force-close a working, human-blocked or pinned delegate outside operator `Stop`, `Pause safely` or confirmed stuck-agent replacement.
 
-Stop a stalled or contaminated writer and confirm it can no longer write. Reconcile local changes, the remote head and outstanding operations before granting write access. Pass the verified checkpoint and predecessor state to the replacement.
+After confirming a stall, reconcile the checkpoint and prior writes before replacement. Stop a stalled or contaminated writer and confirm it can no longer write. Reconcile local changes, the remote head and outstanding operations before granting write access. Pass the verified checkpoint and predecessor state to the replacement.
 
 ## Host references
 
-Read only your host reference. On Codex Cloud, open the reference from this skill's packaged resources if the plugin has no local path. If the Cloud reference is unavailable, follow [Not run](#not-run). Codex App and AGY resolve model settings through their Home Repo commands. On Claude Code, Cursor and Factory Droid, read the active host's section of `~/.agents/mmwstack-models.md` before spawning.
+Read only the active host's reference. On Codex Cloud without a local path, use the packaged resource. If unavailable, follow [Not run](#not-run).
 
-| Host | Reference |
-| --- | --- |
-| Antigravity (AGY) | [references/agy.md](references/agy.md) |
-| Factory Droid | [references/droid.md](references/droid.md) |
-| Codex App (local), Claude Code, or Cursor | [references/native.md](references/native.md) |
-| Codex Cloud with the `mmwstack-cloud` plugin | [references/codex-cloud.md](references/codex-cloud.md) |
+- [Codex App](references/native.md)
+- [Codex Cloud with mmwstack-cloud](references/codex-cloud.md)
+- [Antigravity (AGY)](references/agy.md)
+- [Factory Droid, Claude Code and Cursor](references/droid.md)
