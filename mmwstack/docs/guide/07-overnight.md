@@ -62,7 +62,7 @@ When you're back, run [ketchup](../../skills/ketchup/SKILL.md) in the chat that 
 
 The contract above drives one task to one finish condition. Some nights hold more, a queue of independent changes or a whole program.
 
-[Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) assigns each eligible ticket to one PR owner. The owner returns the ready PR. The coordinator dispatches a fresh independent verifier for the settled head and checks the verifier’s direct publication, readiness and authorization before merging. For a multi-PR spec, child PRs land on `project/<slug>` and [Project closeout](../../skills/mmw-mode/references/project-closeout.md) waits for your approval of the checked summary PR.
+[Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) assigns each eligible ticket to one PR owner. For source changes, Comment Sicko cleans comments once before the owner submits. The coordinator dispatches one independent verifier. If the verifier finds problems, the same owner fixes them together and hands the corrected PR directly to the coordinator for merge preparation. For a multi-PR spec, child PRs land on `project/<slug>` and [Project closeout](../../skills/mmw-mode/references/project-closeout.md) waits for your approval of the checked summary PR.
 
 ```text
 /mmw-mode full autopilot on this queue. each item is independent. i want them merged by morning.

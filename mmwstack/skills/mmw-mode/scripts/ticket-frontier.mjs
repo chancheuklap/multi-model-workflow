@@ -78,6 +78,14 @@ function proofFor(pr, fact, verification) {
   return verification[pr.url];
 }
 
+function resolvedByOwner(proof, pr, ticket, fact) {
+  if (proof !== fact.delivery || proof.verdict !== "REPAIRED" || proof.ticket !== ticket
+    || proof.target !== pr.base || !proof.owner || !proof.reviewedHead || proof.reviewedHead === pr.head
+    || !proof.resolution?.startsWith(`${pr.url}#issuecomment-`) || proof.publication === proof.resolution) return false;
+  if (proof.originalOutcome === "FAIL") return proof.publication?.startsWith(`${pr.url}#issuecomment-`);
+  return proof.originalOutcome === "PROJECT_REVIEW" && /^https:\/\/\S+$/.test(proof.publication);
+}
+
 function completeCode(ticket, description, fact, verification, onBase) {
   if (!description.base) return problem("missing-assigned-base", ticket);
   if (!shows(fact.pulls)) return problem("incomplete-pull-requests", ticket);
@@ -88,7 +96,7 @@ function completeCode(ticket, description, fact, verification, onBase) {
   const proven = candidates.filter(pr => {
     const proof = proofFor(pr, fact, verification);
     return pr.head && pr.mergeCommit && proof?.head === pr.head && proof.mergeCommit === pr.mergeCommit
-      && ["PASS", "PASS+NOTES"].includes(proof.verdict);
+      && (["PASS", "PASS+NOTES"].includes(proof.verdict) || resolvedByOwner(proof, pr, ticket, fact));
   });
   if (!proven.length) return problem("missing-merge-verification", ticket, candidates[0].url);
   if (proven.some(pr => onBase[pr.url] === true)) {

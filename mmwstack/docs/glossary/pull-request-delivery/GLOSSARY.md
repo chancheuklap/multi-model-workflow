@@ -29,7 +29,7 @@ The exact commit an Autopilot **PR owner** reports after finishing the change, c
 An implementer's own evidence that a change works on the real artifact in single-agent playbooks. In Autopilot, full live `verify-<app>` verification belongs exclusively to the independent **PR verifier** rather than duplicating it in the **PR owner**.
 
 **Merge-ready**:
-The state reported when checks, review threads, and **merge gates** clear within Babysit's remit. Under Autopilot, the **PR owner** returns the ready PR and leaves a clean worktree at the pushed head after Babysit clears. The **root coordinator** dispatches the independent **PR verifier** and establishes merge readiness with the passing publication for the head that will land and the applicable merge gates.
+The state reported when checks, review threads, and **merge gates** clear within Babysit's remit. Under Autopilot, the **PR owner** returns the ready PR and leaves a clean worktree at the pushed head after Babysit clears. The **root coordinator** dispatches the independent **PR verifier** once. A passing publication or an owner resolution for the current head and the applicable merge gates establish merge readiness.
 _Avoid_: ready without a qualifier when it could mean ready for review or ready for merge.
 
 **Landed**:
@@ -38,10 +38,10 @@ A PR GitHub reports as merged with trunk as its base (`gh pr view --json state,m
 ### Queues, project branches, and landing
 
 **Project branch**:
-A branch collecting the PRs of one spec before they reach the repository's integration branch (`dev` or `main`). For multi-PR specs, the coordinator creates and pushes `project/<slug>` off the integration branch before spawning owners. That branch serves as trunk for the program. Child PRs open against and merge into it, leaving the integration branch untouched until [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) step 4 runs read-only code review, verified repair/upkeep PRs, opens the summary PR, and the operator authorizes the final merge in chat.
+A branch collecting the PRs of one spec before they reach the repository's integration branch (`dev` or `main`). For multi-PR specs, the coordinator creates and pushes `project/<slug>` off the integration branch before spawning owners. That branch serves as trunk for the program. Child PRs open against and merge into it, leaving the integration branch untouched until [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) step 4 runs one read-only code review, handles repairs and upkeep, and opens the summary PR for the operator’s approval in chat.
 
 **PR queue**:
-The PRs covered by an Autopilot assignment. Autopilot-full schedules unblocked `ticket frontier` PRs in parallel off `trunk` (`project/<slug>` for a multi-PR spec, or the integration branch for standalone work) and merges each verified PR promptly per [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) so downstream `Blocked by` tickets start from complete prerequisite code.
+The PRs covered by an Autopilot assignment. Autopilot-full schedules unblocked `ticket frontier` PRs in parallel off `trunk` (`project/<slug>` for a multi-PR spec, or the integration branch for standalone work) and merges each authorized, ready PR promptly per [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) so downstream `Blocked by` tickets start from complete prerequisite code.
 
 **Merge prep**:
 The **root coordinator**'s targeted pre-merge check right before merging that the verified patch still works on current `trunk`. Clean non-overlapping PRs merge directly; caller, dependency, or lockfile changes are verified on the merge result (a lockfile changed on both sides needs no rebase when a frozen install passes with matching package resolution); conflicts, other overlap, changed check selection, or failed checks go back to the authorized writer under [Merge preparation](../../../skills/mmw-mode/references/merge-preparation.md).
@@ -52,10 +52,10 @@ The **root coordinator**'s targeted pre-merge check right before merging that th
 ### Independent judgments on a PR
 
 **PR verifier**:
-An agent independent of the PR author who checks the agreed outcomes at a named head. The verifier checks the `scripts/check` record against the replayed selection and audits the diff against the acceptance criteria. For follow-ups the verifier decides which prior observations still apply and proves the affected outcomes. The [PR verifier method](../../../skills/mmw-mode/references/pr-verifier.md) defines evidence and direct publication for each tier.
+An agent independent of the PR author who checks the agreed outcomes at a named head. The verifier checks the `scripts/check` record against the replayed selection and audits the diff against the acceptance criteria. The verifier publishes one consolidated verdict and stops. The [PR verifier method](../../../skills/mmw-mode/references/pr-verifier.md) defines evidence and direct publication for each tier.
 
 **Shipping verdict**:
-An independent verifier's judgment on a particular PR patch. `PASS` or `PASS+NOTES` satisfies the independent verification gate while the evidence applies. `FAIL` blocks landing. [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) checks readiness and approval separately.
+An independent verifier's judgment on a particular PR patch. `PASS` or `PASS+NOTES` satisfies the independent verification gate while the evidence applies. `FAIL` blocks landing until the assigned writer resolves the findings. A delivery recorded as `REPAIRED` retains the original failure or project review and the owner’s resolution at the corrected head. [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) checks readiness and approval separately.
 
 **PR verification**:
 The independent judgment on a settled PR head. The verdict identifies the checked revision and the evidence for each outcome, including any evidence carried forward. Review of the complete project branch belongs to project closeout.

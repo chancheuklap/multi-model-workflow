@@ -14,11 +14,15 @@ Reconcile a lost or refused launch by task name before retrying. Use `--never-st
 
 Run the owner's `ready` receipt's `receive` command with `--owner <native-sender> --authorize`. For an early opening or a missing receipt, use `receive <pr-url> --ticket <ticket-url>` with the same sender and grant, and `--check-record <path>` if the original record is accessible. If the host is full, collect or release a settled assignment and repeat on a capacity event. A moved target, changed acceptance, lowered gate or contested proof goes to [Merge preparation](merge-preparation.md).
 
-After a FAIL, run the verifier's `receive` command with `--owner <native-writer> --verifier <native-sender> --authorize` to retain the verdict. Without that command, add `--verifier <native-sender> --publication <comment-url>` to the owner's invocation. [Assess the verdict](assess-findings.md) and use the owner's original `receive` invocation with `--repair` only for an authorized consolidated repair.
+After a FAIL, run the verifier's `receive` command with `--owner <native-writer> --verifier <native-sender> --authorize` to retain the verdict. Without that command, add `--verifier <native-sender> --publication <comment-url>` to the owner's invocation. [Assess the verdict](assess-findings.md) and use the owner's original `receive` invocation with `--repair` only for an authorized consolidated repair. Resume the original owner with the returned `resolves` link and all supported findings. The owner uses `submit --resolves <link>` for the correction. For a project repair use the allocated review link directly.
+
+On the corrected delivery run `receive` with the original owner. Match the native sender, source and exact readiness receipt. On `finish-repair` await the owner’s resolution. On `repair-ready` continue directly to Shipping. Never launch another reviewer for a correction.
 
 For a missing publication, ambiguous start, terminal escalation or `reconcile-verification-history`, follow [Verification limits](verification-limits.md#reconcile-the-original-scope) with the saved native launch, repair and publication evidence.
 
 ## Land and recover
+
+For a repaired delivery, run the returned `land` command with `--authorize` under the current grant. For recovery use `land <pr-url> --ticket <ticket-url> --owner <native-writer> --resolution <owner-receipt-url> --authorize`. Keep `REPAIRED` distinct from a passing verdict.
 
 With a passing publication and the current grant, run the verifier's `land` command with `--verifier <native-sender> --authorize`. For recovery without that command, use `land <pr-url> --publication <comment-url>` with the same sender and grant and `--ticket` for a ticket delivery. Add `--queue <authorized-parent-url>` to discover the ticket's authorized direct dependents in the same repository. Use `--next <ticket-url>` for individually authorized dependents on the same assigned target. Use `--require-deployment "<workflow-name>"` to gate dependents on that workflow succeeding, even while other workflows are pending or failed. Retain other watch outcomes as separate obligations. Use `--require-watch` when every workflow must succeed.
 

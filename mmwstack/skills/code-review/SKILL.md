@@ -5,7 +5,7 @@ description: "Read-only project branch review on Standards, Spec, and Tests. Use
 
 # Code review
 
-One fresh reviewer per applicable axis checks the agreed range. This skill returns checked findings to its invoker. The caller owns any subsequent delivery.
+One fresh reviewer per applicable axis checks the agreed range once. Reuse the reports on pickup. The writer fixes the accepted set directly without another review. This skill returns checked findings to its invoker. The caller owns any subsequent delivery.
 
 ## Frame
 

@@ -43,33 +43,29 @@ for (const outcome of ["PASS", "PASS+NOTES"]) {
     assert.deepEqual(result.counts, { launches: 1, checks: 1, repairs: 0 });
     assert.equal(result.verdicts[0].evidence, first.evidence);
     assert.equal(result.mergeEvidence, first.evidence);
-    assert.throws(() => decide({ checks: [[first], [verdict("PASS", "head-2", "2")]] }), /first FAIL and completed repair/);
+    assert.throws(() => decide({ checks: [[first], [verdict("PASS", "head-2", "2")]] }), /at most one/);
   });
 }
 
 const repair = { id: "repair-1", owner: "owner-1", revision: "head-2", evidence: "repair-checks" };
 
-for (const outcome of ["PASS", "FAIL"]) {
-  test(`a first FAIL allows one repair followed by ${outcome}`, () => {
-    const first = verdict("FAIL");
-    assert.equal(decide({ checks: [[first]] }).next, "repair");
-    assert.equal(decide({ checks: [[first]], repair: { id: repair.id, owner: repair.owner } }).next, "finish-repair");
-    assert.equal(decide({ checks: [[first]], repair }, "head-2").next, "launch");
-    const second = verdict(outcome, "head-2", "2");
-    const record = { checks: [[first], [second]], repair };
-    const result = decide(record, "head-2");
-    assert.deepEqual(result.counts, { launches: 2, checks: 2, repairs: 1 });
-    assert.deepEqual(result.verdicts.map((publication) => publication.outcome), ["FAIL", outcome]);
-    assert.equal(result.next, outcome === "PASS" ? "use-verdict" : "escalate");
-    assert.throws(() => decide({ ...record, checks: [...record.checks, [verdict("PASS", "head-3", "3")]] }), /at most two/);
-    if (outcome === "FAIL") {
-      assert.equal(result.pause.evidence, second.evidence);
-      assert.equal(result.mergeEvidence, undefined);
-      const acknowledged = { ...record, escalationEvidence: "coordinator-receipt" };
-      assert.equal(decide(acknowledged, "head-3").next, "paused");
-    }
-  });
-}
+test("one published FAIL and the owner's resolution end delivery without another check", () => {
+  const checks = [[verdict("FAIL")]];
+  assert.equal(decide({ checks }).next, "repair");
+  assert.equal(decide({ checks, repair: { id: repair.id, owner: repair.owner } }).next, "finish-repair");
+  assert.equal(decide({ checks, repair }, "other-head").next, "finish-repair");
+  const result = decide({ checks, repair }, "head-2");
+  assert.equal(result.next, "use-repair");
+  assert.equal(result.mergeEvidence, repair.evidence);
+  assert.deepEqual(result.counts, { launches: 1, checks: 1, repairs: 1 });
+  assert.deepEqual(result.verdicts, checks.flat());
+  for (const outcome of ["PASS", "FAIL"]) {
+    assert.throws(() => decide({ checks: [...checks, [verdict(outcome, "head-2", "2")]], repair }), /at most one/);
+  }
+  for (const change of [{ owner: "someone" }, { revision: "head-1" }, { evidence: checks[0][0].evidence }]) {
+    assert.throws(() => decide({ checks, repair: { ...repair, ...change } }), /repair/);
+  }
+});
 
 test("only a launch proven unable to start allows one retry and spends no actual check", () => {
   const pending = launch("launch-1", "pending");
@@ -105,15 +101,11 @@ test("an interrupted check spends its opportunity and an uncertain start cannot 
 });
 
 test("missing publication can be recovered only from the existing verifier", () => {
-  const first = verdict("FAIL");
-  const second = verdict("PASS", "head-2", "2");
-  const waiting = { ...second, state: "publication-ready", outcome: undefined };
-  const result = decide({ checks: [[first], [waiting]], repair }, "head-2");
+  const waiting = { ...verdict("PASS"), state: "publication-ready", outcome: undefined };
+  const result = decide({ checks: [[waiting]] });
   assert.equal(result.next, "publish-existing");
   assert.equal(result.verifier, waiting.verifier);
-  assert.deepEqual(result.verdicts.map((publication) => publication.outcome), ["FAIL"]);
-  assert.deepEqual(result.counts, { launches: 2, checks: 2, repairs: 1 });
-  assert.throws(() => decide({ checks: [[first], [{ ...waiting, verifier: first.verifier }]], repair }), /fresh verifier/);
+  assert.deepEqual(result.counts, { launches: 1, checks: 1, repairs: 0 });
 });
 
 const project = {
@@ -121,15 +113,14 @@ const project = {
   reviewedRevision: "reviewed-head",
 };
 
-test("a project repair starts with one allocated repair and its only FAIL pauses delivery", () => {
+test("a project review already spent the check for its findings", () => {
   const scope = { ...ticket, ...project, kind: "project-repair", findings: ["finding-1", "finding-2"] };
   assert.throws(() => decide({}, "head-2", scope), /allocated repair/);
-  const record = { repair, checks: [[verdict("FAIL", "head-2")]] };
+  const record = { repair: { ...repair, id: project.project } };
   const result = decide(record, "head-2", scope);
-  assert.deepEqual(result.counts, { launches: 1, checks: 1, repairs: 1 });
-  assert.equal(result.next, "escalate");
-  assert.equal(result.pause.outcome, "FAIL");
-  assert.throws(() => decide({ ...record, checks: [...record.checks, [verdict("PASS", "head-3", "2")]] }, "head-3", scope), /at most one/);
+  assert.deepEqual(result.counts, { launches: 0, checks: 0, repairs: 1 });
+  assert.equal(result.next, "use-repair");
+  assert.throws(() => decide({ ...record, checks: [[verdict("PASS")]] }, "head-2", scope), /project repair/);
   assert.throws(() => decide({ ...record, scope }, "head-2", { ...scope, findings: ["finding-2"] }), /original scope/);
 });
 
@@ -157,15 +148,14 @@ test("a changed head after PASS requires applicable carried evidence and cannot 
 });
 
 test("recovered publication preserves the pause and the previously delivered escalation", () => {
-  const first = verdict("FAIL");
-  const second = verdict("PASS", "head-2", "2");
-  const interrupted = { ...second, state: "interrupted", outcome: undefined };
-  const result = decide({ checks: [[first], [interrupted]], repair }, "head-2");
-  const recovered = decide({ checks: [[first], [second]], repair, pause: result.pause, escalationEvidence: "coordinator-receipt" }, "head-2");
+  const first = verdict("PASS");
+  const interrupted = { ...first, state: "interrupted", outcome: undefined };
+  const result = decide({ checks: [[interrupted]] });
+  const recovered = decide({ checks: [[first]], pause: result.pause, escalationEvidence: "coordinator-receipt" });
   assert.equal(recovered.next, "paused");
   assert.equal(recovered.pause.id, result.pause.id);
   assert.equal(recovered.mergeEvidence, undefined);
-  assert.deepEqual(recovered.verdicts.map((publication) => publication.outcome), ["FAIL", "PASS"]);
+  assert.deepEqual(recovered.verdicts.map((publication) => publication.outcome), ["PASS"]);
 });
 
 const cli = fileURLToPath(new URL("./verification-limits.mjs", import.meta.url));
@@ -175,9 +165,8 @@ function replay(input) {
 }
 
 test("the portable decision preserves an escalated pause through handoff and rejects a duplicate", () => {
-  const second = { ...verdict("FAIL", "head-2", "2"), owner: "owner-2" };
-  const checks = [[verdict("FAIL")], [second]];
-  const record = { scope: ticket, checks, repair: { ...repair, owner: "owner-2" } };
+  const checks = [[launch("1", "unknown-start", { evidence: "native receipt" })]];
+  const record = { scope: ticket, checks };
   const response = replay({ scope: ticket, revision: "head-2", record });
   assert.equal(response.status, 0, response.stderr);
   const first = JSON.parse(response.stdout);
@@ -206,17 +195,8 @@ test("the portable decision preserves an escalated pause through handoff and rej
   assert.match(changedCriteria.stderr, /original scope/);
   const duplicate = replay({ scope: ticket, revision: "head-3", record: { ...record, checks: [...checks, [verdict("PASS", "head-3", "3")]] } });
   assert.equal(duplicate.status, 1);
-  assert.match(duplicate.stderr, /at most two checks/);
+  assert.match(duplicate.stderr, /at most one/);
   assert.equal(duplicate.stdout, "");
   const sibling = { ...ticket, assignment: "https://github.com/example/workflow/issues/43" };
   assert.equal(decide({}, "sibling-head", sibling).next, "launch");
-});
-
-test("a changed head after a failed repair launch requires reconciling repair evidence first", () => {
-  const first = verdict("FAIL");
-  const missed = launch("launch-2", "never-started", { revision: "head-2", evidence: "native-proof" });
-  const record = { checks: [[first], [missed]], repair };
-  assert.equal(decide(record, "head-3").next, "finish-repair");
-  const updatedRepair = { ...repair, revision: "head-3", evidence: "updated-checks" };
-  assert.equal(decide({ ...record, repair: updatedRepair }, "head-3").next, "retry-launch");
 });

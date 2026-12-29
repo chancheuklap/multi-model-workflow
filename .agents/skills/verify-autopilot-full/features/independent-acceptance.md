@@ -1,12 +1,12 @@
 # Accept or repair a delivery independently
 
-A fresh PR verifier checks the original agreement against the assigned revision and publishes directly on the PR. An agreed repair returns to the owner once and gets one fresh Verify.
+A fresh PR verifier checks the original agreement against the assigned revision and publishes directly on the PR. The same owner resolves the findings and sends the correction directly to Shipping.
 
 ## Sub-features
 
 - `inspect-revision` opens the original requirements and a detached checkout.
 - `publish-verdict` makes the independent verdict and evidence available to the coordinator.
-- `bounded-repair` returns an accepted failure to its owner and holds a second failure for the operator.
+- `bounded-repair` returns an accepted failure to its owner and takes the resolved delivery straight to merge preparation.
 
 ## How to get to it (user POV)
 
@@ -19,7 +19,7 @@ Preconditions: The PR head is settled, the original agreement is readable, and t
 
 - **Inspect the accepted scope.** Run the emitted `inspect`. Confirm the detached Git HEAD equals the assigned PR head and read the applicable original ticket and parent sections. Use the emitted diff command before deciding what can be safely run.
 - **Publish the judgment.** Run the emitted `checks` for applicable repository evidence, then exercise any remaining criteria. Run the emitted `verdict` with `--outcome "$outcome" --body-file "$evidence"`. Open the original PR comment and compare its authoring assignment, revision, verdict and evidence with the native verifier's completion. The coordinator sees the verifier's own publication without an author approval step. The isolated [delivery driver](../delivery.mjs) exercises this CLI route through a PASS.
-- **Complete a repair.** For a failed criterion, the coordinator supplies the native verifier and original publication to `receive`. If the failure warrants an authorized repair, follow the [failure and repair route](../../../../mmwstack/skills/mmw-mode/references/autopilot-actions.md#accept-owner-delivery) and observe the owner's updated PR and one fresh Verify against that revision. A second failure keeps the scope paused and the original publications visible.
+- **Complete a repair.** For a failed criterion, the coordinator supplies the native verifier and original publication to `receive`. If the failure warrants an authorized repair, follow the [failure and repair route](../../../../mmwstack/skills/mmw-mode/references/autopilot-actions.md#accept-owner-delivery) and observe the owner’s resolution on the updated PR. Expect `finish-repair` before resolution, then `repair-ready` and a landing receipt marked `REPAIRED`. Retain the original FAIL and reject any second verifier launch.
 
 ## Gotchas
 

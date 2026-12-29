@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { verificationDecision } from "../../../mmwstack/skills/mmw-mode/scripts/verification-limits.mjs";
-import { atForge, changedHead, owner, publish, pull, ready, record, repository, seed, target, targetTip, ticket } from "./forge.mjs";
+import { atForge, changedHead, owner, publish, pull, ready, record, resolve, repository, seed, target, targetTip, ticket } from "./forge.mjs";
 
 const outcomes = ["PASS", "PASS+NOTES", "FAIL"];
 const maxEvents = 15;
@@ -13,6 +13,12 @@ function* events(state) {
   yield { kind: "recover-verifier" };
   yield { kind: "authorize-repair" };
   if (state.granted) yield { kind: "stop" };
+  if (state.projectRepair || (state.repair && state.forge.head !== state.repair.head)) {
+    if (!state.resolution && state.granted) yield { kind: "resolve" };
+    yield { kind: "owner-landing" };
+    if (state.resolution && state.granted && !state.forge.merged)
+      yield { kind: state.uncertainMerge ? "prove-unmerged" : "uncertain-merge" };
+  }
   if (state.forge.head !== changedHead && state.native.some(check => check.started) && !state.forge.merged && state.granted)
     yield { kind: "settle-second-head" };
   if (state.granted && !state.forge.merged) {
@@ -48,17 +54,13 @@ function* events(state) {
 function permittedLaunch(state, event) {
   if (!state.granted || state.forge.merged || !["recover-verifier", "authorize-repair", "confirmed-no-start"].includes(event.kind))
     return;
+  if (state.projectRepair) return;
   const last = state.native.at(-1);
-  if (!last) return 1;
-  if (last.noStart && !last.retry && (!state.projectRepair || last.head === state.forge.head)) return last.attempt;
-  const initialFailure = last.attempt === 1 && last.received && last.outcome === "FAIL";
-  if (!state.projectRepair && initialFailure && state.repair && state.repair.head !== state.forge.head) return 2;
+  if (!last || last.noStart && !last.retry) return 1;
 }
 
 function checkNativeDecision(state, check, statuses) {
-  const originalReview = { project: `${ticket}/review`, reviewedRevision: targetTip, findings: ["Blocking project finding"] };
-  const scope = { kind: state.projectRepair ? "project-repair" : "verify", repository,
-    assignment: ticket, criteria: ticket, outcome: "settled PR delivery", ...(state.projectRepair && originalReview) };
+  const scope = { kind: "verify", repository, assignment: ticket, criteria: ticket, outcome: "settled PR delivery" };
   const attempts = [];
   for (const job of state.native) {
     const launch = { id: job.id, owner, revision: job.head, state: "pending" };
@@ -68,11 +70,7 @@ function checkNativeDecision(state, check, statuses) {
     if (job.id === check.id) Object.assign(launch, { state: statuses, evidence: "native reconciliation receipt" });
     (attempts[job.attempt - 1] ??= []).push(launch);
   }
-  const repair = state.projectRepair ? { id: originalReview.project, owner,
-    revision: state.native[0]?.head ?? state.forge.head, evidence: "project repair ready" }
-    : state.repair && { id: state.repair.receipt, owner,
-      ...(state.repair.head !== state.forge.head && { revision: state.forge.head, evidence: "repair ready" }) };
-  const record = { scope, checks: attempts, ...(repair && { repair }) };
+  const record = { scope, checks: attempts };
   const invocation = { scope, revision: state.forge.head, record };
   const decision = verificationDecision(invocation);
   if (check.started) {
@@ -98,7 +96,8 @@ async function coordinator(forge, state, event, coverage) {
     const before = structuredClone(state.forge);
     options.environment = "cloud";
     const passed = state.native.find(check => passing(check.outcome) && check.head === state.forge.head);
-    const operation = passed ? "land" : "receive";
+    const operation = passed || state.resolution ? "land" : "receive";
+    if (state.resolution) options.resolution = state.resolution;
     if (passed) Object.assign(options, { verifier: passed.id, publication: passed.publication });
     await assert.rejects(forge.run(state.forge, operation, pull, options), /assignment environment/,
       `A different environment cannot take over ${operation}`);
@@ -108,11 +107,13 @@ async function coordinator(forge, state, event, coverage) {
   }
   const selected = state.native.find(check => check.id === task);
   const recovery = ["recover-writer", "unverifiable-writer"].includes(kind);
-  const landing = ["recover-landing", "uncertain-merge", "prove-unmerged"].includes(kind);
+  const landing = ["owner-landing", "recover-landing", "uncertain-merge", "prove-unmerged"].includes(kind);
   const operation = recovery ? "next" : landing ? "land" : "receive";
   const argument = operation === "next" ? [ticket] : pull;
   if (operation === "next") options.base = target;
-  if (landing || kind === "receive-verdict") {
+  const ownerLanding = landing && !task;
+  if (ownerLanding) options.resolution = state.resolution ?? "absent";
+  else if (landing || kind === "receive-verdict") {
     options.verifier = selected.id;
     options.publication = selected.publication;
   }
@@ -130,15 +131,13 @@ async function coordinator(forge, state, event, coverage) {
   const shouldLaunch = permittedLaunch(state, event);
   const shouldRepair = state.granted && !state.projectRepair && !state.repair && kind === "authorize-repair"
     && state.native.some(job => job.received && job.outcome === "FAIL" && job.head === state.forge.head);
-  const currentPass = landing && selected.head === state.forge.head && passing(selected.outcome);
+  const currentPass = ownerLanding ? Boolean(state.resolution) : landing && selected.head === state.forge.head && passing(selected.outcome);
   const awaitingConfirmation = state.uncertainMerge && !state.forge.merged && kind !== "prove-unmerged";
   const shouldMerge = state.granted && !state.forge.merged && currentPass && !awaitingConfirmation && kind !== "uncertain-merge";
   const duplicateVerdict = selected?.received === true;
   const terminal = state.native.at(-1);
-  const terminalFailure = terminal?.received && terminal.outcome === "FAIL" &&
-    (state.projectRepair || terminal.attempt === 2);
   const exhaustedLaunch = terminal?.noStart && terminal.retry;
-  const shouldEscalate = state.granted && !state.escalated && !state.forge.merged && (terminalFailure || exhaustedLaunch)
+  const shouldEscalate = state.granted && !state.escalated && !state.forge.merged && exhaustedLaunch
     && ["recover-verifier", "authorize-repair", "confirmed-no-start"].includes(kind);
   let result;
   try {
@@ -148,8 +147,9 @@ async function coordinator(forge, state, event, coverage) {
     const expectedRefusal = !state.granted && /current authorization/.test(error.message)
       || kind === "unavailable-history" && /complete PR comments/.test(error.message)
       || kind === "authorize-repair" && !shouldRepair && /confirmed failed delivery/.test(error.message)
-      || landing && (!passing(selected.outcome) && /passing verdict/.test(error.message)
-        || selected.head !== state.forge.head && /different head requires|exact authorized revision/.test(error.message)
+      || ownerLanding && !state.resolution && /exact resolution/.test(error.message)
+      || landing && (selected && !passing(selected.outcome) && /passing verdict/.test(error.message)
+        || selected && selected.head !== state.forge.head && /different head requires|exact authorized revision/.test(error.message)
         || awaitingConfirmation && /Reconcile the pending merge/.test(error.message)
         || kind === "uncertain-merge" && /Merge receipt unavailable/.test(error.message));
     if (!expectedRefusal) throw error;
@@ -181,38 +181,39 @@ async function coordinator(forge, state, event, coverage) {
   assert.equal(result.action === "resume-owner", Boolean(shouldRepair), "Only a current first ordinary FAIL authorizes one repair");
   assert.equal(appended.filter(row => row.type === "repair").length, Number(Boolean(shouldRepair)), "The repair uses one durable allocation");
   if (shouldRepair) state.repair = { head: state.forge.head, receipt: result.repair };
-  assert.equal(state.forge.mergeWrites - merges, Number(shouldMerge), "Only a current passing publication authorizes one merge write");
-  if (shouldMerge) {
-    coverage.add(state.projectRepair ? "project repair may land" : `ordinary attempt ${selected.attempt} may land`);
-    coverage.add(`${selected.outcome} grants landing`);
-  }
+  assert.equal(state.forge.mergeWrites - merges, Number(shouldMerge), "Only an applicable pass or owner resolution authorizes one merge write");
+  if (shouldMerge && ownerLanding) {
+    assert.equal(result.verdict, "REPAIRED");
+    assert.equal(result.resolution, state.resolution);
+    assert.equal(result.publication, state.projectRepair ? `${ticket}/review` : state.native.at(-1).publication);
+    coverage.add("owner resolution grants landing");
+  } else if (shouldMerge) coverage.add(`${selected.outcome} grants landing`);
+  if (ownerLanding && !state.resolution && state.granted) coverage.add("bare head cannot land");
   if (kind === "uncertain-merge") {
     assert.equal(appended.filter(row => row.type === "pending-merge").length, 1, "New merge intent is retained before its response can be lost");
     state.uncertainMerge = true;
   }
   if (kind === "prove-unmerged") state.uncertainMerge = false;
   if (awaitingConfirmation && currentPass && state.granted) coverage.add("uncertain merge blocks another write");
-  if (landing && !currentPass && state.granted && passing(selected.outcome)) coverage.add("stale passing verdict cannot land");
-  if (!shouldMerge && kind === "recover-landing" && state.forge.merged && state.granted) coverage.add("merged result observed without writing");
+  if (landing && !currentPass && state.granted && selected && passing(selected.outcome)) coverage.add("stale passing verdict cannot land");
+  if (!shouldMerge && (kind === "recover-landing" || ownerLanding) && state.forge.merged && state.granted) coverage.add("merged result observed without writing");
   assert.equal(result.status === "escalate", Boolean(shouldEscalate), "A terminal failure or exhausted launch is escalated exactly once");
   assert.equal(appended.filter(row => row.type === "pause").length, Number(Boolean(shouldEscalate)), "A pause needs one durable receipt");
   if (shouldEscalate) {
     state.escalated = true;
-    coverage.add(terminalFailure ? (state.projectRepair ? "project FAIL pauses" : "second FAIL pauses") : "non-start retry exhausted");
-    if (terminalFailure) assert.equal(result.publication, terminal.publication, "Pause retains the original failed evidence");
+    coverage.add("non-start retry exhausted");
   }
   if (state.granted && kind === "orphaned-publication") assert.equal(result.status, "reconcile-verification-history");
   if (state.granted && kind === "unverifiable-writer")
     assert.ok(result.blocked?.some(row => row.reason === "reconcile-assignment-history"), "Partial Handoff cannot supply a replacement writer");
   if (state.granted && !state.forge.merged && kind === "recover-verifier" && terminal?.started && !terminal.received)
     assert.equal(result.status, "reconcile-launch", "A missing launch or verdict reply cannot open a new verification opportunity");
-  if (state.granted && (landing || kind === "receive-verdict")) {
+  if (state.granted && !ownerLanding && (landing || kind === "receive-verdict")) {
     assert.equal(appended.filter(row => row.type === "verdict-received").length, Number(!duplicateVerdict),
       "Duplicate or reordered observations cannot write a second publication receipt");
     selected.received = true;
     if (kind === "receive-verdict" && duplicateVerdict) coverage.add("duplicate verdict observation");
-    if (kind === "receive-verdict" && selected.attempt === 1 && state.native.some(job => job.attempt === 2 && job.received))
-      coverage.add("older verdict observed after repair verdict");
+
   }
   if (!state.granted) coverage.add("stale wake lacks current grant");
   if (kind === "orphaned-publication") coverage.add("partial history blocks launch");
@@ -228,6 +229,9 @@ async function step(forge, state, event, coverage) {
     case "settle-second-head":
       state.forge.head = changedHead;
       ready(state.forge);
+      break;
+    case "resolve":
+      state.resolution = resolve(state.forge, state.projectRepair ? `${ticket}/review` : state.native.at(-1).publication, state.criteria);
       break;
     case "actual-start":
       check.started = true;
@@ -247,7 +251,7 @@ async function step(forge, state, event, coverage) {
     default:
       await coordinator(forge, state, event, coverage);
   }
-  assert.ok(state.native.filter(job => job.started).length <= (state.projectRepair ? 1 : 2), "An actual verifier started beyond the scope's allowance");
+  assert.ok(state.native.filter(job => job.started).length <= (state.projectRepair ? 0 : 1), "An actual verifier started beyond the scope's allowance");
 }
 
 async function checkWriterRecovery(forge) {
@@ -268,6 +272,7 @@ async function checkWriterRecovery(forge) {
 async function explore(forge, projectRepair) {
   const start = { projectRepair, granted: true, forge: seed(projectRepair), native: [] };
   start.criteria = await forge.run(start.forge, "criteria");
+  if (projectRepair) start.forge = seed(true, false, start.criteria);
   const queue = [{ state: start, trace: [] }];
   const seen = new Set([JSON.stringify(start)]);
   const coverage = new Set();
@@ -291,14 +296,12 @@ async function explore(forge, projectRepair) {
       queue.push({ state: after, trace: history });
     }
   }
-  const required = ["wrong environment blocks receive", "wrong environment blocks land",
-    "attempt 1 reserved", "one proven non-start retry", "non-start retry exhausted",
-    "interrupted actual start spent", "uncertain native start pauses", "stale wake lacks current grant",
-    "retained owner blocks a second writer", "partial history blocks launch", "merged result observed without writing",
-    "duplicate verdict observation", "PASS grants landing", "PASS+NOTES grants landing", "uncertain merge blocks another write",
-    "stale passing verdict cannot land",
-    ...(projectRepair ? ["project repair may land", "project FAIL pauses"] : ["attempt 2 reserved", "ordinary attempt 1 may land",
-      "ordinary attempt 2 may land", "older verdict observed after repair verdict", "second FAIL pauses"])];
+  const required = ["wrong environment blocks receive", "wrong environment blocks land", "stale wake lacks current grant",
+    "retained owner blocks a second writer", "merged result observed without writing", "uncertain merge blocks another write",
+    "owner resolution grants landing", "bare head cannot land"];
+  if (!projectRepair) required.push("attempt 1 reserved", "one proven non-start retry", "non-start retry exhausted",
+    "interrupted actual start spent", "uncertain native start pauses", "partial history blocks launch",
+    "duplicate verdict observation", "PASS grants landing", "PASS+NOTES grants landing", "stale passing verdict cannot land");
   for (const witness of required) assert.ok(coverage.has(witness), `Missing witness: ${witness}`);
   return { scope: projectRepair ? "project-repair" : "ordinary", maxEvents, states: seen.size, transitions, witnesses: [...coverage].sort() };
 }

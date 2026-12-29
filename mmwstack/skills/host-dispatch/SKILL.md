@@ -5,15 +5,15 @@ description: "Dispatch, resume, and close subagents on the active host. Internal
 
 # Host dispatch
 
-Start a fresh agent without parent turns for new assignments, queue items, independent reviews and verifications. This protects independent checks from self-review bias and anchoring. Replace stuck or contaminated agents the same way. Pass the original brief and all later directives. For replacements include the prior report and branch.
+Start a fresh agent without parent turns for new assignments, queue items, independent reviews and verifications. This protects independent checks from self-review bias and anchoring. For implementation work, replace stuck or contaminated agents the same way. Pass the original brief and all later directives. For replacements include the prior report and branch.
 
-Resume a healthy `session`-tier `PR owner` for coordinator-ordered fixes or rebases within scope. Otherwise resume only for a bounded follow-up on the same retained assignment or to preserve costly state (uncommitted changes or a running process). Send only the delta. `Stop` and `Hold` are control messages, not resumes.
+Resume a healthy `session`-tier `PR owner` for coordinator-ordered fixes or rebases within scope. For reviewers, recover or clarify the original report only. For other roles, resume only for a bounded follow-up on the same retained assignment or to preserve costly state (uncommitted changes or a running process). Send only the delta. `Stop` and `Hold` are control messages, not resumes.
 
 ## Not run
 
 Use `not run` for a failed, timed-out or missing read-only review, verification or grading report. On Codex this rule also covers every assignment that cannot start with its specified model and effort in a fresh context.
 
-For a formal Autopilot Verify or project review axis, [verification limits](../mmw-mode/references/verification-limits.md) decide recovery. Otherwise retry once with a fresh agent using the same assignment and model settings. If the retry fails or is unavailable, report the unfinished assignment and reason, follow the caller's fallback and continue independent work. A missing report never counts as a pass or zero findings.
+For a formal Autopilot Verify or project review axis, [verification limits](../mmw-mode/references/verification-limits.md) decide recovery. For every other review or check, including Comment Sicko, recover the original result. Never replace or restart a check that began or might have begun. The writer fixes reported issues directly. For non-review work only, retry once with a fresh agent using the same assignment and model settings. If the retry fails or is unavailable, report the unfinished assignment and reason, follow the caller's fallback and continue independent work. A missing report never counts as a pass or zero findings.
 
 ## Dispatch context
 
@@ -57,7 +57,7 @@ Track queued, running, waiting, reported and released assignments. Reporting doe
 
 Use [execution controls](references/execution-controls.md) for corrections, `Hold`, `Stop` and safe pause. Never force-close a working, human-blocked or pinned delegate outside operator `Stop`, `Pause safely` or confirmed stuck-agent replacement.
 
-After confirming a stall, reconcile the checkpoint and prior writes before replacement. Stop a stalled or contaminated writer and confirm it can no longer write. Reconcile local changes, the remote head and outstanding operations before granting write access. Pass the verified checkpoint and predecessor state to the replacement.
+For non-review assignments, after confirming a stall, reconcile the checkpoint and prior writes before replacement. Stop a stalled or contaminated writer and confirm it can no longer write. Reconcile local changes, the remote head and outstanding operations before granting write access. Pass the verified checkpoint and predecessor state to the replacement.
 
 ## Host references
 
