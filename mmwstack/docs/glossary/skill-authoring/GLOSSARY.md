@@ -168,9 +168,9 @@ _Avoid_: anchored reference.
 A document about one subject that answers a why question through context, history, constraints, or tradeoffs.
 
 **Technical-writing standard**:
-The layers mmwstack applies to documentation. Diátaxis determines the **document mode**. Google developer style identifies the actor and writes to the reader. Simplified Technical English (STE) gives each instruction one meaning. Global English makes conditions, modifiers, and references unambiguous.
+Diátaxis determines the **document mode** for each audience. The [reader and source](../../../skills/technical-writing/references/reader.md) determine the language and which facts, names and constraints must survive an edit. The [ambiguity catalog](../../../skills/technical-writing/references/write-technical.md) checks whether a reader could infer a different actor, permission, condition or result.
 
 **AI tell**:
-A pattern of generated prose that an editor can remove while preserving the intended meaning and tone. The catalog assigns stable rule numbers to patterns such as synonym cycling, vague attribution, and over-compression.
+A pattern of generated prose that an editor can remove while preserving the intended meaning and tone. The [Chinese](../../../skills/technical-writing/references/write-zh.md) and [English](../../../skills/technical-writing/references/write-en.md) examples help distinguish stock phrasing from deliberate voice.
 
 [technical-writing](../../../skills/technical-writing/SKILL.md) · [self-explanatory](../../../skills/mmw-mode/references/principles/self-explanatory.md) · [Make it yours](../../guide/09-make-it-yours.md)

@@ -5,17 +5,14 @@ description: "Technical-writing standard for docs, RFCs, readmes, PRs, and commi
 
 # Technical writing
 
-Write so a tired engineer understands on the first read. Apply [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md) and [principle-files-describe-the-present](../mmw-mode/references/principles/files-describe-the-present.md).
+Apply [Reader and source](references/reader.md) per section. For engineering readers, write so a tired engineer understands on the first read. Apply [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md) and [principle-files-describe-the-present](../mmw-mode/references/principles/files-describe-the-present.md).
 
-- Cut every word that does no work.
-- Use the short, everyday word: "use", not "utilize".
-- When a rule makes a sentence worse, fix the sentence another way or leave it alone.
-- Don't invent jargon. Use the words a developer would say out loud. Say what a named pattern means the first time.
+## Choose the passage
 
-## Vary the rhythm
-
-- Mix sentence lengths. Split the sentence that carries two thoughts. Keep the long sentence that carries one.
-- Have a view in explanation. Keep reference dry.
+- Draft operator-facing prose in [Chinese](references/write-zh.md) by default. For Chinese labels, captions, names with long modifiers, mixed terms or paired translations, use the matching [language check](references/write-zh-bilingual.md). Use [English style](references/write-en.md) only for English passages.
+- For a Chinese article, use [article examples](references/write-zh-article.md). For long-draft structure, use [structural review](references/long-form.md). For figures, use [visuals](references/visuals.md).
+- For edits, see [editing guidance](references/editing.md) and, for Chinese revisions, [author examples](references/write-zh-editing.md). Use [revision review](references/revision-review.md) only when asked to compare versions.
+- For actions and system states, apply [technical instructions](references/write-technical.md) in either language. For other ambiguous prose, consult just the [ambiguity catalog](references/write-technical.md#ambiguity-catalog) and [meaning check](references/reader.md#meaning-check). For literal steps or configuration explanations use [commands and navigation](references/write-product-localization.md).
 
 ## Pick the mode first (Diátaxis)
 
@@ -26,40 +23,29 @@ Use one mode per document, or per section when a required template serves multip
 - **Reference: facts for lookup.** Only describe. Be dry, complete, and sure. Mirror the structure of the thing described.
 - **Explanation: understanding and why.** One bounded topic. Give context: design decisions, history, constraints, alternatives. Opinion is allowed here and nowhere else.
 
-## Write sentences to the reader (Google developer style)
+Have a view in explanation.
 
-- Talk to the reader as "you", in the present tense.
-- Say who does what. Passive is fine only when the actor is unknown or beside the point.
-- Write instructions as commands. Put the condition before the instruction and the common case first.
-- No buzzwords, no figurative language, no "please", and never "simply", "easy", or "quickly" in a procedure.
-- Don't pre-announce, and don't start consecutive sentences with the same phrase.
+## Procedures and layout
+
+- Say what a named pattern means the first time.
+- Use commands for required steps. Give the common case first. Put the warning or condition before the step it guards.
+- In a procedure, avoid buzzwords and figurative language. Omit "please", "simply", "easy" and "quickly".
+- Keep instructions and statements short enough to read in one pass. Split any sentence that stacks clauses or forces a reread.
 - Link with words that say where the link goes.
-- Headings carry the point, in sentence case. One h1 per page, no skipped levels.
-- Numbered lists for sequences, bullets for everything else. Introduce a list with a complete sentence. Keep items parallel.
-- Code goes in code font. UI elements go in bold. Use serial commas. Drop "etc.".
+- Headings carry the point. One h1 per page, no skipped levels.
+- Numbered lists for sequences, bullets for unordered lists. Keep comparable items parallel.
+- Code goes in code font. UI elements go in bold.
 
-## Make statements load one at a time (STE rules)
+## English engineering prose
 
-- One instruction per sentence. One thought per sentence everywhere else.
-- Keep instructions and statements short enough to read in one pass; split any sentence that stacks clauses or forces a reread.
-- Put the warning or condition before the step it guards.
-- Keep "the" and "a".
-- Give each word one meaning, and pick one word per action.
-- Write procedures as direct commands, never as narration and never in the passive.
-- Avoid "-ing" words where you can.
-
-## Leave no sentence open to two readings (Global English)
-
-- Keep words like "only" and "not" next to the word they change.
-- Break up long noun strings.
-- Don't drop verbs, or the small words that show structure, such as "that".
-- Repeat the article in a series when it prevents a misread. Say which parts "and" or "or" joins.
+- Use sentence case for headings and serial commas in lists. Drop "etc.".
+- Keep "the" and "a". Don't drop verbs, or the small words that show structure, such as "that". Repeat the article in a series when it prevents a misread.
 - Use periods, not semicolons or em dashes. No slashes, and no "(s)". Make text in parentheses a full grammatical unit.
 - Skip idioms, colloquialisms, Latin abbreviations, and metaphors.
 
 ## Voice and repo specifics
 
 - Match every claim about existing or tested behavior to its verification evidence, and drop blanket disclaimers that do not change a reader's action.
-- PR descriptions and commit messages are writing too. Every layer except Diátaxis applies to them. A PR body is a briefing that a reviewer can read in under a minute. Do not paste verification logs, SHA lists, or metric tables. Link them.
+- PR descriptions and commit messages are writing too. Use the applicable language, clarity and evidence rules without choosing a Diátaxis mode. A PR body is a briefing that a reviewer can read in under a minute. Do not paste verification logs, SHA lists, or metric tables. Link them.
 - Product UI strings are not documentation. Use your product's copy guidelines for those.
 - Write real paths. Make every count or tree claim true at the commit that lands it, and include the command that regenerates it.

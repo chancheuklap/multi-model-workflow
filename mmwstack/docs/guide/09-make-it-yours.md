@@ -61,7 +61,11 @@ Skills aren't the only prose you ship. For docs, RFCs, readmes, PR descriptions,
 /technical-writing review the readme changes
 ```
 
-[technical-writing](../../skills/technical-writing/SKILL.md) applies a layered standard. Its goal is prose that a tired engineer understands on the first read. It picks the document's mode first (tutorial, how-to, reference, or explanation), then works sentence by sentence: who does what, one thought per sentence, nothing readable two ways. Use it to review what you or an agent just wrote, or name it up front when you ask for a doc.
+[technical-writing](../../skills/technical-writing/SKILL.md) picks a tutorial, how-to, reference or explanation for each audience in a document. PR descriptions and commit messages use the language and evidence rules without a document mode. New material for the operator defaults to [Chinese](../../skills/technical-writing/references/write-zh.md), even when the sources are English. Request another language when needed. Edits follow the original language. A product name or command keeps its exact spelling.
+
+[Check the meaning](../../skills/technical-writing/references/reader.md#meaning-check) against what the reader can do. “An operator may restart the service only after validation passes” gives permission. “The service restarts after validation” promises automation. [ambiguity-scan](../../skills/ambiguity-scan/SKILL.md) checks for changes like this before grading wording. The engineering section of a spec keeps its full requirements.
+
+[big-pics-little-words](../../skills/big-pics-little-words/SKILL.md) uses the same guidance for labels and captions. [teach](../../skills/teach/SKILL.md) applies it to lessons and feedback while keeping practice and later recall.
 
 ## Test a skill change blind
 
