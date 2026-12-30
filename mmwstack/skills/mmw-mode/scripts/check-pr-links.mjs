@@ -18,6 +18,11 @@ const PR_COMMANDS = [
 	{ action: "edit", words: ["origin", "pr", "edit"] },
 ];
 const FLAGS_WITHOUT_FINAL_BODY = new Set(["--fill", "-f", "--fill-first", "--fill-verbose", "--web", "-w", "--editor", "-e"]);
+const BOOLEAN_FLAGS = {
+	create: new Set([...FLAGS_WITHOUT_FINAL_BODY, "--draft", "-d", "--dry-run", "--no-maintainer-edit"]),
+	edit: new Set(["--remove-milestone"]),
+	merge: new Set(["--admin", "--auto", "--delete-branch", "-d", "--disable-auto", "--merge", "-m", "--rebase", "-r", "--squash", "-s"]),
+};
 const VALUE_FLAGS = new Map([
 	["--title", "title"],
 	["-t", "title"],
@@ -438,6 +443,29 @@ function checkPr(action, args, { dir, phase, prUrl }) {
 	return linkDenial(body, { action, phase, base, branch, ticket, target, head }) ?? ALLOW;
 }
 
+function requestsHelp(action, words) {
+	const toggles = BOOLEAN_FLAGS[action];
+	let help = false;
+	for (let i = 3; i < words.length; i++) {
+		const arg = words[i];
+		if (arg === UNKNOWN) return false;
+		if (arg === "--") break;
+		if (!arg.startsWith("-")) continue;
+		if (arg === "--help" || arg === "-h" || /^(--help|-h)=/.test(arg)) {
+			help = !arg.includes("=") || arg.split("=")[1] === "true";
+		} else if (arg.startsWith("--")) {
+			if (!arg.includes("=") && !toggles.has(arg)) i++;
+		} else {
+			for (let k = 1; k < arg.length; k++) {
+				if (toggles.has(`-${arg[k]}`)) continue;
+				if (k === arg.length - 1) i++;
+				break;
+			}
+		}
+	}
+	return help;
+}
+
 function decide(event) {
 	if (event.kind === "pr" && typeof event.cwd === "string") {
 		const selector = event.selector == null ? null : String(event.selector);
@@ -452,13 +480,7 @@ function decide(event) {
 	const commands = parse(event.command, 0, false).commands;
 	const actionOf = (words) => {
 		const action = PR_COMMANDS.find(pr => pr.words.every((word, k) => words[k] === word))?.action;
-		if (!action) return;
-		const help = words.findLastIndex(word => /^(?:--help|-h)(?:=|$)/.test(word));
-		if (help < 0 || words.includes("--") || words.includes(UNKNOWN)) return action;
-		if (!/^(?:--help|-h)(?:=true)?$/.test(words[help])) return action;
-		const previous = words[help - 1];
-		if (!previous.startsWith("-") || FLAGS_WITHOUT_FINAL_BODY.has(previous) || previous === "--draft") return;
-		return action;
+		if (action && !requestsHelp(action, words)) return action;
 	};
 	const prUrl = event.prUrl && commands.filter(({ words }) => actionOf(words)).length === 1 ? event.prUrl : undefined;
 	const failures = [];

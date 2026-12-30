@@ -467,11 +467,22 @@ test("PR help in the same shell leaves the returned URL bound to the real write"
 	expect(gh.calls()).toEqual([expect.stringContaining(`pr view ${prUrl} `)]);
 });
 
+test("PR help after inline values and merge options remains read-only", () => {
+	const gh = fakeGh();
+	expect(shell("gh pr create --title=Example --help", homeRepo, "after", gh).decision).toBe("allow");
+	expect(shell("gh pr edit 55 --body=Example --help", homeRepo, "after", gh).decision).toBe("allow");
+	expect(shell("gh pr merge 55 --squash --help", homeRepo, "before", gh).decision).toBe("allow");
+	expect(shell("gh pr merge 55 -m --help", homeRepo, "before", gh).decision).toBe("allow");
+	expect(gh.calls()).toEqual([]);
+});
+
 test("help text used as a flag value does not exempt a real PR command", () => {
 	for (const command of [
 		"gh pr create --title '--help' --fill",
 		"gh pr edit 5 --body -h",
 		"gh pr create --label --help",
+		"gh pr create -m --help",
+		"gh pr create -ft --help",
 		"gh pr create --help --help=false",
 	]) {
 		expect(shell(command, homeRepo, "after").decision).toBe("deny");
