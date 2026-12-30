@@ -2,12 +2,12 @@
 
 When working on mmwstack, follow the [mmwstack glossary map](mmwstack/docs/GLOSSARY-MAP.md) to the relevant definitions and use their terms.
 
-## Release and install mmwstack
+## Release and install mmwstack-v2
 
-1. Merge the approved MMW PR directly into `main`. In `~/multi-model-workflow`, fetch `origin/main` and confirm the release SHA. Skip step 2 only if `git diff --quiet "$(cat ~/.agents/repos/mmwstack-revision)" origin/main -- mmwstack/` exits 0.
-2. In a linked Home worktree on current main, run `~/.agents/scripts/worktree scratch node scripts/install-mmwstack.mjs`, then `scripts/sync-native-agents --check`. Run `scripts/sync-native-agents` only on drift. Verify the pin, contents and modes once. Run selected checks before pushing and merge the verified Home PR with approval.
-3. On MBP-16 and MBP-14, fetch MMW main and fast-forward clean Home main. Confirm the pin, zero managed drift and native profiles per Mac. Run `scripts/sync-herdr` only for affected files. Preserve unrelated edits.
-4. Let the bound Mac publish the private Cloud plugin once. Confirm the matching release receipt. Follow the Home Repo's `AGENTS.md` if confirmation is missing.
+1. Merge the approved MMW PR directly into `main`. In `~/multi-model-workflow`, fetch `origin/main` and confirm the release SHA. On the first v2 release, use the Home worktree with the v2 installer. For later releases, skip step 2 only if the Home pin is on `origin/main` and `git diff --quiet "$(cat ~/.agents/repos/mmwstack-revision)" origin/main -- mmwstack-v2/` exits 0.
+2. In the linked Home worktree based on current main, run `~/.agents/scripts/worktree scratch node scripts/install-mmwstack.mjs`. Verify the pin, contents and modes once. Run selected checks before pushing and merge the verified Home PR with approval.
+3. On MBP-16 and MBP-14, fetch MMW main and fast-forward clean Home main. Confirm the pin and zero managed drift on each Mac. Run `scripts/sync-herdr` only for affected files. Preserve unrelated edits.
+4. Let the bound Mac publish the private Cloud plugin once. Confirm the matching release receipt. Follow `~/.agents/docs/codex-cloud.md` for recovery and for the separate Custom Instructions update.
 
 Resume at the first missing result. Reuse existing evidence and stop when the requested targets match. Extra trials require a specific evidence gap, failure or operator request.
 
