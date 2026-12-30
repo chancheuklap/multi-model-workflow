@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reframe"
+  short_description: "Name the problem and rewrite it in domain language"
+policy:
+  allow_implicit_invocation: false

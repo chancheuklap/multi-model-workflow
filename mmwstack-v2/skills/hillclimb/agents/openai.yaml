@@ -1,0 +1,5 @@
+interface:
+  display_name: "Hillclimb"
+  short_description: "Improve one metric through measured experiments"
+policy:
+  allow_implicit_invocation: false

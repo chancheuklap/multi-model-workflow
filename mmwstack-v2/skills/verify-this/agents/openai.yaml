@@ -1,0 +1,3 @@
+interface:
+  display_name: "Verify This"
+  short_description: "Check a claim against local evidence"

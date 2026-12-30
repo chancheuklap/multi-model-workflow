@@ -1,0 +1,3 @@
+interface:
+  display_name: "Recall"
+  short_description: "Rebuild context from recent chats and project records"

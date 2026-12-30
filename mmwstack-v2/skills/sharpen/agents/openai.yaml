@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sharpen"
+  short_description: "Deepen a prompt without expanding its scope"
+policy:
+  allow_implicit_invocation: false

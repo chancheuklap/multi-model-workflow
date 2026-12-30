@@ -7,7 +7,7 @@ import tempfile
 import unittest
 import zipfile
 
-from scripts.package_cloud import verify
+from scripts.package_cloud import V2_ROLES, v2_models, verify
 
 
 class CloudPackageTest(unittest.TestCase):
@@ -61,6 +61,20 @@ class CloudPackageTest(unittest.TestCase):
                 self.assertIsNone(archive.testzip())
                 self.assertFalse(any("/corpus/" in f or ".git/" in f for f in archive.namelist()))
                 self.assertNotIn(b"PRIVATE_CANARY", paths[0].read_bytes())
+
+    def test_v2_uses_the_private_model_table_and_requires_all_roles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "mmwstack-models.md"
+            roles = ("PR owner", "PR verifier", "Code reviewer", "Comment Sicko", "Document reviewer", "Reader")
+            table = "## mmwstack-v2\n\n" + "".join(
+                f"| {role} | gpt-test high | Gemini Neon (High) | medium |\n" for role in roles)
+            path.write_text(table + "\n## Legacy mmwstack only\nPRIVATE_CANARY\n")
+            self.assertEqual(v2_models(path), table.encode())
+            for broken in ("", table + table, table.replace("| Reader |", "| PR owner |"),
+                           table.replace("gpt-test high", ""), table.replace("gpt-test high", "gpt-test")):
+                with self.subTest(broken=broken), self.assertRaises(ValueError):
+                    path.write_text(broken)
+                    v2_models(path)
 
     def test_rejects_invalid_resources(self):
         skill = "skills/inspect/SKILL.md"
@@ -120,6 +134,62 @@ class InstalledRevisionPackageTest(unittest.TestCase):
             sys.executable, "scripts/package_cloud.py", "--output", str(output),
             "--dispatch", str(self.dispatch), "--version", "1.0.0-rc.1", *args,
         ], cwd=self.repo, capture_output=True, text=True)
+
+    def test_v2_packages_committed_roles_and_private_settings_without_dispatch(self):
+        models = self.directory / "mmwstack-models.md"
+        models.write_text("## mmwstack-v2\n" + "".join(
+            f"| {role} | gpt-test high | Gemini Neon (High) | medium |\n" for role in V2_ROLES))
+        root = self.repo / "mmwstack-v2"
+        for skill in ("implement", "implement-spec", "pr", "code-review", "no-comments", "to-tickets"):
+            path = root / "skills" / skill
+            path.mkdir(parents=True)
+            (path / "SKILL.md").write_text(f"---\nname: {skill}\ndescription: Example\n---\nBody\n")
+        (root / "LICENSE").write_text("License")
+        pr = root / "skills/pr"
+        for name in ("PR-BODY.md", "PR-OWNER.md", "PR-VERIFIER.md"):
+            (pr / name).write_text(name)
+        self.git("add", "mmwstack-v2")
+        self.commit({})
+        (root / "skills/no-comments/COMMENT-SICKO.md").write_text("Cleanup")
+        output = self.directory / "preview.zip"
+
+        def build(*args):
+            return subprocess.run([
+                sys.executable, "scripts/package_cloud.py", "--version", "2.0.0-preview",
+                "--v2-models", str(models), "--output", str(output), *args,
+            ], cwd=self.repo, capture_output=True, text=True)
+
+        self.assertIn("COMMENT-SICKO.md", build().stderr)
+        self.assertFalse(output.exists())
+        self.git("add", "mmwstack-v2")
+        self.commit({})
+        self.assertIn("repo-checks", build().stderr)
+        self.assertFalse(output.exists())
+        checks = Path("mmwstack-v2/skills/repo-checks")
+        shutil.copytree(checks, self.repo / checks, ignore=shutil.ignore_patterns("node_modules", ".*"))
+        self.git("add", "mmwstack-v2")
+        revision = self.commit({})
+        for args in (("--dispatch", str(self.dispatch)), ("--installed-revision", revision)):
+            self.assertNotEqual(build(*args).returncode, 0)
+            self.assertFalse(output.exists())
+        result = build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with zipfile.ZipFile(output) as archive:
+            self.assertEqual(json.loads(archive.read("plugin.json"))["name"], "mmwstack-v2-cloud")
+            self.assertEqual(archive.read("skills/implement/mmwstack-models.md"), models.read_bytes())
+            for name in ("PR-BODY.md", "PR-OWNER.md", "PR-VERIFIER.md"):
+                self.assertEqual(archive.read(f"skills/pr/{name}"), name.encode())
+                self.assertNotIn(f"skills/implement/{name}", archive.namelist())
+            self.assertEqual(archive.read("skills/no-comments/COMMENT-SICKO.md"), b"Cleanup")
+            for name in ("check.mjs", "cloud.mjs", "cloud-toolchain.mjs", "checks.schema.json",
+                         "selectors/node-test.mjs", "selectors/vitest.mjs", "selectors/_shared.mjs"):
+                self.assertEqual(archive.read(f"skills/repo-checks/scripts/{name}"),
+                                 (checks / "scripts" / name).read_bytes())
+            templates = json.loads(archive.read("skills/repo-checks/scripts/templates.json"))
+            self.assertEqual(templates["check"], (checks / "templates/check").read_text())
+            self.assertFalse(any("/scripts/test/" in p for p in archive.namelist()))
+            self.assertFalse(any(p.startswith(("agents/", "skills/mmw-mode/", "skills/host-dispatch/"))
+                                 for p in archive.namelist()))
 
     def test_merges_committed_resources_without_changing_checkout(self):
         self.git("switch", "-c", "installed")

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Maintain Verification Skill"
+  short_description: "Check a verification skill against the running app"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "PR"
+  short_description: "Write a PR body or follow the assigned owner or verifier role"
+policy:
+  allow_implicit_invocation: false

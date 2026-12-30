@@ -1,4 +1,4 @@
-"""Build the portable plugin from the committed mmwstack tree and the supplied dispatch helper."""
+"""Package committed mmwstack with its dispatch helper or mmwstack-v2 with private model settings."""
 
 import argparse
 import io
@@ -13,6 +13,31 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "https://github.com/chancheuklap/multi-model-workflow"
 FORBIDDEN = re.compile(rb"/Users/[^/\s]+/|-----BEGIN [A-Z ]*PRIVATE KEY-----|github_pat_[a-zA-Z0-9_]{30,}|gh[pousr]_[a-zA-Z0-9]{36,}|sk-(?:proj-)?[a-zA-Z0-9_-]{40,}")
+
+
+V2_ROLES = ("PR owner", "PR verifier", "Code reviewer", "Comment Sicko", "Document reviewer", "Reader")
+
+
+def v2_models(path: Path) -> bytes:
+    sections = re.findall(r"^## mmwstack-v2\n.*?(?=^## |\Z)", path.read_text(), re.M | re.S)
+    if len(sections) != 1:
+        raise ValueError("Expected one ## mmwstack-v2 section in mmwstack-models.md")
+    rows = [line.strip("|").split("|") for line in sections[0].splitlines() if line.startswith("|")]
+    for role in V2_ROLES:
+        matches = [row for row in rows if row[0].strip() == role]
+        if len(matches) != 1 or len(matches[0]) != 4 or len(matches[0][1].split()) != 2:
+            raise ValueError(f"Expected one Codex model and effort for {role}")
+    return (sections[0].rstrip() + "\n").encode()
+
+
+def add_v2_resources(files: dict[str, bytes], rules: Path) -> None:
+    for name in ("pr/PR-BODY.md", "pr/PR-OWNER.md", "pr/PR-VERIFIER.md", "no-comments/COMMENT-SICKO.md"):
+        if not files.get(f"skills/{name}", b"").strip():
+            raise ValueError(f"Missing v2 reference: {name}")
+    target = "skills/implement/mmwstack-models.md"
+    if target in files:
+        raise ValueError(f"Conflicting private resource: {target}")
+    files[target] = v2_models(rules)
 
 
 def parent_paths(paths) -> set[str]:
@@ -50,7 +75,10 @@ def git_object_type(object_name: str) -> str:
     return result.stdout.strip() if result.returncode == 0 else ""
 
 
-def bundle(dispatch: Path, version: str, installed_revision: str | None = None) -> dict[str, bytes]:
+def bundle(dispatch: Path | None, version: str, installed_revision: str | None = None,
+           *, v2_rules: Path | None = None) -> dict[str, bytes]:
+    if (dispatch is None) == (v2_rules is None) or (v2_rules is not None and installed_revision is not None):
+        raise ValueError("Use either --dispatch with optional --installed-revision, or --v2-models alone")
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?", version):
         raise ValueError("Expected a release or candidate version")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -74,9 +102,10 @@ def bundle(dispatch: Path, version: str, installed_revision: str | None = None) 
         if merge.returncode:
             detail = (merge.stderr or report).strip()
             raise ValueError(f"Cannot merge installed revision {installed_revision} with preview {revision}\n{detail}")
+    package = "mmwstack-v2" if v2_rules else "mmwstack"
+    paths = ["skills", "LICENSE"] if v2_rules else ["skills", "agents", "docs", "README.md", "assets", "LICENSE", "licenses"]
     tree = subprocess.check_output(
-        ["git", "archive", "--format=tar", f"{source}:mmwstack", "skills", "agents", "docs",
-         "README.md", "assets", "LICENSE", "licenses"], cwd=ROOT)
+        ["git", "archive", "--format=tar", f"{source}:{package}", *paths], cwd=ROOT)
     files = {}
     omitted = set()
     test_dirs = ("skills/statechart/scripts/test/", "skills/repo-checks/scripts/test/")
@@ -105,33 +134,39 @@ def bundle(dispatch: Path, version: str, installed_revision: str | None = None) 
                         link_revision = installed_revision
                     elif git_object_type(f"{revision}:mmwstack/{target}") != kind:
                         raise ValueError(f"Cannot pin omitted resource to either revision: {target}")
-                return f"]({REPOSITORY}/{kind}/{link_revision}/mmwstack/{target}"
+                return f"]({REPOSITORY}/{kind}/{link_revision}/{package}/{target}"
             files[path] = re.sub(r"\]\(([^#)\s]+)", source_link, files[path].decode()).encode()
     manifest = {
         "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-        "name": "mmwstack-cloud",
+        "name": f"{package}-cloud",
         "version": version,
         "description": "Route project work, delegate scoped assignments and verify delivery with mmwstack.",
         "repository": REPOSITORY,
         "extensions": {"com.openai": {"interface": {
-            "displayName": "mmwstack Cloud",
+            "displayName": f"{package} Cloud",
             "shortDescription": "Plan, delegate, review and verify project work.",
             "category": "Productivity",
         }}},
     }
     files["plugin.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
-    target = "skills/host-dispatch/scripts/prepare.mjs"
-    data = dispatch.read_bytes()
-    if target in files or not data.strip():
-        raise ValueError(f"Missing or conflicting release input: {target}")
-    files[target] = data
+    if v2_rules:
+        add_v2_resources(files, v2_rules)
+        required = {"implement", "implement-spec", "pr", "code-review", "repo-checks"}
+    else:
+        required = {"mmw-mode", "host-dispatch"}
+        target = "skills/host-dispatch/scripts/prepare.mjs"
+        assert dispatch is not None
+        data = dispatch.read_bytes()
+        if target in files or not data.strip():
+            raise ValueError(f"Missing or conflicting release input: {target}")
+        files[target] = data
     if "skills/repo-checks/SKILL.md" in files:
         templates = {
             name: files[f"skills/repo-checks/templates/{name}"].decode()
             for name in ("check", "pre-commit", "pre-push")
         }
         files["skills/repo-checks/scripts/templates.json"] = (json.dumps(templates, indent=2) + "\n").encode()
-    for skill in {path.split("/")[1] for path in files if path.startswith("skills/")} | {"mmw-mode", "host-dispatch"}:
+    for skill in {path.split("/")[1] for path in files if path.startswith("skills/")} | required:
         if f"skills/{skill}/SKILL.md" not in files:
             raise ValueError(f"Missing skill entry: {skill}")
     verify(files)
@@ -142,10 +177,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True)
     parser.add_argument("--installed-revision", help="40-hex commit SHA of an installed MMW release to combine with HEAD")
-    for option in ("dispatch", "output"):
-        parser.add_argument("--" + option, type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--dispatch", type=Path)
+    inputs.add_argument("--v2-models", type=Path, help="Build mmwstack-v2-cloud using Home's mmwstack-models.md")
     args = parser.parse_args()
-    files = bundle(args.dispatch, args.version, args.installed_revision)
+    files = bundle(args.dispatch, args.version, args.installed_revision, v2_rules=args.v2_models)
     with zipfile.ZipFile(args.output, "x") as archive:
         for name, data in sorted(files.items()):
             info = zipfile.ZipInfo(name)
