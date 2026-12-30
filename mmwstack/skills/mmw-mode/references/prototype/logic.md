@@ -6,6 +6,8 @@ A single, self-contained HTML file (a **shareable demo**) that lets anyone drive
 
 ### 1. Isolate the logic in a portable module
 
+Use [principle-model-the-domain](../principles/model-the-domain.md) for the domain model.
+
 Put the actual logic (the bit that's answering the question) in a single `<script>` block written as a small, pure module that could be lifted out and dropped into the real codebase later. The page around it is throwaway; this module isn't.
 
 The right shape depends on the question:
@@ -21,7 +23,7 @@ Pick whichever shape best fits the question being asked, *not* whichever is easi
 
 One file, plain HTML/CSS/JS: no framework, no bundler, no server, everything inline so it opens by double-click and survives being emailed around. Anyone should be able to run it by opening it.
 
-Write it for a non-developer. Use business terms for buttons and state. When drafting labels or explanations that must stand on their own, consult the examples in [principle-self-explanatory](../principles/self-explanatory.md) if needed.
+Write it for a non-developer. Use [principle-self-explanatory](../principles/self-explanatory.md) for the labels. Buttons and state read like the business, not the reducer. Explain in plain words what's happening.
 
 Lay it out with a clean hierarchy, top to bottom:
 

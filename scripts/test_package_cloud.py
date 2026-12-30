@@ -91,19 +91,13 @@ class InstalledRevisionPackageTest(unittest.TestCase):
         self.git("config", "user.name", "Cloud package test")
         self.git("config", "user.email", "test@example.invalid")
         (self.repo / "scripts").mkdir()
-        for script in ("package_cloud.py", "generate_principles_index.py"):
-            shutil.copyfile(Path(__file__).with_name(script), self.repo / "scripts" / script)
+        shutil.copyfile(Path(__file__).with_name("package_cloud.py"), self.repo / "scripts/package_cloud.py")
         self.dispatch = self.directory / "dispatch.mjs"
         self.dispatch.write_text('console.log("role")')
         files = dict.fromkeys(("agents/advisor.md", "assets/example.txt", "docs/example.md",
                               "licenses/example.txt", "README.md", "LICENSE"), "Base\n")
         for skill in ("mmw-mode", "host-dispatch"):
             files[f"skills/{skill}/SKILL.md"] = f"---\nname: {skill}\ndescription: Example\n---\nBody\n"
-        files["skills/mmw-mode/SKILL.md"] += (
-            "\n## Principles\n\n"
-            "- [principle-prove-it-works](references/principles/prove-it-works.md). Check the result.\n"
-        )
-        files["skills/mmw-mode/references/principles/prove-it-works.md"] = "# Prove It Works\n"
         self.commit(files)
 
     def git(self, *args):
@@ -146,38 +140,6 @@ class InstalledRevisionPackageTest(unittest.TestCase):
         self.assertEqual(self.git("show-ref", "--head"), refs)
         self.assertEqual(self.git("status", "--porcelain"), status)
         self.assertEqual((self.repo / "mmwstack/docs/example.md").read_text(), "Working copy\n")
-
-    def test_regenerates_principles_index_from_the_packaged_skill(self):
-        skill = "skills/mmw-mode/SKILL.md"
-        index = "skills/mmw-mode/references/principles-index.md"
-        archived_skill = (
-            "---\nname: mmw-mode\ndescription: Example\n---\n"
-            "## Principles\n\nRead a principle when its trigger applies.\n\n"
-            "**Verification**\n\n"
-            "- [principle-prove-it-works](references/principles/prove-it-works.md). Read back an unconfirmed write.\n\n"
-            "## Autonomy\n\nCoordinator instructions.\n"
-        )
-        self.commit({
-            skill: archived_skill,
-            index: "# Stale index\n",
-            "skills/mmw-mode/references/principles/prove-it-works.md": "# Prove It Works\n",
-        })
-        self.write({skill: archived_skill.replace("unconfirmed write", "working copy")})
-
-        output = self.directory / "principles.zip"
-        result = self.package(output)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        with zipfile.ZipFile(output) as archive:
-            packaged = archive.read(index).decode()
-        self.assertIn("Read a principle when its trigger applies.", packaged)
-        self.assertIn("**Verification**", packaged)
-        self.assertIn(
-            "- [principle-prove-it-works](principles/prove-it-works.md). Read back an unconfirmed write.",
-            packaged,
-        )
-        self.assertNotIn("Coordinator instructions.", packaged)
-        self.assertNotIn("Stale index", packaged)
-        self.assertEqual((self.repo / "mmwstack" / index).read_text(), "# Stale index\n")
 
     def test_pins_omitted_links_to_commits_containing_the_target(self):
         shared = "skills/mmw-mode/scripts/shared.test.ts"

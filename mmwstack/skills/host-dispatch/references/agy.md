@@ -40,7 +40,7 @@ EOF
 
 ## Cloud or no-CLI fallback
 
-When `agy` is unavailable, call `invoke_subagent(TypeName="self")` with the emitted brief or an equivalent [brief](../SKILL.md#brief-rules). Supply missing specialist instructions in `agents/<role>.md` and relevant leaves in `<mmw-mode-dir>/references/`: `autopilot-owner.md` for PR owners, `pr-verifier.md` for verification and `principles-index.md` for coding. State the applicable read-only boundary. Select the exact Gemini model matching `## agy` in `mmwstack-models.md` when explicit models are available. Otherwise use the closest supported tier (`pro`, `flash`, `flash_lite`, `inherit`) and record the fallback.
+When `agy` is unavailable, call `invoke_subagent(TypeName="self")` with the emitted brief or an equivalent [brief](../SKILL.md#brief-rules). For missing static role instructions, prepend `Read <path> and follow it in full.` for `agents/<role>.md` for specialists, `autopilot-owner.md` and `principles-index.md` for `PR owner`, just `principles-index.md` for `coder`, or `pr-verifier.md` for verification. State the applicable read-only boundary. Select the exact Gemini model matching `## agy` in `mmwstack-models.md` when explicit models are available. Otherwise use the closest supported tier (`pro`, `flash`, `flash_lite`, `inherit`) and record the fallback.
 
 For failed or uncertain Herdr close or resume, use the [writer shutdown and release controls](agy-lifecycle.md#confirm-writer-shutdown-and-release).
 

@@ -104,14 +104,13 @@
         "mmwstack/agents/*.md",
         "mmwstack/docs/**/*.md",
         "mmwstack/skills/**/*.md",
-        "scripts/generate_principles_index.py",
         "mmwstack/skills/mmw-mode/scripts/host-dispatch.test.ts"
       ],
       "tests": [
         "mmwstack/skills/mmw-mode/scripts/host-dispatch.test.ts"
       ],
       "needs": [
-        "cmd:bun", "cmd:python3"
+        "cmd:bun"
       ],
       "ci": false,
       "ci_reason": "multi-model-workflow has no PR or deployment gate."

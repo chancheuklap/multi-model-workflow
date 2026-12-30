@@ -29,35 +29,35 @@ Use these triggers at task entry and as decisions arise during the work. When a 
 
 **Core**
 
-- [principle-first-principles-thinking](references/principles/first-principles-thinking.md). A material choice remains open or two requirements appear to conflict.
-- [principle-baseline-is-the-contract](references/principles/baseline-is-the-contract.md). A change touches a decision settled by a spec, prototype, or the operator.
-- [principle-attack-the-premise](references/principles/attack-the-premise.md). Fixes sharing an assumption repeatedly fail the same check, or rules impose incompatible actions.
-- [principle-subtract-before-you-add](references/principles/subtract-before-you-add.md). Considering a new mechanism or changing an existing structure.
-- [principle-start-from-what-exists](references/principles/start-from-what-exists.md). Choosing whether to reuse or introduce a helper, module, script, tool, or skill, or choosing a nontrivial design.
+- [principle-first-principles-thinking](references/principles/first-principles-thinking.md). Unsettled approach, design, recommendation, stalled decision, or new requirement on an existing design. Skip for clear, bounded execution tasks.
+- [principle-baseline-is-the-contract](references/principles/baseline-is-the-contract.md). Implementing or documenting a settled spec, prototype, or operator decision.
+- [principle-attack-the-premise](references/principles/attack-the-premise.md). Two or more fixes based on the same assumption fail the same check, or patches and rules collide or stop improving quality.
+- [principle-subtract-before-you-add](references/principles/subtract-before-you-add.md). Sequencing an addition, refactor, rewrite, migration, or new guard.
+- [principle-start-from-what-exists](references/principles/start-from-what-exists.md). Before proposing an unsettled design or nontrivial implementation approach, including for a new subsystem. Before adding a helper, module, script, tool, or skill even within a settled approach.
 - [principle-build-the-lever](references/principles/build-the-lever.md). Mechanical, repetitive, batch, or multi-round work where a script, codemod, or rerunnable check beats doing it by hand.
 
 **Architecture**
 
-- [principle-model-the-domain](references/principles/model-the-domain.md). Choosing how to represent persistent state or shared data, or how to eliminate repeated assumptions about data shape.
-- [principle-separate-before-serializing-shared-state](references/principles/separate-before-serializing-shared-state.md). Concurrent actors might write the same file, branch, key, or object.
+- [principle-model-the-domain](references/principles/model-the-domain.md). Designing new persistent state, cross-module data contracts, or replacing scattered conditionals and repeated shape assumptions (name the data shape first).
+- [principle-separate-before-serializing-shared-state](references/principles/separate-before-serializing-shared-state.md). Concurrent actors might write the same file, branch, key, or object (eliminate sharing before reaching for locks).
 
 **Verification**
 
-- [principle-read-before-you-conclude](references/principles/read-before-you-conclude.md). A conclusion depends on authorization, a role handoff or recovery, or a rule spanning files or callers.
-- [principle-prove-it-works](references/principles/prove-it-works.md). An asynchronous action, unconfirmed state, or required safeguard needs direct evidence from the current system.
-- [principle-name-the-silent-failure](references/principles/name-the-silent-failure.md). A specific failure could produce the same apparent success as the intended result.
-- [principle-fix-root-causes](references/principles/fix-root-causes.md). Choosing how to fix a symptom or failing check whose cause is unclear.
-- [principle-sequence-verifiable-units](references/principles/sequence-verifiable-units.md). Deciding which changes can be verified separately and which must work together.
-- [principle-explain-the-number](references/principles/explain-the-number.md). Interpreting, reporting, or acting on a performance measurement or eval result.
+- [principle-read-before-you-conclude](references/principles/read-before-you-conclude.md). Making a claim about unfamiliar code, changing authorization, role transitions, or cross-file invariants, or answering from a partial read (label inferences).
+- [principle-prove-it-works](references/principles/prove-it-works.md). Verifying a fix or finding against the real system, or checking asynchronous/unconfirmed external writes (read back saved state; proxies do not count).
+- [principle-name-the-silent-failure](references/principles/name-the-silent-failure.md). A plausible failure could pass an acceptance check or test, especially for money, crash recovery, installed-base contracts, security defaults or formal models.
+- [principle-fix-root-causes](references/principles/fix-root-causes.md). Debugging a symptom or failing check (a guard is a fix only for a legitimate state; never relax a valid check to turn it green).
+- [principle-sequence-verifiable-units](references/principles/sequence-verifiable-units.md). Splitting multi-step work, ordering dependencies or commits, or verifying a batch.
+- [principle-explain-the-number](references/principles/explain-the-number.md). Measuring, reporting, or acting on a benchmark, performance number, or eval result.
 
 **Delegation**
 
-- [principle-guard-the-context-window](references/principles/guard-the-context-window.md). Large inputs or a material risk of losing context during the work.
+- [principle-guard-the-context-window](references/principles/guard-the-context-window.md). Large outputs, long files, repeated reads, or fan-out planning.
 
 **Meta**
 
-- [principle-self-explanatory](references/principles/self-explanatory.md). Apply self-explanatory writing to every reply. Read the full rule when first drafting a standalone artifact or role instruction, or when a reference is unclear.
-- [principle-files-describe-the-present](references/principles/files-describe-the-present.md). Writing durable material where readers could confuse current behavior, an approved target, or a past decision.
+- [principle-self-explanatory](references/principles/self-explanatory.md). Writing any reply, page, spec, ticket, PR, report, or distilled skill so every claim and reference stands on its own without shared context or mental translation.
+- [principle-files-describe-the-present](references/principles/files-describe-the-present.md). Writing or updating durable documentation, specifications, code or rules where current behavior, agreed targets and historical decisions must be distinguished.
 
 ## Autonomy
 

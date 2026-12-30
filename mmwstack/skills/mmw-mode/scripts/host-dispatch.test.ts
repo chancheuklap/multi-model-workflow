@@ -191,11 +191,6 @@ test("the main chat sees the coding delegates' principle triggers and leaf links
 	expect(triggers(inline)).toEqual(triggers(index.replaceAll("(principles/", "(references/principles/")));
 });
 
-test("the checked-in coding delegate principles index matches generation", () => {
-	const result = Bun.spawnSync(["python3", "scripts/generate_principles_index.py", "--check"], { cwd: repoRoot });
-	expect({ exitCode: result.exitCode, stderr: result.stderr.toString() }).toEqual({ exitCode: 0, stderr: "" });
-});
-
 test("delivery roles can finish their work without reading coordinator playbooks", () => {
 	const mode = join(mmwstackRoot, "skills/mmw-mode");
 	const links = (path: string) => Array.from(

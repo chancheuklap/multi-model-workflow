@@ -1,6 +1,6 @@
 # First-Principles Thinking
 
-Use this when an approach still has a material choice or valid requirements conflict.
+Use this for open choices. Where the path is already clear, first principles is overkill.
 
 - **Separate hard constraints and outcomes from conventions and means.** Hold the operator's desired outcome fixed, keep verified physics, math, regulations, contracts, and measured facts as binding constraints, and demand independent evidence (measurement, derivation, or primary requirement) before treating past practice, analogy, or a proposed implementation means as required.
 - **Separate conflicting requirements before compromising.** When two valid requirements conflict, test whether separating them by time, scope, condition, or layer resolves the conflict before trading one off against the other.

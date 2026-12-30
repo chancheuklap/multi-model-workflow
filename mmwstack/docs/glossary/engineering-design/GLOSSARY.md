@@ -14,7 +14,7 @@ A decision already fixed by the material the work must follow. It can be an oper
 _Avoid_: baseline alone when it could mean a starting measurement or a reference screenshot.
 
 **First-Principles Thinking**:
-The rule for testing the assumptions behind an open design choice or a conflict between requirements while holding the operator's goal fixed. A measured fact or a contract can establish a constraint. A convention requires evidence that it limits the choice.
+The rule for testing the framing and means of an open proposal while holding the operator's goal fixed. It checks factual, causal, controllability, and means-versus-goal assumptions, stress-tests implicit constants against reality, verifies decidability, and subtracts unnecessary steps before adding new ones. A measured fact or a contract can establish a constraint, whereas a convention needs independent support.
 
 **Foundational Thinking**:
 The rule for choosing data structures from the ways the code will use them, before writing the logic. Its *scaffold first* rule puts shared types, tests, or other setup first when every later phase benefits from them.
@@ -26,13 +26,13 @@ The rule for incorporating a new requirement into an existing design. The target
 The rule for choosing the smallest change that solves the problem and keeping each decision in one place. Subtract Before You Add applies that preference to the order of work by removing dead paths or redundant checks before adding a new structure.
 
 **Start From What Exists**:
-The rule for choosing among reuse, extension, and a new implementation. Nearby code can settle what to reuse for a local change. Project history matters when the reason for an earlier choice could change the decision. Open designs with substantive tradeoffs call for studying how others solved the problem.
+The rule for choosing among reuse, extension, and a new implementation. A local implementation can settle what to reuse. Project history explains earlier choices. An open design still calls for studying how others solved the problem.
 
 **Attack the Premise**:
-The rule for fixes that share an assumption and repeatedly fail the same check, or for rules in material conflict. Look for an observation that would differ if the shared assumption were false.
+The rule for two or more fixes that assume the same thing and fail the same gate, or for patches and rules that accumulate without improving quality. The shared assumption becomes the subject of a check whose result would differ if the assumption were false, and stalled local edits step up an escalation ladder from parameter to rules and structure, goal and standard, or premise.
 
 **Lever**:
-A tool that performs or verifies work that would take longer or carry more risk by hand. Under Build the Lever, a codemod can apply a change to many callers. A tool can safely repeat the operation or refuse a second write when the change is meant to happen once.
+A file that performs or verifies the work repeatably under Build the Lever. A codemod can apply a change to many callers. A shared skill can give delegates the same recipe and verification contract. A reviewer can rerun a script and compare the result with the expected change.
 
 ### The design seen by its callers
 
@@ -131,7 +131,7 @@ A design discussion organized by which decisions depend on which answers. Its *f
 _Avoid_: decision frontier for this set when discussing the separately claimable GitHub tickets on a Wayfinder map.
 
 **Boundary validation**:
-The conversion of external input into a domain type where it enters the system. Under Boundary Discipline, internal code can rely on the guarantee while its conditions hold. A permission change, expiry, or new revision may call for rechecking it. Code handles an error where it can recover or translate the error for its caller.
+The conversion of external input into a domain type where it enters the system. Under Boundary Discipline, internal code can then rely on the established guarantee. Code handles an error where it can recover or translate the error for its caller.
 
 **Constructive modeling**:
 A representation whose parts make an illegal combination impossible to construct. The PR watcher, for example, defines a clean CI state with empty lists of failed and pending checks. Type System Discipline also makes every variant of a result distinguishable to its caller.
@@ -157,7 +157,7 @@ The results a caller, product user, or external service can observe through its 
 A characterization test, snapshot, or equivalence harness that captures current behavior before a refactoring changes the structure. The pin supplies the reference for an equivalence check, which compares the old and new behavior under the same conditions.
 
 **Verifiable unit**:
-A step or group of changes with a result that can be checked before dependent work begins. Independent units may proceed in parallel. Changes that can only pass their checks together belong to one unit. [principle-sequence-verifiable-units](../../../skills/mmw-mode/references/principles/sequence-verifiable-units.md)
+A small step with a specific result. Sequence work into verifiable units requires each result to be checked before work that depends on it begins. Independent units may proceed in parallel. A behavior-preserving change keeps its checks green. For a bug fix, reproduce the failure for the intended reason before applying the fix and verify the result afterward. [principle-sequence-verifiable-units](../../../skills/mmw-mode/references/principles/sequence-verifiable-units.md)
 
 **Outcome-Oriented Execution**:
 The rule for a planned rewrite or migration with explicit verification boundaries. It permits a scoped, reversible break within a declared phase while the code moves toward the target design. Verify the completed change with static and runtime checks.

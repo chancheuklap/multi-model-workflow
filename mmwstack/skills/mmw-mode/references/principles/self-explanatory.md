@@ -2,8 +2,6 @@
 
 Every claim, reference, and rule stands on its own across all replies and documents without shared chat history, screen memory, or mental translation. Neither a human scanning a reply nor a fresh agent starting with empty context shares your working memory.
 
-Apply the rule from context when it is already clear. Consult the examples when drafting a standalone artifact or a role instruction, or when a reference or causal claim is hard to anchor.
-
 **Pattern:**
 
 - **Decontextualize every reference (`self-contained`).** Eliminate **exophoric references** (pointing outside the text to prior chat, screen state, or hidden premises), **unanchored anaphora** (dangling "it", "this", "they", "the above", "these two", "point 2", "上述", "前者"), and unexpanded internal shorthand ("the three platforms" -> "GPT, Gemini, and Claude"). For readers who work in the code (agents, specs, execution tickets, reviews), copy source identifiers verbatim; for the operator, name concepts in plain business words, explain unfamiliar terms and add a source identifier only when they need it to act. Copy project glossary terms verbatim in their original language and keep one consistent name throughout. Add a file path with its section heading or line number when evidence must be checked, and state what that source establishes: a path is an address, not an explanation. Use descriptive link text. In a spec or ticket, describe the agreed behavior or interface and follow the template's rules about including future implementation paths.

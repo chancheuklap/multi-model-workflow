@@ -6,6 +6,8 @@ paths: ["**/*.ts", "**/*.tsx"]
 
 # TypeScript best practices
 
+Apply [principle-model-the-domain](../mmw-mode/references/principles/model-the-domain.md) and [principle-boundary-discipline](../mmw-mode/references/principles/boundary-discipline.md) first.
+
 | Rule | Summary |
 |------|---------|
 | Discriminated unions | Model variants with a `kind` literal discriminant so impossible states can't be represented. No optional-field bags. |

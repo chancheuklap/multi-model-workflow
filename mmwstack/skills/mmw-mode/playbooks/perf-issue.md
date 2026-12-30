@@ -2,7 +2,7 @@
 
 **You own the measurement story. Plan, review, verify the numbers.** Tie every fix to a measurement, don't read source instead of measuring.
 
-1. Before measuring, use [principle-explain-the-number](../references/principles/explain-the-number.md) to identify the result that would change the decision. Capture a baseline trace using the project's `verify-<app>` for the affected surface, or [verify-this](../../verify-this/SKILL.md) if none matches. Vet the baseline and each later number with [benchmark-checklist](../../benchmark-checklist/SKILL.md).
+1. Before measuring, use [principle-explain-the-number](../references/principles/explain-the-number.md) to identify the result that would change the decision. Capture a baseline trace using the project's `verify-<app>` for the affected surface, or [verify-this](../../verify-this/SKILL.md) if none matches. Vet the baseline, and each later number, under the new performance measurements branch.
 2. Trace the code to ground hypotheses. Don't claim a perf ceiling without running it first.
    Try the performance mantras in order, cheapest first:
    1. Don't do it. Stop work whose result nothing uses rather than cheapening it.

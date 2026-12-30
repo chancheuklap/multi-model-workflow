@@ -13,7 +13,7 @@ A task whose result is a cited explanation or, for a choice between alternatives
 A dated answer to a specific question with each claim tied to a primary source, saved on a dedicated GitHub issue (body or chapter-chunked comments) that closes on completion while remaining searchable and readable. It identifies what remains unverified and links any visual companion or ADR distilled from its findings. [research](../../../skills/research/SKILL.md) · [Wayfinder decisions](../planning-and-tickets/GLOSSARY.md#wayfinder-decisions)
 
 **Mechanics**:
-What the code does now, including the trigger, the path through the code, the data passed between components, and the outcome. Under *Read Before You Conclude*, the investigator traces the full path if the claim depends on authorization, a cross-file guarantee, or a handoff. The account identifies what the investigator observed and what they inferred. [principle-read-before-you-conclude](../../../skills/mmw-mode/references/principles/read-before-you-conclude.md)
+What the code does now, including the trigger, the path through the code, the data passed between components, and the outcome. Under *Read Before You Conclude*, the investigator reads the relevant passage and its callers before describing the behavior. When a rule spans agents, that path includes their handoffs. If the conclusion depends on an unread part, the account identifies what the investigator observed and what they inferred. [principle-read-before-you-conclude](../../../skills/mmw-mode/references/principles/read-before-you-conclude.md)
 
 **Motivation**:
 The reason a person or team chose a particular behavior. A contemporaneous statement can establish intent. The behavior of the code alone leaves that intent open.

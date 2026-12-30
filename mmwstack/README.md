@@ -188,7 +188,35 @@ mmwstack ships [Advisor](./agents/advisor.md) and [Comment Sicko](./agents/comme
 
 ## principles
 
-The main chat finds principle triggers in [mmw-mode](skills/mmw-mode/SKILL.md#principles). The [generated principles index](./skills/mmw-mode/references/principles-index.md) gives coding delegates the same triggers. The [principles guide](./docs/guide/08-principles.md) lists every rule, the decision it changes, and its full text.
+[mmw-mode](skills/mmw-mode/SKILL.md#principles) lists the triggers directly. Coding delegates see the same triggers in the [principles index](./skills/mmw-mode/references/principles-index.md). Both link to the same full rules. A playbook or skill can link directly to a rule when a decision calls for it.
+
+<details>
+<summary>all principles</summary>
+
+| principle | group | rule |
+|---|---|---|
+| [principle-first-principles-thinking](./skills/mmw-mode/references/principles/first-principles-thinking.md) | core | Separate hard constraints and the desired outcome from conventions and assumed means, separate conflicting requirements before compromising, and integrate new requirements as foundational instead of bolting them on. |
+| [principle-baseline-is-the-contract](./skills/mmw-mode/references/principles/baseline-is-the-contract.md) | core | Build from the values, wording, and behavior the decision fixed. A prototype binds the question it settled. |
+| [principle-attack-the-premise](./skills/mmw-mode/references/principles/attack-the-premise.md) | core | Test the shared premise when two or more fixes based on the same assumption fail the same check, and step up the escalation ladder when patches or rules stop converging. |
+| [principle-subtract-before-you-add](./skills/mmw-mode/references/principles/subtract-before-you-add.md) | core | Remove independent dead weight first, ship the smallest change with one source of truth, avoid throwaway compatibility shims after migration, and justify every new guard. |
+| [principle-minimize-reader-load](./skills/mmw-mode/references/principles/minimize-reader-load.md) | core | Collapse layers that cost more than they save and shrink mutable scope. A helper should earn its place in the caller. |
+| [principle-start-from-what-exists](./skills/mmw-mode/references/principles/start-from-what-exists.md) | core | Check existing capabilities and project history. Study other designs before settling an open choice. |
+| [principle-build-the-lever](./skills/mmw-mode/references/principles/build-the-lever.md) | core | Reuse or build a repeatable tool (codemod, script, generator, or check) when it saves effort or reduces risk. Check a representative input against a known result before applying the tool in bulk. |
+| [principle-model-the-domain](./skills/mmw-mode/references/principles/model-the-domain.md) | architecture | Encode the domain in one structure (state machine, branded primitives, exhausted unions, schema-derived types, table or registry) instead of scattered conditionals. |
+| [principle-boundary-discipline](./skills/mmw-mode/references/principles/boundary-discipline.md) | architecture | Parse and validate untyped external data at the boundary, trust internal domain types, and catch errors where the code can recover or translate them. |
+| [principle-separate-before-serializing-shared-state](./skills/mmw-mode/references/principles/separate-before-serializing-shared-state.md) | architecture | Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant. |
+| [principle-read-before-you-conclude](./skills/mmw-mode/references/principles/read-before-you-conclude.md) | verification | Read the source and callers a claim or edit depends on, and label what you inferred. |
+| [principle-prove-it-works](./skills/mmw-mode/references/principles/prove-it-works.md) | verification | Check the claim against the current artifact, read back asynchronous or unconfirmed writes from the system of record, and verify the path or state it depends on. |
+| [principle-name-the-silent-failure](./skills/mmw-mode/references/principles/name-the-silent-failure.md) | verification | Name how getting a workflow wrong looks indistinguishable from success (money, crash recovery, installed-base contracts, security defaults, formal checks) and specify the observation that separates them. |
+| [principle-fix-root-causes](./skills/mmw-mode/references/principles/fix-root-causes.md) | verification | Test competing causes against the reproduction. Trace a failing check to the implementation or the check itself. |
+| [principle-sequence-verifiable-units](./skills/mmw-mode/references/principles/sequence-verifiable-units.md) | verification | Cut narrow verifiable vertical slices and check each unit before dependent work starts. Independent units can proceed in parallel. Demonstrate the failure before fixing a bug and follow the Bug fix playbook for commits. |
+| [principle-test-behavior-not-implementation](./skills/mmw-mode/references/principles/test-behavior-not-implementation.md) | verification | Apply when you write, change, or keep a test. Assert what the code's users can observe, so the test fails when that behavior breaks and keeps passing when only the internals change. |
+| [principle-explain-the-number](./skills/mmw-mode/references/principles/explain-the-number.md) | verification | Distinguish counts, existing results, new performance measurements and model evaluations. Only new measurements need the performance procedure. |
+| [principle-guard-the-context-window](./skills/mmw-mode/references/principles/guard-the-context-window.md) | delegation | Read the excerpt you need or delegate permitted bulk reading. A subagent returns only its findings, sources and uncertainties to its parent agent. |
+| [principle-self-explanatory](./skills/mmw-mode/references/principles/self-explanatory.md) | meta | Make every claim, reference, and distilled rule stand on its own without shared context or mental translation. |
+| [principle-files-describe-the-present](./skills/mmw-mode/references/principles/files-describe-the-present.md) | meta | Describe what is true now. Distinguish approved targets in specs and tickets. Record changes in the files whose subject is the change. |
+
+</details>
 
 ## bundled skill dependencies
 

@@ -2,7 +2,7 @@
 
 **You own the design question and the throwaway artifact that makes it decidable. The production build follows Feature.** For standalone offline review visuals, architecture diagrams, comparison pages, or low-fidelity review pages without a code branch, use [big-pics-little-words](../../big-pics-little-words/SKILL.md). For a runnable offline demo of business rules or state transitions, use step 3.
 
-Favor speed over polish. Build only enough to test the idea. The rigor is in picking the right design cheaply.
+Favor speed over polish. Build only enough to test the idea ([principle-subtract-before-you-add](../references/principles/subtract-before-you-add.md)). The rigor is in picking the right design cheaply. When comparison helps settle an open choice, propose variations the user didn't ask for, throw an approach away and try another.
 
 1. Scope the decision the prototype exists to make: which layout, which interaction, which density, or for an empirical fork which behavior, timing, or approach. Identify the question from the user's prompt and the surrounding code, optimizing user-facing product and UX tradeoffs. Ask if it is still unclear and the user is around. No decision means no prototype. Return to the caller, or route a standalone implementation request to Feature.
 2. Gather references when the design space is open, checking existing local patterns and prior art via [principle-start-from-what-exists](../references/principles/start-from-what-exists.md). For an open visual direction, summarize a moodboard of themes, palettes, and layouts and let the user pick directions before building. For an open behavior, algorithm, or timing question, use existing implementations and their failure modes to choose what to test. Skip settled choices.

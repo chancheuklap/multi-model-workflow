@@ -51,8 +51,6 @@ When you already know the workflow you want to capture:
 
 Author and edit skills directly with [writing-for-agents](../../skills/writing-for-agents/SKILL.md), validate that YAML frontmatter parses and every linked path exists, and prepare the change with the [Opening a PR playbook](../../skills/mmw-mode/playbooks/opening-a-pr.md). Agent-facing prose has a higher bar than human prose, because an unhelpful sentence becomes an instruction some future agent follows. Let [writing-for-agents](../../skills/writing-for-agents/SKILL.md) hold that bar rather than writing a `SKILL.md` freehand.
 
-In mmwstack, edit principle triggers in [mmw-mode](../../skills/mmw-mode/SKILL.md#principles). The [coding delegate index](../../skills/mmw-mode/references/principles-index.md) is generated from those entries. Link the full rule from the step that needs its judgment.
-
 Two special cases have their own generators. A skill that must drive your app and prove behavior is a verification skill, so use [create-verification-skill](../../skills/create-verification-skill/SKILL.md) and [maintain-verification-skill](../../skills/maintain-verification-skill/SKILL.md) instead. A skill that checks a property of your code with a model checker, a proof, or another verifier is a formal verification skill, so use [create-formal-verification-skill](../../skills/create-formal-verification-skill/SKILL.md) and [maintain-formal-verification-skill](../../skills/maintain-formal-verification-skill/SKILL.md). [Verify and ship](./06-verify-and-ship.md#prove-a-property-with-a-formal-verification-skill) covers both kinds.
 
 ## Write docs to a standard with [technical-writing](../../skills/technical-writing/SKILL.md)

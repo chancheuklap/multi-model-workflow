@@ -13,8 +13,6 @@ Keep the role boundaries in [ADR 0030](0030-delivery-by-role.md) and single revi
 
 Derive original scope, readiness and outstanding work from existing Git, forge, check and host records. Read-only queries make no reservations and grant no authority. A named deployment requires its own successful evidence. Only the host establishes actual starts and releases. A missing tool permits native proof where applicable. A removed or failing gate remains unresolved.
 
-The two principle discovery paths in [ADR 0019](0019-principle-triggers-at-the-decision.md) share one editable trigger list. Generate the coding index for direct readers and packaged hosts. Keep the rule bodies individually addressable.
-
 ## Consequences
 
 An unavailable fact keeps only the dependent action pending. Recovery checks for the actual merge before any write. Explicitly preserve the original reviewer, evidence, scope and attempt count. Test the read-only path and its observed omissions alongside normal delivery. Keep command syntax, data formats and actionable errors with the command.
