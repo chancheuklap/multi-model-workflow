@@ -35,6 +35,8 @@ Break the work into **tracer bullet** tickets. Write all prose through [technica
 
 </vertical-slice-rules>
 
+Whenever the spec or your own analysis suggests creating or updating a `verify-<app>` or `formal-verify-<area>` skill, outline the affected area and intended coverage in the relevant ticket, leaving the implementer to investigate and choose the approach.
+
 Apply [principle-separate-before-serializing-shared-state](../principle/SEPARATE-BEFORE-SERIALIZING-SHARED-STATE.md) before settling direct blockers or sequencing edits to a shared symbol.
 
 Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.

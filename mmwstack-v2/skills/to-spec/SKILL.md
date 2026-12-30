@@ -66,6 +66,8 @@ A list of testing decisions that were made. Include:
 - Which modules will be tested
 - Prior art for the tests (i.e. similar types of tests in the codebase)
 
+Whenever a `verify-<app>` or `formal-verify-<area>` skill may need to be created or updated, flag the affected area for investigation and outline which behaviors or properties need coverage.
+
 ## Out of Scope
 
 A description of the things that are out of scope for this spec.

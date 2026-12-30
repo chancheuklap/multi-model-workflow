@@ -20,6 +20,7 @@
     "mmwstack-v2/skills/big-pics-little-words/LICENSE",
     "mmwstack-v2/skills/principle/LICENSE",
     "mmwstack-v2/skills/technical-writing/LICENSE",
+    "mmwstack-v2/skills/verify-this/LICENSE",
     "mmwstack-v2/skills/*/**/*.{md,yaml}",
     "mmwstack-v2/skills/wizard/template.sh",
     "mmwstack-v2/skills/diagnosing-bugs/scripts/hitl-loop.template.sh",
@@ -50,9 +51,10 @@
     "mmwstack/skills/repo-checks/scripts/test/run.test.mjs"
   ],
   "prepare": {
-    "run": "npm install --prefix mmwstack/skills/statechart/scripts --no-audit --no-fund --no-package-lock",
+    "run": "npm install --prefix mmwstack/skills/statechart/scripts --no-audit --no-fund --no-package-lock && npm install --prefix mmwstack-v2/skills/statechart/scripts --no-audit --no-fund --no-package-lock",
     "stamps": [
-      "mmwstack/skills/statechart/scripts/package.json"
+      "mmwstack/skills/statechart/scripts/package.json",
+      "mmwstack-v2/skills/statechart/scripts/package.json"
     ]
   },
   "checks": [
@@ -264,6 +266,31 @@
         "cmd:node",
         "cmd:npm",
         "path:mmwstack/skills/statechart/scripts/node_modules"
+      ],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
+      "id": "statechart-v2",
+      "run": "node --disable-warning=ExperimentalWarning --test {tests}",
+      "run_all": "npm --prefix mmwstack-v2/skills/statechart/scripts test",
+      "inputs": [
+        "mmwstack-v2/skills/statechart/scripts/package.json",
+        "mmwstack-v2/skills/statechart/scripts/tsconfig.json",
+        "mmwstack-v2/skills/statechart/RENDER.md",
+        ".agents/statechart-v2-selector-map.json"
+      ],
+      "sources": [
+        "mmwstack-v2/skills/statechart/scripts/**"
+      ],
+      "select": "node \"$MMW_REPO_CHECKS_DIR/selectors/node-test.mjs\" --scan-dir mmwstack-v2/skills/statechart/scripts --test-glob 'mmwstack-v2/skills/statechart/scripts/test/*.test.ts' --map .agents/statechart-v2-selector-map.json -- {files}",
+      "tests": [
+        "mmwstack-v2/skills/statechart/scripts/test/**/*.test.ts"
+      ],
+      "needs": [
+        "cmd:node",
+        "cmd:npm",
+        "path:mmwstack-v2/skills/statechart/scripts/node_modules"
       ],
       "ci": false,
       "ci_reason": "multi-model-workflow has no PR or deployment gate."
