@@ -72,7 +72,7 @@ A project-local skill, named `formal-verify-<area>` by default, that records how
 The record for a check that names its **property**, **covered code**, **bounds**, **assumptions**, command, and **sync commit**. It gives the next agent the starting point for examining a change.
 
 **Sync commit**:
-The settled integration commit at which someone last confirmed that the verification describes the **covered code**. A new sync commit records a completed check of that correspondence. An open PR or blocked check keeps the previous sync commit.
+The settled integration commit at which someone last confirmed that the verification describes the **covered code**. A new sync commit records a completed check of that correspondence. An open PR or blocked check keeps its previous sync commit.
 
 **Verification drift**:
 A mismatch between the **model**, the harness, or the recorded **property** and the current code or its intended promise. A stale check can pass because it still describes an earlier implementation.

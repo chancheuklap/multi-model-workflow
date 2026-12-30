@@ -37,7 +37,7 @@ Walk through what each line buys you:
 
 For work across several PRs, [to-tickets](../../skills/to-tickets/SKILL.md#split) splits the agreed spec into execution tickets. Authorize [Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) to run the queue.
 
-To suspend a run, explicitly ask the agent to pause. The [Pause safely playbook](../../skills/mmw-mode/playbooks/pause-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note. When you authorize a fresh chat to continue, [Session pickup](../../skills/mmw-mode/playbooks/session-pickup.md) checks that note against the live issue, PR, and assignments before returning to the original workflow.
+To suspend a run, explicitly ask the agent to pause. The [Pause safely playbook](../../skills/mmw-mode/playbooks/pause-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note. On authorized resumption, a fresh chat picks the work up from that note through the [Session pickup playbook](../../skills/mmw-mode/playbooks/session-pickup.md), checking it against the live issue, PR, and assignments. Saying "keep going" never triggers a pause.
 
 ## What the loop does all night
 
@@ -62,7 +62,7 @@ When you're back, run [ketchup](../../skills/ketchup/SKILL.md) in the chat that 
 
 The contract above drives one task to one finish condition. Some nights hold more, a queue of independent changes or a whole program.
 
-[Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) assigns each eligible code ticket to one PR owner. For source changes, Comment Sicko cleans comments once before the owner submits. The coordinator dispatches one independent verifier and sends any confirmed findings back to the original owner for one consolidated repair. The coordinator merges authorized child PRs into `project/<slug>`, records and closes each delivered ticket, and follows its required checks and deployments. Independent tickets can proceed while a deployment is pending. Tickets that require that deployment wait for it to succeed.
+[Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) assigns each eligible code ticket to one PR owner. For source changes, Comment Sicko cleans comments once before the owner submits. The coordinator dispatches one independent verifier. If the verifier finds problems, the same owner fixes them together and hands the corrected PR directly to the coordinator for merge preparation. For a multi-PR spec, the coordinator lands authorized child PRs on `project/<slug>`, records and closes each delivered ticket, and follows its required checks and deployments. Independent tickets can proceed while a deployment is pending. Tickets that require that deployment wait for it to succeed.
 
 When the required child results are complete, [Shipping](../../skills/mmw-mode/playbooks/shipping.md) reviews the combined changes, handles upkeep, and waits for your approval of the checked summary PR before merging to the integration branch. If you explicitly use Autopilot-full to assign a single standalone ticket, Shipping can use the independent evidence from that assignment to deliver the PR.
 

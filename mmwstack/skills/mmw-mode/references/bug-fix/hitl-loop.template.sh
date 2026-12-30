@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Human-in-the-loop reproduction loop.
-# Agent: make a working copy, replace the example steps and output fields,
-# check it with bash -n, and run the editable flow with safe inputs in a
+# Agent: copy this file, edit the example steps and output fields below,
+# check the working copy with bash -n, and run it with safe inputs in a
 # disposable environment before using it to reproduce the issue.
 # The agent runs the working copy when it can reach the target environment.
 # Otherwise, give the person who can reach it the checked working copy and
@@ -17,10 +17,10 @@
 #
 # At the end, captured values are printed as KEY=VALUE for the agent to parse.
 #
-# Terminal input may be visible and the values are recorded in the output.
+# `capture` prints its value back to the terminal, where the agent reads it,
+# so capture observations, and leave signing in to the user as a `step`.
 # Keep credentials, personal data and other sensitive values out of prompts,
-# captured responses and records. Use `step` for a person to sign in directly
-# on the application's login screen. Only capture safe observations.
+# captured responses and records.
 
 set -euo pipefail
 

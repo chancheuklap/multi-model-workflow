@@ -30,7 +30,7 @@ flowchart TD
     W --> K
 ```
 
-The diagram shows the common routes. The main chat uses [to-tickets](../../skills/to-tickets/SKILL.md) to record findings, decisions and handoffs on the work issue. Each subagent receives the work issue for its assignment. The [playbook directory](../../skills/mmw-mode/playbooks/) has the full set, including [Opening a PR](../../skills/mmw-mode/playbooks/opening-a-pr.md), [Babysit](../../skills/mmw-mode/playbooks/babysit.md) for PR status and blockers, and [Shipping](../../skills/mmw-mode/playbooks/shipping.md) for delivery of a standalone PR or a completed project.
+The diagram shows the common routes. The main chat uses [to-tickets](../../skills/to-tickets/SKILL.md) to record findings, decisions and handoffs on the work issue. Each subagent receives the work issue for its assignment. There are also playbooks for hillclimbing a metric, diagnosing runtime symptoms and captured traces, prototypes, visual parity, authoring and evaluating skills, autonomous runs, opening a PR, babysitting a PR, shipping a standalone PR or a completed project, reviewing a finished project branch once, running a PR queue on autopilot, session pickup, pausing safely, and worktree cleanup. The [playbook directory](../../skills/mmw-mode/playbooks/) has the full set.
 
 Ask for [Wayfinder](../../skills/mmw-mode/playbooks/wayfinder.md) to chart a map or resume work on a decision ticket. When the map's questions are settled, [to-spec](../../skills/to-spec/SKILL.md) can turn the recorded decisions into a spec. The [design guide](04-design.md#settle-decisions-across-sessions) follows a decision through both steps.
 

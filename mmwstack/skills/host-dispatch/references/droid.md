@@ -2,7 +2,7 @@
 
 Before spawning, read the active host section in `~/.agents/mmwstack-models.md` or the supplied rule file. Match the workflow to its [model entry](#existing-model-entries) and the assignment to its native agent.
 
-Use the emitted brief when available. Fill in missing [brief fields](../SKILL.md#brief-rules). Without automatic injection, prepend `Read <mmw-mode-dir>/references/principles-index.md` for scoped `coder` and `PR owner`. For `PR owner`, put `Read <mmw-mode-dir>/references/autopilot-owner.md` first. For verification, supply `pr-verifier.md` if missing.
+Use the emitted brief when available. Without automatic injection, prepend `Read <mmw-mode-dir>/references/principles-index.md` for scoped `coder` and `PR owner`. For `PR owner`, put `Read <mmw-mode-dir>/references/autopilot-owner.md` first. For verification, supply `pr-verifier.md` if missing. For ticket-bound assignments prepend any missing fields: `Execution environment`, `Ticket URL`, `PR URL` if any, `Worktree`, `Branch` and `Base branch`.
 
 ## Claude Code and Cursor
 

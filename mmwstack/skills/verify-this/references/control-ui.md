@@ -24,7 +24,7 @@ When the host provides a built-in browser agent, keep a local browser harness fo
 
 ## Generic Web Harness
 
-Use the repo's installed browser tooling when possible. If the repo already has Playwright, adapt this one-off probe to a success marker that appears after the action:
+Use the repo's installed browser tooling when possible. If the repo already has Playwright, a minimal one-off probe looks like this. Choose a success marker that appears after the action.
 
 ```javascript
 import { chromium } from "playwright";
@@ -36,7 +36,7 @@ try {
   await page.goto("http://127.0.0.1:<port>");
   await page.getByRole("button", { name: /submit/i }).click();
   await page.getByText("<success marker>", { exact: true }).waitFor({ timeout: 5000 });
-  await page.screenshot({ path: join(process.env.MMW_VERIFY_DIR, "after.png"), fullPage: true });
+  await page.screenshot({ path: join(process.env.MMW_VERIFY_DIR, "ui-harness-after.png"), fullPage: true });
 } finally {
   await browser.close();
 }
@@ -70,8 +70,7 @@ try {
     }))));
     throw new Error("No matching app page found");
   }
-  await page.locator("<app-root-selector>").waitFor({ timeout: 5000 });
-  await page.screenshot({ path: join(process.env.MMW_VERIFY_DIR, "current.png"), fullPage: true });
+  await page.screenshot({ path: join(process.env.MMW_VERIFY_DIR, "ui-harness-cdp.png"), fullPage: true });
 } finally {
   await browser.close();
 }
@@ -81,9 +80,12 @@ Replace `<app-root-selector>` with a stable marker from the current repo, such a
 
 ## Interaction Loop
 
-1. Choose a target from the current page structure. Capture the starting state if the comparison needs it.
-2. Perform the actions needed to reach the claim's checkpoint. Refresh page structure after changes that invalidate the current view.
-3. Wait for an observable result by a defined deadline. Verify the expected state change and save the observations needed to support the verdict.
+1. Capture a page snapshot or screenshot before acting.
+2. Choose a target from the latest page structure.
+3. Perform exactly one structural action: click, type, keypress, drag, scroll, navigate, or resize.
+4. Wait for the observable result by a defined deadline, then capture a fresh snapshot/screenshot.
+5. Verify the expected state change.
+6. Save artifacts for before/after comparisons when the user asked for proof.
 
 ## CDP Capabilities
 

@@ -164,26 +164,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const args = process.argv.slice(2);
     if (args.length === 1 && args[0] === "--help") {
       console.log(`Usage: node verification-limits.mjs < reconciled-record.json
-Input: { scope, revision, record }. Use the current candidate revision and the original record.scope.
-scope: repository (owner/repo), assignment, outcome, criteria, kind (${kinds.join("|")}).
-  Project repairs and review axes require project and reviewedRevision.
-  Include findings (original references) for a repair or axis (${axes.join("|")}) for a review.
-record.checks: [] for confirmed new or project repair, [[launch]] or [[nonStart, retry]] otherwise.
-  Each launch: id, owner, revision, state (${[...launchStates].join("|")}).
-  Include evidence except for pending. A never-started launch needs proof it cannot still start.
-  Include independent verifier identity for ${[...startedStates].join(", ")}.
-  Only published includes outcome (${[...verdictOutcomes].join("|")}, or reviewed for an axis).
-record.repair: id, owner, then revision and evidence together on resolution. Project repair id is project.
-record.pause: retain returned id, outcome, revision and evidence. Add record.escalationEvidence after delivery.
-record.carriedVerdict: revision, verdictEvidence (original publication), evidence (accepted carry).
 
-Read next. launch or retry-launch permits a reservation. reconcile-launch, wait and publish-existing
-retain the original assignment. repair allocates once, finish-repair continues that allocation.
-use-verdict and use-repair provide mergeEvidence. use-review returns the original report in verdicts.
-reconcile-passed-revision needs accepted carry or a pause. Record escalate and deliver once.
-paused retains that receipt. recoverPublication permits the original publication without lifting a pause.
-counts.launches includes reservations. counts.checks counts actual starts. Reconcile rejected inputs
-before acting. The caller verifies evidence and saves decisions. This command performs no writes.`);
+Provide reconciled facts on stdin to verification-limits.mjs. The JSON input is { scope, revision, record }. revision is the current candidate head, and record.scope is the original scope saved in the existing assignment record.
+
+- scope contains repository (canonical owner/repo), original assignment (for example, the issue URL), outcome (the agreed outcome), criteria (the reference identifying the original criteria) and kind. Use ${kinds.join(", ")}. The latter two also require project (the original reviewed project identity) and reviewedRevision. A project repair requires findings (stable references for the original findings). A review axis requires axis (${axes.join(", ")}).
+- record.checks contains at most one check, represented by one launch and an optional proven non-start retry. Use [] for a confirmed new scope or an allocated project repair. Use [[launch]] or [[nonStart, retry]] for a recorded check. Each launch has id, owner, revision and state. Use pending for reserved or submitted launches with an unresolved start, never-started for proof the launch never started and cannot still start, started for a live check, publication-ready for an existing result the same agent can publish, published for a directly published result, unknown-start for an unresolved start after reconciliation, and interrupted for a confirmed start with an unresolved completion. Each state except pending requires an evidence reference to its native or published proof. The known-start states (${[...startedStates].join(", ")}) require verifier, the native assignment identity. For published, supply outcome: ${[...verdictOutcomes].join(", ")}, or reviewed for a review axis report.
+- record.repair is the single allocation with id and owner. At completion add revision and evidence. Use the original project reference as the project repair ID. A changed head requires the owner’s updated resolution under that same allocation.
+- record.pause carries outcome, revision and evidence for an existing pause. Keep pause.id from the decision when recording or sending it. After delivering the escalation, supply record.escalationEvidence from the coordinator receipt. A pause survives an update to a launch's status.
+- record.carriedVerdict is optional. Supply revision, verdictEvidence (the original publication reference) and evidence (the coordinator's record of accepted reuse) only after the merge preparation reuse conditions pass for the exact revision.
+
+Read next before acting. launch and retry-launch allow recording that intent. repair permits one allocation if the evidence supports a repair, and finish-repair continues the existing allocation. reconcile-launch, wait and publish-existing refer to the already recorded launch or verifier. use-repair carries the owner’s resolution and retains the original findings. use-verdict includes the applicable mergeEvidence; use it through the applicable landing gates. use-review returns the original axis report in verdicts. reconcile-passed-revision requires evidence reconciliation. escalate returns a pause to record and deliver once. paused means a receipt already exists. If recoverPublication is present, allow that existing verifier to publish its result while the pause remains in force.
+
+counts.launches counts recorded launch attempts, including reserved intents awaiting reconciliation. counts.checks counts known actual starts. A nonzero exit rejects inconsistent scope or history and requires reconciliation before acting. The caller confirms evidence, persists records and performs only the authorized action through native tools. This command performs no writes.`);
     } else {
       if (args.length) throw new Error("use --help or send the reconciled JSON record on stdin");
       console.log(JSON.stringify(verificationDecision(JSON.parse(readFileSync(0, "utf8")))));

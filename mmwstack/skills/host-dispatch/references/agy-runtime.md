@@ -1,5 +1,7 @@
-# Antigravity (AGY) runtime records
+## AGY App and `agy` CLI runtime boundary
 
-`scripts/agy-delegate` launches the CLI under `~/.gemini/antigravity-cli/`. AGY App uses `~/.gemini/antigravity/` and AGY IDE uses `~/.gemini/antigravity-ide/`. Pass a CLI or adapter conversation ID to `--resume`. In AGY App reports about CLI delegates, cite `transcript_path`. When searching local AGY history, check App and CLI storage when present.
-
-The CLI keeps independent authentication and settings. If the adapter reports an authentication error inside a logged-in AGY App session, report that the CLI needs re-authentication.
+- `scripts/agy-delegate` launches `agy` CLI under `~/.gemini/antigravity-cli/`, separate from AGY App (`~/.gemini/antigravity/`) and AGY IDE (`~/.gemini/antigravity-ide/`).
+- Pass only `agy` CLI or `scripts/agy-delegate` conversation IDs to `--resume`, never AGY App or AGY IDE IDs.
+- When reporting `agy` CLI delegates inside AGY App, cite `transcript_path` instead of `conversation://<child-id>` links.
+- `agy` CLI stores authentication and settings separately from AGY App. If `scripts/agy-delegate` fails with an authentication error inside a logged-in AGY App session, report that `agy` CLI needs re-authentication rather than retrying as a network error.
+- When searching local AGY history (such as in `recall`), inspect both `~/.gemini/antigravity/` and `~/.gemini/antigravity-cli/` when present.

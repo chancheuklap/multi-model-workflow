@@ -21,7 +21,7 @@ Name the affected behavior, decision topic or result in the issue title. Keep th
 | Intake or investigation | `mmw:problem` with the original observation, request or question under `## Problem`. Add `needs-triage` only for a pending operator decision. |
 | Execution | `mmw:ticket` with the [ticket fields](references/ticket.md). |
 | Spec | `mmw:spec` with the [reviewed spec](../to-spec/SKILL.md#publish) and original report in Problem Statement. |
-| Wayfinder | Save the supplied map body with `mmw:map`, or open a child decision ticket with `## Question` and one of `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling` or `wayfinder:task`. Use [Wayfinder](../mmw-mode/playbooks/wayfinder.md#chart-the-map) to chart a map from a loose idea. |
+| Wayfinder | [Map](../mmw-mode/playbooks/wayfinder.md#the-map-body) (`mmw:map`) or [decision ticket](../mmw-mode/playbooks/wayfinder.md#decision-tickets-and-frontier-query) (`wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling` or `wayfinder:task`, with `## Question`). |
 
 Start with one type label. Specs, maps and decision tickets have no queue label. Include `## Evidence` for linked or quoted reproductions, traces, measurements or prototype observations and `## Findings and decisions` for settled choices, reasons and sources. Keep spec review decisions on the spec.
 

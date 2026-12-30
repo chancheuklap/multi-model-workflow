@@ -15,22 +15,20 @@ The URL query uses read-only GitHub calls. Confirm the operator grant and native
 Standard output contains JSON { changes: [{ ticket, status, action, reasons, owner?, pr? }] }.
 Each reason has code, ticket and optional reference. The URL query adds actionable messages.
 
-JSON request:
-  tickets[issueUrl]        {kind: "code"|"read-only"|"human", authorized, base?, repository?, reserved?, deployment?, watchRequired?}
-  facts[issueUrl]          {state: "OPEN"|"CLOSED", labels, blockers, pulls, result, readOnlyCompleted?, kind?, delivery?}
-  blockers, pulls          {items, complete}. Blockers hold issue URLs. Pulls hold {url, state, base, head, mergeCommit?}.
-  verification[prUrl]     {verdict, head, mergeCommit}. For REPAIRED use the structured landing Result in facts.delivery.
-  onBase[prUrl]            true or false only from confirmed Git evidence for that exact merge and branch.
-  assignments[issueUrl]   observed native owner ID.
-  completions[issueUrl]   true for a recorded and explicitly confirmed human or read-only Result.
-  mode                     reconcile (default), known (requires ticket), or event (requires event: {id, tickets, serial?, gap?}).
-  stale, previous          issue URLs to refresh and optional prior disposable snapshot.
+Run node "<mmw-mode-dir>/scripts/query-ticket-frontier.mjs" --github < request.json for the GitHub adapter.
+For a project PR, apply the project PR opening rule in Opening a PR for visible issue references and confirm any ticket number named by the head branch. For standalone PRs without a forge link, use a matching Refs or Closes line.
+When using native tools, omit --github and supply the equivalent facts below.
 
-Set result to true for a completed Result. Set readOnlyCompleted only with a read-only Owner, Result and completed closure.
+JSON request:
+- tickets maps GitHub issue URLs to {kind, authorized, base?, repository?, reserved?, deployment?, watchRequired?}. Kinds are code, read-only, and human. For code, supply the assigned base. Supply repository only if delivery is assigned to a different repository from the issue. Include known prerequisite kinds and bases even when authorized is false. Resolve unclassified prerequisites using the original tickets.
+- assignments maps issue URLs to observed native owner IDs. verification maps delivery PR URLs to settled {verdict, head, mergeCommit} taken from the independent verdict and confirmed merge record. A GitHub issue with a read-only Owner, recorded Result and completed closure supplies read-only completion. For human or explicitly verified read-only outcomes use completions[issueUrl] = true after confirming that the recorded Result satisfies the prerequisite. Resolve disputed completion before admitting dependents.
+- Supply facts[issueUrl] when native tools have already read {state, labels, blockers, pulls, result, readOnlyCompleted?, kind?, delivery?}. Use GitHub-style issue states. Include only PRs linked by the forge or confirmed by the corresponding body and branch checks above. blockers and pulls each carry {items, complete}. Blocker items are full issue URLs. PR items carry {url, state, base, head, mergeCommit?} with PR states OPEN, CLOSED, or MERGED. result signals that a completed Result is recorded. For repairs or required deployments, include the exact structured landing Result as delivery in the issue facts. Set complete only after checking every page. Supply onBase[prUrl] only when Git or the forge confirms whether that exact merge commit is on the assigned trunk. Omit unknowns.
+- Set result: true when the issue contains a completed Result. Set readOnlyCompleted: true only after confirming a read-only Owner, Result and closure as completed. Supply kind: "read-only" in the facts when the source confirms that Owner and the prerequisite has no scope entry.
 A named deployment needs deploymentSuccess and deploymentEvidence on the matching structured landing Result.
-Include prerequisite descriptions with authorized: false. Set complete only after reading all pages. Omit unknown facts.
---github fills missing JSON facts using read-only GitHub calls. --previous and --save read or write a disposable local snapshot.
-Use reconcile after a gap or change to authorization. Use serial only when the event source guarantees per-ticket order.`;
+Issue and PR map keys match regardless of owner or repository capitalization.
+- Use mode: "reconcile" for initial discovery, pickup, authorization changes, or gaps. Use mode: "known", ticket: "<issue URL>" for one authorized ticket. Use mode: "event", event: {id, tickets, serial?, gap?} for routine changes. Include affected issue URLs when PR, branch, proof or assignment facts change. Supply serial only if the source guarantees a per-ticket monotonic order. Use stale for additional issue URLs whose old facts are invalid. A trunk rewrite invalidates the affected merge evidence and triggers recomputation of its direct dependents.
+
+Use --save <scratch snapshot> and --previous <scratch snapshot> for repeated calls if the host can retain an optional disposable snapshot. Rebuild it from existing records on pickup or a gap. With native tools, retain the same facts and invalidate only those affected by a routine event.`;
 
 const messages = {
   "missing-issue": "Read the issue and confirm access with GitHub before using this result.",

@@ -17,7 +17,7 @@ Use a repeatable local harness to exercise an interactive CLI instead of poking 
 3. If no harness exists, launch the CLI in an isolated terminal session with deterministic env vars.
 4. Capture the current screen before interacting.
 5. Send one action at a time: text, Enter, arrows, Escape, Ctrl-C, resize.
-6. Wait for the expected response or prompt before the next action. Bound the wait and keep the observed output on a timeout.
+6. Wait for a concrete screen pattern or prompt before the next action. Bound the wait and keep the observed output on a timeout.
 7. Save the transcript and any profile artifacts.
 8. Kill the session cleanly.
 
@@ -70,7 +70,7 @@ Read the terminal output to find the inspector URL, then use Chrome DevTools-com
 
 ## Minimal PTY Harness
 
-Use a PTY script when you need deterministic waits in a repo that does not have tmux or a demo harness. Adapt the command and markers. Keep it temporary unless the user asks to add a reusable test.
+Use a PTY script when you need deterministic waits in a repo that does not have tmux or a demo harness. Keep it temporary unless the user asks to add a reusable test. Adapt the command and markers.
 
 ```python
 import errno

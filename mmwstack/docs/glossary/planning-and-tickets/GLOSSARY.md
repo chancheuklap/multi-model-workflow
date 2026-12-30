@@ -79,7 +79,7 @@ A **decision ticket** for a prerequisite action, such as obtaining access so an 
 Who can resolve a **decision ticket**. A *human-in-the-loop* (HITL) question requires the operator's own answer. The agent can resolve an *AFK* (away from keyboard) **ticket** while the operator is away. A **task ticket** can be either.
 
 **Decision frontier**:
-The open, unpaused, unblocked, unclaimed **decision tickets** of an active map. A *claim* is the GitHub assignee set before work starts. A specified ticket must also be available before the agent can claim it.
+An active map's open, unpaused, unblocked, unclaimed **decision tickets**. A *claim* is the GitHub assignee set before work starts. Choosing from the frontier leaves a **ticket** claimed by another session with its assignee. A specified ticket must also be available before the agent can claim it.
 _Avoid_: 无阻塞票 or 可并行票 as a type. State which ticket is unblocked or available.
 
 **Fog of war**:
@@ -132,11 +132,11 @@ Use only the workflow labels defined here. Preserve repository labels throughout
 - On closure, remove queue and pause labels. Keep the type for searches.
 
 **Ticket frontier**:
-The set of open, unpaused **execution tickets** whose **direct blockers** are complete. A non-code blocker is complete once its required result is confirmed and its issue is closed. A code blocker also requires a confirmed merge into the assigned branch and any deployment the dependency requires. Autopilot-full admits `ready-for-agent` tickets on this frontier within the operator's grant.
+The set of open, unpaused **execution tickets** whose **direct blockers** are complete. A non-code blocker is complete once its required result is confirmed and its issue is closed. A code blocker also requires a confirmed merge into the assigned branch and any deployment the dependency requires. The execution playbook receives the `ready-for-agent` **tickets** on this frontier when the operator authorizes work.
 _Avoid_: frontier alone when the decision frontier could also be meant.
 
 **Ticket handoff**:
-The record of who takes an assignment and what action comes next. Once a **code ticket** has an open PR, `Handoff` records the actual PR URL. The closing `Result` records what landed or was verified and its evidence. When the requested outcome is a merge, the ticket stays open while its PR awaits approval.
+The record of who takes an assignment and what action comes next. Once a **code ticket** has an open PR, `Handoff` records the actual PR URL. The closing `Result` records what landed or was verified and its evidence. When the requested outcome is a merge, a verified PR handed to the operator is still awaiting merge.
 
 ## Sources
 

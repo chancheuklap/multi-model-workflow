@@ -16,7 +16,7 @@ The checkable predicate that defines completion before an unattended run starts,
 A mechanism that wakes the coordinator when a named event occurs, such as a PR merge. A **heartbeat** is the timed check that backs up a watcher or supplies the next check when there is no event to watch. Continued work after disconnection requires a wake-up that survives it.
 
 **Autopilot-full**:
-The playbook that drives an authorized queue of execution tickets. The **root coordinator** schedules unblocked tickets in parallel, collects ready PRs from their [**PR owners**](../../../skills/mmw-mode/references/autopilot-owner.md), and dispatches one independent verifier per ordinary PR. The assigned writer resolves confirmed findings once. Autopilot-full owns child merges into the project branch and their follow-up, including recovery. Once required child results are complete, Shipping delivers the project to the integration branch. [Autopilot-full playbook](../../../skills/mmw-mode/playbooks/autopilot-full.md) · [Shipping](../../../skills/mmw-mode/playbooks/shipping.md)
+The playbook for driving a queue of execution tickets to merged into `project/<slug>`. [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) delivers the completed project or a standalone PR to the integration branch. The **root coordinator** schedules unblocked `ticket frontier` tickets in parallel off `trunk`, reconciles independent verdicts, and merges authorized, ready PRs promptly so downstream `Blocked by` tickets branch off complete prerequisite code. Each [**PR owner**](../../../skills/mmw-mode/references/autopilot-owner.md) returns a ready PR. The **root coordinator** dispatches one verifier for each ordinary PR. Owners resolve findings directly without another review. [Autopilot-full playbook](../../../skills/mmw-mode/playbooks/autopilot-full.md)
 
 ### Authority and supervision
 
@@ -30,7 +30,7 @@ The operator's permission to make decisions and carry out the agreed work withou
 A decision or action the operator reserves, such as landing a particular PR. The operator's **go** authorizes execution of the stated program. Under [mmw-mode Autonomy](../../../skills/mmw-mode/SKILL.md#autonomy), independent, reversible work continues while a required decision waits.
 
 **Root coordinator**:
-The chat responsible for the whole program. Under **Autopilot-full** it schedules the `ticket frontier`, reconciles independent PR verdicts, merges authorized child PRs into the project branch, updates and closes GitHub issues, and supervises the queue. It leads final delivery under Shipping. Each PR owner writes its own branch. [Pull request delivery](../pull-request-delivery/GLOSSARY.md)
+The chat responsible for the whole program. In Autopilot it schedules the `ticket frontier`, reconciles verdicts published by independent PR verifiers, merges authorized, ready child PRs into the project branch under **Autopilot-full**, updates and closes GitHub issues, and supervises the queue. Each PR owner writes its branch. [Pull request delivery](../pull-request-delivery/GLOSSARY.md)
 
 **Kickoff**:
 The assignment that gives a worker its goal, write boundaries, prohibited actions, and the evidence that proves completion. It includes the upstream reports that the worker needs, even when those reports came from sibling agents.
@@ -58,7 +58,7 @@ An explicit suspension of in-flight work at an atomic boundary. The agent finish
 A record kept outside the chat context that tells the next agent the goal, verified progress, current state, next steps, important files, and known problems.
 
 **Session pickup**:
-Recovering an assignment after a pause, transfer, or interruption. The new agent checks current authorization and reconciles the ticket, PR, host records, and existing results. Settled assignments, review attempts, merges, and watches carry forward. The original workflow owns the first unresolved action.
+Taking over work from a specific transcript, remote run, or pushed branch. The prior record establishes the decisions already made. The new agent checks inherited claims against the original goal on the real artifact and routes the remaining work. The new agent confirms current authorization and carries forward existing assignments, review attempts, merges, and watches.
 
 **Resume point**:
 Where the next agent can continue after comparing the agreed scope with what actually landed. The pickup may also yield a finished recommendation, a decision to ratify or override a prior conclusion, or a postmortem of a failed run.

@@ -1,6 +1,6 @@
 ---
 name: blast-radius
-description: "Trace what a change could break beyond the diff and gather evidence for the facts that determine its safety. Use for 'blast radius', 'what could this break', or risky diffs."
+description: "Trace what a change could break beyond the diff and prove the safety facts, running real code when needed. Use for 'blast radius', 'what could this break', or risky small diffs."
 ---
 
 # Blast radius
@@ -11,7 +11,7 @@ Listing the callers is not the job. The agent can grep those in a second. The jo
 
 ## Don't trust your own writeup
 
-A blast-radius writeup that sounds right is worthless. It reads as convincing whether or not it's true. Find the facts the change's safety depends on and show the evidence for each.
+A blast-radius writeup that sounds right is worthless. It reads as convincing whether or not it's true. So don't hand back the writeup. Find the facts the whole thing depends on and prove them by running code when runtime behavior decides the risk.
 
 ### How sure are you
 
@@ -27,20 +27,21 @@ Step 4 is usually one small script that imports the same library the app ships a
 
 ## Steps
 
-1. Read the specified change against its base. Before opening a PR, use the local diff, including any in-scope staged or working-tree changes. For an existing PR, use its diff and commits at the relevant revision. Trace what the added, changed and deleted symbols now do, including the part the diff doesn't spell out.
-2. Find the facts that clear the material risks. Several risks can depend on a single fact, like "this call only drops already-dead cache entries and does nothing else". Follow distinct failure paths when different facts decide them.
-3. Look where grep stops. Read the source of the library you call, and check its pinned version and any local patch. Work out when things run: microtasks, unmount and teardown, Solid versus React. Follow what a symbol search misses: the JSON an API returns, a DB column, a wire format, another language reading the same bytes, a feature flag, code three hops downstream, **version skew** (old and new versions running side by side), and **mid-migration rollback** safety.
-4. Be honest about each risk. Give it a real chance of happening and a real cost if it does. Keep the risks you confirmed. List the ones you checked and cleared separately. Cite a real `file:line`, a search that finds nothing is still an answer, and never make up a caller or an API.
-5. Reuse applicable evidence. Where runtime behavior still decides a material risk, run the smallest safe test or script that calls the real code. If the evidence cannot settle a fact, mark it `unproven` and name the missing observation. Keep any safety gate that requires that fact blocked.
+1. Read the change. The diff, the symbols it adds, changes, and deletes, and what it now does differently, including the part the diff doesn't spell out. Before opening a PR, use the local diff against its base, including in-scope staged and working-tree changes. If a PR exists, pull the PR and its commits.
+2. When independent investigators trace a big or wide change, give each runner the same question. Merge findings supported by evidence.
+3. Find the facts it's safe because of. Most changes that look risky are safe because of a single fact, like "this call only drops already-dead cache entries and does nothing else". Find that fact. If it holds, most risky cases are cleared at once. Follow distinct failure paths when different facts decide them. Spend your time here, not on a long list of maybes.
+4. Look where grep stops. Read the source of the library you call, and check its pinned version and any local patch. Work out when things run: microtasks, unmount and teardown, Solid versus React. Follow what a symbol search misses: the JSON an API returns, a DB column, a wire format, another language reading the same bytes, a feature flag, code three hops downstream, **version skew** (old and new versions running side by side), and **mid-migration rollback** safety.
+5. Be honest about each risk. Give it a real chance of happening and a real cost if it does. Keep the risks you confirmed. List the ones you checked and cleared separately. Cite a real `file:line`, a search that finds nothing is still an answer, and never make up a caller or an API.
+6. Prove each material safety fact. Reuse applicable evidence. Where runtime behavior still decides a material risk, write a script or test that runs the real code, run it, and paste what happened. If the evidence cannot settle a fact, mark it `unproven` and name the missing observation. Keep any safety gate that requires that fact blocked.
 
 ## What to hand back
 
 - **What it does.** What changed, including the part that isn't obvious.
-- **Safety facts.** State each material fact, the evidence level reached and what it shows. Mark any unresolved fact `unproven`.
+- **The facts it's safe because of.** State each fact, say which step you got it to, and show the proof. If you couldn't prove it, write unproven.
 - **Risks.** Each names how it breaks, the `file:line`, how likely and how bad, and how to check. Paste the proof for the ones that matter.
 - **Cleared.** What you checked and why it's fine.
-- **Before you merge.** The cheapest test or repro that closes any remaining material evidence gap. Include the script and result if you ran one.
+- **Before you merge.** If more evidence is needed, name the cheapest test or repro that catches the real bug. Include the script you wrote if you ran one.
 
 Apply [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md), cite real code, and strip anything private before it goes anywhere public.
 
-**Reply:** the writeup above, with evidence or an `unproven` disposition for each material safety fact.
+**Reply:** the writeup above, with each material safety fact either proven or marked unproven.

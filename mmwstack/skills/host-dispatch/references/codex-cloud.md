@@ -1,15 +1,25 @@
 # Codex Cloud dispatch
 
-Coordinators and delegating children use this procedure. Use the Cloud Task repository. Give concurrent writers separate worktrees and branches. A scoped writer may edit in its parent's worktree if the parent grants exclusive edits and waits, as with Comment Sicko. Queue additional owners when worktrees are unavailable. Keep build outputs per worktree and reusable caches and shared services outside them.
+Coordinators and delegating children use this same procedure.
 
-Use the caller's prepared `spawn` when available. Otherwise prepare the [brief](../SKILL.md#brief-rules) with the absolute project path and revision. A verifier receives the finished PR and exact head SHA. Exclude raw server credentials.
+## Fresh assignments
 
-```sh
-node "<host-dispatch-dir>/scripts/prepare.mjs" --role '<assignment>' --task-name '<name>' --message="$brief"
-```
+Use the caller's prepared `spawn` when available. When it includes the full message, validate those settings and dispatch at step 3. For other assignments or a resource-only host, use the steps below.
 
-Use the packaged script and Node 24. If only skill resources are exposed, follow [resource-only setup](codex-cloud-resources.md). Pass `--seat 1` or `--seat 2` for Arena runners. If preparation fails or `list_agent_models` shows the specified model, effort or fresh context is unavailable, follow [Not run](../SKILL.md#not-run). Pass the prepared `spawn` unchanged to `spawn_agent`. Claim host enforcement of project access only when independently confirmed.
+1. Use the Cloud Task repository. Give each concurrent `PR owner` its own linked worktree and branch. Queue additional owners when worktrees are unavailable. Give scoped writers independent worktrees except when the parent grants exclusive edits in its own worktree and waits for the result, as with [Comment Sicko](../../no-comments/SKILL.md). Keep build outputs per worktree and reusable dependency caches and shared services outside those directories. Let the project prepare missing dependencies. Build the [brief](../SKILL.md#brief-rules) with the absolute project path and intended revision. An independent `verifier` receives the finished PR and exact head SHA.
+2. Run the plugin's self-contained script with Node 24. Use the packaged file if exposed locally. If only skill resources are exposed, follow [resource-only setup](codex-cloud-resources.md). Use the full brief, excluding raw server credentials.
 
-Use `wait_agent` for child events and `list_agents` when a decision needs native state. Queue assignments after a native capacity error. For uncertain capacity use [admission](admission.md). Collect the report at settlement and observe the child state. Cloud exposes no close operation. Keep capacity unknown until native evidence, and confirm writer shutdown separately before replacement.
+   ```sh
+   node "<host-dispatch-dir>/scripts/prepare.mjs" --role '<assignment>' --task-name '<name>' --message="$brief"
+   ```
 
-Use `send_message` for corrections, Hold and Stop on in-progress work. Use `followup_task` for a bounded follow-up on the same retained assignment after its turn ends.
+   Pass `--seat 1` or `--seat 2` for `arena runners`. If preparation fails, follow [Not run](../SKILL.md#not-run).
+3. Check explicit model and effort against `list_agent_models`. If the model, effort or fresh context is unavailable, follow [Not run](../SKILL.md#not-run). Pass the `spawn` object unchanged to `spawn_agent`.
+
+Children follow the assignment instructions and the brief's scope within the stated project access. Claim host enforcement only when independent evidence confirms it.
+
+## Reports and follow-ups
+
+- Use `wait_agent` to collect child events and `list_agents` when a decision needs native state. On a native capacity error, queue the assignment. For uncertain capacity, apply [admission](admission.md) on these observations. Reported completion alone leaves capacity unknown. On a fresh native completion or capacity event, let the host accept or reject the next eligible launch when no separate capacity probe exists.
+- Use `send_message` for corrections or `Hold` and `Stop` on in-progress work. Use `followup_task` for a bounded follow-up on the same retained assignment after its turn ends. For a replacement or independent check, start a fresh assignment.
+- Codex Cloud exposes no explicit close operation. At the assignment's settlement point, collect the report and observe the child state. When stopping or replacing a writer, confirm the old writer has stopped before granting a replacement write access. Report an unconfirmed stop as a blocker for that assignment.

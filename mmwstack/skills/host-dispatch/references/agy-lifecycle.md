@@ -1,12 +1,12 @@
 # Antigravity (AGY) lifecycle recovery
 
-Use for uncertain close or resume or to diagnose settlement, locking or the Stop hook.
+Use the relevant section for uncertain close or resume, or to diagnose settlement, locking or the `Stop` hook.
 
 ## Lifecycle and settlement
 
 Follow the [lifecycle](../SKILL.md#mission-scoped-lifecycle) returned by the adapter. Preserve the original assignment and class on pre-migration resumes. For explicit overrides, use `--lifecycle session` for multi-turn owners or `--lifecycle ephemeral` for one-shot helpers.
 
-Herdr can auto-close settled one-shot children. The parent `Stop` hook can also sweep settled, consumed `gated` children. To diagnose missed sweeps, match `turn_token` against the parent transcript. A null token alone proves nothing about settlement. Check the terminal address or conversation ID when the label is absent. Keep `session` children across turns, `Hold` and an [Audit tick](../../../docs/glossary/unattended-runs/GLOSSARY.md#authority-and-supervision). Check ownership after parent exit.
+Herdr can auto-close settled one-shot children. The parent `Stop` hook can also sweep settled, consumed `gated` children. To diagnose missed sweeps, match `turn_token` against the parent transcript. A null token alone proves nothing about settlement. Check the terminal address or conversation ID when the label is absent. Keep `session` children across turns, `Hold` and `Audit tick`. Check ownership after parent exit.
 
 ## Live-terminal reuse on `--resume`
 
@@ -22,4 +22,4 @@ Only the parent (`HC_TERMINAL_ID`) closes direct children. Terminal cleanup pres
 
 - **Normal close.** Use `scripts/agy-delegate close <target>` for a settled child, including a named `session`, or `close --all-mine` for eligible non-session children and finished records. Leave working, blocked and pinned children alone. A detected view or peek defers closure even on exit 0.
 - **Forced close.** Reserve `--force` for operator `Stop`, `Pause safely` or stuck-agent replacement. A targeted force can close a pinned child. Bulk force skips pinned children but can close active, blocked, focused and session children. Confirm release in both cases.
-- **Failure cleanup.** Check the error, screen output and `transcript_path`. Focus offers no protection. A positive `--timeout` can kill an unpinned working child. Confirm release before an allowed model fallback.
+- **Failure cleanup.** Check the error, screen output and `transcript_path`. Focus offers no protection. A positive `--timeout` can kill an unpinned working child. Confirm release before trying the next `# fallback:` candidate.

@@ -17,7 +17,7 @@ Each context defines the words mmwstack uses to make a particular kind of decisi
 | Which repository checks run at commit, push, and the deploy gate, and how does a config correction prevent a miss? | [Repo checks](glossary/repo-checks/GLOSSARY.md) |
 | Which property of the code was checked, under which bounds and assumptions? | [Formal verification](glossary/formal-verification/GLOSSARY.md) |
 | How does a checked model become a reader's chart, and what can a marked state or loop show? | [Statechart](glossary/statechart/GLOSSARY.md) |
-| Who owns the PR, what evidence do we need before merging, and when can the worktree be released? | [Pull request delivery](glossary/pull-request-delivery/GLOSSARY.md) |
+| Who owns the PR, what does its watcher report, and when is a stack or worktree ready for the next action? | [Pull request delivery](glossary/pull-request-delivery/GLOSSARY.md) |
 | How are skills written, how do session reviews and recurring corrections improve a repository or skill, how do task and teaching prompts differ, and what does a blind eval measure? | [Skill authoring](glossary/skill-authoring/GLOSSARY.md) |
 
 For a named principle, the [principles guide](guide/08-principles.md) lists the decision each rule changes and links to its instructions.
