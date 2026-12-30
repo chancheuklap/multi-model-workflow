@@ -12,9 +12,13 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
 
-2. State the conditions and observable result for each behavior the spec settles. Name a particular public interface when the promise is about that interface. Otherwise the implementer chooses the test seam that demonstrates the result.
+2. Use [principle-model-the-domain](../principle/MODEL-THE-DOMAIN.md) for the domain model. State the conditions and observable result for each behavior the spec settles. Name a particular public interface when the promise is about that interface. Otherwise the implementer chooses the test seam that demonstrates the result.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Draft the spec at `/tmp/mmw/spec/<repo>-<slug>.md` using the template below. Write all prose through [technical-writing](../technical-writing/SKILL.md) (skip `writing-for-agents`).
+
+4. Run [ambiguity-scan](../ambiguity-scan/SKILL.md) at the **Spec** stage with the complete draft. Use the report when settling the draft.
+
+5. Publish the reviewed spec to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
 
 <spec-template>
 

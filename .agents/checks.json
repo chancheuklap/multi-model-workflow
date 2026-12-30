@@ -18,6 +18,7 @@
     "upstream/**",
     "mmwstack-v2/LICENSE",
     "mmwstack-v2/skills/principle/LICENSE",
+    "mmwstack-v2/skills/technical-writing/LICENSE",
     "mmwstack-v2/skills/*/**/*.{md,yaml}",
     "mmwstack-v2/skills/wizard/template.sh",
     "mmwstack-v2/skills/diagnosing-bugs/scripts/hitl-loop.template.sh",

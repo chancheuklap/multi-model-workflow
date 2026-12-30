@@ -1,0 +1,3 @@
+interface:
+  display_name: "Ambiguity Scan"
+  short_description: "Review a spec or ticket batch for gaps and ambiguity"
