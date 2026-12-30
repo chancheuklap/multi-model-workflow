@@ -445,22 +445,28 @@ function checkPr(action, args, { dir, phase, prUrl }) {
 
 function requestsHelp(action, words) {
 	const toggles = BOOLEAN_FLAGS[action];
+	const enabled = value => value === undefined || /^(1|t|true)$/i.test(value);
 	let help = false;
 	for (let i = 3; i < words.length; i++) {
 		const arg = words[i];
 		if (arg === UNKNOWN) return false;
 		if (arg === "--") break;
 		if (!arg.startsWith("-")) continue;
-		if (arg === "--help" || arg === "-h" || /^(--help|-h)=/.test(arg)) {
-			help = !arg.includes("=") || arg.split("=")[1] === "true";
-		} else if (arg.startsWith("--")) {
-			if (!arg.includes("=") && !toggles.has(arg)) i++;
-		} else {
-			for (let k = 1; k < arg.length; k++) {
-				if (toggles.has(`-${arg[k]}`)) continue;
+		if (arg.startsWith("--")) {
+			const [flag, value] = arg.split("=", 2);
+			if (flag === "--help") help = enabled(value);
+			else if (value === undefined && !toggles.has(flag)) i++;
+			continue;
+		}
+		for (let k = 1; k < arg.length; k++) {
+			const flag = arg[k];
+			const assigned = arg[k + 1] === "=";
+			if (flag === "h") help = enabled(assigned ? arg.slice(k + 2) : undefined);
+			else if (!toggles.has(`-${flag}`)) {
 				if (k === arg.length - 1) i++;
 				break;
 			}
+			if (assigned) break;
 		}
 	}
 	return help;
