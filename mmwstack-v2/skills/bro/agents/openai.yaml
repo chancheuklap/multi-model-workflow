@@ -1,0 +1,5 @@
+interface:
+  display_name: "Bro"
+  short_description: "Clarify a reply or find the right prompt and learning tools"
+policy:
+  allow_implicit_invocation: false

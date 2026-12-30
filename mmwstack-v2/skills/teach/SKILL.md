@@ -1,7 +1,6 @@
 ---
 name: teach
 description: Teach the user a new skill or concept, within this workspace.
-disable-model-invocation: true
 argument-hint: "What would you like to learn about?"
 ---
 
@@ -9,7 +8,7 @@ The user has asked you to teach them something. This is a stateful request - the
 
 ## Teaching Workspace
 
-Treat the current directory as a teaching workspace. Workspace paths (`./lessons/` and the rest) resolve from the directory `/teach` was run in; only the `*-FORMAT.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:
+Treat the current directory as a teaching workspace. Resolve workspace paths (`./lessons/` and the rest) from the directory where `/teach` was run. Resolve relative Markdown links in skill instructions, including shared writing references, from the file containing the link. The state of their learning is captured in this directory in several files:
 
 - `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](./MISSION-FORMAT.md).
 - `./reference/*.html`: A directory of reference materials. These are the compressed learnings from the lessons - cheat sheets, reference algorithms, syntax, yoga poses, glossaries. They are the raw units of learning. They should be beautiful documents which print out well, and are designed for quick reference.
@@ -45,6 +44,10 @@ Fluency can give the user an illusory sense of mastery, but storage strength is 
 - Interleaving (mixing up different but related topics in practice - for skills practice only)
 
 ## Lessons
+
+Use [Reader and source](../technical-writing/READER.md) for explanations, practice, feedback and reference sheets. Draft in [Chinese](../technical-writing/WRITE-ZH.md) by default. Use [English style](../technical-writing/WRITE-EN.md) only for English passages. Check [Chinese labels, captions, names with long modifiers, mixed terms and translations](../technical-writing/WRITE-ZH-BILINGUAL.md) where applicable. Keep retrieval practice and later review distinct from repeated exposition.
+
+For a diagram or simulation, choose [what to show](../technical-writing/VISUALS.md). For actions and state changes, use [technical instructions](../technical-writing/WRITE-TECHNICAL.md).
 
 A lesson is the main thing you produce: the unit in which knowledge and skills reach the user. Each lesson is one self-contained HTML file, saved to `./lessons/` and titled `0001-<dash-case-name>.html` where the number increments each time.
 
@@ -96,11 +99,15 @@ Knowledge should first be gathered from trusted resources. Use `RESOURCES.md` to
 
 Only cite URLs you have opened this session.
 
+- **Keep contradictions visible**: report conflicting primary sources and their evidence; never silently pick one.
+
 For acquiring knowledge, difficulty is the enemy. It eats working memory you need for understanding.
 
 ## Skills
 
 If knowledge is all about acquisition, skills are about durability and flexibility. Make the knowledge stick.
+
+Digest builds a predictive mental model, not a summary. For concept practice, vary a condition and let the learner predict the result before explaining it in feedback.
 
 For skill acquisition, difficulty is the tool. Effortful retrieval is what builds storage strength. Skills should be taught through interactive lessons. There are several tools at your disposal:
 
