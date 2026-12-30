@@ -8,7 +8,7 @@ Implement the work described by the user in the spec or tickets.
 
 If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
 
-Before you change behaviour, call the Skill tool with "tdd".
+Before changing behaviour, refactoring, or writing or changing tests, call the Skill tool with "write-tests".
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 

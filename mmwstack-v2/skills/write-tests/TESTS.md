@@ -6,13 +6,15 @@
 
 ```typescript
 // GOOD: Tests observable behavior
-test("user can checkout with valid cart", async () => {
+test("checkout returns confirmed status for a valid cart", async () => {
   const cart = createCart();
   cart.add(product);
   const result = await checkout(cart, paymentMethod);
   expect(result.status).toBe("confirmed");
 });
 ```
+
+The status proves only what checkout returned. If a failed payment can still return "confirmed", check the payment through a supported read.
 
 Characteristics:
 
@@ -42,14 +44,14 @@ Red flags:
 - Asserting on call counts/order
 - Test breaks when refactoring without behavior change
 - Test name describes HOW not WHAT
-- Verifying through external means instead of interface
+- Depending on private storage layout to verify caller-visible behavior
 
 ```typescript
-// BAD: Bypasses interface to verify
-test("createUser saves to database", async () => {
-  await createUser({ name: "Alice" });
-  const row = await db.query("SELECT * FROM users WHERE name = ?", ["Alice"]);
-  expect(row).toBeDefined();
+// BAD: Bypasses interface to query a private table
+test("createUser makes user retrievable", async () => {
+  const user = await createUser({ name: "Alice" });
+  const row = await db.query("SELECT * FROM users WHERE id = ?", [user.id]);
+  expect(row.name).toBe("Alice");
 });
 
 // GOOD: Verifies through interface

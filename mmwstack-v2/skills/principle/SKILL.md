@@ -43,4 +43,5 @@ Read the linked leaf reference in full when a trigger below fires.
 
 - [principle-minimize-reader-load](MINIMIZE-READER-LOAD.md). Reviewing layers that only forward calls or tracing hidden or mutable state.
 - [principle-boundary-discipline](BOUNDARY-DISCIPLINE.md). Handling external data or errors, adding a validation check, or separating business rules from framework calls and external effects.
+- [principle-test-judgment](TEST-JUDGMENT.md). Choosing or reviewing a test interface, expected value, mock, fixture, or change to an existing assertion.
 - [principle-test-behavior-not-implementation](TEST-BEHAVIOR-NOT-IMPLEMENTATION.md). Writing or reviewing tests, especially when a refactor breaks a test without changing observable behavior.

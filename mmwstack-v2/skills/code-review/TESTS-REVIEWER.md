@@ -6,6 +6,10 @@ Review the tests and the production paths they exercise in the assigned change. 
 
 Use [principle-baseline-is-the-contract](../principle/BASELINE-IS-THE-CONTRACT.md) for those supplied decisions, and judge that agreed contract. Use [principle-self-explanatory](../principle/SELF-EXPLANATORY.md) for names in the report. A missing task source is an evidence limitation.
 
+Read [principle-test-behavior-not-implementation](../principle/TEST-BEHAVIOR-NOT-IMPLEMENTATION.md) in full and apply it to each test you write or assess.
+
+Apply [principle-test-judgment](../principle/TEST-JUDGMENT.md) to the test seam and assertions. When a plausible failure can produce an apparent success signal, apply [principle-name-the-silent-failure](../principle/NAME-THE-SILENT-FAILURE.md).
+
 Report a proposed rewrite or deletion as a finding. Quote the test, the criterion, and the correction.
 
 Create an isolated copy of the reviewed commit under the OS temp directory, outside the shared read-only checkout, for a reproduction or a deliberate mutation, with independent inputs. Remove that temporary copy afterward so the shared checkout stays untouched. The mutation shows whether a test fails; it is not a change to the ticket head.
