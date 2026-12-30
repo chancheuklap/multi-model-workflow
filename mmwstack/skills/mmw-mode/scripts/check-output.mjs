@@ -260,7 +260,9 @@ function checkTicketLabels(labels, fail) {
 		fail(1, "ticket:conflicting_type_labels", `remove conflicting type labels (${otherTypes.join(", ")}). Keep ${TICKET_LABEL} as the only type label`);
 	}
 	const queues = QUEUE_LABELS.filter((label) => names.has(label));
-	if (queues.length === 0) {
+	if (names.has("execution-paused")) {
+		if (queues.length) fail(1, "ticket:paused_queue", `remove queue labels while paused (${queues.join(", ")})`);
+	} else if (queues.length === 0) {
 		fail(1, "ticket:missing_queue_label", `missing a queue label. Add one of ${QUEUE_LABELS.join(", ")}`);
 	} else if (queues.length > 1) {
 		fail(1, "ticket:multiple_queue_labels", `multiple queue labels (${queues.join(", ")}). Keep only the queue label that applies`);

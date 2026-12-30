@@ -9,6 +9,16 @@ const maxEvents = 15;
 const passing = verdict => verdict === "PASS" || verdict === "PASS+NOTES";
 
 function* events(state) {
+  if (state.paused) {
+    yield { kind: "recover-verifier" };
+    for (const check of state.native) {
+      if (passing(check.outcome) && check.head === state.forge.head) yield { kind: "recover-landing", task: check.id };
+    }
+    if (state.resolution) yield { kind: "owner-landing" };
+    if (state.granted) yield { kind: "release" };
+    return;
+  }
+  if (state.granted && !state.forge.merged) yield { kind: "pause" };
   yield { kind: "recover-writer" };
   yield { kind: "recover-verifier" };
   yield { kind: "authorize-repair" };
@@ -117,6 +127,14 @@ async function coordinator(forge, state, event, coverage) {
     options.verifier = selected.id;
     options.publication = selected.publication;
   }
+  if (state.paused) {
+    const before = structuredClone(state.forge);
+    await assert.rejects(forge.run(state.forge, operation, argument, options), /Issue execution is paused/,
+      `An execution-paused issue with a stale ready label must block ${operation}`);
+    assert.deepEqual(state.forge, before, `Pause must leave all delivery records and merge writes untouched during ${operation}`);
+    coverage.add(`execution pause blocks ${operation}`);
+    return;
+  }
   if (kind === "authorize-repair") options.repair = true;
   if (kind === "prove-unmerged") options["confirmed-unmerged"] = true;
   if (kind === "confirmed-no-start") {
@@ -182,6 +200,10 @@ async function coordinator(forge, state, event, coverage) {
   assert.equal(appended.filter(row => row.type === "repair").length, Number(Boolean(shouldRepair)), "The repair uses one durable allocation");
   if (shouldRepair) state.repair = { head: state.forge.head, receipt: result.repair };
   assert.equal(state.forge.mergeWrites - merges, Number(shouldMerge), "Only an applicable pass or owner resolution authorizes one merge write");
+  if (state.forge.issueState === "closed") {
+    assert.deepEqual(state.forge.issueLabels, ["mmw:ticket", "customer-request"], "Closure clears only transient labels");
+    coverage.add("closure retains type and repository labels");
+  }
   if (shouldMerge && ownerLanding) {
     assert.equal(result.verdict, "REPAIRED");
     assert.equal(result.resolution, state.resolution);
@@ -223,6 +245,15 @@ async function coordinator(forge, state, event, coverage) {
 async function step(forge, state, event, coverage) {
   const check = state.native.find(job => job.id === event.task);
   switch (event.kind) {
+    case "pause":
+      state.paused = true;
+      state.forge.issueLabels.push("execution-paused");
+      break;
+    case "release":
+      state.paused = false;
+      state.forge.issueLabels = state.forge.issueLabels.filter(name => name !== "execution-paused");
+      coverage.add("authorized release clears issue pause");
+      break;
     case "stop":
       state.granted = false;
       break;
@@ -257,6 +288,12 @@ async function step(forge, state, event, coverage) {
 async function checkWriterRecovery(forge) {
   const wire = seed(false, true);
   const grant = { authorize: true, host: "native", environment: "local", base: target, slots: "2" };
+  const paused = structuredClone(wire);
+  paused.issueLabels.push("execution-paused");
+  const original = structuredClone(paused);
+  const blocked = await forge.run(paused, "next", [ticket], grant, "stale-ready");
+  assert.equal(blocked.launches?.length ?? 0, 0, "Admission reread must block launch after a pause with a stale ready label");
+  assert.deepEqual(paused, original, "A stale frontier reading must not create a writer claim for a paused issue");
   const first = await forge.run(wire, "next", [ticket], grant, "lost-write-reply");
   assert.equal(first.launches?.length, 1, `The never-assigned ticket must reserve one writer: ${JSON.stringify(first)}`);
   const identity = first.launches[0].task;
@@ -266,11 +303,11 @@ async function checkWriterRecovery(forge) {
   assert.equal(repeat.launches?.length ?? 0, 0,
     `A lost reply cannot launch a second writer while ${identity} may be active and no branch exists`);
   assert.equal(recovered.issueBody, wire.issueBody, "Recovery must retain the exact pending writer claim");
-  return "lost writer reply before branch creation";
+  return ["fresh issue read blocks a paused writer after stale frontier observation", "lost writer reply before branch creation"];
 }
 
 async function explore(forge, projectRepair) {
-  const start = { projectRepair, granted: true, forge: seed(projectRepair), native: [] };
+  const start = { projectRepair, granted: true, paused: false, forge: seed(projectRepair), native: [] };
   start.criteria = await forge.run(start.forge, "criteria");
   if (projectRepair) start.forge = seed(true, false, start.criteria);
   const queue = [{ state: start, trace: [] }];
@@ -298,7 +335,8 @@ async function explore(forge, projectRepair) {
   }
   const required = ["wrong environment blocks receive", "wrong environment blocks land", "stale wake lacks current grant",
     "retained owner blocks a second writer", "merged result observed without writing", "uncertain merge blocks another write",
-    "owner resolution grants landing", "bare head cannot land"];
+    "owner resolution grants landing", "bare head cannot land", "execution pause blocks receive", "execution pause blocks land",
+    "authorized release clears issue pause", "closure retains type and repository labels"];
   if (!projectRepair) required.push("attempt 1 reserved", "one proven non-start retry", "non-start retry exhausted",
     "interrupted actual start spent", "uncertain native start pauses", "partial history blocks launch",
     "duplicate verdict observation", "PASS grants landing", "PASS+NOTES grants landing", "stale passing verdict cannot land");
@@ -322,9 +360,15 @@ function checkJourney(directory) {
   assert.equal(delivery.recovered.mergeCommit, delivery.savedResult.mergeCommit);
   assert.equal(delivery.savedResult.head, delivery.acceptedHead);
   assert.equal(delivery.savedResult.watch, "PASS");
+  assert.equal(delivery.pausedAdmission.launches.length, 0);
+  assert.deepEqual(delivery.saved.labels.map(label => label.name), ["mmw:ticket", "customer-request"]);
+  const pausedReceive = actions.find(action => action.args[1]?.includes("'receive'") && action.command === "sh" && action.status === 1);
+  assert.match(pausedReceive?.stderr ?? "", /Issue execution is paused/);
   const land = actions.filter(action => action.args[1]?.includes("'land'") && action.command === "sh");
-  assert.deepEqual(land.map(action => action.status), [1, 0]);
-  assert.deepEqual(land[0].args, land[1].args);
+  assert.deepEqual(land.map(action => action.status), [1, 1, 0, 0]);
+  assert.match(land[0].stderr, /Issue execution is paused/);
+  assert.match(land[1].stderr, /Fixture interruption before the issue update/);
+  for (const action of land.slice(1)) assert.deepEqual(action.args, land[0].args);
   return { revision: delivery.build, publication: delivery.savedResult.publication,
     mergeCommit: delivery.savedResult.mergeCommit, recovered: true };
 }

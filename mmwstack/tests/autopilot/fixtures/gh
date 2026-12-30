@@ -78,6 +78,11 @@ function api(path) {
   const [, merge] = relative.match(/^pulls\/(\d+)\/merge$/) ?? [];
   if (issue) {
     const row = state.issues[issue];
+    if (state.pauseBeforeRestIssue === issue && value("--method") !== "PATCH") {
+      row.labels.push({ name: "execution-paused" });
+      delete state.pauseBeforeRestIssue;
+      save();
+    }
     if (value("--method") === "PATCH") {
       if (field("state") === "closed" && state.interruptResult) {
         state.interruptResult = false;
@@ -87,6 +92,8 @@ function api(path) {
       }
       row.body = field("body");
       if (field("state")) row.state = field("state");
+      const labels = args.filter(arg => arg.startsWith("labels[]=")).map(arg => arg.slice(9));
+      if (labels.length || args.includes("labels[]")) row.labels = labels.map(name => ({ name }));
       log({ action: "update-issue", issue, state: row.state, body: row.body });
     }
     return output(row);

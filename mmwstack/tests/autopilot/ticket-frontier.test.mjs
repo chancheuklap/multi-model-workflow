@@ -34,6 +34,21 @@ test("only a delivered correction with distinct source, owner and resolution rel
   }
 });
 
+test("a stale agent label cannot override a pause or a conflicting type", async () => {
+  const ticket = issue(1);
+  const check = async (labels, blockers = [], authorized = true) => {
+    const facts = { [ticket]: ready(blockers, { labels }), [issue(2)]: ready() };
+    const tickets = { [ticket]: { ...read, authorized }, [issue(2)]: { ...read, authorized: false } };
+    return (await queryFrontier({ tickets, facts })).eligible.map(row => row.ticket);
+  };
+  const active = ["mmw:ticket", "ready-for-agent", "documentation"];
+  assert.deepEqual(await check([...active, "execution-paused"]), []);
+  assert.deepEqual(await check([...active, "mmw:spec"]), []);
+  assert.deepEqual(await check(active, [], false), []);
+  assert.deepEqual(await check(active, [issue(2)]), []);
+  assert.deepEqual(await check(active), [ticket]);
+});
+
 test("the ticket frontier lists each eligible assignment and isolates incomplete evidence", async t => {
   const outside = issue(1, "fixture/prerequisites");
   const tickets = Object.fromEntries(Array.from({ length: 15 }, (_, i) => [issue(i + 1), { ...code }]));

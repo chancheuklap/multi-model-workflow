@@ -26,7 +26,8 @@ export function seed(projectRepair, beforePR = false, criteria) {
   const state = {
     issueBody: `## Acceptance criteria\nDeliver the agreed change.\n${beforePR ? "" : `\n## Handoff\n\n${pull}\n${marker(claim)}\n`}`,
     beforePR,
-    issueState: "open", head: initialHead, merged: false, serial: 0, comments: [], mergeWrites: 0,
+    issueState: "open", issueLabels: ["mmw:ticket", "ready-for-agent", "customer-request"],
+    head: initialHead, merged: false, serial: 0, comments: [], mergeWrites: 0,
   };
   if (!beforePR) ready(state);
   return state;
@@ -52,14 +53,14 @@ export function publish(state, task, head, outcome, criteria) {
 }
 
 const full = nodes => ({ nodes, pageInfo: { hasNextPage: false } });
-const labels = ["mmw:ticket", "ready-for-agent"].map(name => ({ name }));
 const root = `repos/${repository}`;
 
 function github(state, [command, route, ...args], fault) {
   const prState = state.merged ? "MERGED" : "OPEN";
   const pr = { url: pull, state: prState, baseRefName: target, headRefOid: state.head,
     headRefName: branch, body: "Refs #1", ...(state.merged && { mergeCommit: { oid: mergeCommit } }) };
-  const issue = { html_url: ticket, state: state.issueState, body: state.issueBody, labels };
+  const labels = () => state.issueLabels.map(name => ({ name }));
+  const issue = { html_url: ticket, state: state.issueState, body: state.issueBody, labels: labels() };
   if (command === "issue" && route === "view" && args[0] === ticket)
     return { url: ticket, body: state.issueBody, updatedAt: "2026-12-29T00:00:00Z" };
 
@@ -68,7 +69,8 @@ function github(state, [command, route, ...args], fault) {
     const [query] = args.filter(arg => arg.startsWith("query="));
     if (query.includes("issue(number: 1)")) return { data: { i0: { issue: { ...issue, url: ticket,
       state: issue.state.toUpperCase(), stateReason: issue.state === "closed" ? "COMPLETED" : null,
-      labels: full(labels), blockedBy: full([]), closedByPullRequestsReferences: full(state.beforePR ? [] : [pr]),
+      labels: full(issue.labels.filter(label => fault !== "stale-ready" || label.name !== "execution-paused")),
+      blockedBy: full([]), closedByPullRequestsReferences: full(state.beforePR ? [] : [pr]),
     } } } };
     if (query.includes("pullRequest(number: 9)")) return { data: { i0: { pullRequest: {
       ...pr, isDraft: false, mergeable: "MERGEABLE", mergeStateStatus: "CLEAN", baseRef: { target: { oid: targetTip } },
@@ -89,8 +91,10 @@ function github(state, [command, route, ...args], fault) {
     if (args.includes("PATCH")) {
       state.issueBody = args.find(arg => arg.startsWith("body=")).slice(5);
       if (args.includes("state=closed")) state.issueState = "closed";
+      const labelFields = args.filter(arg => arg.startsWith("labels[]=")).map(arg => arg.slice(9));
+      if (labelFields.length || args.includes("labels[]")) state.issueLabels = labelFields;
       if (fault === "lost-write-reply") throw new Error("Forge reply lost after saving issue");
-      return { ...issue, body: state.issueBody, state: state.issueState };
+      return { ...issue, body: state.issueBody, state: state.issueState, labels: labels() };
     }
     if (fault === "unverifiable-writer") return { ...issue, body: issue.body.replace(/^<!-- mmw-delivery [\w-]+ -->$/m, "") };
     return issue;

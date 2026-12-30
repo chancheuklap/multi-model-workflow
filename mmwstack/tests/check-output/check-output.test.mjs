@@ -278,6 +278,15 @@ test("ticket CLI checks the type and queue labels when supplied", () => {
 	}
 });
 
+test("a paused ticket keeps its type and repository labels but has no queue", () => {
+	const labels = ["mmw:ticket", "execution-paused", "documentation"];
+	assert.deepEqual(validateTicket({ labels }), []);
+	for (const queue of ["ready-for-agent", "ready-for-human", "needs-triage"]) {
+		assert.match(validateTicket({ labels: [...labels, queue] }).join("\n"), /ticket:paused_queue/);
+	}
+	assert.match(validateTicket({ labels: ["execution-paused"] }).join("\n"), /ticket:missing_type_label/);
+});
+
 test("draft and publication checks agree on visible prose, diagrams and GitHub label case", () => {
 	const labels = ["MMW:Ticket", "Ready-For-Agent", "bug"];
 	for (const [body, error] of [

@@ -51,6 +51,8 @@ const reader = githubReader();
 const task = (role, number) => `${role}_${number}_${randomUUID().slice(0, 8)}`;
 const assign = (issue, value) => saveIssueRecord(issue, "Handoff", value, value.pr);
 const claimOf = issue => issueRecord(issue, "Handoff");
+const paused = issue => issue?.labels?.some(label => label.name === "execution-paused");
+const reserved = issue => issue?.labels?.some(label => ["ready-for-human", "needs-triage", "operator-reserved"].includes(label.name));
 const use = (condition, message) => {
   if (!condition) throw new Error(message);
 };
@@ -68,8 +70,8 @@ function roleCommand(operation, url, assignment, options, ...args) {
 
 function authorized(options, issue) {
   use(options.authorize && !options.reserved, "This mutation requires the coordinator's current authorization.");
-  use(!issue?.labels?.some(label => ["ready-for-human", "operator-reserved"].includes(label.name)),
-    "The issue is reserved for the operator.");
+  use(!paused(issue), "Issue execution is paused.");
+  use(!reserved(issue), "The issue is reserved for the operator.");
 }
 
 function launch(role, name, brief, options) {
@@ -152,7 +154,11 @@ async function next(tickets, options) {
   const records = {};
   for (const row of result.eligible) {
     const issue = readIssue(row.ticket);
-    if (issue.labels?.some(label => label.name === "operator-reserved")) {
+    if (paused(issue)) {
+      blocked.push({ ticket: issue.url, reason: "paused" });
+      continue;
+    }
+    if (reserved(issue)) {
       blocked.push({ ticket: issue.url, reason: "reserved" });
       continue;
     }

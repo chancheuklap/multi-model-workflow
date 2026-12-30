@@ -74,10 +74,20 @@ export function issueRecord(issue, title) {
   return values[0];
 }
 
+const transientLabels = new Set(["ready-for-agent", "ready-for-human", "needs-triage", "execution-paused"]);
+
 export function saveIssueRecord(issue, title, value, line = "", close = false) {
   const current = readIssue(issue.url);
   const saved = issueRecord(current, title);
-  if (JSON.stringify(saved) === JSON.stringify(value) && (!close || current.state === "closed")) return current;
+  const labels = close ? current.labels.map(label => label.name) : [];
+  const retainedLabels = labels.filter(name => !transientLabels.has(name));
+  const closureConfirmed = actual => {
+    if (!close) return true;
+    if (actual.state !== "closed" || !Array.isArray(actual.labels)) return false;
+    const names = new Set(actual.labels.map(label => label.name));
+    return [...names].every(name => !transientLabels.has(name)) && retainedLabels.every(name => names.has(name));
+  };
+  if (JSON.stringify(saved) === JSON.stringify(value) && closureConfirmed(current)) return current;
   if (JSON.stringify(saved) !== JSON.stringify(issueRecord(issue, title))) {
     throw new Error(`Issue ${title} changed. Read the current assignment before retrying.`);
   }
@@ -86,18 +96,23 @@ export function saveIssueRecord(issue, title, value, line = "", close = false) {
   const next = [`## ${title}`, "", ...new Set([retained, line].filter(Boolean)), marker(value), "", ""].join("\n");
   const body = match ? current.body.slice(0, match.index) + next + current.body.slice(match.index + match[0].length)
     : `${current.body.trimEnd()}\n\n${next}`;
+  const labelFields = [];
+  if (labels.length !== retainedLabels.length) {
+    for (const name of retainedLabels) labelFields.push("-f", `labels[]=${name}`);
+    if (!retainedLabels.length) labelFields.push("-F", "labels[]");
+  }
   try {
     const receipt = api(`${issue.root}/issues/${issue.number}`, "--method", "PATCH", "-f", `body=${body}`,
-      ...(close ? ["-f", "state=closed", "-f", "state_reason=completed"] : []));
-    if (receipt.html_url !== current.html_url || receipt.body !== body || (close && receipt.state !== "closed")) {
+      ...(close ? ["-f", "state=closed", "-f", "state_reason=completed", ...labelFields] : []));
+    if (receipt.html_url !== current.html_url || receipt.body !== body || !closureConfirmed(receipt)) {
       throw new Error("Issue update receipt did not confirm the saved record.");
     }
+    return { ...current, body, state: receipt.state, labels: receipt.labels };
   } catch (error) {
     const actual = readIssue(issue.url);
-    if (JSON.stringify(issueRecord(actual, title)) === JSON.stringify(value) && (!close || actual.state === "closed")) return actual;
+    if (JSON.stringify(issueRecord(actual, title)) === JSON.stringify(value) && closureConfirmed(actual)) return actual;
     throw error;
   }
-  return { ...current, body, state: close ? "closed" : current.state };
 }
 
 export function comments(pr) {
