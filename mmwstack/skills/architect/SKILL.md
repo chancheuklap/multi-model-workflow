@@ -25,7 +25,7 @@ Each **design package** contains:
 
 - A caller **usage sketch** written first.
 - A **type sketch** derived from that usage, giving the types, type signatures, and module boundaries that realize the interface, including invariants, ordering constraints, and error modes per [principle-model-the-domain](../mmw-mode/references/principles/model-the-domain.md) and [principle-boundary-discipline](../mmw-mode/references/principles/boundary-discipline.md). Keep simple local calculations inline when extraction would only add a layer.
-- A short **design rationale** covering trade-offs and rejected alternatives.
+- A short **design rationale** covering trade-offs, rejected alternatives, and what you adopted or learned from the implementations that informed the choice.
 - A module map for larger changes.
 
 Screen every shape against these **design red flags** and [principle-minimize-reader-load](../mmw-mode/references/principles/minimize-reader-load.md): shallow module, information leakage, temporal decomposition, pass-through method, split ownership, two ways to do one task, importable internals, hand-synced list, and frozen open-world snapshot (encoding time-varying external catalogs or registries as static code literals instead of querying an authoritative source, as distinct from closed policy constants). Pick the shape where each piece of state has one owner, each task has one way to do it, and callers need to know least.

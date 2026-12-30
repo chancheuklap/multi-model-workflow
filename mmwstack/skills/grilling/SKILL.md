@@ -27,7 +27,7 @@ Keep `➡️` recommended answers for engineering choices grounded in the codeba
 
 Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
 
-Finding _facts_ is your job, never the user's. Look up simple facts directly. For deeper investigation, give [research](../research/SKILL.md) the question, its context and the work issue URL. Use the findings and their sources to frame the decision. Don't ask the user for anything you could look up yourself. The _decisions_ are the user's: put each to them and wait.
+Finding _facts_ is your job, never the user's. Look up simple facts directly. Use prior findings and their sources to frame the decision. For deeper investigation, give [research](../research/SKILL.md) the remaining question, its context and the work issue URL. Don't ask the user for anything you could look up yourself. The _decisions_ are the user's: put each to them and wait.
 
 If a decision in this round requires the operator to try the options and prototyping is authorized, run the [Prototype playbook](../mmw-mode/playbooks/prototype.md) in this chat. Resume the interview with their answer.
 

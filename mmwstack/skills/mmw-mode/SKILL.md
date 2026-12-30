@@ -15,6 +15,7 @@ In Codex Cloud with `mmwstack-cloud`, follow the shared owner rules in Codex Cus
 
 - Before multi-step work → restate in your own words what you think the operator's goals are and what problem they're trying to solve. Proceed under Autonomy when the goal and authorization are clear. Pause for unresolved decisions that materially affect the goal, scope or authorization.
 - Multi-round decisions, cross-session research or planned code work → [to-tickets](../to-tickets/SKILL.md#open) Open first. Exempt one-off read-only questions and quick lookups. Agreed spec → [Split](../to-tickets/SKILL.md#split) before coding.
+- When investigating a question, use the [Investigation playbook](playbooks/investigation.md).
 - Authorized experimental fork → Prototype. Product or preference decisions → ask the operator, offering an authorized prototype when useful.
 - Repository tests → use `scripts/check` selection and saved passes. Run extra tests only for reproduction, coverage gaps, new behavior, suspected selection misses or explicit requests. Confirmed misses → [repo-checks](../repo-checks/SKILL.md#fix-a-miss).
 - Run each agreed check once per scope. Resolve findings together. Edits, pickup and role changes never reset reviews. Repeat open-ended reviews only on operator request. Preserve test and merge protections. Incomplete evidence → [verification limits](references/verification-limits.md).
@@ -32,7 +33,7 @@ Use these triggers at task entry and as decisions arise during the work. When a 
 - [principle-baseline-is-the-contract](references/principles/baseline-is-the-contract.md). Implementing or documenting a settled spec, prototype, or operator decision.
 - [principle-attack-the-premise](references/principles/attack-the-premise.md). Two or more fixes based on the same assumption fail the same check, or patches and rules collide or stop improving quality.
 - [principle-subtract-before-you-add](references/principles/subtract-before-you-add.md). Sequencing an addition, refactor, rewrite, migration, or new guard.
-- [principle-start-from-what-exists](references/principles/start-from-what-exists.md). Unsettled design, new subsystem, or nontrivial change with no settled approach, before proposing an architecture.
+- [principle-start-from-what-exists](references/principles/start-from-what-exists.md). Before proposing an unsettled design or nontrivial implementation approach, including for a new subsystem. Before adding a helper, module, script, tool, or skill even within a settled approach.
 - [principle-build-the-lever](references/principles/build-the-lever.md). Mechanical, repetitive, batch, or multi-round work where a script, codemod, or rerunnable check beats doing it by hand.
 
 **Architecture**

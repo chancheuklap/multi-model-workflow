@@ -7,7 +7,7 @@ description: "Write tests through a test seam while landing behavior, regression
 
 You are the agent landing this ticket's code. Apply this during that implementation. Reviewing these tests is not a step of this cycle.
 
-Use the expected behavior, acceptance criteria and test precedent supplied by the spec's Testing Decisions, the ticket, or the brief. Use [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) for those decisions. Use [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md) for test names and interface vocabulary, and respect ADRs in the area you're touching. Follow the project's existing test runner and fixture conventions.
+Use the expected behavior, acceptance criteria and test precedent supplied by the spec's Testing Decisions, the ticket, or the brief. Use [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) for those decisions. Use [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md) for test names and interface vocabulary, and respect ADRs in the area you're touching. Follow the project's existing test runner and fixture conventions. Before adding test helpers, mocks, or fixture generators, apply [principle-start-from-what-exists](../mmw-mode/references/principles/start-from-what-exists.md).
 
 Consult the [examples](references/tests.md) for a concrete case and [mocking.md](references/mocking.md) when writing a mock.
 

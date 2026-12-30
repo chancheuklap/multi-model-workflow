@@ -9,6 +9,8 @@ Every serious project needs a scripted way to drive the real app and prove behav
 
 ## 1. Interview the repo, not the user
 
+Apply [principle-start-from-what-exists](../mmw-mode/references/principles/start-from-what-exists.md) to find a matching `verify-<app>` skill and reusable launch, drive, and evidence helpers. Extend an existing skill when it covers the surface.
+
 Answer these from the codebase and only ask the user what you cannot observe:
 
 - **Surface:** what does a user actually touch? A web UI, a CLI/TUI, a desktop app, an API, a mobile app, a library? A repo can have several; pick the primary one and note the rest.
