@@ -10,6 +10,12 @@ For new operator-facing material, write directly in Chinese unless the requested
 1. Use the caller's audience and format for each section. Apply the operator's reading preferences to their sections. Keep required fields, accepted wording, literal examples, interface labels, identifiers and commands intact. Keep the full engineering contract, including repetitions needed for independent handoffs. Reviewers use the writing rules as criteria within their assigned scope and report discrepancies to the author.
 2. **Lock audience**: ask only if audience cannot be inferred from the text.
 
+## Titles and headings
+
+State what the whole document or section covers, or the conclusion its evidence supports. Keep questions in the body, even when written without a question mark. If the outcome is open, name the topic and scope.
+
+Read the outline on its own, then compare each heading with the text it introduces. A heading that describes only one example misses the rest of the section.
+
 ## Core Stance
 
 Use the reference catalogs to recognize AI taste, not as checklists to run top to bottom.

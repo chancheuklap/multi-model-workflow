@@ -14,7 +14,7 @@ Use **Open** for a new repository task, **Update** as work progresses, and **Spl
 
 ## Issue template
 
-Title the issue by the behavior, question or result. Include optional sections only when applicable. Publish clean headings without annotations. Keep the original report and evidence across transitions. Change only workflow labels, creating missing ones as needed.
+Name the affected behavior, decision topic or result in the issue title. Keep the original question in the body. Include optional sections only when applicable. Publish clean headings without annotations. Keep the original report and evidence across transitions. Change only workflow labels, creating missing ones as needed.
 
 | Purpose | Type and body |
 | --- | --- |
