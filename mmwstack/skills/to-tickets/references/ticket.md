@@ -1,6 +1,6 @@
 # Execution ticket
 
-Ticket titles and descriptions should use the project's domain glossary vocabulary, and respect ADRs in the area you're touching. Apply [principle-baseline-is-the-contract](../../mmw-mode/references/principles/baseline-is-the-contract.md) and [technical-writing](../../technical-writing/SKILL.md). Name the outcome in the title. Publish as `mmw:ticket` with `ready-for-agent` for agent work, `ready-for-human` for a human action or `needs-triage` for a pending operator decision.
+Ticket titles and descriptions should use the project's domain glossary vocabulary, and respect ADRs in the area you're touching. Apply [principle-baseline-is-the-contract](../../mmw-mode/references/principles/baseline-is-the-contract.md) and [technical-writing](../../technical-writing/SKILL.md). Name the outcome in the title. Set `mmw:ticket` as the sole type. Choose `ready-for-agent` for agent work, `ready-for-human` for a human action or `needs-triage` for a pending operator decision.
 
 ## Problem
 

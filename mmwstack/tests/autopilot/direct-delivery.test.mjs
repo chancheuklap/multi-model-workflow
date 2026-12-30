@@ -212,6 +212,22 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.notEqual(refreshed.readiness, submit.readiness);
   assert.equal(refreshed.checks[0].source, "reused");
   assert.match(refreshed.checks[0].record, /^\d+-[a-f0-9-]+\.json$/);
+  const readyLabels = f.state().issues[1].labels;
+  const blockedByLabel = [
+    ["execution-paused", /Issue execution is paused/], ["needs-triage", /reserved for the operator/],
+    ["ready-for-human", /reserved for the operator/], ["operator-reserved", /reserved for the operator/],
+  ];
+  for (const [name, error] of blockedByLabel) {
+    const blocked = f.state();
+    blocked.issues[1].labels = [...readyLabels, { name }];
+    f.save(blocked);
+    f.call(event, error);
+    assert.deepEqual(f.state().issues[1], blocked.issues[1]);
+    assert.deepEqual(f.state().pulls[1].comments, blocked.pulls[1].comments);
+  }
+  const resumed = f.state();
+  resumed.issues[1].labels = readyLabels;
+  f.save(resumed);
   const verify = JSON.parse(f.shell(refreshed.receive, "--owner", owner, "--authorize", "--host", "native"));
   const verifyBrief = callerBrief(verify);
   t.diagnostic(`Caller briefs: owner ${Buffer.byteLength(brief)} bytes, verifier ${Buffer.byteLength(verifyBrief)} bytes.`);
@@ -267,6 +283,17 @@ test("known ticket delivers through a local worktree, original independent evide
   f.call([...land, "--authorize", "--environment", "cloud"], /assignment environment/);
   f.call([...land, "--authorize", "--reserved"], /requires the coordinator/);
   f.call([...land.slice(0, -1), submit.readiness, "--authorize"], /native sibling/);
+  for (const [name, error] of blockedByLabel) {
+    const blocked = f.state();
+    blocked.issues[1].labels = [...readyLabels, { name }];
+    f.save(blocked);
+    f.call([...land, "--authorize"], error);
+    assert.deepEqual(f.state().issues[1], blocked.issues[1]);
+    assert.deepEqual(f.state().pulls[1], blocked.pulls[1]);
+  }
+  const landingResumed = f.state();
+  landingResumed.issues[1].labels = readyLabels;
+  f.save(landingResumed);
   f.input("seed/parallel.md", "Further unrelated work landed.\n");
   f.git(f.seed, "add", "parallel.md");
   f.git(f.seed, "commit", "-m", "Move target after verification");
@@ -287,6 +314,8 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.equal(f.call(refresh).head, rebasedHead);
   f.call([...land, "--authorize"], /different head requires authorized clean-rebase evidence/);
   const queue = f.state();
+  queue.issues[1].url = "https://api.github.com/repos/example/delivery/issues/1";
+  queue.issues[1].labels.push({ name: "customer-request" });
   queue.issues[3].blockers = [1];
   queue.issues[3].parent = 8;
   f.save(queue);
@@ -295,9 +324,12 @@ test("known ticket delivers through a local worktree, original independent evide
   f.call(recovery, /Fixture interruption before the issue update/);
   assert.equal(f.state().pulls[1].merged, true);
   assert.equal(f.state().issues[1].state, "open");
+  assert.deepEqual(f.state().issues[1].labels, queue.issues[1].labels);
   const monitoring = f.call(recovery);
+  assert.equal(monitoring.issue.url, f.ticket(1));
   assert.notEqual(monitoring.advanced.action, "reconcile-dependents", monitoring.advanced.reason);
   assert.equal(f.state().issues[1].state, "closed");
+  assert.deepEqual(f.state().issues[1].labels.map(label => label.name), ["mmw:ticket", "customer-request"]);
   assert.equal(monitoring.watch, "pending");
   assert.equal(monitoring.advanced.launches.length, 0);
   const watched = f.state();
@@ -623,7 +655,7 @@ test("standalone Shipping can prepare and publish independently with the origina
   f.git(workspace, "commit", "-m", "Standalone delivery");
   f.git(workspace, "push", "-u", "origin", "fix/standalone");
   const url = execFileSync("gh", ["pr", "create", "--repo", "example/delivery", "--head", "fix/standalone",
-    "--base", f.base, "--title", "Standalone", "--body", "Standalone delivery"],
+    "--base", f.base, "--title", "Standalone", "--body", "Refs #8"],
   { cwd: workspace, env: f.env, encoding: "utf8" }).trim();
   const independent = ["receive", url, "--source", f.ticket(8), "--authorize"];
   const prior = f.state();
@@ -634,6 +666,17 @@ test("standalone Shipping can prepare and publish independently with the origina
   const fresh = f.state();
   fresh.pulls[1].comments = [];
   f.save(fresh);
+  const held = args => {
+    const before = f.state();
+    const blocked = f.state();
+    blocked.issues[8].labels = [{ name: "ready-for-agent" }, { name: "execution-paused" }];
+    f.save(blocked);
+    f.call(args, /Issue execution is paused/);
+    assert.deepEqual(f.state().pulls[1].comments, before.pulls[1].comments);
+    assert.deepEqual(f.state().events, before.events);
+    f.save(before);
+  };
+  held([...independent, "--confirmed-new"]);
   const verifier = f.call([...independent, "--confirmed-new"]);
   assert.match(callerBrief(verifier), /Read and follow .*pr-verifier\.md before deciding/);
   const view = f.call(["inspect", url, "--assignment", verifier.task, "--workspace", join(f.path, "reader")]);
@@ -645,6 +688,8 @@ test("standalone Shipping can prepare and publish independently with the origina
   const { publication } = f.call(["verdict", url, "--assignment", verifier.task, "--head", view.head,
     "--workspace", view.workspace, "--outcome", "PASS", "--body-file", f.input("verdict.md", "Reviewed the agreed behavior.")]);
   const land = ["land", url, "--verifier", verifier.task, "--publication", publication];
+  held(["receive", url, ...land.slice(2), "--authorize"]);
+  held([...land, "--authorize"]);
   f.call(land, /requires the coordinator/);
   assert.equal(f.state().events.filter(event => event.action === "merge").length, 0);
   const current = f.git(workspace, "rev-parse", f.base);
@@ -696,6 +741,27 @@ test("pre-existing delivery evidence binds its actual PR, ticket, head and merge
   historical.issues[1].body = historical.issues[1].body.replace("merged into `main`", `merged into \`${f.base}\``);
   f.save(historical);
   assert.match(f.call(args).launches[0].task, /^pr_owner_2_/);
+});
+
+test("admission holds a ticket paused after frontier read even with a stale ready label", t => {
+  const f = fixture(t);
+  const state = f.state();
+  state.pauseBeforeRestIssue = "1";
+  f.save(state);
+  const args = ["next", f.ticket(1), "--base", f.base, "--slots", "2"];
+  assert.equal(f.call([...args, "--authorize"]).launches.length, 0);
+  const paused = f.state();
+  assert.deepEqual(paused.issues[1].labels.map(label => label.name), ["mmw:ticket", "ready-for-agent", "execution-paused"]);
+  assert.equal(paused.issues[1].body, state.issues[1].body);
+  paused.issues[1].labels = state.issues[1].labels;
+  paused.issues[1].blockers = [2];
+  paused.issues[2].blockers = [];
+  f.save(paused);
+  f.call(args, /current authorization/);
+  assert.equal(f.call([...args, "--authorize"]).launches.length, 0);
+  paused.issues[1].blockers = [];
+  f.save(paused);
+  assert.equal(f.call([...args, "--authorize"]).launches[0].role, "PR owner");
 });
 
 test("admission holds a legacy owner and accepts a human prerequisite only after confirmation", t => {

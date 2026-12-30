@@ -5,6 +5,7 @@ A confirmed merge survives an interrupted issue update. The coordinator resumes 
 ## Sub-features
 
 - `resume-result` restores the missing Result and closes the ticket.
+- `hold-paused` stops receipt and landing of a linked PR while its issue is paused.
 - `resume-watch` observes the original merge's workflow outcome.
 - `release-dependent` advances the affected queue after delivery is confirmed.
 
@@ -17,8 +18,9 @@ A confirmed merge survives an interrupted issue update. The coordinator resumes 
 
 Preconditions: [Launch and Doctor](../SKILL.md#launch) pass. The fixture has an open delivery ticket, a dependent, an unrelated ticket, and a successful simulated workflow. Its next issue closure loses the update after Git has recorded the merge.
 
-- **Deliver and interrupt.** Run the [Mac or Codex Cloud journey](../SKILL.md#launch). The driver advances the queue, submits the notice change, and publishes the independent verdict before the coordinator invokes `land`. The first landing attempt leaves the Git merge present, the ticket open and the Result absent.
-- **Resume the delivery.** The driver repeats the same emitted `land` with the original publication and grant. It reads back the same PR merge and verdict, the closed ticket with its Result, the workflow for that commit, and the newly eligible dependent. Recovery uses the existing merge and publication.
+- **Hold a linked PR.** Run the [Mac or Codex Cloud journey](../SKILL.md#launch). The driver pauses the issue before `receive` and again before `land` after the independent verifier publishes. Confirm that both commands fail under the current grant and leave the issue, PR and target unchanged.
+- **Deliver and interrupt.** Release the pause and run the same emitted `land`. The fixture interrupts the issue update, leaving the Git merge present, the ticket open and the Result absent.
+- **Resume the delivery.** The driver repeats the same emitted `land` with the original publication and grant. It reads back the same PR merge and verdict, the closed ticket with its Result and permanent labels, the workflow for that commit, and the newly eligible dependent. A further repeat leaves the confirmed delivery and dependent assignment untouched.
 - **Confirm the final result.** In `delivery.json`, compare the original requirement to the merged settings, both Git parents to the authorized target tip and accepted head, and the saved Result to the original publication and confirmed commit. Read the workflow observation and use `actions.jsonl` for the operations behind each saved fact.
 
 ## Gotchas

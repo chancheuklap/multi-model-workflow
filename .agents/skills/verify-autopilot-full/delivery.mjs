@@ -129,7 +129,8 @@ assert.equal(JSON.parse(readFileSync("settings.json")).notice, "Delivery complet
     write(statePath, {
       repository, remote, pulls: {}, events: [], commentId: 0, interruptResult: true, initialChecks: "SUCCESS",
       issues: {
-        1: issue(1, `## Acceptance criteria\n${criteria}\n\n## Parent\n[Original agreement](${parent})`),
+        1: { ...issue(1, `## Acceptance criteria\n${criteria}\n\n## Parent\n[Original agreement](${parent})`),
+          labels: ["mmw:ticket", "ready-for-agent", "customer-request"].map(name => ({ name })) },
         2: issue(2, "## Agreed work\nContinue after the delivery.", [1]),
         3: issue(3, "## Agreed work\nWork independently of the delivery."),
         8: issue(8, `## Applicable requirements\n${parentRule}`),
@@ -156,6 +157,20 @@ assert.equal(JSON.parse(readFileSync("settings.json")).notice, "Delivery complet
   }
 
   const grant = ["--authorize", ...host];
+  const issuePath = "issues/1";
+  const setPause = paused => {
+    const state = read(statePath);
+    const { labels } = state.issues[1];
+    state.issues[1].labels = paused ? [...labels, { name: "execution-paused" }]
+      : labels.filter(label => label.name !== "execution-paused");
+    write(statePath, state);
+    return api(issuePath);
+  };
+  const pausedTicket = setPause(true);
+  const pausedAdmission = call("next", delivery, "--base", target, "--slots", "3", ...grant);
+  assert.equal(pausedAdmission.launches.length, 0);
+  assert.deepEqual(api(issuePath), pausedTicket);
+  setPause(false);
   const queued = call("next", delivery, dependent, unrelated, delivery, "--base", target, "--slots", "3", ...grant);
   assert.deepEqual(queued.launches.map(item => [delivery, unrelated].find(url => brief(item).includes(url))).sort(), [delivery, unrelated]);
   const waiting = queued.blocked.find(item => item.ticket === dependent);
@@ -197,7 +212,16 @@ assert.equal(JSON.parse(readFileSync("settings.json")).notice, "Delivery complet
   assert.deepEqual(ready.checks.map(({ id, status }) => [id, status]), [["notice", "passed"]]);
   copyFileSync(ready.checkRecord, join(proof, "owner-check.json"));
 
-  const verifier = JSON.parse(follow(ready.receive, ["--owner", owner.task, ...grant]));
+  const prPath = `pulls/${basename(ready.pr)}`;
+  const pullComments = () => api(`issues/${basename(ready.pr)}/comments?per_page=100`);
+  const receive = ["--owner", owner.task, ...grant];
+  const beforeReceive = setPause(true);
+  const originalComments = pullComments();
+  follow(ready.receive, receive, 1);
+  assert.deepEqual(api(issuePath), beforeReceive);
+  assert.deepEqual(pullComments(), originalComments);
+  setPause(false);
+  const verifier = JSON.parse(follow(ready.receive, receive));
   assert.notEqual(verifier.task, owner.task);
   const view = JSON.parse(follow(brief(verifier)));
   assert.equal(view.head, ready.head);
@@ -224,18 +248,26 @@ assert.equal(JSON.parse(readFileSync("settings.json")).notice, "Delivery complet
   assert.equal(publication.html_url, verdict.publication);
   assert.ok(publication.body.includes(view.head) && publication.body.includes(readFileSync(evidence, "utf8").trim()));
 
-  const prPath = `pulls/${basename(ready.pr)}`;
   const land = ["--verifier", verifier.task, "--queue", parent, "--slots", "2", "--require-watch", ...grant];
+  const beforeLand = setPause(true);
+  const originalPR = api(prPath);
+  const verdictComments = pullComments();
   follow(verdict.land, land, 1);
-  const interrupted = { pr: api(prPath), issue: api("issues/1") };
+  assert.deepEqual(api(issuePath), beforeLand);
+  assert.deepEqual(api(prPath), originalPR);
+  assert.deepEqual(pullComments(), verdictComments);
+  assert.equal(baseTip(), launch.base);
+  const resumed = setPause(false);
+  follow(verdict.land, land, 1);
+  const interrupted = { pr: api(prPath), issue: api(issuePath) };
   assert.equal(interrupted.pr.merged, true);
-  assert.equal(interrupted.issue.state, "open");
+  assert.deepEqual(interrupted.issue, resumed);
   assert.doesNotMatch(interrupted.issue.body, /^## Result$/m);
   assert.equal(baseTip(), interrupted.pr.merge_commit_sha);
   const recovered = JSON.parse(follow(verdict.land, land));
 
   const landed = api(prPath);
-  const saved = api("issues/1");
+  const saved = api(issuePath);
   const workflow = JSON.parse(run(seed, "gh", ["run", "list", "--repo", repository, "--commit", recovered.mergeCommit,
     "--json", "status,conclusion,url"]));
   assert.equal(landed.base.ref, target);
@@ -249,6 +281,7 @@ assert.equal(JSON.parse(readFileSync("settings.json")).notice, "Delivery complet
   const mergedSettings = run(seed, "git", ["--git-dir", remote, "show", `${landed.merge_commit_sha}:settings.json`]);
   assert.equal(mergedSettings, expected);
   assert.equal(saved.state, "closed");
+  assert.deepEqual(saved.labels.map(label => label.name), ["mmw:ticket", "customer-request"]);
   const result = saved.body.split("\n## Result\n")[1];
   assert.ok(result?.includes(landed.merge_commit_sha) && result.includes(verdict.publication), "Read back the recorded merge and verdict.");
   const encoded = result.match(/^<!-- mmw-delivery ([\w-]+) -->$/m)?.[1];
@@ -262,6 +295,14 @@ assert.equal(JSON.parse(readFileSync("settings.json")).notice, "Delivery complet
   assert.ok(watch.body.includes(landed.merge_commit_sha) && watch.body.includes(workflow[0].url));
   assert.deepEqual(recovered.advanced?.launches.map(item => brief(item).includes(dependent)), [true]);
   assert.deepEqual(comment(verdict.publication), publication);
+  const events = read(statePath).events;
+  assert.equal(events.filter(event => event.action === "merge").length, 1);
+  const repeated = JSON.parse(follow(verdict.land, land));
+  assert.equal(repeated.mergeCommit, recovered.mergeCommit);
+  assert.equal(repeated.advanced?.launches.length ?? 0, 0);
+  assert.deepEqual(api(issuePath), saved);
+  const writesAndWatch = rows => rows.filter(event => ["merge", "update-issue", "comment", "watch"].includes(event.action));
+  assert.deepEqual(writesAndWatch(read(statePath).events), writesAndWatch(events));
 
   const workspaces = [started.workspace, otherWorkspace, view.workspace];
   const isolation = { sharedObjects: common(seed), workspaces, indexes: workspaces.map(index), prepared: launch.prepared };
@@ -296,7 +337,7 @@ console.log(JSON.stringify({path,branch,head,released:true,usage:"inactive",pinn
   const cacheHit = JSON.parse(actions.at(-1)).stderr.split("\n").find(line => line.includes("autopilot.mjs") && line.includes("cache for") && line.includes("accepted"));
   assert.ok(cacheHit, "Expected the shared Node compile cache to survive worktree cleanup.");
 
-  write(join(proof, "delivery.json"), { build: launch.revision, criteria, parentRule, queued, interrupted, publication,
+  write(join(proof, "delivery.json"), { build: launch.revision, criteria, parentRule, queued, pausedAdmission, interrupted, publication,
     acceptedHead: view.head, target, parents, mergedSettings, landed, saved, savedResult, watch, workflow, recovered,
     isolation, cleanup: { ownerRelease, verifierRemoved: true, activeWorktreePreserved: true, cacheHit } });
   console.log(`PASS: delivered ${delivery} at ${view.head}, recovered ${recovered.mergeCommit}, and released ${dependent}. Evidence: ${proof}`);

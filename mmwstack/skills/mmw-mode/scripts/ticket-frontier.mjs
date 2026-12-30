@@ -1,3 +1,5 @@
+import { validateTicket } from "./check-output.mjs";
+
 export const issueUrl = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/issues\/([1-9]\d*)$/;
 export const pullUrl = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/pull\/([1-9]\d*)$/;
 
@@ -141,8 +143,7 @@ function assess(ticket, scope, facts, input, onBase) {
   }
   if (!kinds.has(description.kind)) return row("waiting", "confirm-assignment-kind", [problem("missing-assignment-kind", ticket)]);
   if (!Array.isArray(fact.labels)) return row("waiting", "read-labels", [problem("incomplete-labels", ticket)]);
-  const queueLabels = fact.labels.filter(label => ["ready-for-agent", "ready-for-human", "needs-triage"].includes(label));
-  if (!fact.labels.includes("mmw:ticket") || queueLabels.length !== 1 || queueLabels[0] !== "ready-for-agent") {
+  if (!fact.labels.includes("ready-for-agent") || validateTicket({ labels: fact.labels }).length) {
     return row("excluded", "reconcile-labels", [problem("not-ready", ticket)]);
   }
   if (!shows(fact.blockers)) return row("waiting", "read-blockers", [problem("incomplete-blockers", ticket)]);

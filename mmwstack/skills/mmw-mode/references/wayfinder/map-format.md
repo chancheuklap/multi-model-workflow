@@ -43,10 +43,10 @@ Each ticket is a child issue of the map with one `wayfinder:<type>` label (`rese
 ```
 
 - **Claiming:** assign the ticket to yourself before starting work so concurrent sessions skip it.
-- **Blocking:** use GitHub's native dependency edges so the frontier renders visually. A ticket is on the **frontier** when it is open, unassigned, and has zero open blockers.
-- **Frontier query:** list open sub-issues with no assignee and no open blocker in map order (first wins):
-  `gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0) | "#\(.number) \(.title)"'`
-  (Without sub-issues, read children from the map's task list and drop any with an assignee or open `Blocked by` link.)
+- **Blocking:** use GitHub's native dependency edges so the frontier renders visually. The **frontier** contains open, unpaused decision tickets with no assignee or open blocker.
+- **Frontier query:** take the first matching decision ticket in map order:
+  `gh api --paginate repos/{owner}/{repo}/issues/<map>/sub_issues --jq '.[] | select(.state == "open" and (.assignees | length) == 0 and .issue_dependencies_summary.blocked_by == 0 and any(.labels[]; .name | test("^wayfinder:(research|prototype|grilling|task)$")) and all(.labels[]; .name != "execution-paused")) | "#\(.number) \(.title)"'`
+  (Without sub-issues, apply the same filters to the map's task list.)
 - Link created assets from the issue rather than pasting them inline.
 
 ## Ticket types

@@ -51,6 +51,8 @@ const reader = githubReader();
 const task = (role, number) => `${role}_${number}_${randomUUID().slice(0, 8)}`;
 const assign = (issue, value) => saveIssueRecord(issue, "Handoff", value, value.pr);
 const claimOf = issue => issueRecord(issue, "Handoff");
+const paused = issue => issue?.labels?.some(label => label.name === "execution-paused");
+const reserved = issue => issue?.labels?.some(label => ["ready-for-human", "needs-triage", "operator-reserved"].includes(label.name));
 const use = (condition, message) => {
   if (!condition) throw new Error(message);
 };
@@ -68,8 +70,8 @@ function roleCommand(operation, url, assignment, options, ...args) {
 
 function authorized(options, issue) {
   use(options.authorize && !options.reserved, "This mutation requires the coordinator's current authorization.");
-  use(!issue?.labels?.some(label => ["ready-for-human", "operator-reserved"].includes(label.name)),
-    "The issue is reserved for the operator.");
+  use(!paused(issue), "Issue execution is paused.");
+  use(!reserved(issue), "The issue is reserved for the operator.");
 }
 
 function launch(role, name, brief, options) {
@@ -152,7 +154,11 @@ async function next(tickets, options) {
   const records = {};
   for (const row of result.eligible) {
     const issue = readIssue(row.ticket);
-    if (issue.labels?.some(label => label.name === "operator-reserved")) {
+    if (paused(issue)) {
+      blocked.push({ ticket: issue.url, reason: "paused" });
+      continue;
+    }
+    if (reserved(issue)) {
       blocked.push({ ticket: issue.url, reason: "reserved" });
       continue;
     }
@@ -432,6 +438,11 @@ async function receive(url, options) {
   if (unboundHistory || (!current.launches.length && !claim?.fresh && !options["confirmed-new"])) {
     return { status: "reconcile-verification-history", pr: url, ticket };
   }
+  const last = current.launches.at(-1);
+  const source = last?.source ?? options.source;
+  use(ticket || (issueUrl.test(source) && (!options.source || options.source === source)),
+    "Standalone verification requires the same agreed original issue URL.");
+  if (!ticket) authorized(options, readIssue(source));
   if (issue && !claim.pr) assign(issue, { ...claim, pr: url });
   const ready = ticket ? rows.filter(row => row.type === "ready" && row.head === pr.head.sha
     && row.owner === claim.owner && row.ticket === ticket && row.target === pr.base.ref) : [];
@@ -440,7 +451,6 @@ async function receive(url, options) {
     const verdict = confirmPublication(pr, current, options, rows);
     return { status: "verdict", pr: url, head: verdict.head, verdict: verdict.outcome, publication: verdict.link };
   }
-  const last = current.launches.at(-1);
   if (options["never-started"] && !rows.some(row => row.type === "never-started" && row.key === options["never-started"])) {
     use(last?.verifier === options["never-started"] && !rows.some(row => row.type === "verdict" && row.key === last.verifier),
       "The host must establish the exact pending verifier never started and cannot still start.");
@@ -479,9 +489,6 @@ ${decision.pause.evidence}`, rows);
   if (slots(options) === 0 || options.needed) return { action: "capacity", pr: url, role: "verifier" };
   use(oid(gate.targetTip) && (!ticket || ready.some(receipt => receipt.targetTip === gate.targetTip)),
     "The target moved. Apply merge preparation before requesting a verifier.");
-  const source = last?.source ?? options.source;
-  use(ticket || (issueUrl.test(source) && (!options.source || options.source === source)),
-    "Standalone verification requires the same agreed original issue URL.");
   const verifier = task("pr_verifier", pr.number);
   const launchRecord = { type: "verify", key: verifier, verifier, owner: claim?.owner ?? options.owner ?? "standalone-writer",
     head: pr.head.sha, target: pr.base.ref, targetTip: gate.targetTip, attempt: decision.attempt,
@@ -620,6 +627,11 @@ async function land(url, options) {
       && record.repair?.evidence === options.resolution, "Use the assigned owner's exact resolution.");
     proof = { ...rows.find(row => row.link === options.resolution), outcome: "REPAIRED" };
   } else {
+    if (!issue) {
+      const source = record.launches.find(item => item.verifier === options.verifier)?.source;
+      use(issueUrl.test(source), "Standalone landing requires the reserved original issue URL.");
+      authorized(options, readIssue(source));
+    }
     proof = confirmPublication(pr, record, options, rows);
     use(passing(proof.outcome), "Landing requires a passing verdict.");
   }
