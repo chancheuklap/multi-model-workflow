@@ -48,7 +48,11 @@
     "mmwstack/skills/repo-checks/scripts/test/ensure.test.mjs",
     "mmwstack/skills/repo-checks/scripts/test/lint-budget.test.mjs",
     "mmwstack/skills/repo-checks/scripts/test/lint.test.mjs",
-    "mmwstack/skills/repo-checks/scripts/test/run.test.mjs"
+    "mmwstack/skills/repo-checks/scripts/test/run.test.mjs",
+    "mmwstack-v2/skills/repo-checks/scripts/check.mjs",
+    "mmwstack-v2/skills/repo-checks/scripts/test/ensure.test.mjs",
+    "mmwstack-v2/skills/repo-checks/scripts/test/lint.test.mjs",
+    "mmwstack-v2/skills/repo-checks/scripts/test/run.test.mjs"
   ],
   "prepare": {
     "run": "npm install --prefix mmwstack/skills/statechart/scripts --no-audit --no-fund --no-package-lock && npm install --prefix mmwstack-v2/skills/statechart/scripts --no-audit --no-fund --no-package-lock",
@@ -65,6 +69,7 @@
         ".agents/skills/verify-autopilot-full/delivery.mjs",
         "scripts/syntax-check.py",
         "mmwstack-v2/skills/big-pics-little-words/scripts/check-html.mjs",
+        "mmwstack-v2/skills/repo-checks/**",
         "scripts/**/*.py",
         "scripts/**/*.sh",
         "scripts/**/*.mjs",
@@ -311,6 +316,28 @@
       "select": "node \"$MMW_REPO_CHECKS_DIR/selectors/node-test.mjs\" --scan-dir mmwstack/skills/repo-checks/scripts --test-glob 'mmwstack/skills/repo-checks/scripts/test/*.test.mjs' -- {files}",
       "tests": [
         "mmwstack/skills/repo-checks/scripts/test/*.test.mjs"
+      ],
+      "needs": ["cmd:node", "cmd:npm", "cmd:git"],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate.",
+      "timeout_s": 900
+    },
+    {
+      "id": "repo-checks-v2",
+      "run": "node --test {tests}",
+      "run_all": "npm --prefix mmwstack-v2/skills/repo-checks/scripts test",
+      "inputs": [
+        "mmwstack-v2/skills/repo-checks/scripts/check.mjs",
+        "mmwstack-v2/skills/repo-checks/scripts/checks.schema.json",
+        "mmwstack-v2/skills/repo-checks/scripts/package.json",
+        "mmwstack-v2/skills/repo-checks/templates/**"
+      ],
+      "sources": [
+        "mmwstack-v2/skills/repo-checks/scripts/**"
+      ],
+      "select": "node \"$MMW_REPO_CHECKS_DIR/selectors/node-test.mjs\" --scan-dir mmwstack-v2/skills/repo-checks/scripts --test-glob 'mmwstack-v2/skills/repo-checks/scripts/test/*.test.mjs' -- {files}",
+      "tests": [
+        "mmwstack-v2/skills/repo-checks/scripts/test/*.test.mjs"
       ],
       "needs": ["cmd:node", "cmd:npm", "cmd:git"],
       "ci": false,

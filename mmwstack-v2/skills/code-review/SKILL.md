@@ -15,7 +15,7 @@ Read the spec and landed execution tickets for the agreed scope. List undelivere
 
 ## Fan out
 
-Reuse an existing clean checkout already at the reviewed commit, or create one detached-HEAD read-only checkout at that commit with no review branches. Dispatch one fresh sub-agent per applicable axis in parallel, skipping axes with saved reports. Give each the shared checkout path, frozen diff range, spec and landed tickets, the standards files that govern the changed paths (including root or path-scoped agent instruction files, `CODING_STANDARDS.md`, `docs/RULES.md`, and referenced ADRs), and the reference for its axis. The reviewer leaves the reviewed files unchanged and pushes nothing. Include the instruction to assess the finding before reporting a blocker.
+Reuse an existing clean checkout already at the reviewed commit, or create one detached-HEAD read-only checkout at that commit with no review branches. Before dispatch, use the `Code reviewer` row of `~/.agents/mmwstack-models.md` for the active harness (in Codex Cloud, read `mmwstack-models.md` from the `implement` skill). Dispatch one fresh sub-agent per applicable axis in parallel, skipping axes with saved reports. Give each the shared checkout path, frozen diff range, spec and landed tickets, the standards files that govern the changed paths (including root or path-scoped agent instruction files, `CODING_STANDARDS.md`, `docs/RULES.md`, and referenced ADRs), and the reference for its axis. The reviewer leaves the reviewed files unchanged and pushes nothing. Include the instruction to assess the finding before reporting a blocker.
 
 | Axis | Reference |
 | --- | --- |

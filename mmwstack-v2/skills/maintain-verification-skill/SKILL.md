@@ -25,7 +25,7 @@ Only edit the verification skill's own directory (its SKILL.md, features/, and a
 
 1. **Index hygiene.** Read the feature map README and glob its sibling files. Fix missing, extra, duplicate, or dead entries. Lightweight; no generated inventory.
 
-2. **Source wave.** Launch one read-only subagent per feature file concurrently. Each explains "how does this user-facing feature work?" from source, flags likely doc drift with citations, and returns one concise live-verification recipe. Children never drive the app and never edit files. Return shape: feature summary / source entry points / likely drift or none / one recipe.
+2. **Source wave.** Before dispatch, use the `Reader` row of `~/.agents/mmwstack-models.md` for the active harness (in Codex Cloud, read `mmwstack-models.md` from the `implement` skill). Launch one read-only subagent per feature file concurrently. Each explains "how does this user-facing feature work?" from source, flags likely doc drift with citations, and returns one concise live-verification recipe. Children never drive the app and never edit files. Return shape: feature summary / source entry points / likely drift or none / one recipe.
 
    In each reader brief, use [principle-read-before-you-conclude](../principle/READ-BEFORE-YOU-CONCLUDE.md) to require tracing the source path that establishes user-facing behavior. For the recipe, use [principle-test-behavior-not-implementation](../principle/TEST-BEHAVIOR-NOT-IMPLEMENTATION.md) to specify the user action and observable result. If a plausible failure can produce the same success signal, use [principle-name-the-silent-failure](../principle/NAME-THE-SILENT-FAILURE.md) to specify what the coordinator can observe to distinguish the outcomes.
 

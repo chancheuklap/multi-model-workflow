@@ -9,7 +9,7 @@ Run once on each complete spec (including draft-only requests) and batch of exec
 
 ## Dispatch
 
-Dispatch one fresh, read-only subagent to review the draft. Give the reviewer the operator's goal, the complete draft with any proposed issue metadata, the work issue if one exists, the [Reviewer contract](#reviewer-contract), and only the matching stage reference with its sources. Include the applicable decisions, evidence, constraints and approved prototypes. Supply the original materials so the reviewer can judge them independently.
+Before dispatch, use the `Document reviewer` row of `~/.agents/mmwstack-models.md` for the active harness (in Codex Cloud, read `mmwstack-models.md` from the `implement` skill). Dispatch one fresh, read-only subagent to review the draft. Give the reviewer the operator's goal, the complete draft with any proposed issue metadata, the work issue if one exists, the [Reviewer contract](#reviewer-contract), and only the matching stage reference with its sources. Include the applicable decisions, evidence, constraints and approved prototypes. Supply the original materials so the reviewer can judge them independently.
 
 | Stage | Reference | Sources for this draft |
 | --- | --- | --- |
