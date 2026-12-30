@@ -8,7 +8,7 @@ Preserve the original observation or request and supporting evidence. For a chil
 
 ## Agreed work
 
-The end-to-end behaviour this ticket makes work, from the user's perspective, not layer-by-layer implementation. State the agreed approach and scope boundaries or the required human action. Include the applicable original story, shared constraints, dependencies and proof obligations. Link relevant user stories or decisions unless the parent link suffices.
+The end-to-end behaviour this ticket makes work, from the user's perspective, not layer-by-layer implementation. State the agreed approach and scope boundaries or the required human action. Include the applicable original story, shared constraints, dependencies and proof obligations. Link relevant user stories, decisions, and supporting research unless the parent link suffices.
 
 Avoid specific implementation file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
 

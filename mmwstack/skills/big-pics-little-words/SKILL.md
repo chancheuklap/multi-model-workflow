@@ -40,7 +40,7 @@ Choose [what to show](../technical-writing/references/visuals.md) for the review
 
 Ground every metric, status, label, and control in real source facts, separating measured values, estimates, accepted decisions, assumptions, and open questions beside each item. Omit unrequested KPI strips, progress percentages, placeholder copy, and dead buttons.
 
-When modeling a UI, match detail to the **review question**:
+For an open UI design, apply [principle-start-from-what-exists](../mmw-mode/references/principles/start-from-what-exists.md) before proposing layouts or interactions. When modeling a UI, match detail to the **review question**:
 - **Wireframe.** Restrained grayscale structure with real labels to compare layout directions without brand polish.
 - **Mockup.** Polished static appearance with semantic structure and explicitly marked non-wired boundaries.
 - **Interactive prototype.** One bounded flow wired end to end across loading, empty, error, success, and disabled states with full keyboard support and explicit production boundaries.

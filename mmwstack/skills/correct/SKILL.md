@@ -13,6 +13,8 @@ Assume every contributor is an agent that sees only the files it opened, copies 
 
 Enforce every lesson at the highest **level of enforcement** that works. Eliminate the mistake with architecture first, then types or a lint or CI check whose error names the fix, then a behavioral test, and written rules or skill prose last for genuine **judgment calls**. What a check can enforce belongs in the repository, not in prose. If the fix is structural, only use the structural fix; the instruction is the symptom.
 
+Before building a check, apply [principle-start-from-what-exists](../mmw-mode/references/principles/start-from-what-exists.md) to find an existing rule, plugin, or script that can enforce it.
+
 Use [writing-for-agents](../writing-for-agents/SKILL.md) before editing any **agent instruction file**, coding standards doc, or skill.
 
 ## Route by target and evidence

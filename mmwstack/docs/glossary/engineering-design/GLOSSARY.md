@@ -26,7 +26,7 @@ The rule for incorporating a new requirement into an existing design. The target
 The rule for choosing the smallest change that solves the problem and keeping each decision in one place. Subtract Before You Add applies that preference to the order of work by removing dead paths or redundant checks before adding a new structure.
 
 **Start From What Exists**:
-The rule for choosing among reuse, extension, and a new implementation. A suitable implementation in the repository can settle the choice. Where a gap remains, existing implementations elsewhere supply candidates for comparison.
+The rule for choosing among reuse, extension, and a new implementation. A local implementation can settle what to reuse. Project history explains earlier choices. An open design still calls for studying how others solved the problem.
 
 **Attack the Premise**:
 The rule for two or more fixes that assume the same thing and fail the same gate, or for patches and rules that accumulate without improving quality. The shared assumption becomes the subject of a check whose result would differ if the assumption were false, and stalled local edits step up an escalation ladder from parameter to rules and structure, goal and standard, or premise.
