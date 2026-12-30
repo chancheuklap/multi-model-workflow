@@ -5,13 +5,9 @@ description: "Summarize chat changes since the operator last wrote with visuals 
 
 # Ketchup
 
-For manual `/ketchup`, catch the user up on what changed in this chat since the last message they wrote before that request, and help them understand each change, not only where it stands. For an automatic caller, use [Automatic progress updates](#automatic-progress-updates). Then lay out every call waiting on them so they can make it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.
+For a requested catch-up, explain what changed in this chat since the last message the user wrote before the request. Use a different window if they specify one. Then lay out every call waiting on the user so they can make it from your reply alone. Use the user's own messages to mark the window.
 
-Use [bro](../bro/SKILL.md)'s voice, not its task: plain words, short sentences, like one person catching up another. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act.
-
-## Automatic progress updates
-
-Compare material facts from the affected work against the last progress update actually delivered to the operator, or the kickoff state before the first update. Use the received event and its confirmed receipts. Read a source only for a changed or contradictory fact or a specific gap the update needs to settle. If nothing material changed, send no update, even when a prior decision is still pending. When something changed, include only the new facts and outstanding decisions, with links needed to act. Advance the comparison point only after delivery.
+Use plain words and short sentences, like one person catching up another. Describe the outcome in terms the user can read aloud. Say "the tests pass". Include hashes, file paths, commands, build numbers, and test counts only when the user needs one to act.
 
 ## Gather what changed
 
@@ -29,7 +25,7 @@ Spend words on the calls, not on the story. Keep the summary of what happened br
 
 Open with one short sentence that names what waits on the user, or says nothing does. The action items give the detail. If nothing happened and nothing waits on the user, say so and stop.
 
-Then show what happened, pictures first. Embed inline the screenshots and videos the work produced, then any diagram that explains a change. Then sum up in one short bullet per thing the user asked for: what came of it, and whether it is done, still running, failed, or not checked. Write each line the way you would say it out loud: "Search was slow from a missing index", not "Search review: done" or "Slow search: missing index". Name any bug found and fixed on the way. Each line must stay true when read alone. Never mark something done that still waits on the user, and leave out anything the action items say. Under the summary, give at most three short lines that change what the user knows or must do. Then name in one line any work left that you can do yourself.
+Then show what happened, pictures first. Embed inline the screenshots and videos the work produced, then any diagram that explains a change. Then sum up in one short bullet per thing the user asked for: what came of it, and whether it is done, still running, failed, or not checked. Write each line the way you would say it out loud: "Search was slow from a missing index", not "Search review: done" or "Slow search: missing index". Name any bug found and fixed on the way. Each line must stay true when read alone. Never mark something done that still waits on the user, and leave out anything the action items say. Include additional details only when they change what the user knows or must do. Then name in one line any work left that you can do yourself.
 
 Then list the action items. Ask the call the user owns, such as merge, approve, or pick, and give your pick. A step you would take first goes in your pick. So does anything that must happen first, and anything that cannot be undone. Give the number or link of each PR, issue, or agent a call is about, also in a call between options.
 
@@ -43,6 +39,6 @@ A visual is a picture: a screenshot, a video, a Mermaid diagram, a chart or diag
 
 When something is easier to grasp as a picture than as sentences, draw it: how a design or system works, a PR stack or dependency chain with each PR's state, a before and after of a fix, or options side by side. Never draw a status list, a list of action items, or boxes with nothing connecting them. Never give a fact twice, in text or across visuals.
 
-Keep each visual small enough to read at a glance: at most six boxes, with at most eight words in each. Write labels as plain words a person would say, not tags like "Tests: pass". A fact that needs a sentence belongs in the text, or nowhere.
+Keep each visual small enough to read at a glance. Write brief labels as plain words a person would say, not tags like "Tests: pass". A fact that needs a sentence belongs in the text, or nowhere.
 
 Embed screenshots and videos inline when the change is visible, not only as links. If a visible change has none, mark its summary line "No screenshot yet," and say there what changed on screen. Draw diagrams and charts from facts you have: a Mermaid diagram for how things connect and a [big-pics-little-words](../big-pics-little-words/SKILL.md) chart for numbers. Show generated HTML in the reply with a link. Never invent a number, and never draw or generate a picture of a screen you did not capture. Link only artifacts that exist.

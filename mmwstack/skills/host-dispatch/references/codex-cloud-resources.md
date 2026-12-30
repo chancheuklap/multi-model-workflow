@@ -1,0 +1,3 @@
+# Prepare a launch from Codex Cloud skill resources
+
+Open `host-dispatch` by name in the `mmwstack-cloud` catalog. If the host exposes complete resource contents, copy the exact bytes of `scripts/prepare.mjs` from the owning skill into `<scratch>/skills/host-dispatch/scripts/prepare.mjs`. Resolve any missing peer files using their owning skills and retain the package-relative layout. Run the copied script with Node 24 as shown in [Codex Cloud dispatch](codex-cloud.md). If exact resource bytes or Node 24 are unavailable, report the missing prerequisite and follow [Not run](../SKILL.md#not-run).

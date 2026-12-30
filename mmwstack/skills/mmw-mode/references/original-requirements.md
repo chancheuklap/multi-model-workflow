@@ -1,7 +1,5 @@
-# Read the original requirements
+# Recover the agreed requirements
 
-The PR owner and PR verifier each get originals directly through Autopilot `start` or `inspect`. For a standalone lookup, run `node "<mmw-mode-dir>/scripts/select-spec.mjs" --requirements "<ticket-url>"` with GitHub CLI. Follow applicable cross-issue decision and proof links in the originals.
+For an issue without usable originals, run `node "<mmw-mode-dir>/scripts/select-spec.mjs" --requirements "<ticket-url>"` with GitHub CLI or retrieve the original ticket and parent through native tools. A standalone ticket may supply the complete agreement itself.
 
-Read the whole parent when selection is missing, stale, incomplete, unclear, or cheaper to obtain in full. A short standalone ticket can use the ticket and its cited originals. A native parent and an explicit Parent link must agree. If a required source cannot be established or read, reconcile with the coordinator before treating the criteria as settled. An author summary cannot narrow acceptance. Project review reads the entire agreed scope.
-
-On a host without the command or GitHub CLI, read the ticket and parent with native tools. Use narrower exact originals only when their currency and coverage are confirmed. Otherwise retrieve the current original in full.
+Follow the applicable decisions and proof links. Prefer the entire parent when selection is missing, stale, uncertain or more expensive to establish. Check that a native parent and an explicit Parent link agree. If an original remains unreadable or contradictory, return the gap to the coordinator. An author’s summary cannot narrow acceptance.

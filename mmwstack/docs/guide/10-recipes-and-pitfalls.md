@@ -76,13 +76,13 @@ Check every package under packages/ against its check.sh. one worker per package
 
 Each worker owns one package. The parent waits for every slice and returns one report with the results, evidence and gaps.
 
-## Review a finished project branch
+## Prepare a completed project for delivery
 
 ```text
-/mmw-mode code review project/<name>.
+/mmw-mode prepare project/<name> for shipping. stop for my approval of the checked summary PR.
 ```
 
-Runs [code-review](../../skills/code-review/SKILL.md) once across Standards, Spec, and Tests, repairs in-scope hard findings once, and stops for your merge decision.
+[Shipping](../../skills/mmw-mode/playbooks/shipping.md) runs [code-review](../../skills/code-review/SKILL.md) once across Standards, Spec, and Tests. It handles in-scope repairs and needed verification skill and glossary updates, then returns the checked summary PR for your merge decision.
 
 ## Fix a bug through a failing test
 

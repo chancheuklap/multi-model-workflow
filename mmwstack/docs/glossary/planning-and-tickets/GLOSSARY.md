@@ -133,10 +133,10 @@ Use only the workflow labels defined here. Preserve repository labels throughout
 
 **Ticket frontier**:
 The set of open, unpaused **execution tickets** whose **direct blockers** are complete. The execution playbook receives the `ready-for-agent` **tickets** on this frontier when the operator authorizes work.
-_Avoid_: frontier alone when the decision frontier or [merge frontier](../pull-request-delivery/GLOSSARY.md) could also be meant.
+_Avoid_: frontier alone when the decision frontier could also be meant.
 
 **Ticket handoff**:
-The record of who takes an assignment and what action comes next. Once a **code ticket** has an open PR, `Handoff` records the actual PR URL. The closing `Result` records what landed or was verified and its evidence. When the requested outcome is a merge, a verified stack handed to the operator is still awaiting merge.
+The record of who takes an assignment and what action comes next. Once a **code ticket** has an open PR, `Handoff` records the actual PR URL. The closing `Result` records what landed or was verified and its evidence. When the requested outcome is a merge, the ticket stays open while its PR awaits approval.
 
 ## Sources
 

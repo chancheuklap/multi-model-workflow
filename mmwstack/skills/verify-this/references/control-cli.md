@@ -17,7 +17,7 @@ Use a repeatable local harness to exercise an interactive CLI instead of poking 
 3. If no harness exists, launch the CLI in an isolated terminal session with deterministic env vars.
 4. Capture the current screen before interacting.
 5. Send one action at a time: text, Enter, arrows, Escape, Ctrl-C, resize.
-6. Wait for a concrete screen pattern or prompt before the next action.
+6. Wait for the expected response or prompt before the next action. Bound the wait and keep the observed output on a timeout.
 7. Save the transcript and any profile artifacts.
 8. Kill the session cleanly.
 
@@ -31,13 +31,33 @@ Use a repeatable local harness to exercise an interactive CLI instead of poking 
 
 ## Minimal tmux Harness
 
+Adapt the command and markers. Use a response marker the input itself does not echo. The poll allows up to about ten seconds for the expected screen instead of treating the first capture as the result.
+
 ```bash
-SESSION="cli-harness-$(date +%s)"
-tmux new-session -d -s "$SESSION" -- <command-under-test>
-tmux capture-pane -pt "$SESSION"
-tmux send-keys -t "$SESSION" "help" Enter
-tmux capture-pane -pt "$SESSION"
-tmux kill-session -t "$SESSION"
+(
+  set -e
+  SESSION="cli-harness-$$-$RANDOM"
+  tmux new-session -d -s "$SESSION" -- <command-under-test>
+  trap 'tmux kill-session -t "$SESSION" 2>/dev/null || true' EXIT
+
+  wait_for_screen() {
+    for ((attempt = 0; attempt < 100; attempt++)); do
+      if tmux capture-pane -pt "$SESSION" | grep -Fq -- "$1"; then
+        return 0
+      fi
+      sleep 0.1
+    done
+    tmux capture-pane -pt "$SESSION" >&2
+    printf 'Timed out waiting for %s\n' "$1" >&2
+    return 1
+  }
+
+  wait_for_screen '<ready text>'
+  tmux capture-pane -pt "$SESSION"
+  tmux send-keys -t "$SESSION" "help" Enter
+  wait_for_screen '<help response text>'
+  tmux capture-pane -pt "$SESSION"
+)
 ```
 
 For Node CLIs:
@@ -50,9 +70,10 @@ Read the terminal output to find the inspector URL, then use Chrome DevTools-com
 
 ## Minimal PTY Harness
 
-Use a PTY script when you need deterministic waits in a repo that does not have tmux or a demo harness. Keep it temporary unless the user asks to add a reusable test.
+Use a PTY script when you need deterministic waits in a repo that does not have tmux or a demo harness. Adapt the command and markers. Keep it temporary unless the user asks to add a reusable test.
 
 ```python
+import errno
 import os
 import pty
 import select
@@ -69,21 +90,39 @@ proc = subprocess.Popen(
 )
 os.close(slave_fd)
 
-deadline = time.time() + 30
-buffer = b""
-while time.time() < deadline:
-    ready, _, _ = select.select([master_fd], [], [], 0.25)
-    if not ready:
-        continue
-    chunk = os.read(master_fd, 4096)
-    buffer += chunk
-    if b"<ready text>" in buffer:
-        os.write(master_fd, b"help\n")
-        break
 
-print(buffer.decode(errors="replace"))
-proc.terminate()
-os.close(master_fd)
+def wait_for(marker):
+    deadline = time.monotonic() + 10
+    output = bytearray()
+    while marker not in output:
+        remaining = deadline - time.monotonic()
+        ready, _, _ = select.select([master_fd], [], [], max(0, remaining))
+        if not ready or remaining <= 0:
+            raise TimeoutError(f"Waiting for {marker!r}: {output!r}")
+        try:
+            chunk = os.read(master_fd, 4096)
+        except OSError as exc:
+            if exc.errno != errno.EIO:
+                raise
+            chunk = b""
+        if not chunk:
+            raise EOFError(f"CLI exited waiting for {marker!r}: {output!r}")
+        output.extend(chunk)
+    return output.decode(errors="replace")
+
+
+try:
+    print(wait_for(b"<ready text>"))
+    os.write(master_fd, b"help\n")
+    print(wait_for(b"<help response text>"))
+finally:
+    proc.terminate()
+    try:
+        proc.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        proc.wait()
+    os.close(master_fd)
 ```
 
 If the CLI needs richer terminal control, use `pty.fork()` or an existing PTY library.

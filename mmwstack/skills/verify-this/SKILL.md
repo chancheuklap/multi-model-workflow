@@ -9,22 +9,22 @@ Verification is not a recap. It proves or disproves a specific claim with repeat
 
 ## When To Use
 
+Use the project's `verify-<app>` when it covers the affected product surface. Use this fallback when no project skill covers the needed observation and one of these triggers applies:
+
 - The user asks "verify this", "prove it works", "did this fix it", or "show me the evidence".
 - A bug fix needs a before/after repro.
 - A UI, CLI, API, performance, or memory claim needs measurement.
 - A test passes but the user-visible behavior still needs confirmation.
 
-Do not use this for vague claims like "the code is cleaner". Ask for a measurable claim first.
-
 ## Workflow
 
-1. Restate the claim in falsifiable form: condition and expected behavior, or metric and threshold for a measurable change.
+1. Restate the claim in falsifiable form: condition and expected behavior, or metric and threshold for a measurable change. Use the agreed claim or acceptance criteria to resolve vague wording. If the intended result is still unclear and the choice affects the verdict, ask the assigning agent or, in a direct invocation, the user. Continue any checks whose criteria are settled.
 2. Pick the smallest local surface that can disprove it. If a failed operation could look successful, use [principle-name-the-silent-failure](../mmw-mode/references/principles/name-the-silent-failure.md) to choose the observation that distinguishes the two. For a performance claim, apply [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) before measuring.
 3. For a current-state claim, capture the observation, compare it with the stated expectation and continue at step 6. For a change, capture a baseline from the old state: merge base, parent commit, failing branch, or current broken repro.
 4. Capture treatment from the changed state with the same command, data, warmup, and environment.
 5. Compare raw artifacts: numbers, screenshots, terminal transcripts, HTTP responses, profiles, heap snapshots, or test output.
-6. Tear down every ad-hoc server, background process, and disposable container spawned for the run (use `docker rm -f -v` for containers so anonymous volumes do not leak), leaving `/tmp/mmw/verify/<claim-slug>/` evidence intact.
-7. Return exactly one verdict: `VERIFIED`, `NOT VERIFIED`, or `INCONCLUSIVE`.
+6. Tear down every ad-hoc server, background process, and disposable container spawned for the run (use `docker rm -f -v` for containers so anonymous volumes do not leak), leaving saved evidence intact.
+7. Return the claim verdict and evidence to the caller. A PR verifier uses `VERIFIED` to support the corresponding criterion, `NOT VERIFIED` as evidence of a failure, and `INCONCLUSIVE` to identify missing proof. The PR verifier publishes the overall PR verdict under the rules of that assignment.
 
 ## Local Surfaces
 
@@ -37,17 +37,7 @@ Do not use this for vague claims like "the code is cleaner". Ask for a measurabl
 
 ## Artifact Layout
 
-When safe to write artifacts, use the comparison directories only for changes:
-
-```text
-/tmp/mmw/verify/<claim-slug>/
-├── claim.md
-├── timeline.md
-├── baseline/
-├── treatment/
-├── diff/
-└── verdict.md
-```
+Reuse native logs, receipts and captures where they preserve the necessary evidence. When a check needs files, write them to a fresh run directory under `/tmp/mmw/verify/<claim-slug>/` unless the caller specified a location. Use `baseline/` and `treatment/` within that run for a comparison. Return the paths to evidence the caller needs to inspect.
 
 If artifacts may contain sensitive code, prompts, screenshots, HTTP bodies, or heap data, keep only the minimal inline evidence unless the user agrees to disk storage.
 
@@ -59,7 +49,7 @@ If artifacts may contain sensitive code, prompts, screenshots, HTTP bodies, or h
 
 ## Output
 
-Use this shape. For current state, replace the comparison fields with `expected=<...>, observed=<...>`.
+Return one verdict per claim in this shape. For current state, replace the comparison fields with `expected=<...>, observed=<...>`.
 
 ```text
 VERIFIED | NOT VERIFIED | INCONCLUSIVE

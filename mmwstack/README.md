@@ -64,13 +64,13 @@ merged into project/<slug> by morning.
 | [wayfinder](./skills/mmw-mode/playbooks/wayfinder.md) | chart unresolved decisions across sessions on a GitHub map, or continue from a decision ticket. |
 | [visual parity](./skills/mmw-mode/playbooks/visual-parity.md) | pixel-exact ui equivalence between two implementations. |
 | [eval](./skills/mmw-mode/playbooks/eval.md) | test how a skill or prompt change affects agent behavior, blinded. |
-| [babysit](./skills/mmw-mode/playbooks/opening-a-pr.md#babysit) | drive a pr to merge-ready: conflicts, review threads, active pr checks. |
-| [shipping](./skills/mmw-mode/playbooks/shipping.md) | verify and land the authorized pr revision, recover post-merge work, and close out project branches. |
-| [autopilot-full](./skills/mmw-mode/playbooks/autopilot-full.md) | run an authorized ticket queue. the coordinator dispatches a fresh independent verifier after each owner returns a ready pr, then lands authorized heads. |
+| [babysit](./skills/mmw-mode/playbooks/babysit.md) | check pr status, handle review threads, or clear conflicts, threads, and checks. |
+| [shipping](./skills/mmw-mode/playbooks/shipping.md) | deliver a standalone pr or a completed project to the integration branch, including verification skill and glossary upkeep and post-merge follow-up. |
+| [autopilot-full](./skills/mmw-mode/playbooks/autopilot-full.md) | run an authorized ticket queue through independent pr verification, child merges, and post-merge follow-up. hand the completed project to shipping. |
 | [session pickup](./skills/mmw-mode/playbooks/session-pickup.md) | resume or take over a prior agent's in-flight work. |
 | [pause safely](./skills/mmw-mode/playbooks/pause-safely.md) | suspend in-flight work cleanly so it can be resumed later. |
 | [worktree cleanup](./skills/mmw-mode/playbooks/worktree-cleanup.md) | reclaim disk by pruning merged or abandoned worktrees, safety-gated. |
-| [opening a pr](./skills/mmw-mode/playbooks/opening-a-pr.md) | open a ready pr from small ordered commits with a conventional commits title and a briefing-style body. invoked at the end of every other playbook. |
+| [opening a pr](./skills/mmw-mode/playbooks/opening-a-pr.md) | open or update a pr with checked commits, a briefing-style body, and a confirmed draft or ready status. |
 
 </details>
 
@@ -230,7 +230,7 @@ Each link opens the instructions bundled with this copy.
 - From [Tw93/Waza](https://github.com/tw93/Waza/tree/2e4da8393179ad2b6e3a3c4286518e8cabe729dc/skills), [technical-writing](./skills/technical-writing/SKILL.md) shares selected `write`, `ui` and `learn` passages with [big-pics-little-words](./skills/big-pics-little-words/SKILL.md), [ambiguity-scan](./skills/ambiguity-scan/SKILL.md) and [teach](./skills/teach/SKILL.md). The review and lesson steps also use passages from `think` and `learn`. [Waza license](./licenses/waza.txt)
 - From [Google Gemini demolab](https://github.com/google-gemini/demolab/blob/main/skills/deep-research/SKILL.md), [research](./skills/research/SKILL.md) adapts the `deep-research` 5-step workflow (Apache-2.0).
 
-Overnight runs need a watcher or timer that can wake the agent. Inside [mmw-mode](skills/mmw-mode/SKILL.md), PR-status requests go to the [Babysit section of Opening a PR](./skills/mmw-mode/playbooks/opening-a-pr.md#babysit). For app verification, use the project's `verify-<app>` for the target surface. Use [verify-this](./skills/verify-this/SKILL.md) only when no project verification skill matches. Whenever a change touches `covered code` or guarded state, invoke every matching project `formal verification skill` (`formal-verify-<area>` or a differently named skill covering that area) alongside `verify-<app>` in daily delivery and independent PR verification, keeping the model, formal verification harness, and coverage record in sync without advancing `sync commit` pre-merge. Reserve [maintain-formal-verification-skill](./skills/maintain-formal-verification-skill/SKILL.md) and [maintain-verification-skill](./skills/maintain-verification-skill/SKILL.md) for standalone or project-branch upkeep.
+Overnight runs need a watcher or timer that can wake the agent. Inside [mmw-mode](skills/mmw-mode/SKILL.md), PR status requests go to [Babysit](./skills/mmw-mode/playbooks/babysit.md) for a read-only check. The independent PR verifier uses the project's `verify-<app>` for changed runtime behavior, or [verify-this](./skills/verify-this/SKILL.md) when no project verification skill matches, and invokes every matching `formal verification skill` when the change touches `covered code` or guarded state. [Shipping](./skills/mmw-mode/playbooks/shipping.md) checks the final delivery for needed app verification, formal verification, and glossary updates.
 
 ## when do i need a spec or tickets?
 

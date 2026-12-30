@@ -18,10 +18,10 @@ In Codex Cloud with `mmwstack-cloud`, follow the shared owner rules in Codex Cus
 - When investigating a question, use the [Investigation playbook](playbooks/investigation.md).
 - Authorized experimental fork → Prototype. Product or preference decisions → ask the operator, offering an authorized prototype when useful.
 - Repository tests → use `scripts/check` selection and saved passes. Run extra tests only for reproduction, coverage gaps, new behavior, suspected selection misses or explicit requests. Confirmed misses → [repo-checks](../repo-checks/SKILL.md#fix-a-miss).
-- Run each agreed check once per scope. Resolve findings together. Edits, pickup and role changes never reset reviews. Repeat open-ended reviews only on operator request. Preserve test and merge protections. Incomplete evidence → [verification limits](references/verification-limits.md).
-- App verification → project `verify-<app>`, falling back to [verify-this](../verify-this/SKILL.md). Changes to `covered code` or guarded state also require every matching [formal verification skill](references/formal-verify-contract.md).
+- Run each agreed check once per scope. Resolve findings together. Edits, pickup and role changes never reset reviews. Repeat open-ended reviews only on operator request. Preserve test and merge protections. Uncertain verification history or interrupted assignments → [verification limits](references/verification-limits.md).
+- App verification → project `verify-<app>`, falling back to [verify-this](../verify-this/SKILL.md). Changes to `covered code` or guarded state also require every matching project formal check (usually `formal-verify-*`).
 - Subagent dispatch and waiting → [host-dispatch](../host-dispatch/SKILL.md). The invoking workflow judges the result.
-- PR status and review threads → **Babysit**. PR merges → **Shipping**.
+- PR status and review threads → **Babysit**. Project child PRs → **Autopilot-full** through landing. Standalone PRs and final project delivery → **Shipping**.
 
 ## Principles
 
@@ -73,6 +73,6 @@ Use these triggers at task entry and as decisions arise during the work. When a 
 
 Match the task to a playbook and open `playbooks/<title>.md` (kebab case).
 
-Investigation, Bug fix, Perf issue (one-off fix), Hillclimb (sustained improvement of one metric), Forensics (live symptom or captured profile), Feature, Refactoring (chosen change), Improve codebase architecture (find modules worth deepening), Prototype, Wayfinder (chart a cross-session map or resume a decision ticket), Visual parity, Eval (agent behavior), Babysit (`playbooks/opening-a-pr.md#babysit`), Shipping, Autopilot-full (drive a ticket queue to merged into trunk with full autonomy), Session pickup, Pause safely (explicit request to suspend work), Worktree cleanup, Opening a PR.
+Investigation, Bug fix, Perf issue (one-off fix), Hillclimb (sustained improvement of one metric), Forensics (live symptom or captured profile), Feature, Refactoring (chosen change), Improve codebase architecture (find modules worth deepening), Prototype, Wayfinder (chart a cross-session map or resume a decision ticket), Visual parity, Eval (agent behavior), Babysit, Shipping, Autopilot-full (deliver the authorized ticket queue to the project branch), Session pickup, Pause safely (explicit request to suspend work), Worktree cleanup, Opening a PR.
 
 A design discussion that fits one session uses [grilling](../grilling/SKILL.md) instead of Wayfinder.
