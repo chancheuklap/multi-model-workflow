@@ -655,7 +655,7 @@ test("standalone Shipping can prepare and publish independently with the origina
   f.git(workspace, "commit", "-m", "Standalone delivery");
   f.git(workspace, "push", "-u", "origin", "fix/standalone");
   const url = execFileSync("gh", ["pr", "create", "--repo", "example/delivery", "--head", "fix/standalone",
-    "--base", f.base, "--title", "Standalone", "--body", "Standalone delivery"],
+    "--base", f.base, "--title", "Standalone", "--body", "Refs #8"],
   { cwd: workspace, env: f.env, encoding: "utf8" }).trim();
   const independent = ["receive", url, "--source", f.ticket(8), "--authorize"];
   const prior = f.state();
@@ -666,6 +666,17 @@ test("standalone Shipping can prepare and publish independently with the origina
   const fresh = f.state();
   fresh.pulls[1].comments = [];
   f.save(fresh);
+  const held = args => {
+    const before = f.state();
+    const blocked = f.state();
+    blocked.issues[8].labels = [{ name: "ready-for-agent" }, { name: "execution-paused" }];
+    f.save(blocked);
+    f.call(args, /Issue execution is paused/);
+    assert.deepEqual(f.state().pulls[1].comments, before.pulls[1].comments);
+    assert.deepEqual(f.state().events, before.events);
+    f.save(before);
+  };
+  held([...independent, "--confirmed-new"]);
   const verifier = f.call([...independent, "--confirmed-new"]);
   assert.match(callerBrief(verifier), /Read and follow .*pr-verifier\.md before deciding/);
   const view = f.call(["inspect", url, "--assignment", verifier.task, "--workspace", join(f.path, "reader")]);
@@ -677,6 +688,8 @@ test("standalone Shipping can prepare and publish independently with the origina
   const { publication } = f.call(["verdict", url, "--assignment", verifier.task, "--head", view.head,
     "--workspace", view.workspace, "--outcome", "PASS", "--body-file", f.input("verdict.md", "Reviewed the agreed behavior.")]);
   const land = ["land", url, "--verifier", verifier.task, "--publication", publication];
+  held(["receive", url, ...land.slice(2), "--authorize"]);
+  held([...land, "--authorize"]);
   f.call(land, /requires the coordinator/);
   assert.equal(f.state().events.filter(event => event.action === "merge").length, 0);
   const current = f.git(workspace, "rev-parse", f.base);

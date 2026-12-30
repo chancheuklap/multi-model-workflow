@@ -35,6 +35,8 @@ User invokes with a map (URL or number) or a decision ticket. Given only the tic
 4. If the ticket is beyond the destination, rule it [out of scope](../references/wayfinder/map-format.md#fog-of-war-vs-out-of-scope). Otherwise write the answer and its evidence under `Result` in the ticket body (or save the full [research](../../research/SKILL.md) report on a `wayfinder:research` ticket), **close** the issue, and **add a context pointer** under the map's `## Decisions so far` heading.
 5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that another ticket sits beyond the destination, rule it out of scope rather than resolving it on the route. If the decision invalidates other parts of the map, update or close those tickets.
 
+When closing a map or decision ticket, including one invalidated by another decision, remove any `execution-paused`, `ready-for-agent`, `ready-for-human` and `needs-triage` labels. Keep its type and repository labels.
+
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.
 
 When no open tickets remain and **Not yet specified** is empty, deliver the destination. For a spec destination or multi-ticket scope, give the map to [to-spec](../../to-spec/SKILL.md). Include a request for execution tickets only when the destination calls for a breakdown or implementation. For a single-ticket implementation authorized in Notes, hand the agreed scope directly to [to-tickets](../../to-tickets/SKILL.md) and the execution playbook. Close the map when its requested outcome is complete.
