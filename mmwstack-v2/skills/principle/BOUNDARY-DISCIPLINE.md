@@ -1,5 +1,5 @@
 # Boundary Discipline
 
-Validate, parse, narrow types, and handle errors where untyped external data crosses a system boundary (CLI args, config files, env vars, JSON payloads, RPC, DB rows, external APIs, network). Catch an error where the code can recover or translate it for the caller. Otherwise let it propagate. Inside, trust the parsed domain types with no re-validation, no redundant nil checks, and no unverified casts. Keep transport and framework types out of the domain interface. Keep business rules independent of external effects. Where framework calls or external effects obscure a business rule, isolate the rule in a pure function behind a thin shell.
+Validate, narrow types, and handle errors where data crosses a system boundary (CLI args, config files, external APIs, network). Inside, trust the types: no re-validation and no redundant nil checks. Parse raw data into domain types at the boundary, and keep transport and framework types out of the public surface. Business logic lives in pure functions with no framework dependencies. The shell that calls them is thin.
 
-Before adding another check, identify what crossed a trust boundary or invalidated the earlier guarantee. Keep business invariants enforceable when state changes.
+Two tests. Is this data crossing a boundary right now? If not, the validation is redundant. Can this be a pure function the shell just calls? If yes, extract it.
