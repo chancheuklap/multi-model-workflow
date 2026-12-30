@@ -14,16 +14,16 @@ Use **Open** for a new repository task, **Update** as work progresses, and **Spl
 
 ## Issue template
 
-Name the affected behavior, decision topic or result in the issue title. Keep the original question in the body. Include optional sections only when applicable. Publish clean headings without annotations. Keep the original report and evidence across transitions. Change only workflow labels, creating missing ones as needed.
+Name the affected behavior, decision topic or result in the issue title. Keep the original question in the body. Include optional sections only when applicable. Publish clean headings without annotations. Keep the original report and evidence across transitions. At creation, add only the exact workflow labels specified for that purpose. Preserve repository labels.
 
 | Purpose | Type and body |
 | --- | --- |
 | Intake or investigation | `mmw:problem` with the original observation, request or question under `## Problem`. Add `needs-triage` only for a pending operator decision. |
 | Execution | `mmw:ticket` with the [ticket fields](references/ticket.md). |
 | Spec | `mmw:spec` with the [reviewed spec](../to-spec/SKILL.md#publish) and original report in Problem Statement. |
-| Wayfinder | [Map](../mmw-mode/references/wayfinder/map-format.md#the-map-body) (`mmw:map`) or [decision ticket](../mmw-mode/references/wayfinder/map-format.md#decision-tickets-and-frontier-query) (`wayfinder:<type>`, `## Question`). |
+| Wayfinder | [Map](../mmw-mode/references/wayfinder/map-format.md#the-map-body) (`mmw:map`) or [decision ticket](../mmw-mode/references/wayfinder/map-format.md#decision-tickets-and-frontier-query) (`wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling` or `wayfinder:task`, with `## Question`). |
 
-Use one type label. Specs, maps and decision tickets have no queue label. Include `## Evidence` for linked or quoted reproductions, traces, measurements or prototype observations and `## Findings and decisions` for settled choices, reasons and sources. Keep spec review decisions on the spec.
+Start with one type label. Specs, maps and decision tickets have no queue label. Include `## Evidence` for linked or quoted reproductions, traces, measurements or prototype observations and `## Findings and decisions` for settled choices, reasons and sources. Keep spec review decisions on the spec.
 
 ## Update
 
@@ -33,7 +33,7 @@ When a problem becomes one independently verifiable assignment or its scope chan
 
 Rely on confirmed `gh` output for routine issue, body, comment and label writes. [Read back](../mmw-mode/references/principles/prove-it-works.md) asynchronous or unconfirmed mutations. On publication, compare native sub-issue parents and **Blocked by** edges with the intended relationships.
 
-Return `ready-for-agent` tickets when direct blockers clear. Only the main chat writes `Handoff`, `Result` and closes issues.
+Only the main chat writes `Handoff`, `Result` and closes issues.
 
 - `## Handoff` — Record the PR URL as soon as it opens. On transfer name the assignee, remaining work, next action, review links and pending decisions. Mark stacks handed to the operator as awaiting merge.
 - `## Result` — At close record the actual outcome, proof, PR or artifact link, remaining work or reason for exclusion. For code, record the verified merge into the assigned trunk (including `project/<slug>` and cross-repo tickets) even after automatic closure. Close delivered issues still open. Link child results and close parents only after all required outcomes and the parent goal are met. For maps use `Destination`, `Decisions so far` or `Out of scope`.

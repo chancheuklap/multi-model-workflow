@@ -20,7 +20,7 @@ _Avoid_: 票, 单票, 多票, 新票. For actions, use the ticket name in full i
 The common form for intake, a Wayfinder map or **decision ticket**, a published **spec**, an **execution ticket**, and its result. The issue body holds the current findings, decisions, and **agreed work**. Comments retain new evidence and the reasons for a change of direction. Open, Update, and Split are ways [to-tickets](../../../skills/to-tickets/SKILL.md) uses the form at different points in the work.
 
 **Type label**:
-The label for the **work issue**'s current purpose. `mmw:problem` identifies intake or investigation, `mmw:spec` a published **spec**, and `mmw:ticket` an **execution ticket**. `mmw:map` identifies a **map issue**. A `wayfinder:<type>` label selects the method for resolving a **decision ticket**. An issue has one type at a time and keeps its original report and evidence when its purpose changes.
+The label for the **work issue**'s current purpose. `mmw:problem` identifies intake or investigation, `mmw:spec` a published **spec**, and `mmw:ticket` an **execution ticket**. `mmw:map` identifies a **map issue**. `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling` and `wayfinder:task` select the method for a **decision ticket**. An issue has one type at a time and keeps its original report and evidence when its purpose changes.
 
 **Spec**:
 The record of the problem, agreed behavior, scope, and decisions that guide implementation and testing. The operator reviews it. An engineering choice the author makes while writing it is identified as "this spec's decision."
@@ -79,7 +79,7 @@ A **decision ticket** for a prerequisite action, such as obtaining access so an 
 Who can resolve a **decision ticket**. A *human-in-the-loop* (HITL) question requires the operator's own answer. The agent can resolve an *AFK* (away from keyboard) **ticket** while the operator is away. A **task ticket** can be either.
 
 **Decision frontier**:
-The map's open, unblocked, unclaimed **decision tickets**. A *claim* is the GitHub assignee set before work starts. Choosing from the frontier leaves a **ticket** claimed by another session with its assignee.
+The map's open, unpaused, unblocked, unclaimed **decision tickets**. A *claim* is the GitHub assignee set before work starts. Choosing from the frontier leaves a **ticket** claimed by another session with its assignee.
 _Avoid_: 无阻塞票 or 可并行票 as a type. State which ticket is unblocked or available.
 
 **Fog of war**:
@@ -122,10 +122,17 @@ An issue that supplies a result another issue needs before it can start. GitHub 
 _Avoid_: 前置票, 直接依赖票.
 
 **Queue label**:
-The single label indicating who can act next. `ready-for-agent` identifies agent work, `ready-for-human` an action for a person, and `needs-triage` a pending operator decision. A problem can also await triage. **Spec issues**, **map issues** and **decision tickets** have no queue label.
+An active **execution ticket** has one next actor. Switch between `ready-for-agent` for agent work, `ready-for-human` for a human action and `needs-triage` for an operator decision. A problem carries `needs-triage` only while awaiting that decision. **Spec issues**, **map issues** and **decision tickets** have no queue label.
+
+**Label lifecycle**:
+Use only the workflow labels defined here. Preserve repository labels throughout. Open with one **type label** and replace it on conversion. A spec keeps its type when split into child tickets.
+
+- Pause any open issue by replacing its queue, if present, with `execution-paused`. A pause takes precedence over a stale queue label.
+- On authorized resume, remove `execution-paused` and choose the queue for the current purpose and next actor.
+- On closure, remove queue and pause labels. Keep the type for searches.
 
 **Ticket frontier**:
-The set of open **execution tickets** whose **direct blockers** are complete. The execution playbook receives the `ready-for-agent` **tickets** on this frontier when the operator authorizes work.
+The set of open, unpaused **execution tickets** whose **direct blockers** are complete. The execution playbook receives the `ready-for-agent` **tickets** on this frontier when the operator authorizes work.
 _Avoid_: frontier alone when the decision frontier or [merge frontier](../pull-request-delivery/GLOSSARY.md) could also be meant.
 
 **Ticket handoff**:
