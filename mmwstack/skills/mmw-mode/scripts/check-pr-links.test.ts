@@ -476,6 +476,15 @@ test("PR help after inline values and merge options remains read-only", () => {
 	expect(gh.calls()).toEqual([]);
 });
 
+test("PR help can share a short option group with other switches", () => {
+	const gh = fakeGh();
+	for (const flags of ["-dh", "-hd", "-fh=true", "--help=1"]) {
+		expect(shell(`gh pr create ${flags}`, homeRepo, "after", gh).decision).toBe("allow");
+	}
+	expect(shell("gh pr merge 55 -sh", homeRepo, "before", gh).decision).toBe("allow");
+	expect(gh.calls()).toEqual([]);
+});
+
 test("help text used as a flag value does not exempt a real PR command", () => {
 	for (const command of [
 		"gh pr create --title '--help' --fill",
@@ -483,6 +492,8 @@ test("help text used as a flag value does not exempt a real PR command", () => {
 		"gh pr create --label --help",
 		"gh pr create -m --help",
 		"gh pr create -ft --help",
+		"gh pr create -th",
+		"gh pr create -dh=false",
 		"gh pr create --help --help=false",
 	]) {
 		expect(shell(command, homeRepo, "after").decision).toBe("deny");
