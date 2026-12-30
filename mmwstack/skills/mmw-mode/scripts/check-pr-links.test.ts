@@ -447,6 +447,37 @@ test("reads the PR of a registered repository by its head branch and slug", () =
 	expect(gh.calls()).toEqual(["pr view feat/7-x --repo owner/other --json body,baseRefName,headRefName,url"]);
 });
 
+test("PR help does not look up a saved PR or leave a Stop retry", () => {
+	const gh = fakeGh();
+	const command = "gh pr checks --help && gh pr create --help && gh pr ready --help";
+	expect(shell(command, homeRepo, "after", gh)).toEqual({ decision: "allow" });
+	expect(shell("gh pr create --help --repo owner/home", homeRepo, "after", gh)).toEqual({ decision: "allow" });
+	expect(shell("gh pr create --draft --help=true", homeRepo, "after", gh)).toEqual({ decision: "allow" });
+	expect(shell("gh pr merge 5 -h", homeRepo, "before", gh)).toEqual({ decision: "allow" });
+	expect(shell("gh pr edit 5 --base main --help", homeRepo, "after", gh)).toEqual({ decision: "allow" });
+	expect(gh.calls()).toEqual([]);
+});
+
+test("PR help in the same shell leaves the returned URL bound to the real write", () => {
+	const prUrl = "https://github.com/owner/ticketed/pull/55";
+	const command = "gh pr create --help && gh pr create --fill";
+	const gh = fakeGh({ body: "no ticket", baseRefName: "main", headRefName: "feat/7-x", url: prUrl });
+	const result = decide(JSON.stringify({ kind: "shell", command, cwd: ticketedRepo, phase: "after", prUrl }), gh);
+	expect(result).toMatchObject({ decision: "deny", retry: { selector: prUrl } });
+	expect(gh.calls()).toEqual([expect.stringContaining(`pr view ${prUrl} `)]);
+});
+
+test("help text used as a flag value does not exempt a real PR command", () => {
+	for (const command of [
+		"gh pr create --title '--help' --fill",
+		"gh pr edit 5 --body -h",
+		"gh pr create --label --help",
+		"gh pr create --help --help=false",
+	]) {
+		expect(shell(command, homeRepo, "after").decision).toBe("deny");
+	}
+});
+
 test("keeps the saved PR pending when it cannot be read", () => {
 	const result = shell("gh pr create --fill", ticketedRepo, "after");
 	expect(result.decision).toBe("deny");

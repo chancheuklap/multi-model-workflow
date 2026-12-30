@@ -349,7 +349,6 @@ function parsePullRequest(value) {
 
 const GH_READ_TIMEOUT_MS = 3000;
 
-// For branch selectors, `gh pr view <branch>` finds only open PRs, so a non-timeout miss falls back to `gh pr list --state all`.
 function readPullRequest(selector, target, dir) {
 	const existingDir = dir && fs.existsSync(dir) ? dir : null;
 	const cwd = existingDir ?? (target.repoDir && fs.existsSync(target.repoDir) ? target.repoDir : undefined);
@@ -451,7 +450,16 @@ function decide(event) {
 	const phase = event.phase === "after" ? "after" : "before";
 	let dir = event.cwd;
 	const commands = parse(event.command, 0, false).commands;
-	const actionOf = (words) => PR_COMMANDS.find(pr => pr.words.every((word, k) => words[k] === word))?.action;
+	const actionOf = (words) => {
+		const action = PR_COMMANDS.find(pr => pr.words.every((word, k) => words[k] === word))?.action;
+		if (!action) return;
+		const help = words.findLastIndex(word => /^(?:--help|-h)(?:=|$)/.test(word));
+		if (help < 0 || words.includes("--") || words.includes(UNKNOWN)) return action;
+		if (!/^(?:--help|-h)(?:=true)?$/.test(words[help])) return action;
+		const previous = words[help - 1];
+		if (!previous.startsWith("-") || FLAGS_WITHOUT_FINAL_BODY.has(previous) || previous === "--draft") return;
+		return action;
+	};
 	const prUrl = event.prUrl && commands.filter(({ words }) => actionOf(words)).length === 1 ? event.prUrl : undefined;
 	const failures = [];
 	for (const { words } of commands) {
