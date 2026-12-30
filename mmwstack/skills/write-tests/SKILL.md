@@ -7,7 +7,7 @@ description: "Write tests through a test seam while landing behavior, regression
 
 You are the agent landing this ticket's code. Apply this during that implementation. Reviewing these tests is not a step of this cycle.
 
-Use the expected behavior, acceptance criteria and test precedent supplied by the spec's Testing Decisions, the ticket, or the brief. Use [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) for those decisions. Use [principle-self-explanatory](../mmw-mode/references/principles/self-explanatory.md) for test names and interface vocabulary, and respect ADRs in the area you're touching. Follow the project's existing test runner and fixture conventions. Before adding test helpers, mocks, or fixture generators, apply [principle-start-from-what-exists](../mmw-mode/references/principles/start-from-what-exists.md).
+Use the expected behavior, acceptance criteria and test precedent supplied by the spec's Testing Decisions, the ticket, or the brief. Use [principle-baseline-is-the-contract](../mmw-mode/references/principles/baseline-is-the-contract.md) if it is unclear which details the source settles. Name tests for the observable behavior and use established interface vocabulary. Respect ADRs and follow the project's existing test runner and fixture conventions. Check adjacent tests for reusable helpers, mocks or fixture generators. Apply [principle-start-from-what-exists](../mmw-mode/references/principles/start-from-what-exists.md) if a new test mechanism requires a nontrivial choice.
 
 Consult the [examples](references/tests.md) for a concrete case and [mocking.md](references/mocking.md) when writing a mock.
 
@@ -47,7 +47,7 @@ When fixing a bug with a clear, cheap test path, make the broken behavior execut
 5. **Fix the bug.** Make the smallest production change that satisfies the intended behavior while preserving nearby contracts.
 6. **Rerun the regression test.** Confirm the test now passes.
 
-Keep the regression test focused on the bug. Avoid broad fixture churn or unrelated coverage expansion. If the bug is flaky, make the test deterministic where possible and document the signal being locked down. If the bug exposes a broader class of failures, first land the focused regression path, then consider additional sibling coverage.
+Keep the regression test focused on the bug. Avoid broad fixture churn or unrelated coverage expansion. If the bug is flaky, make the test deterministic where possible and document the signal being locked down. If an intermittent test cannot reliably distinguish the outcome, follow [When a failing test is impractical](#when-a-failing-test-is-impractical). If the bug exposes a broader class of failures, first land the focused regression path, then consider additional sibling coverage.
 
 Done when the regression test failed for the intended reason before the fix and passes after it.
 
@@ -56,6 +56,8 @@ Done when the regression test failed for the intended reason before the fix and 
 Do not force a test when it would be impractical. If the available test would require broad harness setup, brittle mocks, slow end-to-end infrastructure, production-only state, vague reproduction steps, or large unrelated fixture churn, skip adding a new test and use the closest useful verification instead.
 
 Use the closest executable regression check instead: a targeted script, manual reproduction command, browser automation, snapshot comparison, log assertion, or focused integration check.
+
+For an intermittent bug, compare the before-and-after observations under the same reproduction protocol from [Bug fix](../mmw-mode/playbooks/bug-fix.md). Record an inconclusive result when the observations cannot distinguish fixed from unfixed behavior.
 
 Prefer no new test over a bad test. Run the check on the affected path and record what it cannot prove.
 

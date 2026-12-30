@@ -9,9 +9,9 @@ Check the authorized diff against its base branch (default `main`) and remove un
 
 ## Focus Areas
 
-- Defensive checks or try/catch blocks that are abnormal for trusted code paths ([principle-boundary-discipline](../mmw-mode/references/principles/boundary-discipline.md), [principle-subtract-before-you-add](../mmw-mode/references/principles/subtract-before-you-add.md))
+- Defensive checks or try/catch blocks that are abnormal for trusted code paths. Use [principle-boundary-discipline](../mmw-mode/references/principles/boundary-discipline.md) when deciding whether an earlier guarantee still holds.
 - Casts to `any` used only to bypass type issues
-- Deeply nested code that should be simplified with early returns ([principle-minimize-reader-load](../mmw-mode/references/principles/minimize-reader-load.md))
+- Deeply nested code that should be simplified with early returns
 - New code that duplicates a neighboring implementation or departs from an established local idiom without a reason
 
 ## Guardrails

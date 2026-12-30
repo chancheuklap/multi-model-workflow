@@ -10,6 +10,11 @@ import subprocess
 import tarfile
 import zipfile
 
+if __package__:
+    from .generate_principles_index import INDEX_PATH, SKILL_PATH, render_principles_index
+else:
+    from generate_principles_index import INDEX_PATH, SKILL_PATH, render_principles_index
+
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "https://github.com/chancheuklap/multi-model-workflow"
 FORBIDDEN = re.compile(rb"/Users/[^/\s]+/|-----BEGIN [A-Z ]*PRIVATE KEY-----|github_pat_[a-zA-Z0-9_]{30,}|gh[pousr]_[a-zA-Z0-9]{36,}|sk-(?:proj-)?[a-zA-Z0-9_-]{40,}")
@@ -90,6 +95,7 @@ def bundle(dispatch: Path, version: str, installed_revision: str | None = None) 
                 omitted.add(entry.name)
                 continue
             files[entry.name] = archive.extractfile(entry).read()
+    files[INDEX_PATH] = render_principles_index(files[SKILL_PATH])
     omitted_links = dict.fromkeys(omitted, "blob")
     omitted_links.update(dict.fromkeys(parent_paths(omitted) - parent_paths(files), "tree"))
     for path in files:

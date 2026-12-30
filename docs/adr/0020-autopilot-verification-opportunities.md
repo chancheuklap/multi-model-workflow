@@ -9,7 +9,7 @@ A lost launch reply and a lost verdict need different recoveries. The native hos
 
 ## Decision
 
-Use the original repository, assignment and agreed outcome across revisions and hosts. Bind a project repair to its original review and consolidated findings. Retain evidence of starts, published outcomes, repair allocations and pauses in the existing native dispatch or PR records. The same reconciliation and attempt rules apply with a CLI or native tools. [Verification limits](../../mmwstack/skills/mmw-mode/references/verification-limits.md) defines the decision surface.
+Use the original repository, assignment and agreed outcome across revisions and hosts. Bind a project repair to its original review and consolidated findings. Retain evidence of starts, published outcomes, repair allocations and pauses in the existing native dispatch or PR records. The same reconciliation and attempt rules apply with a CLI or native tools. [Verification limits](https://github.com/chancheuklap/multi-model-workflow/blob/be26f136b658e4f0bcd8b5e65fd4d3baa507146b/mmwstack/skills/mmw-mode/references/verification-limits.md) defines the decision surface.
 
 A confirmed start spends the opportunity. A second launch of the same attempt requires proof the first never started and cannot still start. A first ordinary FAIL allows one repair and one fresh Verify. A project repair has its repair allocated and receives one Verify. Preserve a terminal failure with its evidence and the coordinator receipt, and pause that scope until the operator changes its disposition. Each applicable review axis retains its first result.
 

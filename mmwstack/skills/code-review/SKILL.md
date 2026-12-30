@@ -15,7 +15,7 @@ Read the spec and landed execution tickets for the agreed scope. List undelivere
 
 ## Fan out
 
-Reuse an existing clean checkout already at the reviewed commit, or create one detached-HEAD read-only checkout at that commit with no review branches. For project delivery, bind each axis to the original project review and reviewed commit. Check saved dispatch records and record each eligible launch before starting it. Dispatch the applicable axes with available inputs in parallel via [host-dispatch](../host-dispatch/SKILL.md) with the `code review` role. Give each the shared checkout path, frozen diff range, spec or its recorded status, landed tickets, the standards files that govern the changed paths (including root or path-scoped agent instruction files, `CODING_STANDARDS.md`, `docs/RULES.md`, and referenced ADRs), and the reference for its axis. The reviewer leaves the reviewed files unchanged and pushes nothing. Include the instruction to [assess the finding](../mmw-mode/references/assess-findings.md) before reporting a blocker.
+Reuse an existing clean checkout already at the reviewed commit, or create one detached-HEAD read-only checkout at that commit with no review branches. For project delivery, bind each axis to the original project review and reviewed commit. Check existing reports and native assignment records before dispatch. Record each eligible launch before starting it. Dispatch the applicable axes with available inputs in parallel via [host-dispatch](../host-dispatch/SKILL.md) with the `code review` role. Give each the shared checkout path, frozen diff range, spec or its recorded status, landed tickets, the standards files that govern the changed paths (including root or path-scoped agent instruction files, `CODING_STANDARDS.md`, `docs/RULES.md`, and referenced ADRs), and the reference for its axis. The reviewer leaves the reviewed files unchanged and pushes nothing. Point reviewers to [Assess reported findings](../mmw-mode/references/assess-findings.md) when attribution, evidence or a supported path is disputed.
 
 | Axis | Reference |
 | --- | --- |
@@ -23,11 +23,11 @@ Reuse an existing clean checkout already at the reviewed commit, or create one d
 | Spec | [references/spec-reviewer.md](references/spec-reviewer.md) |
 | Tests | [references/tests-reviewer.md](references/tests-reviewer.md) |
 
-Collect every applicable report. Use the saved axis report when available. For a missing report use the applicable recovery route: [verification limits](../mmw-mode/references/verification-limits.md) when called by Shipping or the recovery steps in [host-dispatch](../host-dispatch/SKILL.md#not-run) for a direct call. Report missing proof with the unresolved axis.
+Collect every applicable report. For a missing result, recover the original assignment or publication and wait for any active reviewer. Retry a launch once only if the host proves it did not and cannot start. If a started result is unrecoverable, the start remains uncertain, or the retry cannot start, preserve the assignment and evidence and return `not run` for the affected axis. A new commit or session does not renew an axis.
 
 ## Check
 
-[Assess the findings](../mmw-mode/references/assess-findings.md) against the reviewed commit and the cited rules, requirements and code. For each supported finding, say whether the change introduced the defect, the defect already existed, or its cause is uncertain. A valid finding does not authorize a repair by itself.
+Check findings against the reviewed commit and the cited rules, requirements and code. If attribution, conflicting evidence or a doubtful supported path could change a conclusion, use [Assess reported findings](../mmw-mode/references/assess-findings.md). For each supported finding, say whether the change introduced the defect, the defect already existed, or its cause is uncertain. A valid finding does not authorize a repair by itself.
 
 A **hard finding** is a documented-standard breach, a spec finding, or a test finding you kept. A **judgement call** is a baseline smell.
 

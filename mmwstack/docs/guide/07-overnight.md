@@ -37,7 +37,7 @@ Walk through what each line buys you:
 
 For work across several PRs, [to-tickets](../../skills/to-tickets/SKILL.md#split) splits the agreed spec into execution tickets. Authorize [Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) to run the queue.
 
-To suspend a run, explicitly ask the agent to pause. The [Pause safely playbook](../../skills/mmw-mode/playbooks/pause-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note. A fresh chat picks the work up from that note through the Session pickup playbook. Saying "keep going" never triggers a pause.
+To suspend a run, explicitly ask the agent to pause. The [Pause safely playbook](../../skills/mmw-mode/playbooks/pause-safely.md) finishes or backs out of the current step, commits a work-in-progress checkpoint, and writes a resume note. When you authorize a fresh chat to continue, [Session pickup](../../skills/mmw-mode/playbooks/session-pickup.md) checks that note against the live issue, PR, and assignments before returning to the original workflow.
 
 ## What the loop does all night
 

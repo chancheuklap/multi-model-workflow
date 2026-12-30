@@ -104,13 +104,14 @@
         "mmwstack/agents/*.md",
         "mmwstack/docs/**/*.md",
         "mmwstack/skills/**/*.md",
+        "scripts/generate_principles_index.py",
         "mmwstack/skills/mmw-mode/scripts/host-dispatch.test.ts"
       ],
       "tests": [
         "mmwstack/skills/mmw-mode/scripts/host-dispatch.test.ts"
       ],
       "needs": [
-        "cmd:bun"
+        "cmd:bun", "cmd:python3"
       ],
       "ci": false,
       "ci_reason": "multi-model-workflow has no PR or deployment gate."
@@ -128,7 +129,7 @@
         "mmwstack/skills/mmw-mode/scripts/verification-limits.mjs",
         "mmwstack/skills/mmw-mode/references/{autopilot-owner,pr-verifier}.md",
         "mmwstack/skills/mmw-mode/scripts/pr-ticket-reference.mjs",
-        "mmwstack/skills/mmw-mode/references/ticket-frontier.md",
+        "mmwstack/skills/mmw-mode/playbooks/session-pickup.md",
         "mmwstack/skills/mmw-mode/playbooks/autopilot-full.md",
         "mmwstack/skills/host-dispatch/scripts/admission*.mjs",
         "mmwstack/skills/host-dispatch/scripts/plan-admission.mjs",
@@ -148,11 +149,24 @@
       "ci_reason": "multi-model-workflow has no PR or deployment gate."
     },
     {
+      "id": "wayfinder",
+      "run": "node --test mmwstack/tests/autopilot/query-wayfinder.test.mjs",
+      "inputs": [
+        "mmwstack/skills/mmw-mode/playbooks/wayfinder.md",
+        "mmwstack/skills/mmw-mode/scripts/{query-wayfinder,delivery-github,ticket-frontier,pr-ticket-reference}.mjs",
+        "mmwstack/tests/autopilot/query-wayfinder.test.mjs"
+      ],
+      "tests": ["mmwstack/tests/autopilot/query-wayfinder.test.mjs"],
+      "needs": ["cmd:node"],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
       "id": "autopilot-requirements",
       "run": "node --test mmwstack/tests/autopilot/select-spec.test.mjs",
       "inputs": [
         "mmwstack/skills/mmw-mode/scripts/select-spec.mjs",
-        "mmwstack/skills/mmw-mode/references/original-requirements.md",
+        "mmwstack/skills/mmw-mode/references/{pr-verifier,autopilot-owner}.md",
         "mmwstack/tests/autopilot/select-spec.test.mjs"
       ],
       "tests": [
@@ -184,7 +198,7 @@
         "mmwstack/skills/mmw-mode/scripts/land-pr.mjs",
         "mmwstack/skills/mmw-mode/scripts/land-pr.test.ts",
         "mmwstack/skills/mmw-mode/playbooks/shipping.md",
-        "mmwstack/skills/mmw-mode/references/{merge-preparation,post-merge-progress}.md"
+        "mmwstack/skills/mmw-mode/references/merge-preparation.md"
       ],
       "tests": [
         "mmwstack/skills/mmw-mode/scripts/watch-merge.test.ts",
@@ -201,7 +215,7 @@
         ".agents/skills/formal-verify-autopilot/**",
         "mmwstack/skills/mmw-mode/scripts/{autopilot,check-output,delivery-github,delivery-workspace,pr-ticket-reference,select-spec,ticket-frontier,ticket-frontier-github,verification-limits}.mjs",
         "mmwstack/skills/mmw-mode/playbooks/{autopilot-full,shipping}.md",
-        "mmwstack/skills/mmw-mode/references/verification-limits.md",
+        "mmwstack/skills/mmw-mode/playbooks/session-pickup.md",
         "mmwstack/skills/host-dispatch/scripts/admission.mjs"
       ],
       "tests": [],
@@ -215,7 +229,7 @@
       "inputs": [
         "mmwstack/skills/mmw-mode/scripts/verification-limits.mjs",
         "mmwstack/skills/mmw-mode/scripts/verification-limits.test.mjs",
-        "mmwstack/skills/mmw-mode/references/verification-limits.md"
+        "mmwstack/skills/mmw-mode/playbooks/session-pickup.md"
       ],
       "tests": ["mmwstack/skills/mmw-mode/scripts/verification-limits.test.mjs"],
       "needs": ["cmd:node"],

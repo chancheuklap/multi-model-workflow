@@ -58,7 +58,7 @@ An explicit suspension of in-flight work at an atomic boundary. The agent finish
 A record kept outside the chat context that tells the next agent the goal, verified progress, current state, next steps, important files, and known problems.
 
 **Session pickup**:
-Taking over work from a specific transcript, remote run, or pushed branch. The prior record establishes the decisions already made. The new agent checks inherited claims against the original goal on the real artifact and routes the remaining work.
+Recovering an assignment after a pause, transfer, or interruption. The new agent checks current authorization and reconciles the ticket, PR, host records, and existing results. Settled assignments, review attempts, merges, and watches carry forward. The original workflow owns the first unresolved action.
 
 **Resume point**:
 Where the next agent can continue after comparing the agreed scope with what actually landed. The pickup may also yield a finished recommendation, a decision to ratify or override a prior conclusion, or a postmortem of a failed run.

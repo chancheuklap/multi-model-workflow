@@ -1,19 +1,9 @@
 # Explain the Number
 
-## Plain counts
+Use this when interpreting a measurement or relying on it to make a decision. For plain counts of files, PRs, or items, verify the source and what was counted.
 
-Plain counts (PRs, files, items) need only a source check. Verify what was counted.
+State the decision the measurement bears on and what result would change it. Ask whether the run did the relevant work and whether the effect clears the observed variation. Limit the conclusion to what the measurement covers. Treat gaps within noise as inconclusive.
 
-## Existing results
+When reporting an existing result, keep the workload, run count, and spread with the number. For performance, include the limiter. For model evaluations, include the tasks, models and dropouts. Mark missing facts as unknown, distinguish missing evidence from a failed task, and name the gap if the result cannot support the choice.
 
-When reporting an existing measurement in a summary or review, keep its run count, spread, and limiter with the number (or mark them unknown) without re-running. For an eval, give the tasks and models instead of a limiter. If the evidence cannot support a choice, name the gap. Follow the active verification workflow for any required fresh proof.
-
-## New performance measurements
-
-For a performance number, run the [benchmark-checklist](../../../benchmark-checklist/SKILL.md) skill. For comparisons, **Ask "why not double?"** For a ballpark the user explicitly requested, follow the checklist’s one-run exception.
-
-## New model evaluations
-
-As coordinator, set the decision threshold and expected variation before trials. For an eval result, read each trial's output. Check claims about which instructions a candidate followed against its execution record. Ask whether every run did the task, whether the gap holds across trials and models, and whether the scenario matters. Limit the conclusion to the scenarios and models the trials cover. Report spread and dropouts. Distinguish missing evidence from a failed task. Treat gaps within noise as inconclusive.
-
-The Eval judge uses only the supplied rubric and anonymized outputs.
+Use [benchmark-checklist](../../../benchmark-checklist/SKILL.md) when producing a new performance number and [Eval](../../playbooks/eval.md) when running a model comparison.

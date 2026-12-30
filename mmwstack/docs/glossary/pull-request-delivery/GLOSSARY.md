@@ -29,11 +29,11 @@ The exact commit an Autopilot **PR owner** reports after finishing the change, c
 An implementer's own evidence that a change works on the real artifact. The independent **PR verifier** applies the relevant verification skills and uses the implementer's evidence where it already proves the outcome.
 
 **Merge-ready**:
-The state where checks, review threads, and conflicts are clear and the delivery has applicable evidence for the proposed merge. **Babysit** clears PR blockers within its remit. The **root coordinator** confirms applicable verification and merge authorization before merging.
+The state where checks, review threads, and conflicts are clear and the delivery has applicable evidence for the proposed merge. **Babysit** handles status and authorized readiness work. The coordinator confirms applicable verification and merge authority in Autopilot-full or Shipping.
 _Avoid_: ready without a qualifier when it could mean ready for review or ready for merge.
 
 **Landed**:
-A PR confirmed merged into its intended target, with the actual merge commit and parents checked against the prepared target and approved PR head.
+A PR confirmed merged into its intended target, with the actual merge commit and parents checked against the prepared target and approved PR head. A summary PR also requires the merged tree to match the candidate the operator approved.
 
 ### Queues, project branches, and landing
 
@@ -44,7 +44,7 @@ A branch collecting the PRs of one spec before they reach the repository's integ
 The PRs covered by an Autopilot assignment. [Autopilot-full](../../../skills/mmw-mode/playbooks/autopilot-full.md) schedules unblocked child tickets in parallel, merges authorized child PRs into the project branch, records and closes delivered tickets, and handles their post-merge follow-up. A dependent ticket starts when its prerequisite is confirmed, including a successful deployment when its dependency requires one.
 
 **Merge prep**:
-The **root coordinator**'s confirmation before merging that the evidence still applies to the PR and its current target. Use [Merge preparation](../../../skills/mmw-mode/references/merge-preparation.md) for changes to the target, applicability of evidence, or weakening of a gate.
+The coordinator's check that the evidence still applies to the PR and its current target. Consult [Merge preparation](../../../skills/mmw-mode/references/merge-preparation.md) when a changed target, weaker gate, or affected dependency needs judgment about the evidence before verification or landing.
 
 **Verification across a clean rebase**:
 [Merge preparation](../../../skills/mmw-mode/references/merge-preparation.md) permits reuse when the rebased tree exactly matches the old verified head merged into the new base, the criteria are unchanged, and current checks and affected evidence pass.
@@ -58,7 +58,9 @@ An agent independent of the PR author who checks the agreed outcomes at a named 
 A **PR verifier**'s judgment on a particular PR patch. `PASS` or `PASS+NOTES` satisfies the independent verification gate when the evidence still applies. `FAIL` blocks delivery until the assigned writer resolves the findings. `not run` marks missing proof and leaves the gate blocked. `REPAIRED` records the assigned writer's resolution at the corrected head alongside the original independent failure or project review.
 
 **PR verification**:
-The independent check of a settled PR head. The verdict identifies the checked revision and the evidence for each outcome, including any evidence carried forward. The coordinator checks the owner's receipts against the verifier's direct publication. Shipping uses project review and evidence for the checked merge result on a summary PR.
+One independent check per agreed scope of a settled PR head. The verdict identifies the checked revision and the evidence for each outcome, including evidence carried forward. The coordinator reconciles the verifier's direct publication with the assigned verifier and the settled PR. Shipping uses the project review and evidence for the checked merge result on a summary PR.
+
+On [Session pickup](../../../skills/mmw-mode/playbooks/session-pickup.md), the coordinator reuses a published verdict that still applies or waits for the active verifier. One replacement launch is available when the host confirms that the original launch never started and cannot still start. An unresolved start or missing result holds the affected delivery.
 
 ### Babysitting and review
 
@@ -72,7 +74,7 @@ A batch of verified fixes published together so one round of checks covers them.
 A GitHub discussion that still awaits disposition. The comment is a claim to check against the code. A CI pass does not resolve the thread.
 
 **Review-thread triage**:
-The disposition of a human or automated review comment per [Babysit](../../../skills/mmw-mode/playbooks/babysit.md). [Assess the finding](../../../skills/mmw-mode/references/assess-findings.md) before deciding whether it needs a repair or an operator decision.
+The disposition of a human or automated review comment under [Babysit](../../../skills/mmw-mode/playbooks/babysit.md). [Assess the finding](../../../skills/mmw-mode/references/assess-findings.md) when conflicting evidence, uncertain cause, or a disputed supported scenario could change that disposition.
 
 ### Post-merge CI/CD watch
 

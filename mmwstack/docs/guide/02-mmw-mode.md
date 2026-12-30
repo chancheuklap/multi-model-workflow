@@ -9,8 +9,7 @@
 ```mermaid
 flowchart TD
     A[Your prompt] --> B[mmw-mode]
-    B --> C[Read the Principles section]
-    C --> T[Open or reuse the GitHub work issue]
+    B --> T[Open or reuse the GitHub work issue]
     T --> D{Match the playbook}
     D -->|Read-only question| E[Investigation]
     D -->|Defect| F[Bug fix]
@@ -30,7 +29,7 @@ flowchart TD
     W --> K
 ```
 
-The diagram shows the common routes. The main chat uses [to-tickets](../../skills/to-tickets/SKILL.md) to record findings, decisions and handoffs on the work issue. Each subagent receives the work issue for its assignment. The [playbook directory](../../skills/mmw-mode/playbooks/) has the full set, including [Opening a PR](../../skills/mmw-mode/playbooks/opening-a-pr.md), [Babysit](../../skills/mmw-mode/playbooks/babysit.md) for PR status and blockers, and [Shipping](../../skills/mmw-mode/playbooks/shipping.md) for delivery of a standalone PR or a completed project.
+The main chat uses [to-tickets](../../skills/to-tickets/SKILL.md) to record findings, decisions and handoffs on the work issue. Each subagent receives the work issue for its assignment. The [playbook directory](../../skills/mmw-mode/playbooks/) has the full set, including [Opening a PR](../../skills/mmw-mode/playbooks/opening-a-pr.md), [Babysit](../../skills/mmw-mode/playbooks/babysit.md) for PR status and blockers, and [Shipping](../../skills/mmw-mode/playbooks/shipping.md) for delivery of a standalone PR or a completed project. Agents consult [principles](./08-principles.md) at the decisions that call for them.
 
 Ask for [Wayfinder](../../skills/mmw-mode/playbooks/wayfinder.md) to chart a map or resume work on a decision ticket. When the map's questions are settled, [to-spec](../../skills/to-spec/SKILL.md) can turn the recorded decisions into a spec. The [design guide](04-design.md#settle-decisions-across-sessions) follows a decision through both steps.
 

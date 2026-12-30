@@ -159,12 +159,12 @@ Green is not the same as safe. When you're ready to merge, say so in chat:
 /mmw-mode ship pr 123.
 ```
 
-For **one PR**, the [Shipping playbook](../../skills/mmw-mode/playbooks/shipping.md) checks the upkeep needed for that change, then uses existing independent evidence or assigns one verifier. The verifier checks the proposed revision against the original requirements and publishes all findings directly on the PR. The original writer fixes confirmed findings together, and Shipping records the original result and the writer's correction separately.
+For **one PR**, the [Shipping playbook](../../skills/mmw-mode/playbooks/shipping.md) checks the upkeep needed for that change, then uses existing independent evidence or assigns one verifier. The verifier checks the proposed revision against the original requirements and publishes all findings directly on the PR. After the original writer fixes confirmed findings together, Shipping carries the original verdict and the writer's resolution forward as `REPAIRED`.
 
 For **a project**, [Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) runs the child tickets through verification, merge into the project branch, and post-merge follow-up. Once the required child results are complete, Shipping reviews the combined changes once, handles findings, and checks upkeep across the whole delivery. The agent then asks for your approval of the checked summary PR. A change to either revision in the proposed merge requires checking the new combination and obtaining approval again.
 
 Shipping checks the app and formal verification skills and the project glossary for changes the delivery requires. For example, a new user path may need a reusable check, and two tickets may need to agree on the same business term. The coordinator reuses evidence that still applies and assigns only the upkeep needed for the changed scope.
 
-After an authorized merge, the coordinator confirms that the approved revisions landed, records the result, observes required deployment outcomes, and cleans up the delivered workspaces it can prove are idle. If interrupted, the coordinator picks up from the recorded merge.
+After an authorized merge, the coordinator confirms that the expected revisions landed and, for a summary PR, that GitHub merged the approved file contents. The coordinator records the result, follows any required deployment, and releases clean, idle workspaces. If interrupted, the coordinator uses [Session pickup](../../skills/mmw-mode/playbooks/session-pickup.md) to recover the existing merge, result, and watch before resuming delivery.
 
 Next: [Run work while you sleep](./07-overnight.md).

@@ -191,6 +191,11 @@ test("the main chat sees the coding delegates' principle triggers and leaf links
 	expect(triggers(inline)).toEqual(triggers(index.replaceAll("(principles/", "(references/principles/")));
 });
 
+test("the checked-in coding delegate principles index matches generation", () => {
+	const result = Bun.spawnSync(["python3", "scripts/generate_principles_index.py", "--check"], { cwd: repoRoot });
+	expect({ exitCode: result.exitCode, stderr: result.stderr.toString() }).toEqual({ exitCode: 0, stderr: "" });
+});
+
 test("delivery roles can finish their work without reading coordinator playbooks", () => {
 	const mode = join(mmwstackRoot, "skills/mmw-mode");
 	const links = (path: string) => Array.from(
@@ -205,4 +210,26 @@ test("delivery roles can finish their work without reading coordinator playbooks
 	expect(links("references/autopilot-owner.md")).toContain(join(mode, "playbooks/opening-a-pr.md"));
 	expect(links("playbooks/autopilot-full.md").filter(path => path.endsWith("/shipping.md"))).toHaveLength(1);
 	expect(links("playbooks/shipping.md")).not.toContain(join(mode, "playbooks/autopilot-full.md"));
+});
+
+test("delivery readers do not route through retired manuals or the full check configuration", () => {
+	const retired = [
+		"original-requirements.md", "ticket-frontier.md", "verification-limits.md",
+		"post-merge-progress.md", "wayfinder/map-format.md", "opening-a-pr/visuals.md",
+		"autopilot-actions.md", "project-closeout.md", "formal-verify-contract.md",
+		"verification-record.md", "owner-fallback.md",
+	];
+	const mode = join(mmwstackRoot, "skills/mmw-mode");
+	const live = ["skills", "agents", "docs"].flatMap(dir => walkMarkdownFiles(join(mmwstackRoot, dir)));
+	live.push(...walkMarkdownFiles(join(repoRoot, ".agents/skills")), join(mmwstackRoot, "README.md"),
+		join(repoRoot, ".agents/checks.json"), join(repoRoot, "AGENTS.md"));
+	const files = live.map(file => [file, readFileSync(file, "utf8")] as const);
+	for (const name of retired) {
+		expect(existsSync(join(mode, "references", name))).toBe(false);
+		expect(files.filter(([, text]) => text.includes(name)).map(([file]) => file)).toEqual([]);
+	}
+	for (const role of ["autopilot-owner", "pr-verifier"]) {
+		const prompt = readFileSync(join(mode, "references", role + ".md"), "utf8");
+		expect(prompt).not.toContain("repo-checks/references/checks.md");
+	}
 });
