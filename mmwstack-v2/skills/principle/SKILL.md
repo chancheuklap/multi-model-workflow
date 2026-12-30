@@ -41,8 +41,6 @@ Read the linked leaf reference in full when a trigger below fires.
 
 ## Baseline engineering principles
 
-For direct reference or when requested by name:
-
-- [principle-minimize-reader-load](MINIMIZE-READER-LOAD.md)
-- [principle-boundary-discipline](BOUNDARY-DISCIPLINE.md)
-- [principle-test-behavior-not-implementation](TEST-BEHAVIOR-NOT-IMPLEMENTATION.md)
+- [principle-minimize-reader-load](MINIMIZE-READER-LOAD.md). Reviewing layers that only forward calls (see the [deletion test](../codebase-design/SKILL.md#principles)) or tracing hidden or mutable state.
+- [principle-boundary-discipline](BOUNDARY-DISCIPLINE.md). Handling external data or errors, adding a validation check, or separating business rules from framework calls and external effects.
+- [principle-test-behavior-not-implementation](TEST-BEHAVIOR-NOT-IMPLEMENTATION.md). Writing or reviewing tests, especially when a refactor breaks a test without changing observable behavior.

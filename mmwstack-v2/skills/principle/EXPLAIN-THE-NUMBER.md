@@ -10,9 +10,7 @@ When reporting an existing measurement in a summary or review, keep its run coun
 
 ## New performance measurements
 
-Check that the timed work ran and produced correct results. Count errors. For a ballpark the user explicitly requested, one run is enough. Say it was one run.
-
-For comparisons, **ask "why not double?"** Identify the limiting resource from a profile or counters. Run each side at least five times with comparable production settings, alternating sides. Report the median, range, and impact on the end-to-end task. If the spread exceeds the effect, report no measurable difference.
+For a performance number, run the [benchmark-checklist](../benchmark-checklist/SKILL.md) skill. For comparisons, **Ask "why not double?"** For a ballpark the user explicitly requested, follow the checklist’s one-run exception.
 
 ## New model evaluations
 
