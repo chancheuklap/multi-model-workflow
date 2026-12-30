@@ -140,14 +140,14 @@ class InstalledRevisionPackageTest(unittest.TestCase):
         models.write_text("## mmwstack-v2\n" + "".join(
             f"| {role} | gpt-test high | Gemini Neon (High) | medium |\n" for role in V2_ROLES))
         root = self.repo / "mmwstack-v2"
-        for skill in ("implement", "implement-spec", "code-review", "no-comments", "to-tickets"):
+        for skill in ("implement", "implement-spec", "pr", "code-review", "no-comments", "to-tickets"):
             path = root / "skills" / skill
             path.mkdir(parents=True)
             (path / "SKILL.md").write_text(f"---\nname: {skill}\ndescription: Example\n---\nBody\n")
         (root / "LICENSE").write_text("License")
-        owner = root / "skills/implement"
-        for name in ("PR-OWNER.md", "PR-VERIFIER.md"):
-            (owner / name).write_text("Assignment")
+        pr = root / "skills/pr"
+        for name in ("PR-BODY.md", "PR-OWNER.md", "PR-VERIFIER.md"):
+            (pr / name).write_text(name)
         self.git("add", "mmwstack-v2")
         self.commit({})
         (root / "skills/no-comments/COMMENT-SICKO.md").write_text("Cleanup")
@@ -177,6 +177,9 @@ class InstalledRevisionPackageTest(unittest.TestCase):
         with zipfile.ZipFile(output) as archive:
             self.assertEqual(json.loads(archive.read("plugin.json"))["name"], "mmwstack-v2-cloud")
             self.assertEqual(archive.read("skills/implement/mmwstack-models.md"), models.read_bytes())
+            for name in ("PR-BODY.md", "PR-OWNER.md", "PR-VERIFIER.md"):
+                self.assertEqual(archive.read(f"skills/pr/{name}"), name.encode())
+                self.assertNotIn(f"skills/implement/{name}", archive.namelist())
             self.assertEqual(archive.read("skills/no-comments/COMMENT-SICKO.md"), b"Cleanup")
             for name in ("check.mjs", "cloud.mjs", "cloud-toolchain.mjs", "checks.schema.json",
                          "selectors/node-test.mjs", "selectors/vitest.mjs", "selectors/_shared.mjs"):

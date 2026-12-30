@@ -2,11 +2,11 @@
 
 ## Chinese labels, captions and names with long modifiers
 
-- **Chinese**: Literal possessives such as "你的 Mac" or "你的设备" when plain "Mac" or "本机" is enough; modifier order that lets a noun read two ways (`原生 Mac 笔记本` reads as MacBook hardware; write `Mac 原生的 Markdown 笔记本`); mixed punctuation; English words with stable Chinese equivalents. For platform names and developer terms, see [平台原生术语与开发原语](WRITE-ZH.md).
+- **Chinese**: Literal possessives such as "你的 Mac" or "你的设备" when plain "Mac" or "本机" is enough; modifier order that lets a noun read two ways (`原生 Mac 笔记本` reads as MacBook hardware; write `Mac 原生的 Markdown 笔记本`); mixed punctuation; English words with stable Chinese equivalents. For platform names and developer terms, see 平台原生术语与开发原语 in [WRITE-ZH.md](WRITE-ZH.md).
 
 ## Mixed terminology
 
-**术语一致**：同一术语跨全文用同一个形态。首次出现怎么注解、哪些英文词有稳定对译，见 `WRITE-ZH.md` 的「英文术语和中文混用」；翻译腔按同一文件中标注「翻译腔套路」的条目判断，不依赖条目编号。
+**术语一致**：同一术语跨全文用同一个形态。首次出现怎么注解、哪些英文词有稳定对译，见 [WRITE-ZH.md](WRITE-ZH.md) 的「英文术语和中文混用」；翻译腔按同一文件中标注「翻译腔套路」的条目判断，不依赖条目编号。
 
 ## Paired original and translation
 

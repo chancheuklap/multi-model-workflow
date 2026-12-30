@@ -4,5 +4,5 @@ When mechanical, repetitive, batch, or multi-round work is cheaper or safer as a
 
 - Use a representative input with a known expected result. Work one example by hand if needed. Run the tool on the original input and compare the result with that expectation. For edits, make the tool safe to rerun. Check that a second run leaves the result unchanged.
 - A deterministic tool beats fan-out. Use delegates for the judgment a script cannot supply.
-- Apply [principle-start-from-what-exists](START-FROM-WHAT-EXISTS.md) before building a tool. If a new script is needed, build the smallest one that does or proves the job, never a framework.
+- Apply [START-FROM-WHAT-EXISTS.md](START-FROM-WHAT-EXISTS.md) before building a tool. If a new script is needed, build the smallest one that does or proves the job, never a framework.
 - Commit the tool when required by the task or needed for future reuse, handoff or audit. Keep the evidence needed to verify the result even when the tool is disposable.

@@ -31,7 +31,7 @@ scripts/check replay --range "$base..$head" --export-evidence --json |
 
 The bundle contains retained execution metadata, including original run IDs and newer outcomes. Share it through an artifact location the verifier can read. Bundle paths are repository-relative and the bundle omits logs, expanded commands and environment values. Use evidence from a known execution. Inspect a specific accessible log when the outcome needs supporting detail.
 
-At the clean PR head, the verifier uses the same engine and execution policy to replay the actual selection. In Cloud, use the [command-scoped launcher](../SKILL.md#codex-cloud) for both execution and replay.
+At the clean PR head, the verifier uses the same engine and execution policy to replay the actual selection. In Cloud, use the command-scoped launcher in [SKILL.md](../SKILL.md#codex-cloud) for both execution and replay.
 
 ```sh
 scripts/check replay --range "$base..$head" --evidence "$evidence" --json

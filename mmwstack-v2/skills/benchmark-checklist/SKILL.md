@@ -37,5 +37,5 @@ For a quick ballpark the user explicitly asked for, one run is enough. Still che
 
 ## Other perf material
 
-- Vet the [perf-issue](../perf-issue/SKILL.md) baseline before planning from it, and every number after that.
-- Vet the [hillclimb](../hillclimb/SKILL.md) harness before it is frozen. The frozen harness then prints error and work counts, so each keep-or-revert checks questions 4 and 7 for free.
+- Vet the `/perf-issue` baseline before planning from it, and every number after that.
+- Vet the `/hillclimb` harness before it is frozen. The frozen harness then prints error and work counts, so each keep-or-revert checks questions 4 and 7 for free.

@@ -10,7 +10,7 @@ When the host provides a built-in browser agent, keep a local browser harness fo
 - Verifying visual or accessibility changes with screenshots and snapshots.
 - Checking local web, IDE, or Electron behavior before shipping.
 - Capturing console logs, network logs, CPU profiles, traces, or heap snapshots.
-- Creating before/after evidence for [verify-this](SKILL.md).
+- Creating before/after evidence for [SKILL.md](SKILL.md).
 
 ## Setup Pattern
 

@@ -45,9 +45,9 @@ Fluency can give the user an illusory sense of mastery, but storage strength is 
 
 ## Lessons
 
-Use [Reader and source](../technical-writing/READER.md) for explanations, practice, feedback and reference sheets. Draft in [Chinese](../technical-writing/WRITE-ZH.md) by default. Use [English style](../technical-writing/WRITE-EN.md) only for English passages. Check [Chinese labels, captions, names with long modifiers, mixed terms and translations](../technical-writing/WRITE-ZH-BILINGUAL.md) where applicable. Keep retrieval practice and later review distinct from repeated exposition.
+Call the Skill tool with "technical-writing". Use its reader and source guidance for explanations, practice, feedback and reference sheets. Draft in Chinese by default. Use English style only for English passages. Check Chinese labels, captions, names with long modifiers, mixed terms and translations where applicable. Keep retrieval practice and later review distinct from repeated exposition.
 
-For a diagram or simulation, choose [what to show](../technical-writing/VISUALS.md). For actions and state changes, use [technical instructions](../technical-writing/WRITE-TECHNICAL.md).
+For a diagram or simulation, choose what to show. For actions and state changes, use technical instructions.
 
 A lesson is the main thing you produce: the unit in which knowledge and skills reach the user. Each lesson is one self-contained HTML file, saved to `./lessons/` and titled `0001-<dash-case-name>.html` where the number increments each time.
 

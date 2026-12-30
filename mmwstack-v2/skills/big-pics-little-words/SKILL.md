@@ -5,17 +5,17 @@ description: "Standalone HTML artifacts for visual explanations, diagrams, compa
 
 # Big pics, little words
 
-Use this skill for standalone offline **HTML artifacts** that help the operator understand a subject, compare options, or evaluate a UI visual in one view. For throwaway code prototypes on a branch or dev server that settle engineering/behavioral decisions before `Feature`, use [prototype](../prototype/SKILL.md) instead.
+Use this skill for standalone offline **HTML artifacts** that help the operator understand a subject, compare options, or evaluate a UI visual in one view. For throwaway code prototypes on a branch or dev server that settle engineering/behavioral decisions before `Feature`, call the Skill tool with "prototype" instead.
 
 ## Audience and grounding
 
-Use [Reader and source](../technical-writing/READER.md) for the page. Draft [Chinese](../technical-writing/WRITE-ZH.md) by default, including figure text. Check [Chinese labels, captions, names with long modifiers, mixed terms and translations](../technical-writing/WRITE-ZH-BILINGUAL.md) where applicable. Use [English style](../technical-writing/WRITE-EN.md) only for English passages.
+Call the Skill tool with "technical-writing". Use its reader and source guidance for the page. Draft Chinese by default, including figure text. Check Chinese labels, captions, names with long modifiers, mixed terms and translations where applicable. Use English style only for English passages.
 
-Always apply [principle-self-explanatory](../principle/SELF-EXPLANATORY.md). Apply conditional principles when triggered: [principle-read-before-you-conclude](../principle/READ-BEFORE-YOU-CONCLUDE.md) for existing files or systems, [principle-baseline-is-the-contract](../principle/BASELINE-IS-THE-CONTRACT.md) for approved wording or designs, and [principle-explain-the-number](../principle/EXPLAIN-THE-NUMBER.md) for performance measurements or eval results. Check other numbers against their sources.
+Call the Skill tool with "principle". Always apply **Self-Explanatory**. Apply conditional principles when triggered: **Read Before You Conclude** for existing files or systems, **The Baseline Is the Contract** for approved wording or designs, and **Explain the Number** for performance measurements or eval results. Check other numbers against their sources.
 
 ## Visual grammar and legends
 
-Choose [what to show](../technical-writing/VISUALS.md) for the review question, then render it in HTML and CSS, inline SVG, or Canvas. Use [technical instructions](../technical-writing/WRITE-TECHNICAL.md) when labels or controls describe actions or states. Keep styling calm and restrained, letting diagram grammar rather than identical card templates drive each section.
+Choose what to show for the review question, then render it in HTML and CSS, inline SVG, or Canvas. Use technical instructions when labels or controls describe actions or states. Keep styling calm and restrained, letting diagram grammar rather than identical card templates drive each section.
 
 - **Choose a canonical diagram grammar first.** Match the structure to an established notation (flowchart or activity for steps and branches, sequence for ordered actor calls, state machine for lifecycles, topology or architecture map for components and boundaries, tree or mind map for hierarchy, Sankey or data-flow for volume and movement, timeline or waterfall for time). Let structure carry the argument. If removing text leaves only an arbitrary grid of boxes, pick a more expressive grammar and never disguise a text card grid as a flowchart.
 - **Design a small, intuitive visual vocabulary.** Keep distinguished categories few enough to read at a glance without memorizing a cipher, using one consistent channel per dimension:
@@ -29,7 +29,7 @@ Choose [what to show](../technical-writing/VISUALS.md) for the review question, 
 
 - **Continuous vertical flow, zero hidden content.** Lay out sections top to bottom without `<details>`, tabs, or click-to-reveal drawers. Limit non-prototype interaction to in-place visual highlighting (sole exception is a compact keyboard-operable switcher only when comparing 2 or 3 full-page low-fidelity wireframes that cannot fit side by side).
 - **Compact sticky anchor nav.** Include one thin sticky top anchor bar of section jumps only for artifacts with 3 or more sections (no metadata pills); omit for 1 or 2 sections.
-- **Big picture first, bite-sized cards.** Open with a brief orientation of what the artifact covers and why it matters (no decorative hero banner), followed immediately by the primary visual. Optional top summary cards hold at most 1 short headline plus 1 brief takeaway line. Reserve surrounding prose for what the visual cannot convey. For a long draft, apply the [structural review](../technical-writing/LONG-FORM.md) to figure and table repetition. Mark what deserves attention beside the item that earns it, not in the opening.
+- **Big picture first, bite-sized cards.** Open with a brief orientation of what the artifact covers and why it matters (no decorative hero banner), followed immediately by the primary visual. Optional top summary cards hold at most 1 short headline plus 1 brief takeaway line. Reserve surrounding prose for what the visual cannot convey. For a long draft, apply the structural review to figure and table repetition. Mark what deserves attention beside the item that earns it, not in the opening.
 - **Co-location and side-by-side comparison.** Place every question, decision, warning, assumption, and note beside the item it concerns rather than pooling them at the top, bottom, or side panel. Connect related elements by proximity or a line. Show before and after views or competing options side by side at equal scale when legible at portrait width, or stack with aligned structure.
 - **One claim per figure, mechanisms, and visual scale.** State the figure's concrete takeaway in its heading or caption, label arrows with action verbs, highlight added, removed, or changed paths, and pair magnitude, duration, or share values with aligned visual bars.
 - **Restrained badges and plain-language copy.** Reserve capsule badges strictly for scan-worthy status, priority, or decision marks (`待拍板`, `P0`, `阻断`); render versions, issue IDs, dates, and metadata as plain text. Write plain business and product language by default; show exact code, table, or protocol identifiers when that is the subject, otherwise keep anchors muted in a secondary corner only when helpful for agent annotation.
@@ -40,7 +40,7 @@ Choose [what to show](../technical-writing/VISUALS.md) for the review question, 
 
 Ground every metric, status, label, and control in real source facts, separating measured values, estimates, accepted decisions, assumptions, and open questions beside each item. Omit unrequested KPI strips, progress percentages, placeholder copy, and dead buttons.
 
-For an open UI design, apply [principle-start-from-what-exists](../principle/START-FROM-WHAT-EXISTS.md) before proposing layouts or interactions. When modeling a UI, match detail to the **review question**:
+For an open UI design, apply **Start From What Exists** before proposing layouts or interactions. When modeling a UI, match detail to the **review question**:
 - **Wireframe.** Restrained grayscale structure with real labels to compare layout directions without brand polish.
 - **Mockup.** Polished static appearance with semantic structure and explicitly marked non-wired boundaries.
 - **Interactive prototype.** One bounded flow wired end to end across loading, empty, error, success, and disabled states with full keyboard support and explicit production boundaries.

@@ -6,4 +6,4 @@ Happy-path checks (`200 OK`, exit code `0`, `status === "done"`, or a green mock
 
 Reject acceptance criteria or tests that stop at the success signal when the named failure can produce it too.
 
-Distinct from [principle-prove-it-works](PROVE-IT-WORKS.md), which demands checking the real artifact instead of proxies, and [principle-test-behavior-not-implementation](TEST-BEHAVIOR-NOT-IMPLEMENTATION.md), which targets observable user behavior. This principle names the deceptive failure that passes superficial checks.
+Distinct from [PROVE-IT-WORKS.md](PROVE-IT-WORKS.md), which demands checking the real artifact instead of proxies, and [TEST-BEHAVIOR-NOT-IMPLEMENTATION.md](TEST-BEHAVIOR-NOT-IMPLEMENTATION.md), which targets observable user behavior. This principle names the deceptive failure that passes superficial checks.

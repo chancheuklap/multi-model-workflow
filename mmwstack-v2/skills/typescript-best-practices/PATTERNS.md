@@ -1,6 +1,6 @@
 # TypeScript patterns
 
-Code examples for each rule in `SKILL.md`. The underlying principles are language-agnostic. See [principle-model-the-domain](../principle/MODEL-THE-DOMAIN.md) and [principle-boundary-discipline](../principle/BOUNDARY-DISCIPLINE.md).
+Code examples for each rule in [SKILL.md](SKILL.md). The underlying principles are language-agnostic. Call the Skill tool with "principle" for **Model the Domain** and **Boundary Discipline**.
 
 ## Branded types
 

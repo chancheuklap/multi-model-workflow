@@ -10,7 +10,7 @@ When reporting an existing measurement in a summary or review, keep its run coun
 
 ## New performance measurements
 
-For a performance number, run the [benchmark-checklist](../benchmark-checklist/SKILL.md) skill. For comparisons, **Ask "why not double?"** For a ballpark the user explicitly requested, follow the checklist’s one-run exception.
+For a performance number, call the Skill tool with "benchmark-checklist". For comparisons, **Ask "why not double?"** For a ballpark the user explicitly requested, follow the checklist’s one-run exception.
 
 ## New model evaluations
 

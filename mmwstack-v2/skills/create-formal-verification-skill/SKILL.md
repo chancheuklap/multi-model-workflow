@@ -15,14 +15,14 @@ A good target is a promise the code makes, where a break harms users and tests r
 
 ## Let the question choose the tool
 
-Apply [principle-start-from-what-exists](../principle/START-FROM-WHAT-EXISTS.md) to find skills, models, and checks for the same property or guarded state. Extend what fits. When the tool choice remains open, compare how other projects verify that property.
+Call the Skill tool with "principle" and apply **Start From What Exists** to find skills, models, and checks for the same property or guarded state. Extend what fits. When the tool choice remains open, compare how other projects verify that property.
 
 Pick the tool that answers the question at the lowest cost: a model checker, a proof assistant, an SMT-backed verifier, or another tool. Whether events can happen in a bad order usually suits a model checker over a small model of the design, and TLA+ is the default for that in any language. Whether the code itself behaves for every input, as with memory safety, overflow, or a data-structure invariant, usually suits a verifier that runs on the code. If no verifier runs on this language, say so, and test the real code with generated inputs, not a hand model of the function. A property that must hold at every size, where a bound is not enough, can need a proof. Prefer a tool that the repo's developers can install and run, and tell the user why you chose it.
 
 ## What makes it good
 
 - **True to the code.** Every part of the model or proof points to code that a reviewer can open. What the verification treats as one indivisible step is one indivisible step in the code. Names come from this repo.
-- **Able to fail.** Apply [principle-name-the-silent-failure](../principle/NAME-THE-SILENT-FAILURE.md). A check that you have never seen fail proves nothing. Show each property failing on a broken variant of the code it guards, such as a removed check or a reordered step.
+- **Able to fail.** Apply **Name the Silent Failure**. A check that you have never seen fail proves nothing. Show each property failing on a broken variant of the code it guards, such as a removed check or a reordered step.
 - **Findings stay findings.** When the current code breaks the property, report it with the counterexample in the code's terms. Do not weaken the property or the model until it passes, and do not change product code unless the user asks.
 - **Honest about scope.** Say what is verified, under which bounds and assumptions, and what is left out. A pass covers the model or the bound, not the whole system.
 - **Readable without the tool.** State the property and the harm in one plain sentence each. Tell a counterexample as a short sequence of steps in the code's words.
@@ -31,9 +31,9 @@ Pick the tool that answers the question at the lowest cost: a model checker, a p
 
 ## Generate the verify skill
 
-Write `formal-verify-<area>/SKILL.md` in the project's skills directory (with `<area>` naming the covered subsystem, such as `formal-verify-jobs`) with YAML frontmatter (`name: formal-verify-<area>` and a `description` that names the covered area and when to use it). Without frontmatter, the skill never registers. Use [writing-for-agents](../writing-for-agents/SKILL.md) for the skill, the `description` included. From the skill alone, the next agent must be able to tell whether a change touches the covered code or guarded state, run the check, tell a real bug from a modeling error, prove broken-variant detection after updating a model, and update the verification when a change is intended. Put the coverage record and the sync commit in the skill, and tell the next agent to move the sync commit forward only on a settled commit after confirming that the verification describes the code (leaving `sync commit` un-advanced inside an open PR rather than inventing a pre-merge SHA). Use this repo's real commands, paths, and nouns, and leave no placeholders.
+Write `formal-verify-<area>/SKILL.md` in the project's skills directory (with `<area>` naming the covered subsystem, such as `formal-verify-jobs`) with YAML frontmatter (`name: formal-verify-<area>` and a `description` that names the covered area and when to use it). Without frontmatter, the skill never registers. Call the Skill tool with "writing-for-agents" for the skill, the `description` included. From the skill alone, the next agent must be able to tell whether a change touches the covered code or guarded state, run the check, tell a real bug from a modeling error, prove broken-variant detection after updating a model, and update the verification when a change is intended. Put the coverage record and the sync commit in the skill, and tell the next agent to move the sync commit forward only on a settled commit after confirming that the verification describes the code (leaving `sync commit` un-advanced inside an open PR rather than inventing a pre-merge SHA). Use this repo's real commands, paths, and nouns, and leave no placeholders.
 
-If the check is a TLA+ model, tell the next agent to read every result with the mmwstack [statechart](../statechart/SKILL.md) skill. It shows each invariant violation the checker finds as its shortest path in plain words. When the check passes, [statechart](../statechart/SKILL.md) draws a chart of how the system moves between states. Refer to [statechart](../statechart/SKILL.md) by name. Its commands, options, and file paths change between releases and machines, so copy none of them into the generated skill or its scripts.
+If the check is a TLA+ model, tell the next agent to call the Skill tool with "statechart" to read every result. It shows each invariant violation the checker finds as its shortest path in plain words. When the check passes, `statechart` draws a chart of how the system moves between states. Refer to `statechart` by name. Its commands, options, and file paths change between releases and machines, so copy none of them into the generated skill or its scripts.
 
 ## Prove it before you hand off
 
@@ -41,4 +41,4 @@ Follow the generated skill once, as the next agent would, on a scratch change th
 
 ## Hand off
 
-Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Point the user at [maintain-formal-verification-skill](../maintain-formal-verification-skill/SKILL.md) for bringing the verification back in line after changes that did not recheck it.
+Tell the user what you verified, which tool you used and why, the bounds, what the check found in plain words, how to run it, and what it does not cover. Suggest a second target only if you found a close one. Point the user at `/maintain-formal-verification-skill` for bringing the verification back in line after changes that did not recheck it.

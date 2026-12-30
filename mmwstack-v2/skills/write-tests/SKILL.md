@@ -7,21 +7,21 @@ description: "Write tests through a test seam while landing behavior, regression
 
 You are the agent landing this ticket's code. Apply this during that implementation. Reviewing these tests is not a step of this cycle.
 
-Use the expected behavior, acceptance criteria and test precedent supplied by the spec's Testing Decisions, the ticket, or the brief. Use [principle-baseline-is-the-contract](../principle/BASELINE-IS-THE-CONTRACT.md) for those decisions. Use [principle-self-explanatory](../principle/SELF-EXPLANATORY.md) for test names and interface vocabulary, and respect ADRs in the area you're touching. Follow the project's existing test runner and fixture conventions. Before adding test helpers, mocks, or fixture generators, apply [principle-start-from-what-exists](../principle/START-FROM-WHAT-EXISTS.md).
+Use the expected behavior, acceptance criteria and test precedent supplied by the spec's Testing Decisions, the ticket, or the brief. Call the Skill tool with "principle" and use **The Baseline Is the Contract** for those decisions. Use **Self-Explanatory** for test names and interface vocabulary, and respect ADRs in the area you're touching. Follow the project's existing test runner and fixture conventions. Before adding test helpers, mocks, or fixture generators, apply **Start From What Exists**.
 
-Consult the [examples](TESTS.md) for a concrete case and [MOCKING.md](MOCKING.md) when writing a mock.
+Consult [TESTS.md](TESTS.md) for a concrete case and [MOCKING.md](MOCKING.md) when writing a mock.
 
 ## The test seam
 
-Read [principle-test-behavior-not-implementation](../principle/TEST-BEHAVIOR-NOT-IMPLEMENTATION.md) in full and apply it to each test you write or assess.
+Read **Test Behavior, Not Implementation** in full and apply it to each test you write or assess.
 
-Apply [principle-test-judgment](../principle/TEST-JUDGMENT.md) to choose the test seam and assertions. Prefer existing test seams. The fewer test seams across the codebase, the better, provided each failure remains distinguishable. Among those that can distinguish the failure, use the highest practical test seam. If new test seams are needed, propose them at the highest point you can.
+Apply **Test judgment** to choose the test seam and assertions. Prefer existing test seams. The fewer test seams across the codebase, the better, provided each failure remains distinguishable. Among those that can distinguish the failure, use the highest practical test seam. If new test seams are needed, propose them at the highest point you can.
 
-When a plausible failure can produce an apparent success signal, apply [principle-name-the-silent-failure](../principle/NAME-THE-SILENT-FAILURE.md).
+When a plausible failure can produce an apparent success signal, apply **Name the Silent Failure**.
 
 For each test seam the task names, state what a test there catches and what it misses.
 
-When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), use [codebase-design](../codebase-design/SKILL.md) for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
+When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 
 | The task | Follow |
 | --- | --- |

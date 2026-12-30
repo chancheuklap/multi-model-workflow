@@ -35,4 +35,4 @@ Punctuation and pattern checks cover only their implemented syntax; a clean resu
 
 ## Editing
 
-For author or batch edits use [editing guidance](EDITING.md), plus [Chinese editing examples](WRITE-ZH-EDITING.md) for Chinese drafts.
+For author or batch edits use [EDITING.md](EDITING.md), plus the Chinese editing examples in [WRITE-ZH-EDITING.md](WRITE-ZH-EDITING.md) for Chinese drafts.

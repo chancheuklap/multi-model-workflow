@@ -6,7 +6,7 @@ paths: ["**/*.ts", "**/*.tsx"]
 
 # TypeScript best practices
 
-Apply [principle-model-the-domain](../principle/MODEL-THE-DOMAIN.md) and [principle-boundary-discipline](../principle/BOUNDARY-DISCIPLINE.md) first.
+Call the Skill tool with "principle" and apply **Model the Domain** and **Boundary Discipline** first.
 
 | Rule | Summary |
 |------|---------|

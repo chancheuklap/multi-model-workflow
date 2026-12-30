@@ -5,7 +5,9 @@ description: "Verify a falsifiable claim about current behavior or a change usin
 
 # Verify This
 
-Verification is not a recap. It proves or disproves a specific claim with repeatable evidence per [principle-prove-it-works](../principle/PROVE-IT-WORKS.md).
+Call the Skill tool with "principle". Verification is not a recap. It proves or disproves a specific claim with repeatable evidence per **Prove It Works**.
+
+When asked only for a control recipe, read the matching reference under [Local Surfaces](#local-surfaces) and return the recipe.
 
 ## When To Use
 
@@ -19,7 +21,7 @@ Do not use this for vague claims like "the code is cleaner". Ask for a measurabl
 ## Workflow
 
 1. Restate the claim in falsifiable form: condition and expected behavior, or metric and threshold for a measurable change.
-2. Pick the smallest local surface that can disprove it. If a failed operation could look successful, use [principle-name-the-silent-failure](../principle/NAME-THE-SILENT-FAILURE.md) to choose the observation that distinguishes the two. For a performance claim, apply [principle-explain-the-number](../principle/EXPLAIN-THE-NUMBER.md) before measuring.
+2. Pick the smallest local surface that can disprove it. If a failed operation could look successful, use **Name the Silent Failure** to choose the observation that distinguishes the two. For a performance claim, apply **Explain the Number** before measuring.
 3. For a current-state claim, capture the observation, compare it with the stated expectation and continue at step 6. For a change, capture a baseline from the old state: merge base, parent commit, failing branch, or current broken repro.
 4. Capture treatment from the changed state with the same command, data, warmup, and environment.
 5. Compare raw artifacts: numbers, screenshots, terminal transcripts, HTTP responses, profiles, heap snapshots, or test output.
@@ -29,8 +31,8 @@ Do not use this for vague claims like "the code is cleaner". Ask for a measurabl
 ## Local Surfaces
 
 - Code behavior: focused unit/integration tests or a minimal repro script.
-- CLI/TUI behavior: [control-cli](CONTROL-CLI.md), terminal transcript, or demo recording.
-- UI behavior: [control-ui](CONTROL-UI.md), screenshots, accessibility snapshots, or browser traces.
+- CLI/TUI behavior: [CONTROL-CLI.md](CONTROL-CLI.md), terminal transcript, or demo recording.
+- UI behavior: [CONTROL-UI.md](CONTROL-UI.md), screenshots, accessibility snapshots, or browser traces.
 - API behavior: local HTTP/RPC request and response diff.
 - Performance: same-machine baseline/treatment timings or CPU profiles.
 - Memory: heap snapshots before and after the suspected operation.

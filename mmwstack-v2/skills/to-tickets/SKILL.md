@@ -24,7 +24,7 @@ Look for opportunities to prefactor the code to make the implementation easier. 
 
 ### 3. Draft vertical slices
 
-Break the work into **tracer bullet** tickets. Write all prose through [technical-writing](../technical-writing/SKILL.md) (skip `writing-for-agents`).
+Break the work into **tracer bullet** tickets. Call the Skill tool with "technical-writing" for all prose (skip `writing-for-agents`).
 
 <vertical-slice-rules>
 
@@ -37,7 +37,7 @@ Break the work into **tracer bullet** tickets. Write all prose through [technica
 
 Whenever the spec or your own analysis suggests creating or updating a `verify-<app>` or `formal-verify-<area>` skill, outline the affected area and intended coverage in the relevant ticket, leaving the implementer to investigate and choose the approach.
 
-Apply [principle-separate-before-serializing-shared-state](../principle/SEPARATE-BEFORE-SERIALIZING-SHARED-STATE.md) before settling direct blockers or sequencing edits to a shared symbol.
+Call the Skill tool with "principle" and apply **Separate Before Serializing Shared State** before settling direct blockers or sequencing edits to a shared symbol.
 
 Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
 
@@ -45,7 +45,7 @@ Give each ticket its **blocking edges**: the other tickets that must complete be
 
 Draft a single ticket at `/tmp/mmw/tickets/<repo>-<slug>.md`. For a batch, draft one file per ticket under `/tmp/mmw/tickets/<repo>-<slug>/`.
 
-Run [ambiguity-scan](../ambiguity-scan/SKILL.md) at the **Ticket** stage once on the complete set of drafts. Resolve open points against the sources, the repository, and approved decisions.
+Call the Skill tool with "ambiguity-scan" at the **Ticket** stage once on the complete set of drafts. Supply this skill’s drafting rules, breakdown and applicable ticket template. Resolve open points against the sources, the repository, and approved decisions.
 
 ### 4. Quiz the user
 

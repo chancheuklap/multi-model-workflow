@@ -43,5 +43,5 @@ Keep implementation details out of the map. Name only user paths, stable handles
 
 ## Features
 
-- [Create a note](./CREATE-NOTE.md) covers browser and CLI creation, cancellation, persistence, and cleanup.
-- [Search notes](./SEARCH.md) covers toolbar, keyboard, and CLI search with matching, empty, and clear states.
+- [CREATE-NOTE.md](./CREATE-NOTE.md) covers browser and CLI creation, cancellation, persistence, and cleanup.
+- [SEARCH.md](./SEARCH.md) covers toolbar, keyboard, and CLI search with matching, empty, and clear states.

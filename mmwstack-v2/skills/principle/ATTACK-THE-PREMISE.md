@@ -11,6 +11,6 @@ When repeated edits at one level stop converging, step up one rung on the escala
 1. **Parameter.** Tune values, thresholds, or wording.
 2. **Rules and structure.** Reorder competing rule priorities or split mixed responsibilities.
 3. **Goal and standard.** Define an observable acceptance bar, or lock a reference example before editing further.
-4. **Premise.** Reframe the problem itself under [principle-first-principles-thinking](FIRST-PRINCIPLES-THINKING.md).
+4. **Premise.** Reframe the problem itself under [FIRST-PRINCIPLES-THINKING.md](FIRST-PRINCIPLES-THINKING.md).
 
 Test the shared premise before proposing another fix that relies on it. Investigate unrelated failures separately. Changing an approved goal or acceptance criterion requires a decision from its owner.

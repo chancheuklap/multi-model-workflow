@@ -31,9 +31,9 @@ def v2_models(path: Path) -> bytes:
 
 
 def add_v2_resources(files: dict[str, bytes], rules: Path) -> None:
-    for name in ("implement/PR-OWNER.md", "implement/PR-VERIFIER.md", "no-comments/COMMENT-SICKO.md"):
+    for name in ("pr/PR-BODY.md", "pr/PR-OWNER.md", "pr/PR-VERIFIER.md", "no-comments/COMMENT-SICKO.md"):
         if not files.get(f"skills/{name}", b"").strip():
-            raise ValueError(f"Missing v2 assignment: {name}")
+            raise ValueError(f"Missing v2 reference: {name}")
     target = "skills/implement/mmwstack-models.md"
     if target in files:
         raise ValueError(f"Conflicting private resource: {target}")
@@ -151,7 +151,7 @@ def bundle(dispatch: Path | None, version: str, installed_revision: str | None =
     files["plugin.json"] = (json.dumps(manifest, indent=2) + "\n").encode()
     if v2_rules:
         add_v2_resources(files, v2_rules)
-        required = {"implement", "implement-spec", "code-review", "repo-checks"}
+        required = {"implement", "implement-spec", "pr", "code-review", "repo-checks"}
     else:
         required = {"mmw-mode", "host-dispatch"}
         target = "skills/host-dispatch/scripts/prepare.mjs"

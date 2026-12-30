@@ -8,7 +8,7 @@ During planned refactors and migrations, leave the design simpler and more capab
 - Cut before you polish (get to the minimum before investing in quality)
 - During planned migrations and rewrites, converge on the target architecture instead of preserving throwaway compatibility shims when neither an external installed base nor an in-progress migration depends on the old form
 - Design for observed usage, not speculative edge cases
-- Simplify prompts on model upgrades and skill edits per [writing-for-agents](../writing-for-agents/SKILL.md#pruning).
+- On model upgrades and skill edits, call the Skill tool with "writing-for-agents" and follow **Pruning** to simplify prompts.
 - When a reference has no novel content, redirect its callers and delete it rather than leaving a stub
 - Never ship speculative "might help" fixes, cleanups, or belt-and-suspenders tweaks without evidence; revert what evidence does not justify
 - When a fix adds a validator, parser, or guard, name the observed failure it would have prevented or the requirement it enforces.

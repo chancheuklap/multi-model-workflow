@@ -8,9 +8,9 @@ Implement the work described by the user in the spec or tickets.
 
 If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
 
-For one standalone PR, you coordinate delivery. For an entire spec with multiple PRs, use `/implement-spec`. Before each fresh dispatch, use the named role’s model and effort for the active harness in `~/.agents/mmwstack-models.md` (in Codex Cloud, read `mmwstack-models.md` from the `implement` skill). Give the child the original sources and the linked role instructions when specified. Resume the same author for a repair.
+For one standalone PR, you coordinate delivery. For an entire spec with multiple PRs, tell the user to run `/implement-spec`. Before each fresh dispatch, use the named role’s model and effort for the active harness in `~/.agents/mmwstack-models.md` (in Codex Cloud, read `mmwstack-models.md` from the `implement` skill). Give each child the original sources. Tell each PR owner or verifier to call the Skill tool with "pr" for its assigned role. Resume the same author for a repair.
 
-In Codex Cloud, for projects with `.agents/checks.json`, follow [repo-checks](../repo-checks/SKILL.md#codex-cloud) for builds, checks, verification commands, commits and pushes.
+In Codex Cloud, for projects with `.agents/checks.json`, call the Skill tool with "repo-checks" and follow its **Codex Cloud** section for builds, checks, verification commands, commits and pushes.
 
 Honor the operator's stopping point. For an edit-only, commit-only, draft-only or open-only request, stop at the requested boundary. A request for a breakdown does not authorize execution. Recheck authority and issue state before dispatch, receipt and merge. A human gate or `execution-paused` blocks execution even with stale readiness. Relay a pause or stop to active descendants.
 
@@ -18,18 +18,18 @@ On pickup, reconcile the original assignment, current issue, worktree, PR, verif
 
 ## Implement one change
 
-Take the [PR owner](PR-OWNER.md) assignment yourself for a single small edit when context is already loaded. Otherwise dispatch one fresh [PR owner](PR-OWNER.md) using the `PR owner` model. Supply the ticket or agreed scope, original requirements, any existing PR, worktree, branch and target. Use the repository's integration branch unless another target is assigned. Pass the operator's stopping point to the writer.
+For a single small edit when context is already loaded, call the Skill tool with "pr" for the PR owner instructions and take the assignment yourself. Otherwise dispatch one fresh PR owner using the `PR owner` model. Supply the ticket or agreed scope, original requirements, any existing PR, worktree, branch and target. Use the repository's integration branch unless another target is assigned. Pass the operator's stopping point to the writer.
 
 If you are the writer, resume coordination here after the author assignment. For standalone work have the writer complete necessary edits in the same PR before verification. A repair that changes coverage or terms includes its own updates. Credit current evidence.
 
-- **Update verification skills.** For affected skills use [maintain-verification-skill](../maintain-verification-skill/SKILL.md) and [maintain-formal-verification-skill](../maintain-formal-verification-skill/SKILL.md). For new uncovered surfaces or high-risk invariants use [create-verification-skill](../create-verification-skill/SKILL.md) or [create-formal-verification-skill](../create-formal-verification-skill/SKILL.md) as appropriate. Match changed user operations and observable outcomes to `verify-*` coverage. Match promises, covered code and guarded state to every relevant formal check. Require evidence for the changed scope. Advance a formal sync commit only after confirming coverage on the settled integration revision.
-- **Update the glossary.** For changed domain terms, check the glossary via [domain-modeling](../domain-modeling/SKILL.md). Record the delivered upkeep or why it is inapplicable. Reconcile new, changed or conflicting domain terms across the delivered scope and confirm consistent usage.
+- **Update verification skills.** For affected skills, call the Skill tool with "maintain-verification-skill" for runtime verification and separately with "maintain-formal-verification-skill" for formal verification, as applicable. For new uncovered surfaces or high-risk invariants, call the Skill tool with "create-verification-skill" or "create-formal-verification-skill" as appropriate, one call per skill. Match changed user operations and observable outcomes to `verify-*` coverage. Match promises, covered code and guarded state to every relevant formal check. Require evidence for the changed scope. Advance a formal sync commit only after confirming coverage on the settled integration revision.
+- **Update the glossary.** For changed domain terms, call the Skill tool with "domain-modeling" to check the glossary. Record the delivered upkeep or why it is inapplicable. Reconcile new, changed or conflicting domain terms across the delivered scope and confirm consistent usage.
 
 For local-only work, return the requested evidence and leave the work at the agreed stopping point. For a draft-only or open-only request, return the actual PR state and stop. For a delivery, continue when the PR is ready.
 
 ## Verify once
 
-Dispatch one fresh, independent [PR verifier](PR-VERIFIER.md) using the `PR verifier` model. Give the verifier the original requirements, the PR URL, head, checked target tip, check record and evidence per acceptance criterion. Require the verifier's own report for those revisions. A shared account or an owner relay cannot prove authorship.
+Dispatch one fresh, independent PR verifier using the `PR verifier` model. Give the verifier the original requirements, the PR URL, head, checked target tip, check record and evidence per acceptance criterion. Require the verifier's own report for those revisions. A shared account or an owner relay cannot prove authorship.
 
 - **PASS or PASS+NOTES.** Keep nonblocking notes separate and proceed to merge preparation.
 - **FAIL.** Preserve the original publication. Send all supported issues to the original writer once. Match the writer’s resolution and evidence for every finding to the unchanged criteria and corrected head. Record `REPAIRED` separately from the original FAIL. Never request another cleanup or acceptance pass.

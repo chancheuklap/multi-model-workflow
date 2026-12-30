@@ -5,14 +5,14 @@ description: "Technical-writing standard for docs, RFCs, readmes, PRs, and commi
 
 # Technical writing
 
-Apply [Reader and source](READER.md) per section. For engineering readers, write so a tired engineer understands on the first read. Apply [principle-self-explanatory](../principle/SELF-EXPLANATORY.md) and [principle-files-describe-the-present](../principle/FILES-DESCRIBE-THE-PRESENT.md).
+Apply [READER.md](READER.md) per section. For engineering readers, write so a tired engineer understands on the first read. Call the Skill tool with "principle" and apply **Self-Explanatory** and **Files Describe the Present**.
 
 ## Choose the passage
 
-- Draft operator-facing prose in [Chinese](WRITE-ZH.md) by default. For Chinese labels, captions, names with long modifiers, mixed terms or paired translations, use the matching [language check](WRITE-ZH-BILINGUAL.md). Use [English style](WRITE-EN.md) only for English passages.
-- For a Chinese article, use [article examples](WRITE-ZH-ARTICLE.md). For long-draft structure, use [structural review](LONG-FORM.md). For figures, use [visuals](VISUALS.md).
-- For edits, see [editing guidance](EDITING.md) and, for Chinese revisions, [author examples](WRITE-ZH-EDITING.md). Use [revision review](REVISION-REVIEW.md) only when asked to compare versions.
-- For actions and system states, apply [technical instructions](WRITE-TECHNICAL.md) in either language. For other ambiguous prose, consult just the [ambiguity catalog](WRITE-TECHNICAL.md#ambiguity-catalog) and [meaning check](READER.md#meaning-check). For literal steps or configuration explanations use [commands and navigation](WRITE-PRODUCT-LOCALIZATION.md).
+- Draft operator-facing prose in Chinese by default using [WRITE-ZH.md](WRITE-ZH.md). For Chinese labels, captions, names with long modifiers, mixed terms or paired translations, use the matching language check in [WRITE-ZH-BILINGUAL.md](WRITE-ZH-BILINGUAL.md). Use [WRITE-EN.md](WRITE-EN.md) only for English passages.
+- For a Chinese article, use the examples in [WRITE-ZH-ARTICLE.md](WRITE-ZH-ARTICLE.md). For long-draft structure, use [LONG-FORM.md](LONG-FORM.md). For figures, use [VISUALS.md](VISUALS.md).
+- For edits, see [EDITING.md](EDITING.md) and, for Chinese revisions, the author examples in [WRITE-ZH-EDITING.md](WRITE-ZH-EDITING.md). Use [REVISION-REVIEW.md](REVISION-REVIEW.md) only when asked to compare versions.
+- For actions and system states, apply [WRITE-TECHNICAL.md](WRITE-TECHNICAL.md) in either language. For other ambiguous prose, consult just the ambiguity catalog in [WRITE-TECHNICAL.md](WRITE-TECHNICAL.md#ambiguity-catalog) and meaning check in [READER.md](READER.md#meaning-check). For literal steps or configuration explanations use [WRITE-PRODUCT-LOCALIZATION.md](WRITE-PRODUCT-LOCALIZATION.md).
 
 ## Pick the mode first (Diátaxis)
 

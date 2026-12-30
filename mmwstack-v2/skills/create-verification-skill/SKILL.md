@@ -9,13 +9,13 @@ Every serious project needs a scripted way to drive the real app and prove behav
 
 ## 1. Interview the repo, not the user
 
-Apply [principle-start-from-what-exists](../principle/START-FROM-WHAT-EXISTS.md) to find a matching `verify-<app>` skill and reusable launch, drive, and evidence helpers. Extend an existing skill when it covers the surface.
+Call the Skill tool with "principle" and apply **Start From What Exists** to find a matching `verify-<app>` skill and reusable launch, drive, and evidence helpers. Extend an existing skill when it covers the surface.
 
 Answer these from the codebase and only ask the user what you cannot observe:
 
 - **Surface:** what does a user actually touch? A web UI, a CLI/TUI, a desktop app, an API, a mobile app, a library? A repo can have several; pick the primary one and note the rest.
 - **Run:** how does the app start locally? Prefer the repo's own documented dev command (package scripts, Makefile, README quickstart). Note ports, env vars, seed data, auth.
-- **Drive:** how can an agent interact with it programmatically? Use `e2e` when it can drive the surface (below); otherwise existing repo harnesses first — Playwright/Cypress specs, expect scripts, PTY helpers, curl-able endpoints, a debug port — before picking a generic recipe: browser/CDP for web and Electron ([control-ui](../verify-this/CONTROL-UI.md)), a tmux/PTY harness for CLI/TUI ([control-cli](../verify-this/CONTROL-CLI.md)), plain HTTP for services.
+- **Drive:** how can an agent interact with it programmatically? Use `e2e` when it can drive the surface (below); otherwise existing repo harnesses first — Playwright/Cypress specs, expect scripts, PTY helpers, curl-able endpoints, a debug port — before picking a generic recipe: browser/CDP for web and Electron, a tmux/PTY harness for CLI/TUI, plain HTTP for services. For the browser or terminal recipe, call the Skill tool with "verify-this" for the matching **Local Surfaces** guidance only.
 - **Observe:** what evidence can be captured? Screenshots, terminal transcripts, response bodies, logs, exit codes, DB state.
 - **Isolate:** can two instances run side by side (ports, data dirs, profiles)? If not, say so in the generated skill: refusing to double-drive a shared instance beats corrupting the user's session.
 
@@ -25,7 +25,7 @@ If the checkout doesn't build or start as-is, fix that first (or report it preci
 
 ## 2. Generate the skill
 
-Use [writing-for-agents](../writing-for-agents/SKILL.md) for the generated skill and its feature map, the `description` included.
+Call the Skill tool with "writing-for-agents" for the generated skill and its feature map, the `description` included.
 
 In that directory, write `verify-<app>/SKILL.md` with YAML frontmatter (`name: verify-<app>` and a `description` that names the app, the surface, and when to reach for it — without frontmatter the skill never registers) and these sections, each grounded in what the interview actually found (no placeholders left):
 
@@ -40,7 +40,7 @@ When e2e is the harness, Doctor, Drive, and Evidence follow the e2e paragraph ab
 
 ## 3. Seed the feature map
 
-Create `features/README.md` alongside the new `SKILL.md` plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs). Follow the shape in [`feature-map-example/`](feature-map-example/README.md), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the harness, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. If the seed data lacks a precondition that a journey needs, the journey reports a failure and the reason goes in that feature's `Gotchas`. Never weaken the journey to make it pass. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
+Create `features/README.md` alongside the new `SKILL.md` plus one file per user-facing feature you can identify (aim for the top 3-5 to start, from routes, commands, menus, or docs). Follow the shape in [README.md](feature-map-example/README.md), with a README index and one file per feature. Each file answers, from the user's point of view: what the feature is, how to reach it, how to drive it with the harness, and what observable end state proves it works. The four H2s are `Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, and `Gotchas`. If the seed data lacks a precondition that a journey needs, the journey reports a failure and the reason goes in that feature's `Gotchas`. Never weaken the journey to make it pass. The map is the repo's maintained verification source; a proof that drives one convenient entry point is incomplete when the map lists others.
 
 ## 4. Prove the generated skill before handing it over
 
@@ -48,4 +48,4 @@ Run its own instructions end to end once: launch, doctor, drive ONE mapped featu
 
 ## 5. Offer the maintenance loop
 
-Point the user at [maintain-verification-skill](../maintain-verification-skill/SKILL.md) for keeping the map honest as the app changes. Suggest a cadence only if they ask.
+Point the user at `/maintain-verification-skill` for keeping the map honest as the app changes. Suggest a cadence only if they ask.

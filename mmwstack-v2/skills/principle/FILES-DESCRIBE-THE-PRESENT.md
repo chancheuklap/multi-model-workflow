@@ -9,4 +9,4 @@ A file describes its subject, never its own history.
 - The exception is a file whose subject is a decision, a change, or an investigation: an ADR, a changelog, a commit message, a decision log, or a dated research report records the alternatives considered, what superseded what, and why, because that record is the subject.
 - This rule is about what the file says, not how you edit it. When it will not affect the end result, surgically edit the file rather than rewrite the entire thing.
 
-This covers the whole file, prose and code alike; [no-comments](../no-comments/SKILL.md) decides which code comments survive.
+This covers the whole file, prose and code alike; `/no-comments` decides which code comments survive.
