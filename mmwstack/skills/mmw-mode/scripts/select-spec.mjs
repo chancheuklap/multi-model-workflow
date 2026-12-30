@@ -79,10 +79,14 @@ function resolveSections(url, body, links) {
 
 function select(issue, expected, links) {
   const contentMatch = /^[a-f0-9]{64}$/.test(expected) && fingerprint(issue.body) === expected;
-  if (!links.length || (!contentMatch && issue.updatedAt !== expected)) return issue.body;
+  const full = reason => ({ text: issue.body, selection: "full", reason });
+  if (!links.length) return full("no-section-links");
+  if (!contentMatch && issue.updatedAt !== expected) return full(expected ? "parent-changed" : "unconfirmed-selection");
   const body = contentMatch ? requirementsBody(issue.body) : issue.body;
-  const { text } = resolveSections(issue.url, body, links);
-  return text !== undefined && Buffer.byteLength(text) < Buffer.byteLength(issue.body) ? text : issue.body;
+  const { text, error } = resolveSections(issue.url, body, links);
+  if (text === undefined) return full(error ?? "missing-section");
+  if (Buffer.byteLength(text) >= Buffer.byteLength(issue.body)) return full("full-parent-is-shorter");
+  return { text, selection: "sections", links };
 }
 
 function source(issue, body = issue.body) {
@@ -144,22 +148,25 @@ export function readOriginals(url) {
     .map(([, link]) => link);
   const parentUrls = new Set(links.map(link => link.split("#")[0].toLowerCase()));
   if (ticket.parent?.url) parentUrls.add(ticket.parent.url.toLowerCase());
-  if (parentUrls.size > 1) throw new Error("Reconcile the ticket's Parent section with its native parent before proceeding.");
+  if (parentUrls.size > 1) throw new Error("Reconcile the ticket's Parent section with its native parent before proceeding: " + [...parentUrls].join(", "));
   const [parentUrl] = parentUrls;
   if (!parentUrl) {
     if (parentSections.length && !/^## Parent\s+(?:None|Standalone)[.\s]*$/i.test(parentText.trim())) {
       throw new Error("Parent section has no confirmed original issue URL.");
     }
-    return { text: source(ticket, requirementsBody(ticket.body)), revision: fingerprint(ticket.body) };
+    const revision = fingerprint(ticket.body);
+    return { text: source(ticket, requirementsBody(ticket.body)), revision,
+      origin: { ticket: ticket.url, revision, selection: "standalone" } };
   }
   const parent = readIssue(parentUrl, "url,updatedAt,body");
   const fingerprints = [...parentText.matchAll(/^Requirements fingerprint: `([a-f0-9]{64})`[ \t]*\r?$/gm)];
   const expected = fingerprints.length === 1 && parentSections.length === 1 ? fingerprints[0][1] : undefined;
   const sections = links.filter(link => link.includes("#")).map(link => `${parent.url}#${link.split("#")[1]}`);
+  const { text, ...selection } = select(parent, expected, sections);
+  const revision = fingerprint(`${fingerprint(ticket.body)}\n${parent.url}\n${fingerprint(parent.body)}`);
   return {
-    text: [source(ticket, requirementsBody(ticket.body)),
-      source(parent, requirementsBody(select(parent, expected, sections)))].join("\n\n"),
-    revision: fingerprint(`${fingerprint(ticket.body)}\n${parent.url}\n${fingerprint(parent.body)}`),
+    text: [source(ticket, requirementsBody(ticket.body)), source(parent, requirementsBody(text))].join("\n\n"),
+    revision, origin: { ticket: ticket.url, parent: parent.url, revision, ...selection },
   };
 }
 
@@ -180,7 +187,7 @@ if (import.meta.main) try {
       throw new Error("Expected the current parent issue's url, updatedAt, and body.");
     }
     if (command === "--fingerprint") console.log(fingerprint(issue.body));
-    else console.log(source(issue, select(issue, command, args)));
+    else console.log(source(issue, select(issue, command, args).text));
   }
 } catch (error) {
   console.error(error.message);

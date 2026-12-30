@@ -129,6 +129,11 @@ function api(path) {
   if (relative.startsWith("git/ref/heads/")) return output({ object: { sha: oid(decodeURIComponent(relative.split("/").slice(3).join("/"))) } });
   if (relative.startsWith("compare/")) {
     const [ancestor, target] = relative.slice(8).split("?")[0].split("...");
+    if (/^[0-9a-f]{40}$/.test(target)) {
+      const files = git("diff", "--name-only", ancestor, target).split("\n").filter(Boolean).map(filename => ({ filename }));
+      return output({ base_commit: { sha: ancestor }, merge_base_commit: { sha: git("merge-base", ancestor, target) },
+        status: "ahead", files });
+    }
     git("merge-base", "--is-ancestor", ancestor, oid(decodeURIComponent(target)));
     return output({ base_commit: { sha: ancestor }, merge_base_commit: { sha: ancestor }, status: "ahead" });
   }

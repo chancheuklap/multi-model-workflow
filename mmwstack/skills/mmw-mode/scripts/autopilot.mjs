@@ -10,16 +10,20 @@ import { issueUrl, queryFrontier } from "./ticket-frontier.mjs";
 import { commandLiterals, headingsIn, readOriginals } from "./select-spec.mjs";
 import { verificationDecision } from "./verification-limits.mjs";
 import {
-  comments, directDependents, gh, issuePRs, issueRecord, linked, note, oid, readIssue, readPR, ref, retainedHandoff, run, saveIssueRecord,
+  comments, directDependents, gh, issuePRs, issueRecord, linked, note, oid, readIssue, readPR, ref, retainedHandoff, run, saveIssueRecord, transientLabels,
 } from "./delivery-github.mjs";
 import {
-  checkedHead, checkOwnerWorkspace, git, gitDir, independentWorkspace, obtainCommit, ownerWorkspace, packRoot, primaryWorktree,
+  checkedHead, checkOwnerWorkspace, checkToolBlocker, exportCheckEvidence, git, gitDir, independentWorkspace, obtainCommit, ownerWorkspace, packRoot, primaryWorktree,
   projectCommand, resource, submissionTarget, verifierChecks,
 } from "./delivery-workspace.mjs";
 
 const help = `Usage: node autopilot.mjs <operation>
 
 Coordinator
+  status <pr-url> [--ticket <ticket-url> | --source <standalone-issue-url>]
+    Read-only pickup. Returns assignment, verification, held work and unfinished operations.
+    For a native or summary merge supply --base <target> --prepared-target <sha> --head <sha>
+    and --expected-tree <sha> for a checked summary. Check native starts and release separately.
   next <ticket-url> [...] --authorize [--base <code-target>] [--slots <available>] [--can-finish <native-task>] [--confirmed-human <prerequisite-url>] [--workspace <assigned-writer-path>]
     Use one target per batch. --branch <branch> or --workspace applies to one ticket.
     Project repair: --review <link> --reviewed-revision <sha> --finding <reference> [--finding <reference> ...]
@@ -40,6 +44,8 @@ Coordinator
 A launch is a reservation. Dispatch the returned spawn or brief once through the native host.
 next lists reservations in launches, completed tickets in complete, holds in blocked and
 capacity waits in waiting. Reconcile Handoffs and native starts on missing or partial replies.
+On target-changed assess the supplied comparison and give the writer the refresh evidence.
+Use the actual native sender for a publication. status reports outstanding work, never a new grant.
 receive can return waiting-for-readiness, reconcile-verification-history, a launch or repair action.
 A capacity or wait-for-progress response needs a native event. idle grants no work.
 
@@ -47,6 +53,7 @@ PR owner
   start <ticket-url> --assignment <task> [--workspace <absolute-path>] [--pickup]
   comment-pass <ticket-url> --assignment <task> --workspace <absolute-path>
   submit <ticket-url> --assignment <task> [--workspace <absolute-path>] [--message <commit-message>] [--title <pr-title> --body-file <pr-body>] [--draft] [--resolves <failure-or-review-link>]
+    Export check proof: --export-evidence <new-private-absolute-file> (no upload).
     Refresh: --prepared-target <sha> --merge-evidence <url>
 
 PR verifier
@@ -54,7 +61,9 @@ PR verifier
   checks <pr-url> --assignment <task> --workspace <inspected-path> [--evidence <local-bundle>]
   verdict <pr-url> --assignment <task> --workspace <inspected-path> --head <inspected-sha> --outcome <PASS|PASS+NOTES|FAIL> --body-file <evidence>
 
-Only passed checks permit a passing verdict. Return incomplete proof to the coordinator.
+Only completed passing checks permit a scripted pass. Zero selected checks prove no behavior.
+If scripts/check is absent from both revisions, use native proof and direct publication.
+An incomplete or failed required check holds delivery. Share private bundles only via authorized storage.
 Use --environment local|cloud and --home <absolute-path> when the active host requires them.
 Cloud uses the task repository. If calling from elsewhere, supply --project <absolute-project-path>.
 Local --host codex|agy|native selects the active native route.
@@ -263,7 +272,8 @@ function start(ticket, options) {
   const claim = requireClaim(issue, options);
   const requirements = readOriginals(ticket);
   const workspace = ownerWorkspace(issue, claim, options);
-  return { ticket, workspace, branch: claim.branch, base: claim.base, pr: claim.pr, requirements: requirements.text,
+  return { ticket, workspace, branch: claim.branch, base: claim.base, assignedRevision: claim.revision,
+    pickup: Boolean(options.pickup), pr: claim.pr, requirements: requirements.text, origin: requirements.origin,
     commentPass: roleCommand("comment-pass", ticket, claim.owner, { ...options, workspace }),
     ...(claim.repair && { repair: claim.repair }),
     submit: roleCommand("submit", ticket, claim.owner, { ...options, workspace }),
@@ -303,10 +313,11 @@ function commentPass(ticket, options) {
   return action;
 }
 
-function verificationBody(body, head, { base, checkSummary }) {
+function verificationBody(body, head, { base, checkSummary, checkCoverage }) {
   const { selected, passed, failed, skipped, blocked, "internal-error": errors } = checkSummary;
   const summary = `- Repository checks for \`${head}\` (base \`${base}\`): `
-    + `${selected} selected, ${passed} passed, ${failed} failed, ${skipped} skipped, ${blocked} blocked, ${errors} internal errors.`;
+    + `${selected} selected, ${passed} passed, ${failed} failed, ${skipped} skipped, ${blocked} blocked, ${errors} internal errors.`
+    + (checkCoverage ? ` ${checkCoverage}` : "");
   const heading = headingsIn(body).find(({ depth, title }) => depth === 2 && title === "Verification");
   const newline = body.match(/\r?\n/)?.[0] ?? "\n";
   if (!heading) return [body, "## Verification", summary].filter(Boolean).join(newline.repeat(2));
@@ -315,6 +326,31 @@ function verificationBody(body, head, { base, checkSummary }) {
   const after = body.slice(end);
   const spacing = /^\r?\n/.test(after) ? newline : newline.repeat(2);
   return `${body.slice(0, end)}${newline}${summary}${spacing}${after}`;
+}
+
+function changedTarget(pr, previousTarget, targetTip) {
+  use(oid(previousTarget) && oid(targetTip), "Cannot confirm both target revisions. Recover the original ready receipt.");
+  const range = `${previousTarget}...${targetTip}`;
+  const impact = { previousTarget, targetTip, compare: `https://github.com/${pr.repository}/compare/${range}` };
+  try {
+    const diff = JSON.parse(gh("api", `${pr.root}/compare/${range}`));
+    if (diff.base_commit?.sha === previousTarget && diff.merge_base_commit?.sha === previousTarget
+        && diff.status === "ahead" && Array.isArray(diff.files)) {
+      const files = diff.files.flatMap(file => [file.filename, file.previous_filename].filter(Boolean));
+      impact.changedPaths = files.slice(0, 30);
+      if (files.length > impact.changedPaths.length) impact.morePaths = true;
+      if (files.includes(".agents/checks.json")) impact.checkConfigChanged = true;
+      else if (diff.files.length < 300) impact.checkConfigChanged = false;
+    }
+  } catch {
+    impact.comparisonUnavailable = true;
+  }
+  if (impact.checkConfigChanged === undefined) impact.comparisonIncomplete = true;
+  return {
+    ...impact,
+    next: "Coordinator: assess changed files, callers and check selection. Send accepted evidence to the assigned writer.",
+    refresh: `Resubmit the same head with --prepared-target ${targetTip} --merge-evidence <https-url>`,
+  };
 }
 
 async function submit(ticket, options) {
@@ -342,11 +378,15 @@ async function submit(ticket, options) {
     use(source.criteria === criteria, "The original requirements changed before repair.");
   }
   const localTarget = submissionTarget(cwd, claim.base);
+  const missingChecks = checkToolBlocker(cwd, localTarget);
+  if (missingChecks) return { ticket, head: git(cwd, "rev-parse", "HEAD"), ...missingChecks };
   const { head, tree, ...checkProof } = checkedHead(cwd, claim.environment, localTarget,
     { message: options.message, namedCommands: commandLiterals(text) });
   use(head !== claim.revision || Boolean(known), "There is no settled change to submit.");
   if (source) use(head !== (source.reviewedRevision ?? source.originalHead) && head !== claim.revision,
     "The owner resolution requires a corrected head.");
+  if (options["export-evidence"]) checkProof.portableEvidence = exportCheckEvidence(cwd, claim.environment,
+    { head, ...checkProof }, options["export-evidence"]);
   if (known?.head.sha !== head) {
     const tracked = git(cwd, "for-each-ref", "--format=%(objectname)", `refs/remotes/origin/${claim.branch}`);
     const remote = git(cwd, "ls-remote", "--heads", "origin", `refs/heads/${claim.branch}`).split("\t")[0];
@@ -371,18 +411,21 @@ async function submit(ticket, options) {
   const gate = await reader.readiness(url);
   const gateMatches = gate?.pr === url && gate.head === head && gate.base === pr.base.ref && gate.state === "OPEN";
   const draft = [gateMatches ? gate.draft : undefined, pr.draft].find(value => typeof value === "boolean") ?? null;
-  const submitted = { ticket, pr: url, head, owner: claim.owner, target: pr.base.ref, draft, ...checkProof };
+  const submitted = { ticket, pr: url, head, owner: claim.owner, target: pr.base.ref, checkedTargetTip: localTarget, draft, ...checkProof };
   let pending = readinessBlocker(gate, url, pr.base.ref, head)?.code ?? (gate.targetTip !== localTarget ? "target-changed" : undefined);
   if (options.draft && draft !== null) pending = draft ? "draft-gate" : "draft-request-unmet";
-  if (pending) return { status: "opened", ...submitted, pending };
+  if (pending) return { status: "opened", ...submitted, pending,
+    ...(pending === "target-changed" && changedTarget(pr, localTarget, gate.targetTip)) };
   const evidence = options.evidence;
   if (evidence) use(/^https:\/\//.test(evidence), "Portable evidence must be a link the verifier can read.");
   const rows = comments(pr);
-  const prior = rows.find(row => row.type === "ready" && row.head === head && row.owner === claim.owner && row.ticket === ticket);
+  const prior = rows.findLast(row => row.type === "ready" && row.head === head && row.owner === claim.owner && row.ticket === ticket);
   const exact = rows.find(row => row.type === "ready" && row.head === head && row.owner === claim.owner && row.ticket === ticket
     && row.target === claim.base && row.targetTip === gate.targetTip);
   const mergeEvidence = options["merge-evidence"];
   if (prior && !exact) {
+    if (!options["prepared-target"] && !mergeEvidence) return { status: "opened", ...submitted, pending: "target-changed",
+      ...changedTarget(pr, prior.targetTip, gate.targetTip) };
     use(options["prepared-target"] === gate.targetTip && /^https:\/\//.test(mergeEvidence ?? ""),
       "Refresh the ready head with merge-preparation evidence for the current target.");
   }
@@ -472,6 +515,13 @@ function confirmPublication(pr, record, options, rows) {
   return verdict;
 }
 
+function unboundHistory(rows, ticket, current) {
+  return rows.some(row => ["verdict", "verdict-received", "never-started"].includes(row.type)
+    && !current.launches.some(launch => launch.verifier === row.key))
+    || rows.some(row => row.type === "resolution" && !current.repair)
+    || rows.some(row => row.type === "verify" && row.ticket !== ticket);
+}
+
 async function receive(url, options) {
   const pr = readPR(url);
   const ticket = options.ticket;
@@ -485,11 +535,7 @@ async function receive(url, options) {
     return { status: "reconcile-verification-history", pr: url, ticket };
   }
   const current = history(pr, ticket, rows, claim);
-  const unboundHistory = rows.some(row => ["verdict", "verdict-received", "never-started"].includes(row.type)
-    && !current.launches.some(launch => launch.verifier === row.key))
-    || rows.some(row => row.type === "resolution" && !current.repair)
-    || rows.some(row => row.type === "verify" && row.ticket !== ticket);
-  if (unboundHistory || (!current.launches.length && !claim?.fresh && !options["confirmed-new"])) {
+  if (unboundHistory(rows, ticket, current) || (!current.launches.length && !claim?.fresh && !options["confirmed-new"])) {
     return { status: "reconcile-verification-history", pr: url, ticket };
   }
   const last = current.launches.at(-1);
@@ -540,9 +586,11 @@ ${decision.pause.evidence}`, rows);
   const gate = await reader.readiness(url);
   const pending = readinessBlocker(gate, url, pr.base.ref, pr.head.sha)?.code;
   if (pending) return { status: "waiting-for-readiness", pr: url, pending };
+  if (ticket && !ready.some(receipt => receipt.targetTip === gate.targetTip)) {
+    return { status: "target-changed", pr: url, head: pr.head.sha, owner: claim.owner,
+      ...changedTarget(pr, ready.at(-1).targetTip, gate.targetTip) };
+  }
   if (slots(options) === 0 || options.needed) return { action: "capacity", pr: url, role: "verifier" };
-  use(oid(gate.targetTip) && (!ticket || ready.some(receipt => receipt.targetTip === gate.targetTip)),
-    "The target moved. Apply merge preparation before requesting a verifier.");
   const verifier = task("pr_verifier", pr.number);
   const launchRecord = { type: "verify", key: verifier, verifier, owner: claim?.owner ?? options.owner ?? "standalone-writer",
     head: pr.head.sha, target: pr.base.ref, targetTip: gate.targetTip, attempt: decision.attempt,
@@ -576,7 +624,7 @@ async function inspect(url, options) {
   const pr = readPR(url);
   const { row, rows } = reservation(pr, options);
   use(!options.ticket || options.ticket === row.ticket, "The ticket does not match the independent assignment.");
-  const { text, revision } = originals(row);
+  const { text, revision, origin } = originals(row);
   const workspace = await independentWorkspace(pr, row, options);
   const known = { ...options, workspace };
   let base;
@@ -588,11 +636,13 @@ async function inspect(url, options) {
     ...(namedCommands.length && { namedCommands }) };
   writeFileSync(join(gitDir(workspace), "mmw-verifier.json"), JSON.stringify(receipt), { mode: 0o600, flag: "wx" });
   const ready = rows.find(item => item.type === "ready" && item.head === row.head && item.owner === row.owner && item.targetTip === row.targetTip);
-  return { workspace, head: row.head, target: row.target, requirements: text,
+  const blocker = base ? checkToolBlocker(workspace, row.targetTip)
+    : { status: "incomplete", reason: "Recover the assigned range before verifying." };
+  return { workspace, head: row.head, target: row.target, targetTip: row.targetTip, requirements: text, origin,
     checkEvidence: receipt.originalRecord, portableEvidence: ready?.evidence, ...(gap && { gap }),
-    ...(base && { diff: shellCommand(["git", "-C", workspace, "diff", base, row.head]),
-      checks: roleCommand("checks", url, row.verifier, known) }),
-    publish: roleCommand("verdict", url, row.verifier, known, "--head", row.head) };
+    ...(base && { diff: shellCommand(["git", "-C", workspace, "diff", base, row.head]) }),
+    ...(blocker ?? { checks: roleCommand("checks", url, row.verifier, known),
+      publish: roleCommand("verdict", url, row.verifier, known, "--head", row.head) }) };
 }
 
 function verifiedCheckout(cwd, pr, row) {
@@ -616,13 +666,13 @@ function checks(url, options) {
     writeFileSync(temporary, JSON.stringify({ ...checkout, checks: status }), { mode: 0o600, flag: "wx" });
     renameSync(temporary, record);
   }
-  save("incomplete");
+  if (checkout.checks !== "failed") save("incomplete");
   if (!oid(checkout.base)) return { status: "incomplete", reason: "Recover the assigned range before verifying." };
-  if (!existsSync(join(cwd, "scripts/check"))) {
-    return { status: "unavailable", reason: "No scripts/check. Use the project's native checks and direct publication." };
-  }
+  const blocker = checkToolBlocker(cwd, row.targetTip);
+  if (blocker) return blocker;
   const result = verifierChecks(cwd, checkout, row.environment, options.evidence);
   if (result.status === "failed" || result.status === "passed") save(result.status);
+  else if (checkout.checks === "failed") result.priorFailure = true;
   return result;
 }
 
@@ -635,9 +685,13 @@ function verdict(url, options) {
   const { revision } = originals(row);
   use(revision === checkout.criteria, "The original requirements changed. Reconcile the current agreement before publishing.");
   use(["PASS", "PASS+NOTES", "FAIL"].includes(options.outcome) && options["body-file"], "Supply the verdict and its evidence.");
-  use(!passing(options.outcome) || checkout.checks === "passed", checkout.checks === "failed"
-    ? "Resolve the failed independent checks before publishing a passing verdict."
-    : "Complete independent checks before publishing a passing verdict.");
+  if (passing(options.outcome)) {
+    use(checkout.checks !== "failed", "Resolve the failed independent checks before publishing a passing verdict.");
+    use(oid(checkout.base), "Recover the assigned range before publishing a passing verdict.");
+    const blocker = checkToolBlocker(cwd, row.targetTip);
+    use(!blocker, blocker?.reason);
+    use(checkout.checks === "passed", "Complete independent checks before publishing a passing verdict.");
+  }
   const body = readFileSync(options["body-file"], "utf8").trim();
   use(body.length > 0, "The independent verdict needs an evidence body.");
   const summary = `**${options.outcome}** · \`${row.head}\` · ${row.verifier}\n\n${body}`;
@@ -671,6 +725,106 @@ function carryVerdict(pr, issue, claim, rows, proof, target, evidence, options) 
     "The rebased tree differs from the verified merge result.");
 }
 
+function watchState(rows, mergeCommit, watchRequired, deployment) {
+  const key = watchRequired ? `${mergeCommit}@${deployment ?? "all"}` : mergeCommit;
+  const recoveryKey = `${key}@PASS`;
+  const watched = rows.findLast(row => row.type === "watch" && (row.key === key || row.key === recoveryKey)
+    && (!watchRequired || row.watchRequired === true && row.deployment === deployment));
+  const deploymentEvidence = deployment && rows.find(row => row.type === "deployment" && row.key === key)?.link;
+  return { key, recoveryKey, watched, deploymentEvidence,
+    deploymentSuccess: deployment ? Boolean(deploymentEvidence) : watched?.outcome === "PASS" };
+}
+
+function verificationStatus(pr, ticket, rows, claim) {
+  if (rows.some(row => row.type === "repair") && !rows.some(row => row.type === "verify" && row.ticket === ticket)) {
+    return { next: "reconcile-verification-history" };
+  }
+  const record = history(pr, ticket, rows, claim);
+  const launch = record.launches.at(-1);
+  if (unboundHistory(rows, ticket, record) || (!launch && !claim?.fresh && !record.repair)) {
+    return { next: "reconcile-verification-history" };
+  }
+  const decision = verificationDecision({ scope: record.scope, revision: pr.head.sha, record });
+  const published = launch && rows.find(row => row.type === "verdict" && row.key === launch.verifier);
+  const receipt = decision.verdicts.at(-1);
+  if (receipt && (!published || receipt.evidence !== published.link || receipt.outcome !== published.outcome)) {
+    return { next: "reconcile-verification-history" };
+  }
+  const next = decision.next === "reconcile-launch" && published ? "confirm-native-sender"
+    : decision.next === "launch" ? "check-readiness" : decision.next;
+  return { next, assignment: launch?.verifier, head: launch?.head,
+    publication: published?.link ?? record.repair?.source, resolution: record.repair?.evidence, counts: decision.counts };
+}
+
+async function status(url, options) {
+  use(!(options.ticket && options.source), "Use the assigned ticket or the standalone issue.");
+  const pr = readPR(url);
+  const rows = comments(pr);
+  const pending = rows.find(row => row.type === "pending-merge");
+  const savedSource = rows.findLast(row => row.type === "verify")?.source;
+  const source = options.ticket ?? savedSource ?? options.source;
+  use(!savedSource || source === savedSource && (!options.source || options.source === source),
+    "Check the original standalone issue before resuming.");
+  const issue = source && readIssue(source);
+  const claim = options.ticket && claimOf(issue);
+  if (claim) delivery(pr, issue, options.environment);
+  const hold = paused(issue) ? "execution-paused" : reserved(issue) ? "operator-action" : undefined;
+  const report = { pr: url, head: pr.head.sha, target: pr.base.ref, source, owner: claim?.owner, hold,
+    readOnly: true, outstanding: [] };
+  if (!pr.merged) {
+    const gate = await reader.readiness(url);
+    const ready = rows.findLast(row => row.type === "ready" && row.ticket === options.ticket
+      && row.owner === claim?.owner && row.head === pr.head.sha && row.target === pr.base.ref);
+    const verification = options.ticket && !claim ? { next: "reconcile-assignment-history" }
+      : verificationStatus(pr, options.ticket, rows, claim);
+    const blocker = readinessBlocker(gate, url, pr.base.ref, pr.head.sha);
+    if (hold) report.outstanding.push("await-resumption");
+    else if (pending) report.outstanding.push("reconcile-merge-request");
+    else if (blocker) report.outstanding.push(blocker.code);
+    else if (claim && !ready) report.outstanding.push("await-owner-readiness");
+    else if (ready && gate.targetTip !== ready.targetTip) {
+      report.outstanding.push("assess-target-change");
+      report.change = changedTarget(pr, ready.targetTip, gate.targetTip);
+    } else report.outstanding.push(verification.next);
+    return { ...report, state: pr.state, targetTip: gate?.targetTip, readiness: ready?.link,
+      verification, pendingMerge: pending?.link };
+  }
+
+  const commit = pr.merge_commit_sha;
+  const base = pending?.targetTip ?? options["prepared-target"];
+  const head = pending?.head ?? options.head;
+  const target = pending ? pending.target ?? pr.base.ref : options.base;
+  const merge = { commit, status: "unconfirmed" };
+  if (oid(commit) && oid(base) && oid(head) && target) {
+    try {
+      const checked = JSON.parse(run(process.execPath, [resource("./land-pr.mjs"), pr.repository, pr.number,
+        target, base, head, "--confirm", ...(options["expected-tree"] ? ["--expected-tree", options["expected-tree"]] : [])]));
+      if (checked.mergeCommit === commit) Object.assign(merge, { status: "confirmed", base, head, tree: checked.tree });
+    } catch (error) {
+      merge.reason = error.stderr?.trim() || error.message;
+    }
+  }
+  if (merge.status !== "confirmed") report.outstanding.push("reconcile-actual-merge");
+  const result = issue && issueRecord(issue, "Result");
+  const deployment = pending?.deployment ?? options["require-deployment"];
+  const required = pending?.watchRequired ?? Boolean(deployment || options["require-watch"]);
+  const { watched, deploymentSuccess, deploymentEvidence } = watchState(rows, commit, required, deployment);
+  if (issue) {
+    if (result?.type !== "landing" || result.pr !== url || result.mergeCommit !== commit || result.head !== head
+      || result.base !== base || result.target !== target) report.outstanding.push(options.ticket ? "record-result" : "check-native-result");
+    if (issue.state !== "closed") report.outstanding.push("close-issue");
+    if (issue.labels.some(label => transientLabels.has(label.name))) report.outstanding.push("clear-transient-labels");
+  }
+  if (!watched || (required && watched.outcome !== "PASS")) report.outstanding.push("reconcile-watch");
+  if (deployment && !deploymentSuccess) report.outstanding.push("confirm-deployment");
+  if (claim && !rows.some(row => row.type === "release" && row.key === commit && row.owner === claim.owner)) {
+    report.outstanding.push("confirm-release");
+  }
+  return { ...report, state: "merged", merge, verification: { evidence: pending?.publication },
+    watch: { outcome: watched?.outcome ?? "unknown", evidence: watched?.link, deployment,
+      ...(required && { deploymentSuccess, deploymentEvidence }) } };
+}
+
 async function land(url, options) {
   authorized(options);
   const pr = readPR(url);
@@ -702,7 +856,7 @@ async function land(url, options) {
   const mergeEvidence = pending?.mergeEvidence ?? options["merge-evidence"];
   const deployment = pending?.deployment ?? options["require-deployment"];
   const watchRequired = pending?.watchRequired ?? Boolean(options["require-watch"] || deployment);
-  use(!pending || (pending.head === head && pending.publication === proof.link && pending.verifiedHead === (carried ? proof.head : undefined)
+  use(!pending || ((!pending.target || pending.target === proof.target) && pending.head === head && pending.publication === proof.link && pending.verifiedHead === (carried ? proof.head : undefined)
     && (!options["prepared-target"] || options["prepared-target"] === preparedTarget)
     && (!options["require-watch"] || watchRequired)
     && (!options["require-deployment"] || options["require-deployment"] === deployment)),
@@ -722,10 +876,13 @@ async function land(url, options) {
     const gate = await reader.readiness(url);
     const blocked = readinessBlocker(gate, url, pr.base.ref, head)?.code;
     use(!blocked, `Landing blocked: ${blocked}.`);
-    use(oid(preparedTarget) && gate.targetTip === preparedTarget, "The target changed. Apply merge preparation before landing.");
+    if (gate.targetTip !== preparedTarget) {
+      const impact = changedTarget(pr, preparedTarget, gate.targetTip);
+      throw new Error(`The target changed. Assess ${impact.compare} and refresh the prepared target and evidence before landing.`);
+    }
     use(preparedTarget === proof.targetTip || /^https:\/\//.test(mergeEvidence ?? ""),
       "A refreshed target requires the coordinator's evidence for the prepared combination.");
-    note(pr, { type: "pending-merge", key: head, head, targetTip: preparedTarget, publication: proof.link,
+    note(pr, { type: "pending-merge", key: head, head, ...(pending && !pending.target ? {} : { target: proof.target }), targetTip: preparedTarget, publication: proof.link,
       watchRequired, ...(deployment && { deployment }), ...(mergeEvidence && { mergeEvidence }), ...(carried && { verifiedHead: proof.head }) },
     `Authorized merge of \`${head}\` onto \`${preparedTarget}\`.\n\n${[proof.link, mergeEvidence].filter(Boolean).join("\n")}`, rows);
   } else {
@@ -735,25 +892,22 @@ async function land(url, options) {
     ...landingArgs(pr, prepared), ...(pr.merged ? ["--confirm"] : []),
   ], { timeout: 85_000 }));
   const saved = issue && issueRecord(issue, "Result");
-  const watchKey = watchRequired ? `${actual.mergeCommit}@${deployment ?? "all"}` : actual.mergeCommit;
-  const watchRecoveryKey = `${watchKey}@PASS`;
-  const watched = rows.findLast(row => row.type === "watch" && (row.key === watchKey || row.key === watchRecoveryKey)
-    && (!watchRequired || row.watchRequired === true && row.deployment === deployment));
-  const deploymentRecord = deployment && rows.find(row => row.type === "deployment" && row.key === watchKey);
+  const { key: watchKey, recoveryKey: watchRecoveryKey, watched, deploymentSuccess,
+    deploymentEvidence: recordedDeployment } = watchState(rows, actual.mergeCommit, watchRequired, deployment);
   const evidence = repaired ? { publication: record.repair.source, resolution: proof.link,
     owner: claim.owner, reviewedHead: record.repair.originalHead, originalOutcome: claim.repair ? "PROJECT_REVIEW" : "FAIL" }
     : { publication: proof.link, verifier: proof.key };
   const result = { type: "landing", ...(issue && { ticket: issue.url }), pr: url, ...actual,
     verdict: proof.outcome, ...evidence, ...(carried && { verifiedHead: proof.head, mergeEvidence }),
     watch: watched?.outcome ?? "pending", watchRequired, ...(deployment && { deployment }),
-    ...(watchRequired && { deploymentSuccess: Boolean(deploymentRecord || watched?.outcome === "PASS") }) };
+    ...(watchRequired && { deploymentSuccess, ...(recordedDeployment && { deploymentEvidence: recordedDeployment }) }) };
 
   let closed = issue && saveIssueRecord(issue, "Result", result, `Delivered in ${url} at \`${actual.mergeCommit}\`. ${result.verdict}: ${result.publication}${repaired ? " → " + proof.link : ""}`, true);
   let observed;
   let observation;
   let watchEvidence = watched?.link;
-  let deploymentEvidence = deploymentRecord?.link;
-  if (!watched || (watchRequired && watched.outcome === "FAIL")) {
+  let deploymentEvidence = recordedDeployment;
+  if (!watched || (watchRequired && watched.outcome === "FAIL") || (deployment && !recordedDeployment)) {
     try {
       observed = run(process.execPath, [resource("./watch-merge.mjs"), pr.repository, actual.mergeCommit,
         "--since", actual.mergedAt, ...(deployment ? ["--require-deployment", deployment]
@@ -768,6 +922,7 @@ async function land(url, options) {
     if (deploymentPassed) {
       deploymentEvidence = note(pr, { type: "deployment", key: watchKey },
         `Required workflow ${deployment} succeeded for \`${actual.mergeCommit}\`.`, rows);
+      result.deploymentEvidence = deploymentEvidence;
       result.deploymentSuccess = true;
     }
     if (status !== watched?.outcome && (status === "PASS" || status === "FAIL" || (status === "NO_RUNS" && !watchRequired))) {
@@ -822,9 +977,9 @@ async function land(url, options) {
     ...(claim && options.release && !retainedRelease && !options.released ? { release: { action: "native-release", owner: claim.owner, head: actual.head } } : {}) };
 }
 
-export const commands = { next, start, "comment-pass": commentPass, submit, receive, inspect, checks, verdict, land };
-const strings = ["resolves", "resolution", "environment", "home", "project", "base", "slots", "branch", "assignment", "workspace", "message", "title", "body-file",
-  "ticket", "owner", "source", "head", "outcome", "verifier", "publication", "evidence", "never-started", "check-record",
+export const commands = { status, next, start, "comment-pass": commentPass, submit, receive, inspect, checks, verdict, land };
+const strings = ["expected-tree", "resolves", "resolution", "environment", "home", "project", "base", "slots", "branch", "assignment", "workspace", "message", "title", "body-file",
+  "ticket", "owner", "source", "head", "outcome", "verifier", "publication", "evidence", "export-evidence", "never-started", "check-record",
   "review", "reviewed-revision", "released", "queue", "prepared-target", "merge-evidence", "require-deployment", "host", "can-finish"];
 const booleans = ["help", "authorize", "reserved", "draft", "needed", "repair", "confirmed-unmerged", "require-watch", "release", "pickup", "confirmed-new", "carry-verdict"];
 

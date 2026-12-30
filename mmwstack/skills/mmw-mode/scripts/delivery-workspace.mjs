@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { oid, run } from "./delivery-github.mjs";
@@ -162,7 +162,37 @@ function checkFacts(args, context) {
   }
 }
 
+export function checkToolBlocker(cwd, target) {
+  const script = "scripts/check";
+  if (existsSync(join(cwd, script))) return;
+  if (git(cwd, "ls-tree", "HEAD", "--", script)) {
+    return { status: "incomplete", reason: "Restore scripts/check in the checked-out revision before continuing." };
+  }
+  if (git(cwd, "ls-tree", target, "--", script)) {
+    return { status: "incomplete", reason: "This change drops scripts/check from its target. Reconcile the change to required check coverage." };
+  }
+  return { status: "unavailable", reason: "No scripts/check in the assigned head or target. Use the project's native checks and direct publication." };
+}
+
+export function exportCheckEvidence(cwd, environment, { base, head, checkRecord }, destination) {
+  if (!isAbsolute(destination)) throw new Error("Give an absolute path in authorized private storage for --export-evidence.");
+  const output = join(realpathSync(dirname(destination)), basename(destination));
+  const fromWorkspace = relative(cwd, output);
+  if (!isAbsolute(fromWorkspace) && !fromWorkspace.startsWith(`..${sep}`)) {
+    throw new Error("Export evidence to private storage outside the writer checkout.");
+  }
+  const replay = checkFacts(["replay", "--range", `${base}..${head}`, "--export-evidence"], { cwd, environment });
+  const bundle = replay.evidence_bundle;
+  if (!replay.ok || replay.range?.base !== base || replay.identity?.head !== head || replay.identity.dirty !== false
+      || !bundle?.records.some(record => record.id === basename(checkRecord) && record.identity?.head === head && record.bases.includes(base))) {
+    throw new Error("Review the retained run before exporting evidence for this head and range.");
+  }
+  writeFileSync(output, `${JSON.stringify(bundle)}\n`, { mode: 0o600, flag: "wx" });
+  return output;
+}
+
 const previewSize = 6;
+const zeroSelection = "Repository checks selected zero items. Supply independent evidence for the agreed behavior.";
 
 function preview(items = [], field, remainder) {
   return { ...(items.length && { [field]: items.slice(0, previewSize) }),
@@ -222,7 +252,8 @@ export function verifierChecks(cwd, { base, head, originalRecord, namedCommands 
     ...selectionEvidence(selected.get(id), commandsByHash.get(command_hash), coverage.kind),
   }));
   const coverageChanges = replay.coverage_changes?.map(({ tests, ...change }) => ({ ...change, ...preview(tests, "tests", "moreTests") }));
-  Object.assign(result, checkPreview(results, "results"), preview(replay.changed_paths, "changedPaths", "moreChangedPaths"),
+  Object.assign(result, { selected: selectedIds.length, ...(selectedIds.length === 0 && { checkCoverage: zeroSelection }) },
+    checkPreview(results, "results"), preview(replay.changed_paths, "changedPaths", "moreChangedPaths"),
     preview(coverageChanges, "coverageChanges", "moreCoverageChanges"), gap && { gap });
   if (!rerun.length) return { ...result, status: "passed" };
   result.gap ??= bundle || originalRecord ? "No applicable evidence covered the remaining selection."
@@ -257,6 +288,7 @@ export function checkedHead(cwd, environment, base, { message, namedCommands }) 
   const head = git(cwd, "rev-parse", "HEAD");
   const evidence = checkFacts(["--base", base], { cwd, environment });
   const receipt = { base: evidence.base?.commit, checkRecord: evidence.storage?.record, checkSummary: evidence.summary,
+    ...(evidence.summary?.selected === 0 && { checkCoverage: zeroSelection }),
     ...preview(evidence.changed_paths, "changedPaths", "moreChangedPaths"), ...checkPreview(runEvidence(evidence, namedCommands), "checks") };
   if (!evidence.ok) {
     const checked = evidence.identity?.head === head && evidence.identity.dirty === false ? { head, ...receipt } : receipt;
