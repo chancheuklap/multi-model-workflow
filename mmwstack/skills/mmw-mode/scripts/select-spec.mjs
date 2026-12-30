@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
-function headingsIn(body) {
+export function headingsIn(body) {
   const headings = [];
   let fence;
   const withoutComments = body.replace(/<!--[^]*?(?:-->|$)/g, comment =>

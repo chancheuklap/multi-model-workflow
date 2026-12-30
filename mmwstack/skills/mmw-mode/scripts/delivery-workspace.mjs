@@ -256,14 +256,14 @@ export function checkedHead(cwd, environment, base, { message, namedCommands }) 
   }
   const head = git(cwd, "rev-parse", "HEAD");
   const evidence = checkFacts(["--base", base], { cwd, environment });
-  const receipt = { base: evidence.base?.commit, checkRecord: evidence.storage?.record,
+  const receipt = { base: evidence.base?.commit, checkRecord: evidence.storage?.record, checkSummary: evidence.summary,
     ...preview(evidence.changed_paths, "changedPaths", "moreChangedPaths"), ...checkPreview(runEvidence(evidence, namedCommands), "checks") };
   if (!evidence.ok) {
     const checked = evidence.identity?.head === head && evidence.identity.dirty === false ? { head, ...receipt } : receipt;
     if (!receipt.checkRecord) checked.reason = "The check engine did not save a run record.";
     throw new Error(`The repository check did not pass. ${JSON.stringify(checked)}`);
   }
-  if (!evidence.storage?.record || evidence.base?.commit !== git(cwd, "merge-base", head, base)
+  if (!evidence.storage?.record || !evidence.summary || evidence.base?.commit !== git(cwd, "merge-base", head, base)
       || evidence.identity?.head !== head || !evidence.reuse_eligible
       || git(cwd, "rev-parse", "HEAD") !== head || git(cwd, "status", "--porcelain")) throw new Error("No passing check record for the clean submitted head.");
   return { head, ...receipt, tree: git(cwd, "rev-parse", "HEAD^{tree}") };

@@ -100,6 +100,39 @@ test("the ticket frontier lists each eligible assignment and isolates incomplete
   t.diagnostic(JSON.stringify({ requests, modelOutput: result.report }));
 });
 
+test("native facts and confirmations use case-insensitive GitHub URL keys", async () => {
+  const [readOnly, human, delivered, dependent, assigned, unconfirmed] = [1, 2, 3, 4, 5, 6].map(number => issue(number));
+  const mixedCase = url => url.replace("/fixture/work/", "/Fixture/Work/");
+  const pr = merged(3);
+  const { report } = await queryFrontier({
+    tickets: {
+      [dependent]: code,
+      [assigned]: read,
+      [unconfirmed]: read,
+      [human]: { kind: "human", authorized: false },
+      [delivered]: { ...code, authorized: false },
+    },
+    facts: {
+      [mixedCase(readOnly)]: ready([], { kind: "read-only", state: "CLOSED", result: true, readOnlyCompleted: true }),
+      [mixedCase(human)]: ready([], { state: "CLOSED", result: true }),
+      [mixedCase(delivered)]: ready([], { state: "CLOSED", result: true, pulls: batch([pr]) }),
+      [mixedCase(dependent)]: ready([readOnly, human, delivered]),
+      [assigned]: ready(),
+      [unconfirmed]: ready([], { state: "CLOSED", result: true }),
+    },
+    completions: { [mixedCase(human)]: true },
+    assignments: { [mixedCase(assigned)]: "native-owner" },
+    verification: { [mixedCase(pr.url)]: record(3) },
+    onBase: { [mixedCase(pr.url)]: true },
+  });
+
+  assert.deepEqual(report.changes.map(row => [row.ticket, row.status, row.owner, row.reasons[0]?.code]), [
+    [dependent, "eligible", undefined, undefined],
+    [assigned, "assigned", "native-owner", undefined],
+    [unconfirmed, "waiting", undefined, "missing-recorded-result"],
+  ]);
+});
+
 test("duplicate and delayed events emit no rows, and a changed issue refreshes only its dependents", async t => {
   const [a, b, c, unrelated] = [1, 2, 3, 15].map(number => issue(number));
   const tickets = Object.fromEntries([a, b, c].map(url => [url, read]));

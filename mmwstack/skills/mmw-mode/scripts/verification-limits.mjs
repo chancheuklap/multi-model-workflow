@@ -11,8 +11,10 @@ function requireText(value, field) {
   return value;
 }
 
+const kinds = ["verify", "project-repair", "review-axis"];
+const axes = ["Standards", "Spec", "Tests"];
+
 function describeScope(scope) {
-  const kinds = ["verify", "project-repair", "review-axis"];
   if (!kinds.includes(scope?.kind)) throw new Error("unknown verification scope kind");
   const identity = [
     requireText(scope.repository, "original repository").toLowerCase(),
@@ -25,7 +27,7 @@ function describeScope(scope) {
     binding.push(requireText(scope.project, "reviewed project"), requireText(scope.reviewedRevision, "reviewed revision"));
   }
   if (scope.kind === "review-axis") {
-    if (!["Standards", "Spec", "Tests"].includes(scope.axis)) throw new Error("unknown review axis");
+    if (!axes.includes(scope.axis)) throw new Error("unknown review axis");
     identity.push(scope.axis);
   }
   if (scope.kind === "project-repair") {
@@ -161,8 +163,27 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const args = process.argv.slice(2);
     if (args.length === 1 && args[0] === "--help") {
-      console.log("Usage: node verification-limits.mjs < reconciled-record.json");
-      console.log("Input: { scope, revision, record }. See ../references/verification-limits.md for the record contract.");
+      console.log(`Usage: node verification-limits.mjs < reconciled-record.json
+Input: { scope, revision, record }. Use the current candidate revision and the original record.scope.
+scope: repository (owner/repo), assignment, outcome, criteria, kind (${kinds.join("|")}).
+  Project repairs and review axes require project and reviewedRevision.
+  Include findings (original references) for a repair or axis (${axes.join("|")}) for a review.
+record.checks: [] for confirmed new or project repair, [[launch]] or [[nonStart, retry]] otherwise.
+  Each launch: id, owner, revision, state (${[...launchStates].join("|")}).
+  Include evidence except for pending. A never-started launch needs proof it cannot still start.
+  Include independent verifier identity for ${[...startedStates].join(", ")}.
+  Only published includes outcome (${[...verdictOutcomes].join("|")}, or reviewed for an axis).
+record.repair: id, owner, then revision and evidence together on resolution. Project repair id is project.
+record.pause: retain returned id, outcome, revision and evidence. Add record.escalationEvidence after delivery.
+record.carriedVerdict: revision, verdictEvidence (original publication), evidence (accepted carry).
+
+Read next. launch or retry-launch permits a reservation. reconcile-launch, wait and publish-existing
+retain the original assignment. repair allocates once, finish-repair continues that allocation.
+use-verdict and use-repair provide mergeEvidence. use-review returns the original report in verdicts.
+reconcile-passed-revision needs accepted carry or a pause. Record escalate and deliver once.
+paused retains that receipt. recoverPublication permits the original publication without lifting a pause.
+counts.launches includes reservations. counts.checks counts actual starts. Reconcile rejected inputs
+before acting. The caller verifies evidence and saves decisions. This command performs no writes.`);
     } else {
       if (args.length) throw new Error("use --help or send the reconciled JSON record on stdin");
       console.log(JSON.stringify(verificationDecision(JSON.parse(readFileSync(0, "utf8")))));

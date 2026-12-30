@@ -17,6 +17,9 @@ test("the command documents the role operations without requesting a state docum
   for (const operation of ["next", "start", "submit", "receive", "inspect", "checks", "verdict", "land"]) {
     assert.match(result.stdout, new RegExp(`^  ${operation} `, "m"));
   }
+  for (const flag of ["--never-started", "--confirmed-unmerged", "--released", "--needed"]) {
+    assert.ok(result.stdout.includes(flag), flag);
+  }
   assert.doesNotMatch(result.stdout, /observations.json/);
 });
 
@@ -129,6 +132,8 @@ test("a project repair requires the entire review binding before reserving its o
   assert.equal(owner.role, "PR owner");
   const workspace = join(f.path, "repair-owner");
   f.git(f.seed, "worktree", "add", "-b", "feat/1-delivery", workspace, f.base);
+  assert.deepEqual(f.call(["comment-pass", ticket, "--assignment", owner.task, "--workspace", workspace]),
+    { status: "already-assigned", ticket, reason: "project-repair" });
   f.input("repair-owner/answer.txt", "fixed project findings\n");
   f.git(workspace, "add", "answer.txt");
   const submit = ["submit", ticket, "--assignment", owner.task, "--workspace", workspace];
@@ -160,6 +165,27 @@ test("project submission rejects a closing link before commit, push or PR creati
   assert.deepEqual(f.state().pulls, {});
 });
 
+test("unknown capacity reserves a single trial and waits for native progress", t => {
+  const f = fixture(t);
+  const result = f.call(["next", f.ticket(1), f.ticket(3), "--base", f.base, "--authorize"]);
+  assert.equal(result.launches.length, 1);
+  assert.deepEqual([result.launches[0].ticket, ...result.waiting].sort(), [f.ticket(1), f.ticket(3)]);
+});
+
+test("a partial batch names the reserved ticket and the work waiting for capacity", t => {
+  const f = fixture(t);
+  const batch = ["next", f.ticket(1), f.ticket(3), "--base", f.base, "--authorize"];
+  const waiting = f.call([...batch, "--slots", "0", "--can-finish", "existing-task"]);
+  assert.equal(waiting.action, "wait-for-progress");
+  assert.deepEqual(waiting.waiting.sort(), [f.ticket(1), f.ticket(3)]);
+  const partial = f.call([...batch, "--slots", "2"]);
+  assert.equal(partial.launches.length, 1);
+  assert.equal(partial.launches[0].status, "reserved");
+  assert.deepEqual([partial.launches[0].ticket, ...partial.waiting].sort(), waiting.waiting);
+  const repeated = f.call([...batch, "--slots", "0"]);
+  assert.equal(repeated.blocked.find(row => row.ticket === partial.launches[0].ticket).assignment, partial.launches[0].task);
+});
+
 test("known ticket delivers through a local worktree, original independent evidence, and a recovered merge", { timeout: 100_000 }, t => {
   const f = fixture(t, { loseMergeResponse: true, interruptResult: true, delayWatch: true });
   const [ticket, other, dependent] = [1, 3, 2].map(f.ticket);
@@ -185,17 +211,27 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.match(started.submission, /commits staged changes.*checks the clean head.*pushes.*opens or reuses/i);
   f.input("owner's checkout/answer.txt", "after\n");
   f.git(workspace, "add", "answer.txt");
+  const submittedBody = "## Why\n\nDeliver the agreed result.\n\n```markdown\n## Verification\n```\n\n"
+    + "## Verification\n\n- [Acceptance evidence](https://example.com/proof)\n\n## Impact\n\nRefs #1\nRefs #8";
   const submit = JSON.parse(f.shell(started.submit, "--message", "Deliver", "--title", "Fixture delivery",
-    "--body-file", f.input("pr.md", "Deliver the agreed result.")));
+    "--body-file", f.input("pr.md", submittedBody)));
   assert.equal(submit.status, "ready");
   assert.match(submit.confirmed, /clean head.*pushed.*linked PR.*readiness/i);
   assert.deepEqual(submit.changedPaths, ["answer.txt"]);
   assert.equal(submit.base, f.git(workspace, "merge-base", f.base, submit.head));
   assert.deepEqual(submit.checks, [{ id: "business", status: "passed", source: "fresh",
     scope: "narrowed", tests: ["test/business.test.mjs"], command: "node --test 'test/business.test.mjs'" }]);
+  assert.deepEqual(submit.checkSummary, { selected: 1, passed: 1, failed: 0, skipped: 0, blocked: 0, "internal-error": 0 });
+  const body = f.state().pulls[1].body;
+  const summary = `- Repository checks for \`${submit.head}\` (base \`${submit.base}\`): `
+    + "1 selected, 1 passed, 0 failed, 0 skipped, 0 blocked, 0 internal errors.";
+  assert.equal(body, submittedBody.replace("## Verification\n\n- [Acceptance", `## Verification\n\n${summary}\n\n- [Acceptance`));
+  assert.doesNotMatch(body, /mmw-run|test\/business\.test\.mjs/);
   assert.equal(f.git(workspace, "rev-parse", "HEAD"), submit.head);
   assert.equal(f.git(workspace, "status", "--porcelain"), "");
   assert.equal(readFileSync(f.env.MMW_TEST_CHECKS, "utf8"), "checked\n");
+  assert.deepEqual(JSON.parse(f.shell(started.commentPass)),
+    { status: "already-assigned", ticket, reason: "pr-exists", pr: submit.pr });
   const event = ["receive", submit.pr, "--ticket", ticket, "--owner", owner, "--authorize"];
   f.input("seed/parallel.md", "Unrelated work landed.\n");
   f.git(f.seed, "add", "parallel.md");
@@ -210,6 +246,7 @@ test("known ticket delivers through a local worktree, original independent evide
   const refreshed = f.call([...refresh, "--prepared-target", currentTarget, "--merge-evidence", evidenceLink]);
   assert.equal(refreshed.head, submit.head);
   assert.notEqual(refreshed.readiness, submit.readiness);
+  assert.equal(f.state().pulls[1].body, body);
   assert.equal(refreshed.checks[0].source, "reused");
   assert.match(refreshed.checks[0].record, /^\d+-[a-f0-9-]+\.json$/);
   const readyLabels = f.state().issues[1].labels;
@@ -439,8 +476,9 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   assert.equal(f.git(workspace, "rev-parse", "--path-format=absolute", "--git-common-dir"),
     f.git(f.seed, "rev-parse", "--path-format=absolute", "--git-common-dir"));
   const comment = ["comment-pass", ticket, "--assignment", owner, "--workspace", workspace];
-  assert.equal(call(comment).role, "comment-sicko");
-  assert.equal(call(comment).status, "already-assigned");
+  const commentAction = call(comment);
+  assert.equal(commentAction.role, "comment-sicko");
+  assert.deepEqual(call(comment), { status: "already-assigned", ticket, reason: "reservation-exists", task: commentAction.task });
   f.input("owner/answer.txt", "failure fixture\n");
   assert.equal(call(["start", ticket, "--assignment", owner, "--workspace", workspace, "--pickup"]).workspace, workspace);
   assert.equal(readFileSync(join(workspace, "answer.txt"), "utf8"), "failure fixture\n");
@@ -449,6 +487,13 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   const opened = call([...submit, "--message", "First result", "--title", "Delayed PR", "--body-file", f.input("pr.md", "Evidence follows."), "--draft"]);
   assert.equal(opened.status, "opened");
   assert.equal(opened.pending, "draft-gate");
+  assert.equal(opened.target, f.base);
+  assert.equal(opened.draft, true);
+  assert.equal(f.state().pulls[1].draft, true);
+  const body = f.state().pulls[1].body;
+  assert.match(body, /^Evidence follows\.\n\n## Verification\n\n- Repository checks for `[^`]+` \(base `[^`]+`\): 1 selected, 1 passed/);
+  assert.ok(body.endsWith(`\n\nRefs ${ticket}\n`));
+  assert.ok(!body.includes(marker));
   const receive = ["receive", opened.pr, "--ticket", ticket, "--owner", owner, "--authorize"];
   const originalHandoff = f.state().issues[1].body;
   f.call(receive, /assignment environment/);
@@ -460,6 +505,12 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   const prepared = f.state();
   prepared.pulls[1].draft = false;
   f.save(prepared);
+  const requestedDraft = call([...submit, "--draft"]);
+  assert.equal(requestedDraft.status, "opened");
+  assert.equal(requestedDraft.pending, "draft-request-unmet");
+  assert.equal(requestedDraft.draft, false);
+  assert.equal(requestedDraft.readiness, undefined);
+  assert.equal(f.state().pulls[1].draft, false);
   assert.equal(call(submit).pending, "checks-pending");
   const green = f.state();
   green.pulls[1].checks = "SUCCESS";
@@ -468,6 +519,8 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   const ready = call(submit);
   assert.equal(ready.head, opened.head);
   assert.equal(ready.status, "ready");
+  assert.equal(ready.draft, false);
+  assert.equal(f.state().pulls[1].body, body);
   assert.equal(ready.checks[0].command, undefined);
   assert.ok(!JSON.stringify(ready).includes(marker));
   assert.equal(readFileSync(f.env.MMW_TEST_CHECKS, "utf8"), before);
@@ -486,6 +539,7 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   const view = inspect(retry, "verify-first");
   const publish = (task, view, outcome, error) => call(["verdict", opened.pr, "--assignment", task, "--head", view.head,
     "--workspace", view.workspace, "--outcome", outcome, "--body-file", f.input(`verdict-${outcome}.md`, "Observed delivery behavior.")], error);
+  publish(retry.task, view, "PASS+NOTES", /Complete independent checks/);
   const raw = readFileSync(ready.checkRecord, "utf8");
   const stale = JSON.parse(raw);
   stale.identity.head = f.git(f.seed, "rev-parse", f.base);
@@ -497,6 +551,9 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   } finally {
     writeFileSync(ready.checkRecord, raw);
   }
+  const incomplete = JSON.parse(f.shell(view.checks, "--evidence", f.input("invalid.json", "{}")));
+  assert.equal(incomplete.status, "incomplete");
+  publish(retry.task, view, "PASS", /Complete independent checks/);
   f.env.DELIVERY_TEST_SETTING = "fail";
   const failedChecks = JSON.parse(f.shell(view.checks));
   assert.equal(failedChecks.status, "failed");
@@ -831,7 +888,10 @@ test("accepted read-only completion releases its dependent without an issue writ
   assert.equal(f.call(dependent).launches.length, 0);
   closed.issues[3].stateReason = "COMPLETED";
   f.save(closed);
-  assert.match(f.call(dependent).launches[0].task, /^pr_owner_2_/);
+  assert.deepEqual(f.call(["next", f.ticket(3), "--authorize"]).complete, [f.ticket(3)]);
+  const delivery = f.call(dependent);
+  assert.equal(delivery.launches[0].ticket, f.ticket(2));
+  assert.match(delivery.launches[0].task, /^pr_owner_2_/);
   assert.equal(f.state().issues[3].body, closed.issues[3].body);
   assert.equal(Object.keys(f.state().pulls).length, 0);
 });

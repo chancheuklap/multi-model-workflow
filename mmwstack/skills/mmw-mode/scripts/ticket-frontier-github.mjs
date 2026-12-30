@@ -213,6 +213,26 @@ async function readiness(request, url) {
   };
 }
 
+export function readinessBlocker(gate, url, target, head) {
+  if (!gate || gate.pr !== url || gate.head !== head || gate.state !== "OPEN" || gate.base !== target
+      || !oid(gate.targetTip) || gate.draft !== false) {
+    return { code: "draft-or-unconfirmed-PR", reason: "could not confirm the open PR at the prepared target and head" };
+  }
+  if (!gate.threads?.complete) return { code: "unresolved-review", reason: "could not confirm all review discussions" };
+  if (gate.threads.unresolved.length) return { code: "unresolved-review", reason: "unresolved review discussions" };
+  if (gate.review === "CHANGES_REQUESTED") return { code: "unresolved-review", reason: "changes requested" };
+  if (gate.review === "REVIEW_REQUIRED") return { code: "required-review", reason: "required approval is missing" };
+  if (gate.review !== null && gate.review !== "APPROVED") return { code: "unresolved-review", reason: "approval status unknown" };
+  if (gate.checks === undefined) return { code: "checks-unconfirmed", reason: "checks could not be confirmed for the prepared head" };
+  if (gate.checks !== null && !["SUCCESS", "NEUTRAL", "SKIPPED"].includes(gate.checks)) {
+    const status = gate.checks.toLowerCase();
+    return { code: "checks-" + status, reason: "checks are " + status };
+  }
+  if (gate.mergeable !== "MERGEABLE" || !["CLEAN", "HAS_HOOKS"].includes(gate.mergeState)) {
+    return { code: "merge-protection", reason: "GitHub merge protection or mergeability is unresolved" };
+  }
+}
+
 export function githubReader(request = gh) {
   return {
     deliveryFacts: jobs => deliveryFacts(request, jobs),

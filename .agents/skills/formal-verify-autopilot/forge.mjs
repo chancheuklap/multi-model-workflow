@@ -73,7 +73,7 @@ function github(state, [command, route, ...args], fault) {
       blockedBy: full([]), closedByPullRequestsReferences: full(state.beforePR ? [] : [pr]),
     } } } };
     if (query.includes("pullRequest(number: 9)")) return { data: { i0: { pullRequest: {
-      ...pr, isDraft: false, mergeable: "MERGEABLE", mergeStateStatus: "CLEAN", baseRef: { target: { oid: targetTip } },
+      ...pr, isDraft: false, reviewDecision: null, mergeable: "MERGEABLE", mergeStateStatus: "CLEAN", baseRef: { target: { oid: targetTip } },
       commits: { nodes: [{ commit: { oid: state.head, statusCheckRollup: { state: "SUCCESS" } } }] },
       reviewThreads: full([]),
     } } } };

@@ -90,6 +90,7 @@ test("all relative markdown links and heading anchors resolve across maintained 
 		join(repoRoot, "AGENTS.md"),
 		join(repoRoot, "README.md"),
 		join(mmwstackRoot, "README.md"),
+		...walkMarkdownFiles(join(repoRoot, ".agents/skills")),
 		...walkMarkdownFiles(join(mmwstackRoot, "docs")),
 		...walkMarkdownFiles(join(mmwstackRoot, "skills")),
 		...walkMarkdownFiles(join(mmwstackRoot, "agents")),
@@ -188,4 +189,20 @@ test("the main chat sees the coding delegates' principle triggers and leaf links
 	const triggers = (text: string) => text.match(/^- \[principle-.*$/gm) ?? [];
 	expect(triggers(index).length).toBeGreaterThan(0);
 	expect(triggers(inline)).toEqual(triggers(index.replaceAll("(principles/", "(references/principles/")));
+});
+
+test("delivery roles can finish their work without reading coordinator playbooks", () => {
+	const mode = join(mmwstackRoot, "skills/mmw-mode");
+	const links = (path: string) => Array.from(
+		readFileSync(join(mode, path), "utf8").matchAll(/\]\(([^)#]+\.md)(?:#[^)]*)?\)/g),
+		([, target]) => resolve(mode, dirname(path), target),
+	);
+	for (const role of ["references/pr-verifier.md", "references/autopilot-owner.md", "playbooks/opening-a-pr.md"]) {
+		for (const coordinator of ["shipping", "autopilot-full"]) {
+			expect(links(role)).not.toContain(join(mode, "playbooks", coordinator + ".md"));
+		}
+	}
+	expect(links("references/autopilot-owner.md")).toContain(join(mode, "playbooks/opening-a-pr.md"));
+	expect(links("playbooks/autopilot-full.md").filter(path => path.endsWith("/shipping.md"))).toHaveLength(1);
+	expect(links("playbooks/shipping.md")).not.toContain(join(mode, "playbooks/autopilot-full.md"));
 });
