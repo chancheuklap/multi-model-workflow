@@ -5,7 +5,7 @@ description: "Standalone HTML artifacts for visual explanations, diagrams, compa
 
 # Big pics, little words
 
-Use this skill for standalone offline **HTML artifacts** that help the operator understand a subject, compare options, or evaluate a UI visual. For throwaway code prototypes on a branch or dev server that settle engineering/behavioral decisions before `Feature`, call the Skill tool with "prototype" instead.
+Use this skill for standalone offline **HTML artifacts** that help the operator understand a subject, compare options, or evaluate a UI visual. For throwaway code prototypes on a branch or dev server that settle engineering/behavioral decisions before implementation, call the Skill tool with "prototype" instead.
 
 ## Audience and grounding
 

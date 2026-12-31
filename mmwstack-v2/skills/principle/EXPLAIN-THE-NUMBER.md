@@ -16,4 +16,4 @@ For a performance number, call the Skill tool with "benchmark-checklist". For co
 
 As coordinator, set the decision threshold and expected variation before trials. For an eval result, read each trial's output. Check claims about which instructions a candidate followed against its execution record. Ask whether every run did the task, whether the gap holds across trials and models, and whether the scenario matters. Limit the conclusion to the scenarios and models the trials cover. Report spread and dropouts. Distinguish missing evidence from a failed task. Treat gaps within noise as inconclusive.
 
-The Eval judge uses only the supplied rubric and anonymized outputs.
+For blind evaluation, give the judge only the rubric and anonymized outputs.

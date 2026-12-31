@@ -7,7 +7,7 @@ A settled baseline records a decision someone already paid for: the operator's a
 **Pattern:**
 - Copy approved values, wording, states and interface shapes from the baseline rather than writing them again from memory.
 - A prototype settles the question it was built to answer. Match its appearance and interactions exactly when those are the approved target.
-- Settle open details as the active playbook directs. If a change would overturn a settled decision, raise the conflict with whoever owns it. Quote what conflicts and say which decisions still hold.
+- If a change would overturn a settled decision, raise the conflict with whoever owns it. Quote what conflicts and say which decisions still hold.
 - Never quietly change a baseline, never quietly add around one.
 
 Apply [FIRST-PRINCIPLES-THINKING.md](FIRST-PRINCIPLES-THINKING.md) to the choices the baseline leaves open.
