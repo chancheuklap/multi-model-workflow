@@ -9,21 +9,18 @@ Use this skill for standalone offline **HTML artifacts** that help the operator 
 
 ## Audience and grounding
 
-Call the Skill tool with "technical-writing" for audience, source fidelity and wording. Draft Chinese by default, including figure text. Check Chinese labels, captions, names with long modifiers, mixed terms and translations where applicable. Use English style only for English passages.
-
 Call the Skill tool with "principle". Always apply **Self-Explanatory**. Apply conditional principles when triggered: **Read Before You Conclude** for existing files or systems, **The Baseline Is the Contract** for approved wording or designs, and **Explain the Number** for performance measurements or eval results. Check other numbers against their sources.
 
 Use plain business and product language. Titles and headings state the scope or conclusion. Keep questions in the body. Show each question, decision, warning and note beside its subject without a click. Keep related evidence in the same view so the reader can compare without remembering a previous screen.
 
 For a Portfolio handoff, archived revision or cross-link, call the Skill tool with "sync-html-artifact" **before drafting**. Resolve the entry ID and version from the handoff or catalog. Read the actual page and any annotations. Verify cross-link targets against the catalog before using `/#<id>`. For a registered teaching book, follow the archive skill’s course references for the tracked book, saved answers and publication instead of the standalone file workflow.
 
-## Visual explanations
+## Build the explanation
 
-For explainers and comparisons, design the visual explanation before writing the prose. Lead with a visual map of the whole subject. For each part, show what it does, which conditions change its behavior and how to recognize the result. Carry the overview’s labels into the details. Preserve requested full references.
-
-Choose a canonical diagram grammar for each relationship. Use a tree or mind map for hierarchy, a flowchart for decisions, a sequence diagram for time-ordered messages, swimlanes for handoffs, a state machine for transitions, a topology for components and boundaries, a Sankey for quantities in motion or a timeline for events. Label arrows with action verbs.
-
-When the outcome depends on a condition, let the reader change it and see the effect in place. Start with a meaningful example. Keep the initial result and the assumptions visible. Ground every metric, state and control in source facts or explicitly labeled assumptions. Distinguish measured values, estimates, accepted decisions and open questions beside each item.
+1. **Establish scope before layout.** For a collection, an unfamiliar subject or a comparison across sources, call the Skill tool with "research" for a source-backed outline. Supply the requested scope and material. Use the outline to plan the page and cite evidence beside the claims it supports. For an approved draft or a layout-only change, skip research and preserve the supplied content.
+2. **Map the whole subject.** Lead a broad introduction with a visual map of the relationships among the parts. Carry the overview’s labels into the details. For each part, show what it does, which conditions change its behavior and how to recognize the result. Preserve requested full references.
+3. **Design each view.** Pick the representation that serves the reader's question (prose for conclusions, diagrams for structure, interactive examples for conditions, animation/video for timing) only when it clarifies or tests understanding. Keep facts, failure paths, and uncertainty consistent across formats. For diagrams and charts, use [Diagram selection](DIAGRAMS.md). Read the selected type guide before drawing. Use the matching composition guides below for analysis, technical illustrations and UI.
+4. **Write in the figure’s context.** Call the Skill tool with "technical-writing" for wording and meaning checks on prose, labels, captions and alternative text. Draft in Chinese by default, including figure text. Big Pics Little Words owns the visual choices and final HTML delivery.
 
 ## Page layout
 
@@ -34,7 +31,7 @@ When the outcome depends on a condition, let the reader change it and see the ef
 
 ## Composition
 
-Read the guides relevant to the visualization being created or updated.
+Every element must earn its place by answering a question the user has.
 
 - Prefer interaction detail over permanent panels, toolbars, repeated legends, or long stacks.
 - Keep filters, selections, and other presentation-only interactions local.
@@ -42,17 +39,19 @@ Read the guides relevant to the visualization being created or updated.
 
 ### Interactive explainer or simulation
 
+When the outcome depends on a condition, let the reader change it and see the effect in place. Start with a meaningful example. Keep the initial result and the assumptions visible. Interactive results must follow a supported model or explicitly labeled assumptions, not decorative controls. Distinguish measured values, estimates, accepted decisions and open questions beside each item.
+
 - Within a simple interactive figure, use compact controls, one dominant visual and one short selection detail. For analytical comparisons allow linked evidence and inspection within the figure. Default to no summary cards; allow up to three only when changing metrics are central.
 - Crop empty space and fit the available inline width. For step-throughs, update one current visual.
 
 ### Illustrated overviews
 
 - For a walkthrough of successive screens, draw one illustrated HTML/SVG overview. Show all the named screens together, connect their sketches in order, and mark the cue that identifies each step. For a question about how a visible field changes, use the illustrated HTML/SVG overview to show its before and after values on one recognizable screen or record. Use the same view to show how parts fit or to mark a matching or changed field on each record.
-- For these views, software architecture, component anatomy and other system diagrams, read [Illustrated explainers](TECHNICAL-ILLUSTRATIONS.md).
+- For these views and the physical anatomy of systems or components, read [Illustrated explainers](TECHNICAL-ILLUSTRATIONS.md).
 
 ### Charts and maps
 
-Read [Choose a chart](CHART-EXAMPLES.md) for quantitative comparisons, trends, distributions and flows. Read [Maps](MAPS.md) for geographic maps. Read [Advanced charts](ADVANCED-CHARTS.md) **before choosing a view** to reconcile signals, estimate uncertainty, choose under constraints, explain drivers of change or link plots. Skip it for routine trends, lookups, simple overlays and styling.
+Read [Choose a chart](CHART-EXAMPLES.md) for quantitative comparisons, trends and distributions. Read [Maps](MAPS.md) for geographic maps. Read [Advanced charts](ADVANCED-CHARTS.md) **before choosing a view** to reconcile signals, estimate uncertainty, choose under constraints, explain drivers of change or link plots. Skip it for routine trends, lookups, simple overlays and styling.
 
 ## UI modes
 
@@ -77,6 +76,10 @@ Define all referenced styles and theme variables in the page, including `--backg
 - For categorical data use `--viz-series-1` through `--viz-series-6` for chart series and diagram paths. In diagrams, start with the first two series colors. Use `color-mix()` to tint panel headers and nodes and give borders and arrows a stronger shade. Keep each path the same color across panels.
 - Use [one color range](CHART-EXAMPLES.md#related-plots-and-html-colors) and consistent symbols across marks, legends, labels and controls. On series buttons, keep the marker visible. Keep the text legible.
 - Pair color with text, shape or line style. Keep the selection apparent without color.
+
+### Numeric columns in number-dense tables
+
+- Number density: many numbers on screen at once is not a problem. Crowding without alignment is. Use `font-variant-numeric: tabular-nums` for all numeric columns. Right-align numbers. Left-align labels.
 
 ### Typography
 
@@ -103,7 +106,7 @@ Define all referenced styles and theme variables in the page, including `--backg
 1. **Write the file** to `/tmp/mmw/html/<slug>.html` or the requested path. Stage revisions outside the archive.
 2. **Run deterministic lint** with `node <skill-dir>/scripts/check-html.mjs <file.html>` and fix every reported issue. If `html:svg_without_legend` fires on icon-only or unambiguous single-style SVGs, verify no multi-style diagram lacks a legend rather than adding a dummy legend.
 3. **Verify in a real headless browser** without launching a foreground system browser.
-   - **Visual explanation.** For explainers and comparisons, inspect the opening view at portrait desktop width (`900 to 1080px`). Using only the heading, marks, labels and legend, point to the visual feature that reveals the main relationship. Repeat for each major mechanism or comparison. If the reader must reconstruct it from paragraphs, a list or a previous screen, regroup the evidence and redraw. Check the overview and details against the source for missing branches, exceptions and outcomes.
+   - **Visual explanation.** For explainers and comparisons, inspect the opening view at portrait desktop width (`900 to 1080px`). Using only the heading, marks, labels and legend, point to the visual feature that reveals the main relationship. Repeat for each major mechanism or comparison. If the reader must reconstruct it from paragraphs, a list or a previous screen, regroup the evidence and redraw. Check the rendered page against the source-backed outline or supplied content for missing branches, exceptions and outcomes. Apply the checks in each selected diagram guide.
    - **Rendering.** Check portrait desktop, wide desktop and mobile in both light and dark themes for console errors, clipping, label collisions, contrast, overflow and interactive states. Test keyboard access, a changed condition and an edge case where applicable. Fix defects and recheck, then close the temporary browser or CLI session immediately.
    - **Preview.** Open or reload the local `.html` file in the host's built-in browser when available so the operator can inspect and annotate it directly.
 4. **Hand off the verified page.** Report any browser checks you could not run. For a new local page, link the file and ask once whether to archive it unless the operator already decided.

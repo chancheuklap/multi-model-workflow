@@ -24,14 +24,13 @@ Choose all matching references for the whole deliverable or ticket batch. Read e
 | Text in scope | Reference |
 | --- | --- |
 | Chinese prose, labels, captions, long modifiers or mixed terms | [Chinese writing and terminology](WRITE-ZH.md) |
-| English prose beyond fixed fields, names and identifiers | [English style](WRITE-EN.md) |
+| English prose and captions beyond fixed fields, names and identifiers | [English style](WRITE-EN.md) |
 | Compare a Chinese–English translation pair | [Translation equivalence](WRITE-ZH-BILINGUAL.md) plus both prose guides |
 
 | Additional work | Reference |
 | --- | --- |
 | Specs, execution tickets, ambiguity scans, or passages about actions, states, errors, permissions or competing readings | [Technical instructions and ambiguity catalog](WRITE-TECHNICAL.md) |
 | Literal steps, commands, configuration or menu paths | [Commands and paths](COMMANDS-AND-PATHS.md) |
-| Figures, demonstrations, dense numeric tables or fitting text into limited space | [Visuals](VISUALS.md) |
 | Free-form Chinese article | [Article style](WRITE-ZH-ARTICLE.md) |
 | Edit existing prose | [Editing](EDITING.md) |
 | Edit Chinese prose | [Chinese revisions](WRITE-ZH-EDITING.md) |
@@ -58,6 +57,16 @@ Punctuation and pattern checks cover only their implemented syntax; a clean resu
 State what the whole document or section covers, or the conclusion its evidence supports. Keep questions in the body, even when written without a question mark. If the outcome is open, name the topic and scope.
 
 Read the outline on its own, then compare each heading with the text it introduces. A heading that describes only one example misses the rest of the section.
+
+## Captions and short labels
+
+Keep captions and alternative text consistent with the figure and the claims in the surrounding text.
+
+Use the length guidance for constrained slots with a previously accepted example. Check meaning whenever you shorten a label.
+
+- **Shorter than the first draft wants to be**: match previously accepted length and derive budgets from physical limits (fold lines, single-line slots) up front.
+
+- **Meaning lost in a copy cut:** Judge what the remaining text implies, not just whether words repeat a heading. Keep guarantees, scope and limits when removing them changes that implication; clearer wording can be the right edit without shortening.
 
 ## Procedures and layout
 

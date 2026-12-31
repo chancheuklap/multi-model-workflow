@@ -100,3 +100,9 @@ Use these examples for article prose outside required templates, parallel compar
 
 **Re-anchoring after cutting recaps (long-form articles):**
 Keep concrete project details when cutting recaps, but do not add another callback to the same project at every section ending. A callback earns its place only when it adds a consequence or limitation not already explained.
+
+## English captions
+
+**Meta figure and diagram explanations:**
+> NO: "This diagram lists the sensor stack of a humanoid robot. With it in view, the previous problems become easier to place."
+> OK: The image or timeline itself. Let the surrounding judgment or personal project anchor carry the weight. Keep creation-process details only if they are themselves part of the story.
