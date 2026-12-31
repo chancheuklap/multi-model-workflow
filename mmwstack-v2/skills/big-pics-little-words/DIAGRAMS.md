@@ -72,6 +72,6 @@ Read the matching section of [Semantic patterns](SEMANTIC-PATTERNS.md) for the m
 
 ## Verify the diagram
 
-Trace a representative path, change or quantity against the evidence. Check the branch that would change the conclusion. Where a diagram would crowd labels, split the overview and detail and preserve their identifiers. Check connector endpoints, crossings, label clearance and legends at the actual reading size. For quantitative views, check the scale, baseline, units and totals against the source.
+Check each branch that changes the outcome against the source. Where a diagram would crowd labels, split the overview and detail and preserve their identifiers. Check connector endpoints, crossings, label clearance and legends at the actual reading size. For quantitative views, check the scale, baseline, units and totals against the source.
 
 Adapted from [Diagram Design](https://github.com/cathrynlavery/diagram-design/tree/0cf73c3fcc56667ad91a9a04c439ac6ccfabc9d1/skills/diagram-design) by Cathryn Lavery, [MIT license](diagrams/LICENSE.md).

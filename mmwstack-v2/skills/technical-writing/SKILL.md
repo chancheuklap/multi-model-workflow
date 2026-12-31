@@ -43,7 +43,7 @@ Review alone does not trigger editing. Length alone does not trigger structural 
 
 Use the reference catalogs to recognize AI taste, not as checklists to run top to bottom.
 
-- **Over-editing equals under-editing**: leave clear, natural sentences alone. Polish mainly by subtraction (repetition, summary-tone, restated conclusions).
+- Leave clear, natural sentences alone.
 - **Meaning first, style second**: never sacrifice meaning, legitimate product/licensing/risk disclosures, or verbatim attributed quotes/testimonials for style (distinguish any paraphrase from a verbatim quote).
 
 ## Meaning Check
@@ -62,16 +62,11 @@ Read the outline on its own, then compare each heading with the text it introduc
 
 Keep captions and alternative text consistent with the figure and the claims in the surrounding text.
 
-Use the length guidance for constrained slots with a previously accepted example. Check meaning whenever you shorten a label.
-
-- **Shorter than the first draft wants to be**: match previously accepted length and derive budgets from physical limits (fold lines, single-line slots) up front.
-
-- **Meaning lost in a copy cut:** Judge what the remaining text implies, not just whether words repeat a heading. Keep guarantees, scope and limits when removing them changes that implication; clearer wording can be the right edit without shortening.
+When fitting a label into a constrained slot, check that the wording preserves its meaning, including guarantees, scope and limits.
 
 ## Procedures and layout
 
 - Use commands for required steps. Give the common case first. Put the warning or condition before the step it guards.
-- Keep instructions and statements short enough to read in one pass.
 - Link with words that say where the link goes.
 - Headings carry the point. One h1 per page, no skipped levels.
 - Numbered lists for sequences, bullets for unordered lists. Keep comparable items parallel.

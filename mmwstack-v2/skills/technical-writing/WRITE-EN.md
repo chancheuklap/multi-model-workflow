@@ -6,7 +6,7 @@
 
 1. For direct explanations, talk to the reader as "you", in the present tense.
 2. **Keep natural rhythm.** Repair fragment-heavy or repetitive prose without quotas for sentence length, list size or paragraph endings.
-3. **Trust readers.** Cut hand-holding, but keep uncertainty, attribution and conditions that limit a claim.
+3. Keep uncertainty, attribution and conditions that limit a claim.
 4. **Do not replace one formula with another.** “Human” does not mean slangy, quirky, or performatively casual.
 
 ### Word Choice
@@ -39,7 +39,7 @@ Examples, not exhaustive -- any construction that performs insight rather than d
 
 **False ranges:**
 > NO: "From innovation to cultural transformation" (what's in between?)
-> OK: List the two things directly, or pick one.
+> OK: Name the actual subjects.
 
 **Dramatic fragmentation**: manufactured emphasis via fragments, inside a sentence or as whole paragraphs:
 > NO: "He published this. Openly. In a book. As a priest." / "These weren't just products. And the software side matched. Then it professionalised."
@@ -81,9 +81,9 @@ Use these examples for article prose outside required templates, parallel compar
 
 **Same-shape repetition** (anaphora, stacked tricolons): the same opener or sentence frame three times running:
 > NO: "They assume that... They assume that... They assume that..." / "Products impress people; platforms empower them. Products solve problems; platforms create worlds." / "Apple didn't build Uber. Facebook didn't build Spotify. Stripe didn't build Shopify."
-> OK: Combine or restructure. Make the point once; one example is enough.
+> OK: Group examples by the distinctions they illustrate.
 
-**Pedagogical hand-holding**, including the sentence that announces a list or classification:
+**Empty introductions** to a list or classification:
 > NO: "Let's break this down step by step." / "Let's unpack what this really means." / "Community data is an interesting piece. Diversity has to cover..." / "One detail is easy to miss. 'Output action' can mean..."
 > OK: Start with the content: "Community data needs to cover different lighting, camera angles and rooms."
 

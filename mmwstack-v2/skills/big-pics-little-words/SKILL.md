@@ -18,31 +18,28 @@ For a Portfolio handoff, archived revision or cross-link, call the Skill tool wi
 ## Build the explanation
 
 1. **Establish scope before layout.** For a collection, an unfamiliar subject or a comparison across sources, call the Skill tool with "research" for a source-backed outline. Supply the requested scope and material. Use the outline to plan the page and cite evidence beside the claims it supports. For an approved draft or a layout-only change, skip research and preserve the supplied content.
-2. **Map the whole subject.** Lead a broad introduction with a visual map of the relationships among the parts. Carry the overview’s labels into the details. For each part, show what it does, which conditions change its behavior and how to recognize the result. Preserve requested full references.
-3. **Design each view.** Pick the representation that serves the reader's question (prose for conclusions, diagrams for structure, interactive examples for conditions, animation/video for timing) only when it clarifies or tests understanding. Keep facts, failure paths, and uncertainty consistent across formats. For diagrams and charts, use [Diagram selection](DIAGRAMS.md). Read the selected type guide before drawing. Use the matching composition guides below for analysis, technical illustrations and UI.
+2. **Map the whole subject.** Lead a broad introduction with a visual map of the relationships among the parts. Carry the overview’s labels into the details. Show how each part works, how its modes differ and what passes between parts. Trace the conditions that change the result. Preserve requested full references.
+3. **Design each view.** Match the representation to the material. Use prose for conclusions, diagrams for structure, interactive examples for conditions and animation or video for timing. Keep facts, failure paths, and uncertainty consistent across formats. For diagrams and charts, use [Diagram selection](DIAGRAMS.md). Read the selected type guide before drawing. Use the matching composition guides below for analysis, technical illustrations and UI.
 4. **Write in the figure’s context.** Call the Skill tool with "technical-writing" for wording and meaning checks on prose, labels, captions and alternative text. Draft in Chinese by default, including figure text. Big Pics Little Words owns the visual choices and final HTML delivery.
 
 ## Page layout
 
 - Lay out sections in continuous vertical flow. For three or more sections, include a thin sticky bar of section links. Keep the overview, conclusions and qualifications visible without interaction.
 - Show before and after views or competing options side by side at equal scale when legible at portrait width, or stack with aligned structure. A compact keyboard-operable switcher is allowed for 2 or 3 full-page low-fidelity wireframes that cannot fit side by side.
-- For any diagram, pick the simplest available tool whose rendered output delivers clear spatial structure, at-a-glance visual hierarchy (shape, line style, semantic color), and an adjacent legend matching what actually renders (omit the legend when geometry and labels are self-evident; never write a text legend for styles that do not render). Do not repeat in prose what a diagram or table already shows.
+- Use shape, line style and semantic color to make the diagram’s structure visible at a glance. Place a matching legend beside it unless geometry and labels are self-evident. Explain causes and trade-offs beside the evidence.
 - Inline imagery and icons, respect `prefers-reduced-motion` and keep the page legible when static.
 
 ## Composition
 
-Every element must earn its place by answering a question the user has.
-
-- Prefer interaction detail over permanent panels, toolbars, repeated legends, or long stacks.
 - Keep filters, selections, and other presentation-only interactions local.
-- Show only metrics that explain the requested behavior. Put live values in control headers or on the visual before cards. Treat maxima as ceilings, not targets. Never invent qualitative scores, status cards, or secondary fact grids to fill space.
+- Ground metrics in the evidence. Put live values in control headers or on the visual before cards.
 
 ### Interactive explainer or simulation
 
-When the outcome depends on a condition, let the reader change it and see the effect in place. Start with a meaningful example. Keep the initial result and the assumptions visible. Interactive results must follow a supported model or explicitly labeled assumptions, not decorative controls. Distinguish measured values, estimates, accepted decisions and open questions beside each item.
+When the outcome depends on a condition, let the reader change it and see the effect in place. Keep the initial result and assumptions visible. When comparing the effect of one condition, hold the others fixed. Interactive results must follow a supported model or explicitly labeled assumptions, not decorative controls. Distinguish measured values, estimates, accepted decisions and open questions beside each item.
 
-- Within a simple interactive figure, use compact controls, one dominant visual and one short selection detail. For analytical comparisons allow linked evidence and inspection within the figure. Default to no summary cards; allow up to three only when changing metrics are central.
-- Crop empty space and fit the available inline width. For step-throughs, update one current visual.
+- For analytical comparisons allow linked evidence and inspection within the figure.
+- Crop empty space and fit the available inline width. For step-throughs, show what changes at each step.
 
 ### Illustrated overviews
 
@@ -106,7 +103,7 @@ Define all referenced styles and theme variables in the page, including `--backg
 1. **Write the file** to `/tmp/mmw/html/<slug>.html` or the requested path. Stage revisions outside the archive.
 2. **Run deterministic lint** with `node <skill-dir>/scripts/check-html.mjs <file.html>` and fix every reported issue. If `html:svg_without_legend` fires on icon-only or unambiguous single-style SVGs, verify no multi-style diagram lacks a legend rather than adding a dummy legend.
 3. **Verify in a real headless browser** without launching a foreground system browser.
-   - **Visual explanation.** For explainers and comparisons, inspect the opening view at portrait desktop width (`900 to 1080px`). Using only the heading, marks, labels and legend, point to the visual feature that reveals the main relationship. Repeat for each major mechanism or comparison. If the reader must reconstruct it from paragraphs, a list or a previous screen, regroup the evidence and redraw. Check the rendered page against the source-backed outline or supplied content for missing branches, exceptions and outcomes. Apply the checks in each selected diagram guide.
+   - **Visual explanation.** For explainers and comparisons, inspect the opening view at portrait desktop width (`900 to 1080px`). Using only the heading, marks, labels and legend, point to the visual feature that reveals the main relationship. Repeat for each major mechanism or comparison. If the reader must reconstruct it from paragraphs, a list or a previous screen, regroup the evidence and redraw. Check the rendered page against the original sources or approved draft for missing modes, handoffs, branches, exceptions and outcomes. Apply the checks in each selected diagram guide.
    - **Rendering.** Check portrait desktop, wide desktop and mobile in both light and dark themes for console errors, clipping, label collisions, contrast, overflow and interactive states. Test keyboard access, a changed condition and an edge case where applicable. Fix defects and recheck, then close the temporary browser or CLI session immediately.
    - **Preview.** Open or reload the local `.html` file in the host's built-in browser when available so the operator can inspect and annotate it directly.
 4. **Hand off the verified page.** Report any browser checks you could not run. For a new local page, link the file and ask once whether to archive it unless the operator already decided.
