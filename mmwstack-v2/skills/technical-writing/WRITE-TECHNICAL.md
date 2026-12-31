@@ -23,13 +23,11 @@ Use the rows that explain a real misreading.
 
 STE-inspired clarity is useful here; a universal controlled-English grammar is not. Keep natural tenses, phrasal verbs such as `sign in`, domain vocabulary, and sentence rhythm when they carry the correct meaning. There are no fixed sentence, paragraph, or noun-count caps. English word limits do not transfer to Chinese. Existing project punctuation conventions still apply.
 
-Terminology consistency is scoped to the document and its product model, not a global one-word-one-meaning dictionary. Define an unfamiliar term only when the audience needs it and the source establishes its meaning; do not append a glossary to every output. Prefer the real interface term over an easier synonym that users cannot find on screen. For UI navigation paths, follow the breadcrumb rule in [WRITE-PRODUCT-LOCALIZATION.md](WRITE-PRODUCT-LOCALIZATION.md).
-
-For commands or configuration, see [WRITE-PRODUCT-LOCALIZATION.md](WRITE-PRODUCT-LOCALIZATION.md).
+Terminology consistency is scoped to the document and its product model, not a global one-word-one-meaning dictionary. Define an unfamiliar term only when the audience needs it and the source establishes its meaning; do not append a glossary to every output. Prefer the real interface term over an easier synonym that users cannot find on screen.
 
 ## Unresolved readings
 
-Apply the meaning check in [READER.md](READER.md#meaning-check) in the assigned role. Route unresolved questions through the caller.
+Route unresolved questions through the caller.
 
 For an unresolved ambiguity, a review names the competing readings; a rewrite asks a focused question or preserves and flags the affected phrase. Do not silently choose the interpretation that makes the text easiest to edit.
 
