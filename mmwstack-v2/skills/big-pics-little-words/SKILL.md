@@ -9,9 +9,13 @@ Use this skill for standalone offline **HTML artifacts** that help the operator 
 
 ## Audience and grounding
 
-Call the Skill tool with "technical-writing" for audience, source fidelity and wording. Use the visual grammar below to structure HTML explanations and comparisons. Draft Chinese by default, including figure text. Check Chinese labels, captions, names with long modifiers, mixed terms and translations where applicable. Use English style only for English passages.
+Call the Skill tool with "technical-writing" for audience, source fidelity and wording. Draft Chinese by default, including figure text. Check Chinese labels, captions, names with long modifiers, mixed terms and translations where applicable. Use English style only for English passages.
 
 Call the Skill tool with "principle". Always apply **Self-Explanatory**. Apply conditional principles when triggered: **Read Before You Conclude** for existing files or systems, **The Baseline Is the Contract** for approved wording or designs, and **Explain the Number** for performance measurements or eval results. Check other numbers against their sources.
+
+Use plain business and product language. Titles and headings state the scope or conclusion. Keep questions in the body. Show each question, decision, warning and note beside its subject without a click. Keep related evidence in the same view so the reader can compare without remembering a previous screen.
+
+For a Portfolio handoff, revision or cross-link, call the Skill tool with "sync-html-artifact" **before drafting**. Resolve the entry ID and version from the handoff or catalog. Read the actual page and any annotations. Verify cross-link targets against the catalog before using `/#<id>`. For a registered teaching book, follow the archive skill’s course references for the tracked book, saved answers and publication instead of the standalone file workflow.
 
 ## Visual grammar and legends
 
@@ -57,11 +61,11 @@ For an open UI design, apply **Start From What Exists** before proposing layouts
 
 ## Verify and deliver
 
-1. **Write the file** to `/tmp/mmw/html/<slug>.html` or the requested path.
+1. **Write the file** to `/tmp/mmw/html/<slug>.html` or the requested path. Stage revisions outside the archive.
 2. **Run deterministic lint** with `node <skill-dir>/scripts/check-html.mjs <file.html>` and fix every reported issue. If `html:svg_without_legend` fires on icon-only or unambiguous single-style SVGs, verify no multi-style diagram lacks a legend rather than adding a dummy legend.
 3. **Verify in a real headless browser** without launching a foreground system browser.
    - **Visual explanation.** For explainers and comparisons, inspect the opening view at portrait desktop width (`900 to 1080px`). Using only the heading, marks, labels and legend, point to the visual feature that reveals the main relationship. Repeat for each major mechanism or comparison. If the reader must reconstruct it from paragraphs, a list or a previous screen, regroup the evidence and redraw. Check the result against the request and retain every qualification that changes the conclusion.
    - **Rendering.** Check portrait desktop, wide desktop and mobile in both light and dark themes for console errors, clipping, label collisions, contrast, overflow and interactive states. Fix defects and recheck, then close the temporary browser or CLI session immediately.
    - **Preview.** Open or reload the local `.html` file in the host's built-in browser when available so the operator can inspect and annotate it directly.
-4. **Archive when approved or requested** using the installed archive skill (`sync-html-artifact`); update already-archived entries directly on later iterations without asking again.
-5. **Hand off** once lint and all applicable browser checks pass (or unavailable browser tooling is noted) and the file is open in the built-in browser when available. Link the local file or portfolio permalink, and ask once on first generation whether to archive it.
+4. **Hand off the verified page.** Report any browser checks you could not run. For a new local page, link the file and ask once whether to archive it unless the operator already decided.
+5. **HTML Portfolio.** For an approved first archive or a revision of an archived page, call the Skill tool with "sync-html-artifact". Save a new entry once. Update the original ID on later iterations without asking again, preserving its assets and history. Return the versionless permalink and version reported by the archive tool. When the tool is unavailable, hand off the local file and identify the pending archive action.
