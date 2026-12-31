@@ -32,9 +32,31 @@ When the outcome depends on a condition, let the reader change it and see the ef
 - For any diagram, pick the simplest available tool whose rendered output delivers clear spatial structure, at-a-glance visual hierarchy (shape, line style, semantic color), and an adjacent legend matching what actually renders (omit the legend when geometry and labels are self-evident; never write a text legend for styles that do not render). Do not repeat in prose what a diagram or table already shows.
 - Inline imagery and icons, respect `prefers-reduced-motion` and keep the page legible when static.
 
+## Composition
+
+Read the guides relevant to the visualization being created or updated.
+
+- Prefer interaction detail over permanent panels, toolbars, repeated legends, or long stacks.
+- Keep filters, selections, and other presentation-only interactions local.
+- Show only metrics that explain the requested behavior. Put live values in control headers or on the visual before cards. Treat maxima as ceilings, not targets. Never invent qualitative scores, status cards, or secondary fact grids to fill space.
+
+### Interactive explainer or simulation
+
+- For simple explainers use compact controls, one dominant visual and one short selection detail. For analytical comparisons allow linked evidence and inspection within the figure. Default to no summary cards; allow up to three only when changing metrics are central.
+- Crop empty space and fit the available inline width. For step-throughs, update one current visual.
+
+### Illustrated overviews
+
+- For a walkthrough of successive screens, draw one illustrated HTML/SVG overview. Show all the named screens together, connect their sketches in order, and mark the cue that identifies each step. For a question about how a visible field changes, use the illustrated HTML/SVG overview to show its before and after values on one recognizable screen or record. Use the same view to show how parts fit or to mark a matching or changed field on each record.
+- For these views, software architecture, component anatomy and other system diagrams, read [Illustrated explainers](technical-illustrations.md).
+
+### Charts and maps
+
+Read [Choose a chart](chart-examples.md) for quantitative comparisons, trends, distributions and flows. Read [Maps](maps.md) for geographic maps. Read [Advanced charts](advanced-charts.md) **before choosing a view** to reconcile signals, estimate uncertainty, choose under constraints, explain drivers of change or link plots. Skip it for routine trends, lookups, simple overlays and styling.
+
 ## UI modes
 
-For an open UI design, apply **Start From What Exists** before proposing layouts or interactions. When modeling a UI, match detail to the **review question**:
+For an open UI design, apply **Start From What Exists** before proposing layouts or interactions. For mockups, read [UI mockups](mockups.md). When modeling a UI, match detail to the **review question**:
 - **Wireframe.** Restrained grayscale structure with real labels to compare layout directions without brand polish.
 - **Mockup.** Polished static appearance with semantic structure and explicitly marked non-wired boundaries.
 - **Interactive prototype.** One bounded flow wired end to end across loading, empty, error, success, and disabled states with full keyboard support and explicit production boundaries.
@@ -44,6 +66,37 @@ For an open UI design, apply **Start From What Exists** before proposing layouts
 - **Single offline file.** Inline all CSS, JavaScript, and media with zero external CDN or network dependencies; use system font stacks unless local fonts are supplied.
 - **Dual theme tokens without an in-page toggle.** Declare palette CSS custom properties on `:root` with `:root[data-theme="light"]`, `:root[data-theme="dark"]`, and a `@media (prefers-color-scheme: dark)` fallback so host and portfolio themes sync automatically (`data-theme` overrides the media query in both directions). Keep both token sets present even on fixed-tone diagram canvases, and never add an in-page theme toggle button.
 - **Portrait-ready width, overflow, and pan and zoom.** Keep the body free of horizontal overflow across portrait desktop (`900 to 1080px`), wide desktop, and mobile, wrapping wide tables, code, or diagrams in `overflow-x: auto`. Add bounded pan and zoom with a reset control and initial fit-to-route only when a diagram exceeds the viewport (transforming a single `<g>` in SVG).
+
+Define all referenced styles and theme variables in the page, including `--background`, `--foreground` and any series colors. Set `color-scheme` to match the active theme. Use HTML and CSS, inline SVG or Canvas.
+
+### Color
+
+- Make every fill, stroke, text, border, shadow, chart, and canvas color theme-aware. Never hardcode light or dark palettes such as white panels, off-white backgrounds, black text, slate strokes, or Tailwind color literals.
+- Keep text readable against its actual background. Muted or secondary colors must retain clear contrast; never use `.text-muted` inside `.card` or another filled container unless its background preserves that contrast.
+- Never add decorative borders, outlines, or strokes to progress tracks, meters, bars, stacked segments, or other filled quantitative marks. Use a subtle neutral or translucent track and distinguish marks with fill, contrast, spacing, or opacity.
+- For categorical data use `--viz-series-1` through `--viz-series-6` for chart series and diagram paths. In diagrams, start with the first two series colors. Use `color-mix()` to tint panel headers and nodes and give borders and arrows a stronger shade. Keep each path the same color across panels.
+- Use [one color range](chart-examples.md#related-plots-and-html-colors) and consistent symbols across marks, legends, labels and controls. On series buttons, keep the marker visible. Keep the text legible.
+- Pair color with text, shape or line style. Keep the selection apparent without color.
+
+### Typography
+
+- Set a local type scale (`--font-size-base`) and line heights, with regular (`400`) or medium (`500`) body text. At the default scale, body text is 14px and `.text-small` is 12px.
+- Use `h1`, `h2` or `h3` for headings. Avoid titles that repeat the prompt or duplicate nearby text.
+- Use `.tabular-nums` on changing or aligned numbers. Avoid it for editorial or decorative numerals.
+- Headings and paragraphs have zero margins. Prefer spacing relative to `--font-size-base` and keep titles and subtitles together.
+
+## Layout and accessibility
+
+- Use semantic HTML, keyboard-accessible controls, and concise labels.
+- Use `aria-live="polite"` for dynamic results, selections, and simulator updates. Use `role="alert"` for validation errors. Do not announce every hover or animation frame.
+- At every supported width, text, controls, cards, toolbars, and dynamic content must fit without overlap or clipping. Reflow by stacking or wrapping.
+- Size every SVG from its actual container. At narrow widths, reduce ticks and declutter annotations. Aim for labels of at least 11 screen pixels. Never shrink a fixed-width `viewBox`.
+- Keep native tab order; never add `tabindex`.
+- Use native `button`, `input`, `select`, and `textarea` elements.
+- Keep browser or utility focus styles; never override them.
+- On coarse pointers, provide non-overlapping effective targets about 44px by 44px without breaking 320px layouts; visible icons and marks may stay small. Keep fine-pointer controls compact. On touch screens use at least 16px editable-field text.
+- Keep essential content and actions available without hover.
+- Mark decorative icons `aria-hidden="true"`. Put action icons inside labeled controls; use a visible label or `aria-label` for icon-only actions.
 
 ## Verify and deliver
 
