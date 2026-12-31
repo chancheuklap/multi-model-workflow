@@ -11,7 +11,7 @@
 
 Use these examples for explanations, term lists and case introductions. Keep required tables and steps. Use the closing sentence for a list of rules only when their combined effect needs explaining.
 
-**受众非工程师时的调整**：如果文章定位是产品 / 业务 / 运营受众，先去三类词：俯视词（"不懂技术的同学"）、命令腔（"你必须 / 一定要"）、过深术语（"原语 / 未命中 / 非工程团队"）。prose 走"我怎么用，你跟着试"路径，不要"系统梳理 + 框架表格 + 长段分析"。
+**受众非工程师时的调整**：如果文章定位是产品 / 业务 / 运营受众，先去三类词：俯视词（"不懂技术的同学"）、命令腔（"你必须 / 一定要"）、过深术语（"原语 / 未命中 / 非工程团队"）。
 
 **术语列表需要”为什么值得记”的锚**
 一段里列出多个专有名词（muP、WSD lr、batch size 等）而不解释为什么读者该记住，更像点名单不像论证。加一句：

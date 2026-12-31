@@ -5,7 +5,7 @@ description: "Standalone HTML artifacts for visual explanations, diagrams, compa
 
 # Big pics, little words
 
-Use this skill for standalone offline **HTML artifacts** that help the operator understand a subject, compare options, or evaluate a UI visual in one view. For throwaway code prototypes on a branch or dev server that settle engineering/behavioral decisions before `Feature`, call the Skill tool with "prototype" instead.
+Use this skill for standalone offline **HTML artifacts** that help the operator understand a subject, compare options, or evaluate a UI visual. For throwaway code prototypes on a branch or dev server that settle engineering/behavioral decisions before `Feature`, call the Skill tool with "prototype" instead.
 
 ## Audience and grounding
 
@@ -42,7 +42,7 @@ Read the guides relevant to the visualization being created or updated.
 
 ### Interactive explainer or simulation
 
-- For simple explainers use compact controls, one dominant visual and one short selection detail. For analytical comparisons allow linked evidence and inspection within the figure. Default to no summary cards; allow up to three only when changing metrics are central.
+- Within a simple interactive figure, use compact controls, one dominant visual and one short selection detail. For analytical comparisons allow linked evidence and inspection within the figure. Default to no summary cards; allow up to three only when changing metrics are central.
 - Crop empty space and fit the available inline width. For step-throughs, update one current visual.
 
 ### Illustrated overviews
