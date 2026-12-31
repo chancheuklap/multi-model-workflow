@@ -9,15 +9,18 @@ Use this skill for standalone offline **HTML artifacts** that help the operator 
 
 ## Audience and grounding
 
-Call the Skill tool with "technical-writing". Use its reader and source guidance for the page. Draft Chinese by default, including figure text. Check Chinese labels, captions, names with long modifiers, mixed terms and translations where applicable. Use English style only for English passages.
+Call the Skill tool with "technical-writing" for audience, source fidelity and wording. Use the visual grammar below to structure HTML explanations and comparisons. Draft Chinese by default, including figure text. Check Chinese labels, captions, names with long modifiers, mixed terms and translations where applicable. Use English style only for English passages.
 
 Call the Skill tool with "principle". Always apply **Self-Explanatory**. Apply conditional principles when triggered: **Read Before You Conclude** for existing files or systems, **The Baseline Is the Contract** for approved wording or designs, and **Explain the Number** for performance measurements or eval results. Check other numbers against their sources.
 
 ## Visual grammar and legends
 
-Choose what to show for the review question, then render it in HTML and CSS, inline SVG, or Canvas. Use technical instructions when labels or controls describe actions or states. Keep styling calm and restrained, letting diagram grammar rather than identical card templates drive each section.
+**Design the visual explanation before writing the prose.** For explainers and comparisons, identify the relationship the reader needs to see and bring the facts that reveal it into one view. For a broad introduction, map the whole subject first, then follow the same labels and order into the details. Keep requested full references intact and easy to find.
 
-- **Choose a canonical diagram grammar first.** Match the structure to an established notation (flowchart or activity for steps and branches, sequence for ordered actor calls, state machine for lifecycles, topology or architecture map for components and boundaries, tree or mind map for hierarchy, Sankey or data-flow for volume and movement, timeline or waterfall for time). Let structure carry the argument. If removing text leaves only an arbitrary grid of boxes, pick a more expressive grammar and never disguise a text card grid as a flowchart.
+**Match the visual form to the relationship.** Branch a flowchart at decisions, trace handoffs in a sequence diagram, map components within their boundaries, show lifecycles as state machines, or plot changes over time on a shared axis. For a comparison of 15 capabilities, a matrix with work stages as columns and coverage levels as rows reveals gaps before the reader reaches the individual evidence.
+
+Render in HTML and CSS, inline SVG, or Canvas. Use technical instructions when labels or controls describe actions or states.
+
 - **Design a small, intuitive visual vocabulary.** Keep distinguished categories few enough to read at a glance without memorizing a cipher, using one consistent channel per dimension:
   - Established shapes for roles (stadium terminals, decision diamonds, cylinders for stores, dashed frames for boundaries).
   - Line styles and arrowheads for relationships (solid for primary or synchronous paths, dashed for conditional, async, or optional paths, bold accent strokes for the focal path).
@@ -27,14 +30,15 @@ Choose what to show for the review question, then render it in HTML and CSS, inl
 
 ## Page layout and craft
 
-- **Continuous vertical flow, zero hidden content.** Lay out sections top to bottom without `<details>`, tabs, or click-to-reveal drawers. Limit non-prototype interaction to in-place visual highlighting (sole exception is a compact keyboard-operable switcher only when comparing 2 or 3 full-page low-fidelity wireframes that cannot fit side by side).
+- **Lead with the primary visual.** In explainers and comparisons, give the main figure the largest share of the opening view. Use position, scale and contrast to draw the eye to the finding. Keep any opening summary to a headline and one short takeaway. Illustrate each major mechanism or comparison where it arises. Reserve adjacent prose for causes, qualifications and evidence the figure cannot convey. For long drafts, check for repetition around figures and tables.
+- **Continuous vertical flow.** Lay out sections top to bottom without `<details>`, tabs, or click-to-reveal drawers. A compact keyboard-operable switcher is allowed only for 2 or 3 full-page low-fidelity wireframes that cannot fit side by side.
+- **Interactive explanations.** Keep findings, caveats and decisions visible without interaction. Highlight related elements in place. When a changing condition explains the result, start with a meaningful example. Let the reader vary the condition and compare the new result with the original in the same view. Use supported data or show the assumptions beside the control.
 - **Compact sticky anchor nav.** Include one thin sticky top anchor bar of section jumps only for artifacts with 3 or more sections (no metadata pills); omit for 1 or 2 sections.
-- **Big picture first, bite-sized cards.** Open with a brief orientation of what the artifact covers and why it matters (no decorative hero banner), followed immediately by the primary visual. Optional top summary cards hold at most 1 short headline plus 1 brief takeaway line. Reserve surrounding prose for what the visual cannot convey. For a long draft, apply the structural review to figure and table repetition. Mark what deserves attention beside the item that earns it, not in the opening.
 - **Co-location and side-by-side comparison.** Place every question, decision, warning, assumption, and note beside the item it concerns rather than pooling them at the top, bottom, or side panel. Connect related elements by proximity or a line. Show before and after views or competing options side by side at equal scale when legible at portrait width, or stack with aligned structure.
 - **One claim per figure, mechanisms, and visual scale.** State the figure's concrete takeaway in its heading or caption, label arrows with action verbs, highlight added, removed, or changed paths, and pair magnitude, duration, or share values with aligned visual bars.
 - **Restrained badges and plain-language copy.** Reserve capsule badges strictly for scan-worthy status, priority, or decision marks (`待拍板`, `P0`, `阻断`); render versions, issue IDs, dates, and metadata as plain text. Write plain business and product language by default; show exact code, table, or protocol identifiers when that is the subject, otherwise keep anchors muted in a secondary corner only when helpful for agent annotation.
 - **Stable skeleton on recurring review pages.** When the operator reviews a **review page** type repeatedly (such as audits or architecture reviews), keep region order, marks, legend placement, and color meanings fixed across runs. That stability outranks visual novelty, while palette and typography still follow the project's design system or the subject; one-off artifacts fit layout to the subject.
-- **Selective imagery and motion.** Inline all imagery and icons as data URIs or inline SVG, respect `prefers-reduced-motion`, and keep the artifact legible when static.
+- **Imagery and motion.** When location matters, annotate a screenshot or illustration. When timing matters, show the transition in motion. Inline all imagery and icons as data URIs or inline SVG, respect `prefers-reduced-motion`, and keep the artifact legible when static.
 
 ## Source fidelity and UI modes
 
@@ -55,6 +59,9 @@ For an open UI design, apply **Start From What Exists** before proposing layouts
 
 1. **Write the file** to `/tmp/mmw/html/<slug>.html` or the requested path.
 2. **Run deterministic lint** with `node <skill-dir>/scripts/check-html.mjs <file.html>` and fix every reported issue. If `html:svg_without_legend` fires on icon-only or unambiguous single-style SVGs, verify no multi-style diagram lacks a legend rather than adding a dummy legend.
-3. **Verify in a real headless browser** at portrait desktop (`900 to 1080px`), wide desktop, and mobile in both light and dark themes for console errors, clipping, label collisions, contrast, overflow, and interactive states, then close the temporary browser or CLI session immediately (never launch a foreground headed system browser that steals focus or leaves windows behind). Fix every defect, then open or reload the local `.html` file in the host's built-in browser by default when available, instead of a non-annotatable artifact viewer, so the operator can inspect and annotate it directly.
+3. **Verify in a real headless browser** without launching a foreground system browser.
+   - **Visual explanation.** For explainers and comparisons, inspect the opening view at portrait desktop width (`900 to 1080px`). Using only the heading, marks, labels and legend, point to the visual feature that reveals the main relationship. Repeat for each major mechanism or comparison. If the reader must reconstruct it from paragraphs, a list or a previous screen, regroup the evidence and redraw. Check the result against the request and retain every qualification that changes the conclusion.
+   - **Rendering.** Check portrait desktop, wide desktop and mobile in both light and dark themes for console errors, clipping, label collisions, contrast, overflow and interactive states. Fix defects and recheck, then close the temporary browser or CLI session immediately.
+   - **Preview.** Open or reload the local `.html` file in the host's built-in browser when available so the operator can inspect and annotate it directly.
 4. **Archive when approved or requested** using the installed archive skill (`sync-html-artifact`); update already-archived entries directly on later iterations without asking again.
-5. **Hand off** once lint and browser checks pass (or unavailable browser tooling is noted) and the file is open in the built-in browser when available. Link the local file or portfolio permalink, and ask once on first generation whether to archive it.
+5. **Hand off** once lint and all applicable browser checks pass (or unavailable browser tooling is noted) and the file is open in the built-in browser when available. Link the local file or portfolio permalink, and ask once on first generation whether to archive it.
