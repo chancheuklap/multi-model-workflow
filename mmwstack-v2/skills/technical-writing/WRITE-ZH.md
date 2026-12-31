@@ -128,6 +128,12 @@ Use these examples for explanations, term lists and case introductions. Keep req
 
 改法：让人、动作、或具体对象做主语，让事实自己说话。
 
+**Chinese labels, captions and names with long modifiers**
+
+- **Chinese**: Literal possessives such as "你的 Mac" or "你的设备" when plain "Mac" or "本机" is enough; modifier order that lets a noun read two ways (`原生 Mac 笔记本` reads as MacBook hardware; write `Mac 原生的 Markdown 笔记本`); mixed punctuation; English words with stable Chinese equivalents.
+
+**术语一致**：同一术语跨全文用同一个形态。
+
 Use the following translation examples for ordinary vocabulary without a prescribed name. Keep the original form of established terms from the project glossary and explain unfamiliar terms in context.
 
 **11. 英文术语和中文混用（翻译腔套路四）**
