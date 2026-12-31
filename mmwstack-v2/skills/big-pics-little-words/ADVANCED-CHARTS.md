@@ -54,4 +54,4 @@ For flows and stored quantities, distinguish interval totals, rates and state. R
 
 Identify any fixed baseline. Check the default, a meaningful alternative and an edge case. After changing controls, trace a point from each class to the source data. At phone width, move secondary labels into inspection before shrinking text or losing the main comparison.
 
-Before designing an advanced chart, read the [worked examples](chart-examples.md#worked-examples-of-analytical-composition). Use only the comparisons that fit the question.
+Before designing an advanced chart, read the [worked examples](CHART-EXAMPLES.md#worked-examples-of-analytical-composition). Use only the comparisons that fit the question.

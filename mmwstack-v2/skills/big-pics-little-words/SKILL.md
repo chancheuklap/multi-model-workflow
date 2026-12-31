@@ -48,15 +48,15 @@ Read the guides relevant to the visualization being created or updated.
 ### Illustrated overviews
 
 - For a walkthrough of successive screens, draw one illustrated HTML/SVG overview. Show all the named screens together, connect their sketches in order, and mark the cue that identifies each step. For a question about how a visible field changes, use the illustrated HTML/SVG overview to show its before and after values on one recognizable screen or record. Use the same view to show how parts fit or to mark a matching or changed field on each record.
-- For these views, software architecture, component anatomy and other system diagrams, read [Illustrated explainers](technical-illustrations.md).
+- For these views, software architecture, component anatomy and other system diagrams, read [Illustrated explainers](TECHNICAL-ILLUSTRATIONS.md).
 
 ### Charts and maps
 
-Read [Choose a chart](chart-examples.md) for quantitative comparisons, trends, distributions and flows. Read [Maps](maps.md) for geographic maps. Read [Advanced charts](advanced-charts.md) **before choosing a view** to reconcile signals, estimate uncertainty, choose under constraints, explain drivers of change or link plots. Skip it for routine trends, lookups, simple overlays and styling.
+Read [Choose a chart](CHART-EXAMPLES.md) for quantitative comparisons, trends, distributions and flows. Read [Maps](MAPS.md) for geographic maps. Read [Advanced charts](ADVANCED-CHARTS.md) **before choosing a view** to reconcile signals, estimate uncertainty, choose under constraints, explain drivers of change or link plots. Skip it for routine trends, lookups, simple overlays and styling.
 
 ## UI modes
 
-For an open UI design, apply **Start From What Exists** before proposing layouts or interactions. For mockups, read [UI mockups](mockups.md). When modeling a UI, match detail to the **review question**:
+For an open UI design, apply **Start From What Exists** before proposing layouts or interactions. For mockups, read [UI mockups](MOCKUPS.md). When modeling a UI, match detail to the **review question**:
 - **Wireframe.** Restrained grayscale structure with real labels to compare layout directions without brand polish.
 - **Mockup.** Polished static appearance with semantic structure and explicitly marked non-wired boundaries.
 - **Interactive prototype.** One bounded flow wired end to end across loading, empty, error, success, and disabled states with full keyboard support and explicit production boundaries.
@@ -75,7 +75,7 @@ Define all referenced styles and theme variables in the page, including `--backg
 - Keep text readable against its actual background. Muted or secondary colors must retain clear contrast; never use `.text-muted` inside `.card` or another filled container unless its background preserves that contrast.
 - Never add decorative borders, outlines, or strokes to progress tracks, meters, bars, stacked segments, or other filled quantitative marks. Use a subtle neutral or translucent track and distinguish marks with fill, contrast, spacing, or opacity.
 - For categorical data use `--viz-series-1` through `--viz-series-6` for chart series and diagram paths. In diagrams, start with the first two series colors. Use `color-mix()` to tint panel headers and nodes and give borders and arrows a stronger shade. Keep each path the same color across panels.
-- Use [one color range](chart-examples.md#related-plots-and-html-colors) and consistent symbols across marks, legends, labels and controls. On series buttons, keep the marker visible. Keep the text legible.
+- Use [one color range](CHART-EXAMPLES.md#related-plots-and-html-colors) and consistent symbols across marks, legends, labels and controls. On series buttons, keep the marker visible. Keep the text legible.
 - Pair color with text, shape or line style. Keep the selection apparent without color.
 
 ### Typography

@@ -6,7 +6,7 @@ Never stroke or shadow numbers, even in SVG. Move labels off lines. Over rasters
 
 Keep signs visible. Use green for clear improvements and red for setbacks. Use a neutral color when direction has no inherent value.
 
-Use lines for trends and moving averages. Try [bars with a line](chart-examples.md#bars-and-a-line) for discrete totals vs. a benchmark.
+Use lines for trends and moving averages. Try [bars with a line](CHART-EXAMPLES.md#bars-and-a-line) for discrete totals vs. a benchmark.
 
 | Question | Starting point |
 | --- | --- |
@@ -16,7 +16,7 @@ Use lines for trends and moving averages. Try [bars with a line](chart-examples.
 | Where do people leave? | Use a funnel for one population moving through stages. For branching paths, use a Sankey. Select a node to trace its paths. Select again or press Escape to clear. |
 | How variable is it? | Show small samples as dots. Compare groups with box plots. For one distribution use a histogram. |
 | Where do observations cluster? | Scatter for sparse pairs. For overlap use hexagonal bins or a density layer. |
-| When is a pattern different by group? | Facet by row or column. Use cells for a matrix. For [maps](maps.md), project coordinates over geographic features with a shared projection. |
+| When is a pattern different by group? | Facet by row or column. Use cells for a matrix. For [maps](MAPS.md), project coordinates over geographic features with a shared projection. |
 
 ### Part-to-whole or time allocation
 
