@@ -62,6 +62,15 @@
   },
   "checks": [
     {
+      "id": "html-visualize",
+      "run": "python3 scripts/syntax-check.py mmwstack-v2/skills/html-visualize/scripts/*.py && python3 -m unittest scripts/test_html_visualize.py",
+      "inputs": ["mmwstack-v2/skills/html-visualize/**", "scripts/test_html_visualize.py"],
+      "tests": ["scripts/test_html_visualize.py"],
+      "needs": ["cmd:python3"],
+      "ci": false,
+      "ci_reason": "multi-model-workflow has no PR or deployment gate."
+    },
+    {
       "id": "syntax",
       "run": "python3 scripts/syntax-check.py && python3 scripts/syntax-check.py .agents/skills/verify-autopilot-full/delivery.mjs && python3 -m unittest scripts/test_syntax_check.py scripts/test_package_cloud.py",
       "inputs": [
