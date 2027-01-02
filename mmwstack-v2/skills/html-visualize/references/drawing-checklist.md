@@ -10,6 +10,7 @@ These mark "AI slop" schematics of any type:
 | Arrow labels with no masking rect | Bleeds through the line |
 | Vertical `writing-mode` text on arrows | Unreadable |
 | Reproducing Mermaid's renderer layout | Imports automatic spacing and routing instead of making an editorial layout |
+| Unclear connectors | Labels touching their stroke, masks clipped by a later node, overlapping paths, shared attach points, transit behind a non-endpoint box |
 
 Type-specific anti-patterns live in each type reference linked in the guide.
 
@@ -30,7 +31,7 @@ Exact markup (background, dotted paper, markers, node box, arrow label, legend) 
 - **Arrows:** `muted` by default, `accent` for the headline path, `link` for HTTP/API and external calls, dashed `5,4` for optional, passive, return, or async. Draw arrows before boxes so lines sit behind nodes.
 - **Node box:** an opaque paper mask rect, then the styled box at `rx=6`, a rectangular type tag at `rx=2` (not a pill), the name in Geist 600, and a Geist Mono sublabel.
 
-See [primitives-core.md § Connector rules](primitives-core.md#connector-rules).
+The six connector rules are in `SKILL.md` §6; their long form is in [primitives-core.md § Connector rules](primitives-core.md#connector-rules).
 
 ---
 
@@ -66,8 +67,9 @@ Run before producing any diagram.
 **Technical:**
 
 - [ ] From the installed skill directory, did `python3 scripts/self_check.py <file>` pass? It covers the accessible-SVG contract (`role="img"`, `aria-labelledby`, `<title>` first, filled and prefixed `<title>` / `<desc>` IDs), single-file safety, document completeness, content inside the viewBox, and motion basics.
-- [ ] Are connectors traceable and boxes free of unintended overlaps? Run `python3 scripts/verify_geometry.py <file>` and check the rendered page (§10).
+- [ ] Connectors traceable, and no box overlaps another? From the installed skill directory, run `python3 scripts/verify_geometry.py <file>`, then check the rest on the render-and-look PNG (§10).
 - [ ] Arrows drawn before boxes, every arrow label on an opaque `fill="{paper}"` rect, no vertical `writing-mode` text?
-- [ ] If animated, does reduced motion hide/disable playback?
+- [ ] **`min-width` equals the viewBox width, and the SVG sits in a local `overflow-x: auto` wrapper? (Otherwise a phone scrolls the whole page — or an `overflow: hidden` ancestor clips the diagram with no scrollbar at all. See [output-spec.md](output-spec.md).)**
+- [ ] If animated, does the complete static/no-JS frame work, and does reduced motion hide/disable playback? From an installed skill, manually check print and static-query states on top of the self-check.
 
 ---

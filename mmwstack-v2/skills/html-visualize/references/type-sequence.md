@@ -96,6 +96,8 @@ Dark mode: the roles invert with the skin, so only the frame fill changes, to `i
       fill="{ink @ 0.06}" stroke="{muted}" stroke-width="0.8"/>
 ```
 
+If crowded, split: overview (happy path) + detail (failure / refresh path).
+
 ## Anti-patterns
 - Message arrow pointing *upward* (reverses time — never).
 - Activation bars that never close.

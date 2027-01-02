@@ -52,6 +52,7 @@ dark: false
 Rules:
 
 - Main/trunk is first and draws on top. One lane is a timeline.
+- `commits` share a column grid. Fewer than four cannot show a branch-off and a merge.
 - A merge commit declares exactly two parents. Both parents sit on earlier columns and on different lanes. A merge drawn as a plain line with no merge commit is a different (wrong) grammar.
 - Typical focals are the hotfix and the tagged release.
 - `tag` is optional and names an existing commit. Tags are small outlined labels above that commit, not a fifth lane.

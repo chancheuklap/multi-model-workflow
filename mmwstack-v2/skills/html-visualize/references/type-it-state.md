@@ -324,6 +324,7 @@ Per-component, same shape as every other parametric type in this skill.
 
 ## 5. Focal rule
 
+- `kind: focal` components: zero is valid for diagrams without a single dominant pain-point.
 - Auto-styling: accent stroke 1.4, accent-tinted fill 7 %, ink-bold `node-name`, accent line-1 `sublabel`.
 - Any connector with a focal endpoint automatically renders in `style: accent`; the YAML `style:` is ignored.
 - Custom `color: "#hex"` on a focal component is silently ignored — accent always wins.
@@ -381,6 +382,7 @@ Before emitting SVG, verify **every** item:
 - **Custom color on a focal component.** Focal always wins; user-set `color` silently ignored on `kind: focal`.
 - **Footer bar wired to one component.** Footer = cross-cutting layer-wide concern; a connector from a footer to a specific component is a category error (use `type-dp-integration.md`'s AUTH-line pattern only when the footer service truly authenticates *all* components, and even then the line lands at the zone bottom edge, not at a specific tool).
 - **Mixing orientations within one diagram.** Pick one — `horizontal` or `vertical` — and apply it to every zone.
+- **Using `kind: focal` to flag every painful thing.** For "this is bad but not headline-bad", use `color: "#b85450"` rust-red instead.
 
 ---
 

@@ -75,7 +75,7 @@ The digest's `type candidates` field ranks these mechanically. Override it when 
 Work from the digest, not from coordinates. In order:
 
 1. **Name the story.** One sentence: *"A request enters through the gateway, gets authenticated, and lands in Postgres."*
-2. Apply the requested detail level using [`output-spec.md` §3](output-spec.md).
+2. **Apply the detail level.** See [`output-spec.md` §3](output-spec.md). The digest's *collapsible groups* section is step 3 of the optional grouping, pre-computed.
 3. **Pick focal nodes.** The digest's `hubs` ranking (highest degree) is the usual answer, but the focal node is the one the *reader* should look at first — sometimes that's the entry point or the new component, not the busiest one. These get `accent`; everything else does not.
 4. **Rewrite every label** at the audience level ([`output-spec.md` §4](output-spec.md)). draw.io labels are written by the author for the author: `svc-auth-prod-v2` becomes `Auth Service`. Preserve proper nouns, expand acronyms once.
 5. **Prune edges.** Source graphs carry edges that layout already implies. If A sits above B in a stack and everything flows down, the arrow is noise. Keep edges that carry a label, cross a zone boundary, or run against the dominant direction.

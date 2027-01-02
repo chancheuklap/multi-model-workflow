@@ -24,6 +24,7 @@ The sentiment polyline is a **data curve**, not a connector between nodes. Any o
 
 ## Geometry
 
+- 5 sentiment levels (ordinal, named — never numeric).
 - Stage grid: left margin 64px, then 5 columns of 200px with 24px gutters (`col_left = 64 + i·224`).
 - Sentiment band: 160px tall. Hairlines at the top (`HIGH`), middle (`NEUTRAL`), and bottom (`LOW`) of the band, 80px apart.
 - Dot x = the horizontal center of its stage column. Dot y = the snapped level's hairline y (or the interpolated position for an unlabeled level).

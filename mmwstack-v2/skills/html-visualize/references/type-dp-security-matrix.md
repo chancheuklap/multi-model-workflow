@@ -272,6 +272,8 @@ Before emitting SVG, verify **every** item:
 
 ---
 
+If crowded, split into two matrices (e.g., human roles vs service accounts) or split by domain (storage / compute / observability / governance).
+
 ## 8. Anti-patterns
 
 - **More than one focal cell** — focal exists to mark *the* critical access rule; >1 erases the signal.

@@ -26,6 +26,8 @@ These map directly onto the node-treatment table in [style-guide.md](style-guide
 
 When a column's card count `n` exceeds its stated `limit`, the WIP chip's stroke and text go `accent`. That plus one blocked card is the full 2-accent budget for the diagram — don't spend the budget anywhere else.
 
+- If crowded on a single column → aggregate the backlog into one count card (`+14 more`) rather than listing every item.
+
 ## Anti-patterns
 
 - **Drawing arrows between cards.** A board shows state, not flow — if the flow itself needs to be visible, use swimlane or process instead.

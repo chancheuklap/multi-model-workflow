@@ -22,6 +22,8 @@ Vertical stack, top to bottom:
 
 Exactly 2 accent elements: the release cut line with its `RELEASE CUT` label (counts as one), and the single riskiest story card — drawn with `accent @ 0.05` fill, `accent` dashed `4,4` stroke, and a small rectangular `RISK` tag (`rx=2`, matching the type-tag primitive) — counts as the other. Nothing else on the map is `accent`.
 
+- If crowded on a single activity or slice → split into one map per activity, or collapse a slice into a count card rather than listing every item.
+
 ## Anti-patterns
 
 - **No release cut.** A map with no cut line is a backlog in a grid, not a map — the cut is the whole point.

@@ -27,6 +27,8 @@ The 2 accent elements are: (1) the one destructive FK (`ON DELETE CASCADE`) — 
 
 If a schema has no destructive FK, it has no focal element. Leave it unaccented rather than promoting an arbitrary table.
 
+If crowded, show the subsystem, not the database, and say so in a caption.
+
 ## Anti-patterns
 
 - Drawing every column of every table — a schema diagram is an argument about a subsystem, not a `\d+` dump.

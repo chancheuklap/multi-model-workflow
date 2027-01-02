@@ -62,7 +62,7 @@ The digest's `type candidates` field ranks these mechanically. Override it when 
 Work from the digest, not from sketch coordinates. In order:
 
 1. Name the story in one sentence.
-2. Apply the requested detail level using [`output-spec.md` §3](output-spec.md).
+2. Apply the requested detail level using [`output-spec.md` §3](output-spec.md). For optional grouping, start with unconnected nodes, then the digest's collapsible groups — frames and explicit groups are the author's own clustering, pre-computed for you.
 3. Pick focal nodes using the hubs as evidence, not as an automatic answer.
 4. Rewrite labels for the audience. Whiteboard labels are shorthand written mid-conversation; expand them into names a reader can use. Preserve proper nouns and meaning.
 5. Preserve meaningful edge labels, decision branches, frame membership, and direction of flow. Excalidraw has no store/actor shape vocabulary, so infer roles from labels (`DB`, `queue`, `user`) and say so in the ledger when you do.

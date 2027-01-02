@@ -71,6 +71,8 @@ The file has exactly one `<svg data-diagram="sbgn">`. Process squares are 32×32
 
 ## Examples
 
+The Bruno_JExpBot2016 fixture: seven carotenoid species, six cleavage reactions, one cytosol.
+
 - `assets/example-sbgn.html` — Bruno carotenoid cleavage, minimal light
 - `assets/example-sbgn-dark.html` — identical IDs, topology, and coordinates, dark
 - `assets/example-sbgn-full.html` — full editorial treatment of the same map

@@ -46,6 +46,8 @@
 
 Endpoint positions round to the nearest integer pixel and never snap to the 4px grid — data coordinates are exempt, exactly as in the dumbbell. Bar x-positions and widths are layout, so they stay on the grid.
 
+If crowded, merge the tail into one named "Other" bridge (disclose what it contains) or split the walk into two charts.
+
 ## Anti-patterns
 
 - **A floating bar with no carry.** The connector is the claim that the total is conserved across the gap; without it the chart is bars at odd heights.

@@ -15,6 +15,7 @@
 - **Span length** — When the interval matters, draw a solid 16px band of width `Δvalue × scale` in place of a hairline.
 - **Rounding contract** — Calculate proportional positions from a common origin, then snap to the 4px grid. Keep the distance between any two snapped points within one grid step of the scaled interval. Declare `data-grid-tolerance="4"`.
 - **How to break the axis** — Remove the omitted interval before scaling. Overlay an 8px paper-coloured gap with two diagonal slashes across both band and axis. Print the omitted amount as a single coral (`accent`) number. On a route, declare `data-axis-break`, `data-from-m`, `data-to-m` and `data-cx`. Keep every event clear of the omitted range and the slashes.
+- Include a legend for more than two marker kinds.
 
 ## Anti-patterns
 - Equal-spacing events that aren't equally spaced in time.

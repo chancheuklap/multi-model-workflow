@@ -19,6 +19,8 @@ For an agreed but unresolved problem that must become connected investigation qu
 - **Focal rule:** the 2 accent elements permitted per diagram are the back-edge and its `CYCLE` label. Nothing else in a dependency graph is accent.
 - Connector defaults (§6): rounded right-angle elbows (`r=8`) between off-axis nodes, 6–10px label-margin, no overlapping connectors (bridge/hop at crossings), fanned attach points (≥12px apart) where multiple edges share a box edge, no connector passing behind a non-endpoint box, no label mask clipped by a later-painted node.
 
+If crowded, collapse a leaf cluster into one aggregate node labelled with its count (e.g. `+6 leaves`), and say so in a caption — don't silently drop nodes.
+
 ## Anti-patterns
 
 - Drawing a dependency graph when the data is actually a tree (single parent everywhere, no cycles) — use Tree instead.

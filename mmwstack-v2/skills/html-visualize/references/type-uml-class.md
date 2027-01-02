@@ -42,6 +42,8 @@ Multiplicities (`1`, `0..*`, `1..*`) sit in the `arrow-label` role at 8px, 10–
 
 Connector defaults (SKILL.md §6) — orthogonal rounded elbows (`r=8`), bridge/hop for unavoidable crossings, fanned attach points ≥12px apart when several relationships share an edge, masked labels with the 6–10px gap, connectors drawn before boxes. Prefer laying classes out so relationships resolve to straight lines or single-elbow routes; a class diagram with every edge bridging is over budget — split by package instead.
 
+Three compartments per box makes a class diagram dense fast, so treat 4–5 classes as the normal size; the shipped example uses seven only because it doubles as the legend for the full relationship vocabulary.
+
 ## Anti-patterns
 
 - Getters and setters listed as operations — they're noise; show behavior that matters.

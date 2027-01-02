@@ -1,5 +1,7 @@
 # Layout grid, page layout, and summary cards
 
+Routed from SKILL.md §7 and §8. This file holds the full grid table, the page layout, and the summary card pattern.
+
 ## Layout & Spacing
 
 ### Default 4px grid

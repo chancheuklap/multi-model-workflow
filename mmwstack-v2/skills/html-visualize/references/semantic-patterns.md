@@ -25,6 +25,8 @@ Semantic patterns describe **what a system does**; the 54 visual types describe 
 
 **Required primitives:** Distinct sources; fanned ingress; an ordered queue with visible slots and count; a capacity/service-rate label; one constrained service point; admitted and deferred/rejected outcomes. Label units (`8/hour`, `3 slots`), not just “high.”
 
+Aggregate excess sources as a named cohort.
+
 **Anti-patterns:** Equal-width pipeline that hides contention; arrows merged before they can be traced; capacity implied only by box size; decorative pile-up; animation that changes item order; red alone meaning overloaded.
 
 **Static fallback:** Show the representative final queue, numeric count/capacity, bottleneck label, and both outcome paths. A still must reveal why work waits.
@@ -36,6 +38,8 @@ Semantic patterns describe **what a system does**; the 54 visual types describe 
 **Selection triggers:** A lifecycle or operating model repeats the same semantic questions across stages, commonly Question, Input, Governance, and Output. Cross-stage comparability matters more than message timing.
 
 **Required primitives:** Ordered stage headers; a consistent slot grid; explicit empty/not-applicable slots; stage-to-stage handoff; stable slot labels; one primary output per stage. Preserve slot order in every stage.
+
+Split detail when a cell needs prose.
 
 **Anti-patterns:** Each stage invents a different internal layout; slot meaning encoded by position with no labels; fake precision from dozens of cells; confusing stage order with ownership lanes; shrinking text to keep one canvas.
 
@@ -49,6 +53,8 @@ Semantic patterns describe **what a system does**; the 54 visual types describe 
 
 **Required primitives:** Source utterance(s); clarifying questions; extracted field/value pairs; a named transformation; the durable artifact boundary; provenance links from representative statements to fields; missing/unknown state.
 
+Show representative content, not a transcript.
+
 **Anti-patterns:** “AI magic” sparkle between two boxes; artifact shown as another chat bubble; fields appearing without sources; inventing certainty for missing facts; typing animation as the only readable copy.
 
 **Static fallback:** Show a short source excerpt beside the completed labeled artifact, with at least one provenance mapping and any unknown fields visible.
@@ -60,6 +66,8 @@ Semantic patterns describe **what a system does**; the 54 visual types describe 
 **Selection triggers:** Two otherwise similar requests reach different outcomes; the reader needs rule-by-rule `PASS`, `FAIL`, `SKIPPED`, or `NOT REACHED` state and the first divergence.
 
 **Required primitives:** The same ordered rules on both traces; explicit status text plus symbol/shape; inputs that differ; final outcomes; a labeled first-divergence marker; a distinction between `SKIPPED` (applicable flow intentionally bypassed) and `NOT REACHED` (evaluation stopped earlier).
+
+Exactly 2 traces, one first divergence, and one outcome per trace. Move rule prose to notes if labels exceed one line.
 
 **Anti-patterns:** Comparing two independently ordered flows; green/red dots without words; treating skipped and not-reached as synonyms; highlighting every difference; continuing a denied trace as if downstream rules ran.
 
@@ -73,6 +81,8 @@ Semantic patterns describe **what a system does**; the 54 visual types describe 
 
 **Required primitives:** Labeled trust boundaries; actors and identities; permitted ingress with a positive text label; forbidden ingress terminating at the boundary; approved deployment path; blocked bypass path; privileged gate; isolated runtime; audit destination. Use different line styles and stop symbols in addition to color.
 
+Split control detail into a catalog figure.
+
 **Anti-patterns:** Dashed box called “security” with no route semantics; forbidden arrow crossing into the protected zone; secrets or identity implied but unlabeled; every component styled as trusted; a bypass path that visually rejoins the approved route.
 
 **Static fallback:** Render every boundary and both permitted/forbidden routes. Blocked paths must visibly stop before entry or deployment.
@@ -84,6 +94,8 @@ Semantic patterns describe **what a system does**; the 54 visual types describe 
 **Selection triggers:** A control inventory must be understood by where it is enforced: authoring, workspace, merge/CI, deploy/runtime, or another named surface. A single checklist would hide those enforcement points.
 
 **Required primitives:** Enforcement-surface groups; named controls; enforcement actor (`code`, `platform`, `human`); timing (`write`, `merge`, `deploy`, `run`); bypassability or exception route; coverage/gap notation.
+
+Summarize counts only when the item list exists elsewhere.
 
 **Anti-patterns:** 35 tiny pills; grouping by vague themes instead of enforcement point; mixing aspirations with enforced controls; icons without control names; claiming defense-in-depth without showing surface coverage.
 
@@ -97,6 +109,8 @@ Semantic patterns describe **what a system does**; the 54 visual types describe 
 
 **Required primitives:** Ordered threat/risk input; named defensive layers; each layer's mitigation; explicit limitation or escape; residual-risk carrier between layers; final residual risk and consequence/response. Use labels or decreasing measures, never area alone.
 
+Split multiple unrelated threats into separate figures.
+
 **Anti-patterns:** Implying the final layer makes risk zero; equal opaque slabs with no propagation; treating audit as prevention; shrinking shapes without numeric or verbal meaning; reversing prevention/detection/recovery order without explanation.
 
 **Static fallback:** Show the complete propagation chain: initial risk → mitigation → escaped risk at every layer → final residual risk and response.
@@ -108,6 +122,8 @@ Semantic patterns describe **what a system does**; the 54 visual types describe 
 **Selection triggers:** A system or product must decompose into addressable, individually citable sub-elements — each with a stable identifier a reader (or a compliance, audit, or IP record) can point at directly, not a name alone. The reader needs to trace a specific block to its parent, to what it consumes and produces, and to the code that implements it. This describes *structure* (what the system is made of), not a process — for a sequence of actions, choose a pattern that routes to Flowchart or Swimlane instead.
 
 **Required primitives:** A stable dotted ID per block (e.g. `PAY-001-02`), shown as a compact badge using the existing node-box type-tag chip (SKILL.md §6; markup in [primitives-core.md](primitives-core.md#node-box--full-pattern)) — never as a separate connector-adjacent label. A noun-phrase block name — the structural element itself ("Fraud Screening"), not an action performed on it — in the node's existing name slot. Parent-child structure is Tree's own elbow connector; this pattern adds no new connector semantics or connector labels. At most one short inbound and one short outbound flow-port label per block, in the existing `sublabel` slot, shown only when both fit without crowding the name — omit by default. Every block's full record — inputs, outputs, constraints, assumptions, and an implementation path — lives in `data-block-*` attributes on the node (`data-block-id`, `data-block-parent`, `data-block-name`, and terse `data-block-input` / `-output` / `-constraint` / `-assumption` / `-impl` values) and, for anything longer than a short phrase, in the sidecar registry (see `export-registry.md`) — never as additional visible diagram text.
+
+A large hierarchy can split into a linked set of diagrams, one per subsystem, each independently traceable; the sidecar registry is the layer that reassembles the full graph across files.
 
 **Anti-patterns:** Four-sided ICOM boxes with Input/Control/Output/Mechanism arrows on every side — that is IDEF0's grammar, not this pattern's, and it does not fit Tree's connector rules. Drawing input/output arrows between siblings or cousins — that is a dependency graph's job; route to that type instead if cross-block flow must be drawn. Verb-phrase block names — name the structural element, not an action; if a block is genuinely an activity, it likely belongs in a companion Flowchart or Swimlane diagram, not this tree. An ID badge with no matching `data-block-id`, or a rename not mirrored in the registry. Treating the visible diagram as the complete record — it is a bounded view; the registry is the source of truth for anything not drawn. Labeling the tree connector itself with an ID or name — Tree has no connector-label convention today and this pattern must not invent one.
 
@@ -123,6 +139,8 @@ Semantic patterns describe **what a system does**; the 54 visual types describe 
 
 **Required primitives:** A left-to-right primary phase rail; ordered phase states; a separate interruption/recovery band for waits or retries; a separate terminal-outcome band; labeled transitions; distinct terminal state boxes for cancellation and failure when both can occur. Those labeled boxes are sufficient terminal outcomes; optional start/end pseudo-state markers follow the State Machine reference and count toward the transition budget.
 
+If needed, split lifecycle overview from dense guard logic.
+
 **Anti-patterns:** Actor lifelines or message arrows disguised as phases; a request/response exchange that belongs in Sequence; every guard and event from the underlying implementation; interruption states placed on the primary rail; cancellation and failure collapsed into one color-only state; a retry loop with no labeled re-entry point.
 
 **Static fallback:** Show the complete primary rail, every supporting state, both terminal outcomes, and all labeled transitions in one frame. Position and band labels must distinguish progress, interruption/recovery, and termination without relying on color.
@@ -134,6 +152,8 @@ Semantic patterns describe **what a system does**; the 54 visual types describe 
 **Selection triggers:** A problem statement has been agreed at a high level but is not yet researchable. The reader needs several investigation questions, at least one shared or converging information dependency, and one integration question that decides what evidence or test comes next. Use this when the dominant relationship is investigation dependency, not structure. If every question has exactly one informational parent and no findings converge, use [Tree](type-tree.md) directly.
 
 **Required primitives:** One visible normalized problem statement inside the SVG; investigation questions with stable IDs; typed dependency arrows whose visible meaning is "findings needed by"; at least one question that consumes findings from more than one predecessor; one focal integration question; and visible known and unknown information in a `data-problem-annotations` strip, with separate `data-problem-information="known"` and `data-problem-information="unknown"` text bindings. Each connector must physically join its declared source and target boxes, with one arrowhead at the target. The shared dependency is what distinguishes this pattern from an issue tree. Keep proposed solutions outside the decomposition. Keeping the normalized problem inside the SVG preserves it in SVG, PNG and PDF exports.
+
+No cycles, and one focal integration question. Apply Dependency graph's node, edge, connector and fan-in rules as well. Every investigation question must feed the integration question, directly or transitively. In this acyclic variant, the single focal integration node takes the accent role otherwise reserved for the cycle; all other nodes and edges remain neutral.
 
 **Anti-patterns:** A one-parent hierarchy with no shared or converging dependency; claiming MECE or exhaustive coverage without supplied evidence; solution options disguised as investigation questions; unlabelled links whose relationship is ambiguous; a cycle presented as investigation order; multiple integration questions competing for focus; inventing targets, baselines or findings to complete the frame.
 
@@ -154,6 +174,8 @@ The pattern can be produced by the calling agent from supplied problem material 
 - Centre each end marker on `data-cx` in a 16×16 box. The six kinds are `terminal` (square), `station` (circle), `junction` (diamond), `enclosure` (vertical rectangle), `chamber` (hexagon) and `support` (triangle). The only additional kind is `drop`, a circle of `r=4` with a vertical hairline leader to the band. Ticks have no kind. Keep all bands and site markers on one row, and use only `g`, `rect`, `circle`, `polygon`, `line`, `text`, `title` and `desc` with plain coordinates and paint attributes (no `dx`, `transform`, `style` or `tspan`). Centre span labels and the omitted number with `text-anchor="middle"`. Draw the axis on the tick row, open only under a break. Every marker, drop and tick needs `data-pos-m`, and page CSS must not transform, resize or hide anything that could match content inside the strip.
 - Declare the omitted length in `data-axis-break`, its bounds in `data-from-m` and `data-to-m`, and its snapped centre in `data-cx`. Subtract omitted metres before scaling. Inside the break group, print the omitted length and draw an 8px paper mask with two slashes over both band and axis, after the bands in source order. Keep breaks strictly inside the route and apart from each other. Leave at least 16px to a site, 8px to a drop and 4px to a tick.
 
+Include a legend above two marker kinds. Split excess detail into an overview and individual spans.
+
 **Anti-patterns:** Equal spacing for unequal distances, silent compression, events at or inside a break, or estimates drawn as measured sites.
 
 **Static fallback:** Keep site IDs, span lengths, omission amounts and the hollow estimate key visible in print. In a repository checkout, `scripts/verify-route-strip.py` checks the contract.
@@ -167,6 +189,8 @@ The pattern can be produced by the calling agent from supplied problem material 
 **Required primitives:** One `rx=6` box per bounded context, with its name, its owning team, and a printed subdomain tier: `CORE`, `SUPPORTING`, `GENERIC` or `BIG BALL OF MUD`. The core domain is the only accent; the tier is always printed, so color never carries it alone. Orthogonal relationship lines with no arrowheads, because the chips carry the direction. A directed relationship (upstream-downstream or customer-supplier) has a chip at each end that prints the side and its roles: `U · OHS · PL`, `D · ACL`, `U · SUPPLIER`, `D · CUSTOMER`. A Partnership or Shared Kernel has one centered chip and no U/D. Upstream contexts sit above or left of their downstreams. Separate Ways is stated in the caption, never drawn as a line. A legend explains every chip in use. The abbreviations follow Context Mapper (CML), because DDD Crew, Vernon and CML do not draw the notation identically, and the roles obey CML's semantic rules: OHS and PL only upstream, CF and ACL only downstream and never together, no roles and no U/D on a symmetric relationship, no CF and no OHS in a customer-supplier relationship, and an ACL inside customer-supplier is a warning.
 
 **Machine-readable contract:** The SVG carries `data-diagram-type="context-map"`. Each context carries `data-context-id` and `data-subdomain` (`core`, `supporting`, `generic` or `mud`). Each relationship carries `data-cm-id` and `data-cm-rel` (`upstream-downstream`, `customer-supplier`, `partnership` or `shared-kernel`); a directed one adds `data-upstream`, `data-downstream`, `data-upstream-roles` and `data-downstream-roles`, a symmetric one adds `data-cm-a` and `data-cm-b`. Each chip carries `data-cm-chip` (its relationship's `data-cm-id`) and `data-cm-end` (`upstream`, `downstream` or `both`), and its text prints exactly the declared side and roles. `data-cm-*` attributes outside a context map are an error.
+
+DDD Crew recommends small maps that each answer one question: split a larger landscape into several maps rather than shrinking chips or text.
 
 **Anti-patterns:** Arrowheads that duplicate or contradict the U/D chips; an ACL drawn at the upstream end, which tells the reader the wrong team owns the translation; OHS or PL on a downstream end; Conformist and ACL on the same end; U/D or roles on a Partnership or Shared Kernel; a Separate Ways line; tier encoded by color alone; several accented contexts; runtime calls or deployment topology drawn as context relationships; one map of the whole enterprise.
 

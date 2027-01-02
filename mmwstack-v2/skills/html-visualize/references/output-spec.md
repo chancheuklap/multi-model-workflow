@@ -175,17 +175,32 @@ Presentation ramp implies fewer nodes — 16px names in 64px boxes eat the canva
 
 ## 3. Detail level
 
-| Level | What survives |
-|---|---|
-| `faithful` (詳細) | Every distinct component in the source. Only exact duplicates merge. |
-| `balanced` (default) | Components that carry the story; leaf clusters collapse to one node each. |
-| `simplified` (簡略) | Capabilities and their sequence. Infrastructure disappears. |
+How much of the source survives.
+
+| Level | Sublabels | What survives |
+|---|---|---|
+| `faithful` (詳細) | every port, protocol, version | Every distinct component in the source. Only exact duplicates merge. |
+| `balanced` (default) | technical sublabel | Components that carry the story; leaf clusters collapse to one node each. |
+| `simplified` (簡略) | none | Capabilities and their sequence. Infrastructure disappears. |
+
+### Optional grouping for the requested detail level
+
+1. **Decorative cells** — sticky notes, free-floating text, title blocks, watermarks, the source's own legend. (Notes worth keeping become annotation callouts — see [primitive-annotation.md](primitive-annotation.md).)
+2. **Exact duplicates** — N identical workers/replicas/shards become one node labeled `Worker ×N`.
+3. **Leaf clusters** — a container whose children are all leaves collapses to the container: `Core Services` replaces its three boxes. The extractor lists these under *collapsible groups*.
+4. **Degree-1 sinks that don't change the story** — a monitoring hook, a log bucket, an archive tier.
+5. **Cross-cutting infrastructure** — logging, metrics, secrets, CI.
+6. **Still crowded?** Split into overview + detail. Splitting beats shrinking.
+
+Anything cut in steps 2–6 goes in the fidelity ledger (§5).
 
 ---
 
 ## 4. Audience level
 
-Adapt wording without losing knowledge. Independent of the detail dial: the same 12 nodes get named differently for a platform team than for a steering committee. Detail sets *how many*; audience sets *what they're called*.
+Adapt wording without losing knowledge.
+
+Independent of the detail dial: the same 12 nodes get named differently for a platform team than for a steering committee. Detail sets *how many*; audience sets *what they're called*.
 
 | Audience | Node names | Sublabels | Edge labels | Never |
 |---|---|---|---|---|

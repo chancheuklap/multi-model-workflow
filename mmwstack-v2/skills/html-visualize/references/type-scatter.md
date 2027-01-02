@@ -25,6 +25,7 @@
 
 ## Anti-patterns
 
+- When the crowd itself is the story, hand it to the **beeswarm variant** below, which packs instead of jittering.
 - Forced trend line when the data is genuinely scattered — dishonest.
 - Point labels on every point (label the focal and 1–2 notable outliers only).
 - Ad-hoc bubble size encoding on a plain scatter. Size perception is unreliable enough that it earns its own contract: when the third value genuinely matters, use the **bubble variant** below, which pins area to the value and gates it with `scripts/verify-bubble.py`; when it doesn't, a third axis label or a focal choice says it cheaper.

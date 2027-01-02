@@ -334,6 +334,16 @@ All legend items align on a single horizontal strip per row. Do not stack vertic
 
 ---
 
+## 10. Layout defaults
+
+| Dimension | Default |
+|---|---|
+| Nodes per lane | Nodes = active steps only — empty cells are invisible (no placeholder box) |
+| Labelled arrows | 1 (focal accent only) |
+| Data-type chips per node | 2 |
+
+---
+
 ## 11. Anti-patterns
 
 - **Placeholder empty cells** — if a role doesn't participate in a step, leave the cell empty (no box, no text).

@@ -64,6 +64,8 @@ The skill's "1-focal" rule still holds: `accent` is reserved for the focal serie
 
 Light and dark values for every slot live in [`style-guide.md` § Series palette](style-guide.md#series-palette-multi-series-chart-types-only).
 
+If the series are hard to distinguish, split into two charts (e.g. "best by latency" + "best by ops") or switch to a comparison table.
+
 ## Anti-patterns
 
 - **Axes on inconsistent native scales** (one 0–100, another 0–1) without normalization. **Always normalize to 0–N first** — radar polygons compare *shapes*, not absolute values.

@@ -21,7 +21,7 @@ Only `loop` repeats. Queue state, typing, field values, policy outcomes, contain
 
 1. **Source is complete.** Every semantic node, label, connector, status, and outcome is visible in the HTML/SVG before enhancement. Only selectors below `.motion-ready` may hide or transform them.
 2. **Stable capture.** Initial `data-frame="static"`, `?motion=static`, print, no-JS, and standalone SVG export expose the complete frame and hide controls/decorative tokens. Do not capture after an arbitrary delay.
-3. **CSS owns presentation.** Use CSS transitions/keyframes for appearance and travel.
+3. **CSS owns presentation.** Use CSS transitions/keyframes for appearance and travel. No fetches, markup injection, or mutation of semantic diagram labels or values.
 4. **One clock.** Use `--motion-fast: 160ms`, `--motion-step: 480ms`, `--motion-hold: 720ms` as defaults; derive delays from integer steps. No randomness, springs, or transition-event timing.
 5. **Explicit order.** Mark items `data-motion-item data-step="N"` for positive integer steps. DOM order follows narrative order.
 6. **Stable end.** Completion exposes all items and sets `data-frame="end"`. Replay resets to step 0 first. Pause clears the pending timer and resume continues from the same step.
@@ -90,7 +90,7 @@ When focus is within the motion root: `ArrowRight` advances, `ArrowLeft` goes ba
 
 Provide visible instructions and a scoped `role="status" aria-live="polite" aria-atomic="true"`. Keep that live region inside the motion root but outside `[data-motion-controls]`, so hiding controls for reduced/static states cannot hide announcements. Announce user actions such as “Step 3 of 5: first divergence”; do not announce every autoplay frame. Controls operate only on their nearest `[data-motion-root]`.
 
-See [the motion template](../assets/template-motion.html) for a working controller.
+Use [`assets/template-motion.html`](../assets/template-motion.html) as a starting point. Replace diagram content and slug-prefixed IDs.
 
 ## Reduced motion, color, and accessibility
 
@@ -101,6 +101,10 @@ See [the motion template](../assets/template-motion.html) for a working controll
 - Nothing flashes or changes luminance more than three times per second.
 
 ## Deterministic timing
+
+Example timing: 160–600ms transitions, 400–1200ms holds, 24px translation, and 3–8s total autoplay.
+
+In an exploded axonometric, a part in an exploded axonometric may travel straight up by exactly its explode distance, the declared `--lift` that `scripts/verify-exploded.py` checks against its geometry (`type-exploded.md`).
 
 Declare `data-step-count`; do not infer steps from transition events. Set `--motion-total` to step count × `--motion-hold`. Use one `setTimeout` chain per root, derive its hold from `--motion-hold`, clear it on Pause/Replay/page hide and immediately after rendering the final step, and never use `setInterval` for semantic playback. Pause when `document.visibilityState` becomes hidden and do not catch up later. `?motion=step&step=N` may expose an exact zero-duration frame for visual regression only when `N` is a non-negative base-10 integer from 0 through `data-step-count`; missing, fractional, negative, and over-budget values leave normal playback in place.
 

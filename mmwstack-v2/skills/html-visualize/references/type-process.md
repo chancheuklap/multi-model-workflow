@@ -352,6 +352,16 @@ Each row introduced by a category label at `x = label_col_w + 4` (= 144). The de
 
 ---
 
+## 10. Layout defaults
+
+| Dimension | Default |
+|---|---|
+| Nodes per lane | Nodes = active steps only — empty cells are invisible |
+| Labelled arrows | 0 by default (label only for non-step concepts) |
+| Data-type chips per node | 2 (input + output) |
+
+---
+
 ## 11. Anti-patterns
 
 - **Placeholder empty cells** — if an actor doesn't participate in a step, leave the cell empty (no box, no text).

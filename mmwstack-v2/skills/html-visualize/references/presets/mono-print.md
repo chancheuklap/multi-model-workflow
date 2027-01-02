@@ -95,6 +95,12 @@ A self-contained palette for the terminal-window primitive (see `references/prim
 
 ### Font source
 
+Font source: `system`
+
+| Value | What ships | Network |
+|---|---|---|
+| `system` | No font `<link>`; every family stack falls through to the platform's own serif, sans, and monospace faces | None |
+
 - Omit the font `<link>` (and the export `@import`) entirely. Keep every `font-family` stack as written: each one already ends in a generic family (`serif`, `system-ui, sans-serif`, `ui-monospace, monospace`), so a viewer who has Geist installed still gets it and everyone else gets their system face.
 - Fallback faces have different metrics from Geist, so keep the 8px label padding intact rather than trimming boxes to the Geist measurement.
 - Export with `python3 scripts/export_svg.py <file> --system-fonts`, and verify with `python3 scripts/self_check.py <file>`, which fails if the Google Fonts link is still present.
@@ -191,10 +197,19 @@ Semantic role combinations — reference these by name in type specs.
 
 ---
 
+## Customizing the skin
+
+In the output file:
+
+- **Edit by hand** — change the hex values from the tables above. Run the pre-output taste gate afterward to verify the accent still reads as "focal" against the new paper color.
+- **Brand handoff** — map your design-token JSON to the semantic roles and typography above.
+
 ### Constraints (don't break these)
 
 - **Contrast**: every text token (`ink`, `muted`, `soft`, `link`, and `accent`) must clear 4.5:1 on `paper`, in both skins. See the [contrast contract](#contrast-contract); `scripts/verify-contrast.py` checks it.
 - **One accent**: pick one color for `accent`. Two accents erases the focal signal.
+- **No rainbow palette**: this preset is paper, ink, and a heavier ink. Series tokens are grey steps, not hues.
+- **Font families**: for an all-sans brand, retain Instrument Serif for `title` and `callout` unless the user requested a brand match. For a requested match, use the brand's heading family for both roles, its body family for body labels, and one mono family for technical labels.
 - **Paper is a print off-white, not pure white**: `#f7f7f4` is a slightly warm grey. Pure white turns the design sterile, and journals rarely want it.
 - **Dot pattern is optional, not default**: the 22×22 dot pattern is an opt-in "dotted paper" variant (good for long-form editorial hero diagrams). The default background is a clean `paper` fill, no pattern. When the pattern is enabled, it should sit at ~10% opacity of `ink` on `paper` — visible but quiet.
 - **Container is clean by default**: the diagram sits directly on the page paper, no secondary container background or border. A framed variant (`paper-2` bg + `rule` border + 8px radius + padding) is available as an opt-in for card-heavy layouts, but don't reach for it by default — the extra chrome fights the figure.

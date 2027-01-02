@@ -1,6 +1,6 @@
 # Core SVG primitives
 
-Routed from SKILL.md §6. SKILL.md summarizes the connector rules; the drawing checklist keeps the arrow roles and a one-line node box summary. This file holds the markup and the long form of every rule. The copied template already carries the background rect, the commented dotted-paper pattern, and all three arrow markers, so load this file when you need exact markup or a rule's edge cases.
+Routed from SKILL.md §6. SKILL.md keeps the six connector rules as one line each; the drawing checklist keeps the arrow roles and a one-line node box summary. This file holds the markup and the long form of every rule. The copied template already carries the background rect, the commented dotted-paper pattern, and all three arrow markers, so load this file when you need exact markup or a rule's edge cases.
 
 Type-specialized primitives (lifeline, activation bar, region) live in the relevant type reference linked in SKILL.md §3.
 
@@ -55,16 +55,18 @@ The geometry source gate excludes shapes inside definition-only containers (`def
 
 ## Connector rules
 
-1. **Rounded right-angle (orthogonal) connectors** are a default. See `references/type-architecture.md` for the elbow-path formula. Keep the source and destination clear.
+Routing and spacing values are defaults. Run the pre-output checklist (SKILL.md §9) to verify before producing any diagram.
+
+1. **Rounded right-angle (orthogonal) connectors** by default. Each bend can be a quarter-arc with `r=8` (or `r=6` for tight layouts). See `references/type-architecture.md` for the elbow-path formula. A connector also leaves and enters each box perpendicular to the edge it touches, at a port on the straight part of that edge about 8px from a corner. A horizontal segment that starts on a top or bottom edge, or a vertical one that starts on a side edge, runs along the border behind the node fill and reads as an arrow coming out of the corner. From the installed skill directory, `python3 scripts/verify_geometry.py <file>` reports border-riding segments.
 
 2. **Label-to-connector margin: 6–10px by default.** A label must never sit *on* its arrow — the connector must remain visible. Place the label centered above (or beside, for vertical segments) the line with a gap between the bottom of the label's mask rect and the connector stroke. The opaque mask rect prevents the arrow from bleeding through, but the *visible* gap between mask edge and line preserves the reader's ability to trace the connection. If the label is large enough that 6px feels cramped, push it to 8–10px. Never let the mask rect touch or overlap the stroke.
 
-3. **No overlapping connectors.** Two connectors must never share the same stroke path, run parallel on top of each other, or be drawn on top of each other for any segment. When two orthogonal arrows must cross at a single point, apply the **bridge / hop** primitive (see `references/type-architecture.md` § Crossing arrows). When two arrows naturally want to overlap, offset their routing (e.g. by 12px) so each line is independently traceable. If you find yourself stacking connectors, redesign the layout.
+3. **No overlapping connectors.** Two connectors must never share the same stroke path, run parallel on top of each other, or be drawn on top of each other for any segment. When two orthogonal arrows must cross at a single point, apply the **bridge / hop** primitive (see `references/type-architecture.md` § Crossing arrows). When two arrows naturally want to overlap, offset their routing by 12px so each line is independently traceable. If you find yourself stacking connectors, redesign the layout — it means two nodes are too close.
 
-4. **Shared edge → fan the attach points.** When two or more connectors enter or exit the *same edge* of a box, each must have its own distinct attach point along that edge — **no two connectors may share a single point on a box**. Spread the attach points evenly along the edge with space between adjacent points. Example:
+4. **Shared edge → fan the attach points.** When two or more connectors enter or exit the *same edge* of a box, each must have its own distinct attach point along that edge — **no two connectors may share a single point on a box**. Spread the attach points evenly along the edge with **12px** between adjacent points (8px for very small boxes). Routing examples:
    - For N connectors on an edge of length L, attach point `k` (1..N) sits at offset `L * k / (N + 1)` from the edge's leading corner.
-   - When the connectors fan out to destinations on different sides, route each one from its own attach point — no merging strokes near the box.
-   - When two parallel connectors run in the same direction, keep them apart along their entire length, not just at the attach point. Each arrow must remain independently traceable end-to-end.
+   - When the connectors fan out to destinations on different sides, route each one orthogonally from its own attach point — no merging strokes near the box.
+   - When two parallel connectors run in the same direction, keep them 12px apart along their entire length, not just at the attach point. Each arrow must remain independently traceable end-to-end.
 
    No connector may hide another. If you can't tell two arrows apart at a glance, the layout has failed.
 

@@ -53,7 +53,7 @@ Kind is a strong content signal. Override it only when the content disagrees, an
 ## Step 4 — Build the semantic model
 
 1. Name the story in one sentence.
-2. Apply the requested detail level using [`output-spec.md` §3](output-spec.md).
+2. Apply the requested detail level using [`output-spec.md` §3](output-spec.md). For optional grouping, start with unconnected nodes, then the digest's collapsible groups.
 3. Pick focal nodes using the hubs as evidence, not as an automatic answer.
 4. Rewrite labels for the audience. Preserve proper nouns and meaning; strip Creole/HTML to the digest's plain text.
 5. Preserve sequence order, activation spans, combined fragments, class members, relationship kind, cardinality, and navigability.

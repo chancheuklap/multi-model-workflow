@@ -368,6 +368,8 @@ The same rule applies to any other layer-wide service: centralized logging, secr
 
 ## 10. Example layout
 
+A realistic platform integration shows:
+
 - 4–6 source nodes
 - 5 platform components
 - 4–6 consumer nodes

@@ -27,6 +27,8 @@
 
 Focal bar: replace fill with `accent @ 0.12`, stroke with `accent`, label fill with `accent`.
 
+If crowded, group into periods or split into two charts.
+
 ## Anti-patterns
 
 - Truncated y-axis (not starting at 0) — distorts the magnitude comparison.
