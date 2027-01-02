@@ -10,7 +10,6 @@ If they ask for one of the jobs below, make the matching call and follow that sk
 
 - Call the Skill tool with "recall" to rebuild context across recent chats, branches, and issues before resuming.
 - Call the Skill tool with "teach" to teach a new skill or concept across sessions in a learning workspace.
-- Call the Skill tool with "big-pics-little-words" to explain or draw this as a standalone HTML page, diagram, wireframe, or mockup.
 - Call the Skill tool with "reframe" when I can't name what I'm building yet. Teach me the expert words and neighboring-field terms, then rewrite my description.
 - Call the Skill tool with "sharpen" when the task is already named. Make my draft prompt deeper, not bigger, with expert raw material, methods, and an outside check.
 
