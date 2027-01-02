@@ -1,28 +1,33 @@
 ---
 name: research
-description: Investigate a question against primary sources or synthesize a body of material. Use for standalone research reports and evidence or outlines needed by another skill.
+description: Conduct deep, multi-agent research on complex topics by spawning parallel subagents that independently search, analyze, and synthesize information. Use for broad surveys, multi-angle investigations, or exhaustive comparisons. Do not use for simple factual lookups. Also use when another skill requests evidence or an outline.
+license: Apache-2.0
+metadata:
+  author: Google Gemini
+  origin: gemini-original
+  version: "1.0.0"
 ---
 
-# Research
+# Deep Research
 
-Establish the requested scope and who will use the findings. For a single fact, return the answer, source and limits to the requester and stop. For a collection, follow the contents behind the entry point even when the user supplies a single URL.
+**Assigned Reader:** Investigate your question directly within the assigned scope and budget. Follow the evidence requirements in step 3. Return verified findings with source locations, conflicting evidence and remaining gaps to the caller. Stop without further delegation or publication.
 
-## Collect
+Act as a lead researcher orchestrating parallel subagents to investigate a complex topic, then synthesize a grounded report.
 
-Investigate the question against **primary sources** (official docs, source code, specs, first-party APIs), not a secondary write-up of them. Follow every claim back to the source that owns it. Start with supplied material. Inventory the parts in scope and follow the references that determine their behavior.
+## Workflow
 
-For a standalone investigation, spin up a **background agent** with a fresh context window when available. Give it the question, scope and sources. Ask for findings with citations and gaps. Assigned readers do the reading directly.
+Before each dispatch, use the `Reader` row of `~/.agents/mmwstack-models.md` for the active harness (in Codex Cloud, read `mmwstack-models.md` from the `implement` skill). If a required setting is unavailable, report it and hold that assignment. Start each new Reader with fresh context and read-only access. Supply the question, original sources, permitted actions and the Assigned Reader instructions with step 3. Resume the original Reader for follow-ups.
 
-## Synthesize a subject
+1. Orient first: clarify scope only if genuinely ambiguous. If the topic is unfamiliar, run one quick search to map the landscape. For narrow or single-fact lookups, answer directly or use at most 2 subagents; for broad topics, decompose into 3 to 5 non-overlapping sub-questions (cap at 2 to 3 on slow or high-thinking models).
+2. Gather in parallel: spawn concurrent `Reader` subagents (use available browser tools within granted access when a sub-question needs full-page reads of live or authenticated pages). If subagent tools are unavailable, execute the search tracks directly. Give each subagent a distinct angle, time frame, source scope, and a budget of at most 8 to 12 web searches or tool steps.
+3. Keep evidence primary: tell subagents to verify claims against primary sources rather than search snippets, include exact quotes or raw outputs for key numbers, and return partial verified findings plus remaining gaps when they hit their search budget instead of looping.
+4. Resolve gaps and avoid straggler stalls: read findings as they arrive. Let healthy Readers finish without interruption or duplicate work. Run one targeted follow-up pass only if important gaps remain, and spawn a fresh verification subagent only for high-stakes or data-heavy reports. Have the verification Reader independently check key claims and figures against the original sources. Report any independent check that could not run.
+5. Synthesize: For a single fact, return the answer, source and limits directly. When supporting another task, return the requested evidence or outline with source locations, conflicts and gaps. In both cases, stop without a separate report or repository write. The caller owns any further drafting and delivery.
 
-1. **Digest.** Read each in-scope source in full, in sections for long material. Retrieve missing passages when a result is truncated. Cut generic wisdom. Explain how the parts work together, what changes the result and where the explanation stops applying. Keep contradictions visible. Report conflicting primary sources and their evidence.
-2. **Outline.** Map every section to its source materials. Cut or research any unsourced section. Check the reverse direction too. Locate each major topic and each branch that changes the reader’s decision in the outline. Recover missing evidence before drafting or identify the gap.
+   For standalone research, write the final report using [technical-writing](../technical-writing/SKILL.md) and the operator’s reading preferences, matching the user's language in a clear, concise style, with inline clickable citations, a 2-sentence top-line summary, and a brief Unresolved section whenever sources conflict or data is missing. When writing an artifact, keep chat output to a short pointer and key decisions.
 
-For example, a tool can review proposed changes or execute an approved plan. A reader who understands the distinction can predict which action follows from a new request.
+   Use the requested destination or the project’s research policy. If neither specifies the output, save one Markdown file where the project keeps such notes.
 
-## Return the work
+   For HTML, give the available HTML workflow the verified material, sources and report requirements for layout and delivery. Reuse the evidence and investigate only new gaps. Pass along any Portfolio request with the `research` purpose. If the workflow handles archiving, return its link. Otherwise use `sync-html-artifact` when available for an approved archive. Deliver standalone HTML and flag any pending archive request.
 
-- **Supporting another task.** Stop at the requested evidence or outline. Return it to the caller with source locations, conflicting evidence and unresolved questions. The caller owns the format, drafting and delivery. No separate report or repository write.
-- **Standalone research.** Call the Skill tool with "technical-writing" for prose. Draft section by section from the source-backed outline. If a section stalls, return to the relevant source. Cut redundancy, fix broken flow and mark gaps. Cite each claim’s source. Use the requested destination or the project’s research policy. Otherwise save a single Markdown file where the repo keeps such notes.
-
-Method adapted from [Waza Learn](https://github.com/tw93/Waza/blob/2e4da8393179ad2b6e3a3c4286518e8cabe729dc/skills/learn/SKILL.md) ([license](LICENSE.md)).
+Adapted from [Google Gemini’s deep-research](https://github.com/google-gemini/demolab/blob/19edd061dae1c4d792928177b7b8a16f0de8e7b6/skills/deep-research/SKILL.md) ([Apache-2.0](LICENSE.md)). Modified for mmwstack-v2 dispatch, delegation and delivery.
