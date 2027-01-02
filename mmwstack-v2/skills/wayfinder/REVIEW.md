@@ -1,12 +1,12 @@
 # Review the map
 
-Compare the resolution with the **destination** and the latest tracker state. Use the tracker's Wayfinding operations. Re-read before writing, preserve concurrent edits and change only what the resolution affects.
+Compare the resolution with the **destination** and the latest tracker state. Use [GitHub operations](GITHUB.md) for sub-issues and dependencies. Re-read before writing, preserve concurrent edits and change only what the resolution affects.
 
 ## Downstream tickets
 
 Follow blocking relationships from the resolved ticket through every direct and indirect dependent. Collect the set before changing edges. Visit each ticket once, even when paths converge or pass through closed tickets. Include receiving tickets identified by explicit handoffs or references on related maps and follow their downstream dependencies too, even when the handoff itself has no blocking edge.
 
-For each open ticket reached, check its question, premises, acceptance criteria and blockers against the resolution. Revise affected tickets and close obsolete ones with the reason and a link to the resolution. Keep every prerequisite that still applies. A handoff only blocks a decision when the decision needs its result. Leave claims with their owners and blocked decisions unresolved.
+For each open ticket reached, check its question, premises, acceptance criteria and blockers against the resolution. Revise affected tickets and close obsolete ones with the reason and a link to the resolution. Keep every prerequisite that still applies. A handoff only blocks a decision when the decision needs its result. Leave claims with their owners and blocked decisions unresolved. Review paused work without resuming or claiming it. Clear pause and queue labels when closing an obsolete ticket.
 
 If the answer reveals that a ticket sits beyond the destination, [rule it out of scope](SKILL.md#out-of-scope) rather than resolving it on the route.
 

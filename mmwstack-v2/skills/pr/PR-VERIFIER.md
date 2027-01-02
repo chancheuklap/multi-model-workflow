@@ -4,7 +4,7 @@ In Codex Cloud, for projects with `.agents/checks.json`, call the Skill tool wit
 
 Use a clean isolated checkout of the agreed head. Confirm the assigned head and target tip. Leave the reviewed files unchanged. Report directly to the coordinator.
 
-Read the ticket and parent with the tracker's tools, or use the original request for a ticketless assignment. For local-only work, use the assigned revisions and report to the coordinator without publishing. Follow applicable cross-issue decision and proof links in the originals.
+Read the ticket and parent from GitHub Issues, including comments and labels, or use the original request for a ticketless assignment. For local-only work, use the assigned revisions and report to the coordinator without publishing. Follow applicable cross-issue decision and proof links in the originals.
 
 Read the whole parent when selection is missing, stale, incomplete, unclear, or cheaper to obtain in full. A short standalone ticket can use the ticket and its cited originals. A native parent and an explicit Parent link must agree. If a required source cannot be established or read, reconcile with the coordinator before treating the criteria as settled. An author summary cannot narrow acceptance.
 

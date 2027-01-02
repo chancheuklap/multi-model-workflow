@@ -9,6 +9,8 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 ## File structure
 
+Follow the repository’s instructions for glossary and ADR locations first. Otherwise check the root and `docs/` for `GLOSSARY-MAP.md` or `GLOSSARY.md`. Follow the map to the relevant contexts. Read applicable decisions in `docs/adr/` and context-specific ADR directories. Flag conflicts with existing decisions explicitly. If the docs are absent, proceed silently.
+
 Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense:
 
 ```
@@ -21,7 +23,7 @@ Most repos have a single [bounded context](https://martinfowler.com/bliki/Bounde
 └── src/
 ```
 
-If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple contexts. The map points to where each one lives:
+If a `GLOSSARY-MAP.md` exists, the repo has multiple contexts. The map points to where each one lives:
 
 ```
 /
@@ -37,7 +39,7 @@ If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple contexts. The m
 │       └── docs/adr/
 ```
 
-Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
+Create files lazily: only when you have something to write. If the relevant context has no glossary, create one there when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
 
 ## During the session
 
