@@ -4,7 +4,7 @@ Follow the reviewer contract in [SKILL.md](SKILL.md#reviewer-contract) for the w
 
 ## Compliance
 
-Read the supplied `/to-tickets` drafting rules, breakdown and applicable ticket template. Check intended labels, links and dependencies from the supplied metadata. Distinguish draft requirements from actions due at publication, handoff or closure.
+Read the supplied `/to-tickets` drafting rules, breakdown and applicable ticket template. Check intended labels, links and dependencies from the supplied metadata. Expect one type (`mmw:ticket`) and one next actor (`ready-for-agent`, `ready-for-human` or `needs-triage`), or `execution-paused` without a queue. Check that the actor matches the assignment and the parent spec stays out of the queue. Distinguish draft requirements from actions due at publication, handoff or closure.
 
 ## Substance
 

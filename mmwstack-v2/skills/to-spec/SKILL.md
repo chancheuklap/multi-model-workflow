@@ -1,16 +1,14 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
+description: "Turn the current conversation into a spec and publish it to GitHub Issues: no interview, just synthesis of what you've already discussed."
 disable-model-invocation: true
 ---
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
-
 ## Process
 
-1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
+1. Explore the repo to understand the current state of the codebase, if you haven't already. Follow the repository’s glossary map when present. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
 
 2. Call the Skill tool with "principle" and use **Model the Domain** for the domain model. State the conditions and observable result for each behavior the spec settles. Name a particular public interface when the promise is about that interface. Otherwise the implementer chooses the test seam that demonstrates the result.
 
@@ -18,7 +16,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 4. Call the Skill tool with "ambiguity-scan" at the **Spec** stage with the complete draft, this skill’s authoring rules and the spec template. Use the report when settling the draft.
 
-5. Publish the reviewed spec to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+5. Publish the reviewed spec to GitHub Issues. Check the target with `gh repo view --json nameWithOwner`. Use `mmw:spec` as the only type, creating the label if missing. When converting the team’s `mmw:problem`, replace its type in place and keep the original report and evidence. Remove any queue label (`needs-triage`, `ready-for-human`, `ready-for-agent`). Preserve repository labels and any `execution-paused`. Link any source map or external report without converting it.
 
 <spec-template>
 

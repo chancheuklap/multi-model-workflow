@@ -8,7 +8,7 @@ Own the assigned branch through readiness. The coordinator owns issues, independ
 
 Confirm the ticket, assigned base and revision, branch and workspace. Fresh starts require the confirmed tip. Pickup preserves dirty or committed work.
 
-Read the ticket and parent with the tracker's tools, or use the original request for a ticketless assignment. Follow applicable cross-issue decision and proof links in the originals.
+Read the ticket and parent from GitHub Issues, including comments and labels, or use the original request for a ticketless assignment. Follow applicable cross-issue decision and proof links in the originals.
 
 Read the whole parent when selection is missing, stale, incomplete, unclear, or cheaper to obtain in full. A short standalone ticket can use the ticket and its cited originals. A native parent and an explicit Parent link must agree. If a required source cannot be established or read, reconcile with the coordinator before treating the criteria as settled. An author summary cannot narrow acceptance.
 
