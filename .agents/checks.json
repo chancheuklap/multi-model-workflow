@@ -17,7 +17,6 @@
     "docs/research/**",
     "upstream/**",
     "mmwstack-v2/LICENSE",
-    "mmwstack-v2/skills/big-pics-little-words/LICENSE",
     "mmwstack-v2/skills/principle/LICENSE",
     "mmwstack-v2/skills/technical-writing/LICENSE",
     "mmwstack-v2/skills/verify-this/LICENSE",
@@ -64,11 +63,10 @@
   "checks": [
     {
       "id": "syntax",
-      "run": "python3 scripts/syntax-check.py && python3 scripts/syntax-check.py .agents/skills/verify-autopilot-full/delivery.mjs mmwstack-v2/skills/big-pics-little-words/scripts/check-html.mjs && python3 -m unittest scripts/test_syntax_check.py scripts/test_package_cloud.py",
+      "run": "python3 scripts/syntax-check.py && python3 scripts/syntax-check.py .agents/skills/verify-autopilot-full/delivery.mjs && python3 -m unittest scripts/test_syntax_check.py scripts/test_package_cloud.py",
       "inputs": [
         ".agents/skills/verify-autopilot-full/delivery.mjs",
         "scripts/syntax-check.py",
-        "mmwstack-v2/skills/big-pics-little-words/scripts/check-html.mjs",
         "mmwstack-v2/skills/repo-checks/**",
         "scripts/**/*.py",
         "scripts/**/*.sh",
