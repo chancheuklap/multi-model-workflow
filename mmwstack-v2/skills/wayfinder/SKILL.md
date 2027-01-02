@@ -102,7 +102,7 @@ Ruling something out of scope is a scoping act, not a step on the route. When a 
 
 ## Invocation
 
-Two modes. Either way, **never resolve more than one ticket per session**, with the exception of research tickets.
+Two modes. Work one decision ticket at a time, with the exception of parallel research tickets.
 
 ### Chart the map
 
@@ -113,16 +113,18 @@ User invokes with a loose idea.
 3. **Create the map** (label `wayfinder:map`): Destination and Notes filled in, Decisions-so-far empty, the fog sketched into **Not yet specified**.
 4. **Create the tickets you can specify now** as child issues of the map, then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Write cross-references in that pass too, with real ids: a placeholder `#<n>` auto-links to an unrelated issue. Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog: the **Not yet specified** section.
 5. **Fire the research subagents.** Before dispatch, use the `Reader` row of `~/.agents/mmwstack-models.md` for the active harness (in Codex Cloud, read `mmwstack-models.md` from the `implement` skill). For each `research` ticket you just created, spin up a subagent with a fresh context window that calls the Skill tool with "research" to resolve it in parallel, capturing its findings on a throwaway `research/<name>` branch with a context pointer from the ticket. Push the branch but open no PR: it is never merged.
-6. Stop: charting is one session's work; it hand-resolves nothing.
+6. As parallel research finishes, [review the map](REVIEW.md) for findings that change it. Stop: charting is one session's work; it hand-resolves nothing.
 
 ### Work through the map
 
 User invokes with a map (URL or number). A ticket is **optional**: without one, you pick the next decision, not the user.
 
 1. Load the **map**: the low-res view, not every ticket body.
-2. Choose the ticket. If the user named one, use it. Otherwise take the first frontier ticket in order; if none remain, ask the user how to turn **Not yet specified** into tickets: the map isn't done until it's empty. **Claim it**: assign it to yourself before any work.
+2. Choose the ticket. If the user named one, use it. Otherwise take the first frontier ticket in order; if none remain, report what blocks progress and ask how to turn any remaining **Not yet specified** into tickets. The map is done when both the open tickets and **Not yet specified** are empty. Proceed only if the chosen ticket is still open, unblocked and unclaimed. **Claim it**: assign it to yourself before any work.
 3. Resolve it as the type its `wayfinder:<type>` label names (see [Ticket Types](#ticket-types)). Read the label, not just the body: the body never states the type. **Zoom as needed**: fetch the full body of any related or closed ticket on demand; call the Skill tool for whichever skills the `## Notes` block names. If in doubt, call the Skill tool twice, for "grilling" and "domain-modeling".
-4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **add a context pointer** under the map's `## Decisions so far` heading.
-5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
+   - **During discussion**, record each round's agreed decisions on the ticket with their reasons, examples and counterexamples. Correct any premise they overturn in the question. As soon as you can state a new question precisely, [find or create its ticket](REVIEW.md#new-questions), then return to the current discussion.
+4. If the ticket falls beyond the destination, [rule it out of scope](#out-of-scope). Otherwise record the resolution: post the answer as a **resolution comment**, **close** the issue, and **add a context pointer** under the map's `## Decisions so far` heading.
+5. **Review the map** after every grilling or prototype, and whenever research or a task reveals facts that change the map. Follow [Review the map](REVIEW.md) before choosing another ticket.
+6. **Continue**. Summarize what changed, what remains blocked and which ticket you recommend next. When the user says to continue (including with their final answer), return to step 1 in the same session for one more ticket. Use the refreshed frontier unless the user names a new ticket. Otherwise stop here. While the current question is still open, “continue” advances its discussion.
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.
