@@ -25,7 +25,7 @@ metadata:
    - **Supporting another task:** Return the requested evidence or outline with source locations, conflicts and gaps. The caller owns drafting and delivery. Stop without writing a separate report or changing the repository.
    - **Standalone report (including HTML):** Use [technical-writing](../technical-writing/SKILL.md) for prose. Follow the operator’s reading preferences and requested language. Include inline clickable citations, a 2-sentence top-line summary, and a brief Unresolved section whenever sources conflict or data is missing. Use the requested destination or the project’s research policy. If neither specifies the output, save one Markdown file where the project keeps such notes.
 
-     For HTML, pass the findings and report requirements to the available HTML workflow. Deliver standalone HTML. For requested Portfolio archiving, use `sync-html-artifact` with the `research` purpose when available. Report any archive request you could not fulfill.
+     For HTML, give the available HTML workflow the verified material, sources and report requirements for layout and delivery. Reuse the evidence and investigate only new gaps. Pass along any Portfolio request with the `research` purpose. If the workflow handles archiving, return its link. Otherwise use `sync-html-artifact` when available for an approved archive. Deliver standalone HTML and flag any pending archive request.
 
 When writing an artifact, keep chat output to a short pointer and key decisions.
 
