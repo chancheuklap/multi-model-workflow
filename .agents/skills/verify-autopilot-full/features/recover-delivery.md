@@ -12,7 +12,8 @@ A confirmed merge survives an interrupted issue update. The coordinator resumes 
 ## How to get to it (user POV)
 
 - Resume Autopilot-full from the interrupted coordinator's preserved grant, publication and landing record.
-- Repeat the authorized `land` command for that PR and verdict using the [recovery route](../../../../mmwstack/skills/mmw-mode/references/autopilot-actions.md#land-and-recover).
+- Read the actual PR with `status <pr-url> --ticket <ticket-url>` in the original environment. Confirm the real merge and outstanding Result without any issue, PR, launch or watch write. Resolve uncertain native work and confirm the current grant.
+- Repeat the authorized `land` command for that PR and verdict using the [recovery route](../../../../mmwstack/skills/mmw-mode/playbooks/autopilot-full.md).
 
 ## Driving it with the Autopilot CLI
 

@@ -16,6 +16,6 @@ Check the diff against the caller-specified scope or current base branch (defaul
 
 ## Guardrails
 
-- Keep behavior unchanged unless fixing a clear bug.
+- Keep behavior unchanged unless fixing a clear bug within the authorized scope. Report unrelated defects separately.
 - Prefer minimal, focused edits over broad rewrites.
 - Keep the final summary concise (1-3 sentences).

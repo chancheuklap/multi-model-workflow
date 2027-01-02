@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,8 +14,11 @@ const callerBrief = launch => launch.spawn?.message ?? launch.brief;
 test("the command documents the role operations without requesting a state document", () => {
   const result = spawnSync(process.execPath, [command, "--help"], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
-  for (const operation of ["next", "start", "submit", "receive", "inspect", "checks", "verdict", "land"]) {
+  for (const operation of ["next", "start", "submit", "receive", "inspect", "checks", "verdict", "land", "status"]) {
     assert.match(result.stdout, new RegExp(`^  ${operation} `, "m"));
+  }
+  for (const flag of ["--never-started", "--confirmed-unmerged", "--released", "--needed"]) {
+    assert.ok(result.stdout.includes(flag), flag);
   }
   assert.doesNotMatch(result.stdout, /observations.json/);
 });
@@ -25,7 +28,7 @@ const pack = fileURLToPath(new URL("../../", import.meta.url));
 const ghFixture = fileURLToPath(new URL("./fixtures/gh", import.meta.url));
 
 function fixture(t, { initialChecks, loseMergeResponse, interruptResult, delayWatch,
-  run = "node --test {tests}", extraTests = [] } = {}) {
+  run = "node --test {tests}", extraTests = [], checkRunner = true } = {}) {
   const path = mkdtempSync(join(tmpdir(), "mmw-direct-"));
   t.after(() => rmSync(path, { force: true, recursive: true }));
   const repository = "example/delivery";
@@ -55,7 +58,7 @@ function fixture(t, { initialChecks, loseMergeResponse, interruptResult, delayWa
   git(path, "init", "--bare", remote);
   const seed = join(path, "seed");
   git(path, "init", "-b", "project/delivery", seed);
-  for (const name of ["check", "pre-commit", "pre-push"]) {
+  for (const name of checkRunner ? ["check", "pre-commit", "pre-push"] : []) {
     const target = join(seed, name === "check" ? "scripts/check" : `.githooks/${name}`);
     mkdirSync(dirname(target), { recursive: true });
     cpSync(join(pack, "skills/repo-checks/templates", name), target);
@@ -129,6 +132,8 @@ test("a project repair requires the entire review binding before reserving its o
   assert.equal(owner.role, "PR owner");
   const workspace = join(f.path, "repair-owner");
   f.git(f.seed, "worktree", "add", "-b", "feat/1-delivery", workspace, f.base);
+  assert.deepEqual(f.call(["comment-pass", ticket, "--assignment", owner.task, "--workspace", workspace]),
+    { status: "already-assigned", ticket, reason: "project-repair" });
   f.input("repair-owner/answer.txt", "fixed project findings\n");
   f.git(workspace, "add", "answer.txt");
   const submit = ["submit", ticket, "--assignment", owner.task, "--workspace", workspace];
@@ -160,6 +165,27 @@ test("project submission rejects a closing link before commit, push or PR creati
   assert.deepEqual(f.state().pulls, {});
 });
 
+test("unknown capacity reserves a single trial and waits for native progress", t => {
+  const f = fixture(t);
+  const result = f.call(["next", f.ticket(1), f.ticket(3), "--base", f.base, "--authorize"]);
+  assert.equal(result.launches.length, 1);
+  assert.deepEqual([result.launches[0].ticket, ...result.waiting].sort(), [f.ticket(1), f.ticket(3)]);
+});
+
+test("a partial batch names the reserved ticket and the work waiting for capacity", t => {
+  const f = fixture(t);
+  const batch = ["next", f.ticket(1), f.ticket(3), "--base", f.base, "--authorize"];
+  const waiting = f.call([...batch, "--slots", "0", "--can-finish", "existing-task"]);
+  assert.equal(waiting.action, "wait-for-progress");
+  assert.deepEqual(waiting.waiting.sort(), [f.ticket(1), f.ticket(3)]);
+  const partial = f.call([...batch, "--slots", "2"]);
+  assert.equal(partial.launches.length, 1);
+  assert.equal(partial.launches[0].status, "reserved");
+  assert.deepEqual([partial.launches[0].ticket, ...partial.waiting].sort(), waiting.waiting);
+  const repeated = f.call([...batch, "--slots", "0"]);
+  assert.equal(repeated.blocked.find(row => row.ticket === partial.launches[0].ticket).assignment, partial.launches[0].task);
+});
+
 test("known ticket delivers through a local worktree, original independent evidence, and a recovered merge", { timeout: 100_000 }, t => {
   const f = fixture(t, { loseMergeResponse: true, interruptResult: true, delayWatch: true });
   const [ticket, other, dependent] = [1, 3, 2].map(f.ticket);
@@ -179,37 +205,69 @@ test("known ticket delivers through a local worktree, original independent evide
   const started = JSON.parse(f.shell(brief.split("\n")[0]));
   assert.match(started.requirements, /Do not edit unrelated work/);
   assert.equal(started.workspace, workspace);
+  assert.equal(started.assignedRevision, f.git(f.seed, "rev-parse", f.base));
+  assert.equal(started.origin.ticket, ticket);
+  assert.equal(started.origin.parent, f.ticket(8));
+  assert.equal(started.origin.selection, "full");
   f.input("owner's checkout/answer.txt", "assigned work in progress\n");
   f.call(["start", ticket, "--assignment", owner, "--workspace", workspace], /fresh workspace is not clean/);
   assert.equal(readFileSync(join(workspace, "answer.txt"), "utf8"), "assigned work in progress\n");
   assert.match(started.submission, /commits staged changes.*checks the clean head.*pushes.*opens or reuses/i);
   f.input("owner's checkout/answer.txt", "after\n");
   f.git(workspace, "add", "answer.txt");
+  const submittedBody = "## Why\n\nDeliver the agreed result.\n\n```markdown\n## Verification\n```\n\n"
+    + "## Verification\n\n- [Acceptance evidence](https://example.com/proof)\n\n## Impact\n\nRefs #1\nRefs #8";
   const submit = JSON.parse(f.shell(started.submit, "--message", "Deliver", "--title", "Fixture delivery",
-    "--body-file", f.input("pr.md", "Deliver the agreed result.")));
+    "--body-file", f.input("pr.md", submittedBody)));
   assert.equal(submit.status, "ready");
   assert.match(submit.confirmed, /clean head.*pushed.*linked PR.*readiness/i);
   assert.deepEqual(submit.changedPaths, ["answer.txt"]);
   assert.equal(submit.base, f.git(workspace, "merge-base", f.base, submit.head));
   assert.deepEqual(submit.checks, [{ id: "business", status: "passed", source: "fresh",
     scope: "narrowed", tests: ["test/business.test.mjs"], command: "node --test 'test/business.test.mjs'" }]);
+  assert.deepEqual(submit.checkSummary, { selected: 1, passed: 1, failed: 0, skipped: 0, blocked: 0, "internal-error": 0 });
+  const body = f.state().pulls[1].body;
+  const summary = `- Repository checks for \`${submit.head}\` (base \`${submit.base}\`): `
+    + "1 selected, 1 passed, 0 failed, 0 skipped, 0 blocked, 0 internal errors.";
+  assert.equal(body, submittedBody.replace("## Verification\n\n- [Acceptance", `## Verification\n\n${summary}\n\n- [Acceptance`));
+  assert.doesNotMatch(body, /mmw-run|test\/business\.test\.mjs/);
   assert.equal(f.git(workspace, "rev-parse", "HEAD"), submit.head);
   assert.equal(f.git(workspace, "status", "--porcelain"), "");
   assert.equal(readFileSync(f.env.MMW_TEST_CHECKS, "utf8"), "checked\n");
+  assert.deepEqual(JSON.parse(f.shell(started.commentPass)),
+    { status: "already-assigned", ticket, reason: "pr-exists", pr: submit.pr });
   const event = ["receive", submit.pr, "--ticket", ticket, "--owner", owner, "--authorize"];
   f.input("seed/parallel.md", "Unrelated work landed.\n");
   f.git(f.seed, "add", "parallel.md");
   f.git(f.seed, "commit", "-m", "Advance the target independently");
   f.git(f.seed, "push", "origin", f.base);
-  f.call(event, /target moved/);
+  const changed = f.call(event);
+  assert.equal(changed.status, "target-changed");
+  assert.equal(changed.previousTarget, started.assignedRevision);
+  assert.equal(submit.checkedTargetTip, started.assignedRevision);
+  assert.equal(changed.targetTip, f.git(f.seed, "rev-parse", f.base));
+  assert.ok(changed.compare.endsWith(changed.previousTarget + "..." + changed.targetTip));
+  assert.match(changed.refresh, /--prepared-target/);
+  assert.deepEqual(changed.changedPaths, ["parallel.md"]);
+  assert.equal(changed.checkConfigChanged, false);
+  assert.equal(changed.task, undefined);
   const refresh = ["submit", ticket, "--assignment", owner, "--workspace", workspace];
   const currentTarget = f.git(f.seed, "rev-parse", f.base);
   const evidenceLink = `${submit.pr}#issuecomment-900`;
-  f.call(refresh, /merge-preparation evidence for the current target/);
+  const needsRefresh = f.call(refresh);
+  assert.equal(needsRefresh.status, "opened");
+  assert.equal(needsRefresh.pending, "target-changed");
+  assert.equal(needsRefresh.compare, changed.compare);
   f.call([...refresh, "--prepared-target", submit.head, "--merge-evidence", evidenceLink], /merge-preparation evidence for the current target/);
-  const refreshed = f.call([...refresh, "--prepared-target", currentTarget, "--merge-evidence", evidenceLink]);
+  const bundle = join(f.path, "portable-checks.json");
+  const refreshed = f.call([...refresh, "--prepared-target", currentTarget, "--merge-evidence", evidenceLink,
+    "--export-evidence", bundle]);
+  assert.equal(refreshed.portableEvidence, bundle);
+  assert.equal(statSync(bundle).mode & 0o777, 0o600);
+  assert.ok(!JSON.stringify(f.state()).includes(bundle));
   assert.equal(refreshed.head, submit.head);
   assert.notEqual(refreshed.readiness, submit.readiness);
+  assert.equal(f.state().pulls[1].body, body);
   assert.equal(refreshed.checks[0].source, "reused");
   assert.match(refreshed.checks[0].record, /^\d+-[a-f0-9-]+\.json$/);
   const readyLabels = f.state().issues[1].labels;
@@ -237,6 +295,16 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.match(verifyBrief, /Read and follow .*pr-verifier\.md before deciding/);
   assert.ok(verifyBrief.includes(`'${command}' 'inspect' '${submit.pr}' '--assignment' '${verify.task}'`));
   assert.equal(f.call(event).status, "reconcile-launch");
+  const status = () => f.call(["status", submit.pr, "--ticket", ticket]);
+  const reserved = status();
+  assert.equal(reserved.verification.next, "reconcile-launch");
+  assert.equal(reserved.verification.assignment, verify.task);
+  const heldState = f.state();
+  heldState.issues[1].labels.push({ name: "execution-paused" });
+  f.save(heldState);
+  assert.equal(status().hold, "execution-paused");
+  heldState.issues[1].labels.pop();
+  f.save(heldState);
   const beforeInspection = readFileSync(f.env.MMW_TEST_CHECKS, "utf8");
   const selections = readFileSync(f.env.MMW_TEST_SELECTION, "utf8");
   const view = JSON.parse(f.shell(verifyBrief.split("\n")[0]));
@@ -265,13 +333,14 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.equal(replay.identity.dirty, false);
   assert.equal(replay.selection[0].files[0], "answer.txt");
   assert.deepEqual(replay.selection.map(item => item.check.id), ["business"]);
-  const exported = JSON.parse(execFileSync("./scripts/check",
-    ["replay", "--range", `${checks.base}..${submit.head}`, "--export-evidence", "--json"],
-    { cwd: workspace, env: f.env, encoding: "utf8" }));
-  const bundle = f.input("portable-checks.json", JSON.stringify(exported.evidence_bundle));
-  const portable = JSON.parse(f.shell(view.checks, "--evidence", bundle));
-  assert.equal(portable.portableEvidence, bundle);
-  assert.deepEqual(portable.results, checks.results);
+  renameSync(refreshed.checkRecord, `${refreshed.checkRecord}.offline`);
+  try {
+    const portable = JSON.parse(f.shell(view.checks, "--evidence", bundle));
+    assert.equal(portable.portableEvidence, bundle);
+    assert.deepEqual(portable.results, checks.results);
+  } finally {
+    renameSync(`${refreshed.checkRecord}.offline`, refreshed.checkRecord);
+  }
   assert.equal(readFileSync(f.env.MMW_TEST_CHECKS, "utf8"), beforeInspection);
   assert.throws(() => f.git(view.workspace, "symbolic-ref", "HEAD"));
   t.after(() => rmSync(dirname(view.workspace), { force: true, recursive: true }));
@@ -323,6 +392,11 @@ test("known ticket delivers through a local worktree, original independent evide
     "--queue", f.ticket(8), "--slots", "3", "--host", "native"];
   f.call(recovery, /Fixture interruption before the issue update/);
   assert.equal(f.state().pulls[1].merged, true);
+  const outstanding = status();
+  assert.equal(outstanding.merge.status, "confirmed");
+  assert.equal(outstanding.merge.commit, f.state().pulls[1].merge_commit_sha);
+  assert.deepEqual(outstanding.outstanding, ["record-result", "close-issue", "clear-transient-labels", "reconcile-watch", "confirm-deployment", "confirm-release"]);
+  assert.equal(f.state().events.filter(event => event.action === "watch").length, 0);
   assert.equal(f.state().issues[1].state, "open");
   assert.deepEqual(f.state().issues[1].labels, queue.issues[1].labels);
   const monitoring = f.call(recovery);
@@ -382,6 +456,21 @@ test("known ticket delivers through a local worktree, original independent evide
   assert.match(after.issues[1].body, /## Handoff[\s\S]*https:\/\/github.com\/example\/delivery\/pull\/1/);
   assert.match(after.issues[1].body, /## Result/);
   assert.equal(settled.watch, "PASS");
+  const snapshot = status();
+  assert.equal(snapshot.watch.deploymentEvidence, settled.deploymentEvidence);
+  assert.equal(snapshot.watch.deploymentSuccess, true);
+  assert.deepEqual(snapshot.outstanding, ["confirm-release"]);
+  assert.match(snapshot.watch.deploymentEvidence, /#issuecomment-/);
+  const missingProof = f.state();
+  missingProof.pulls[1].comments = missingProof.pulls[1].comments.filter(c => c.html_url !== settled.deploymentEvidence);
+  f.save(missingProof);
+  const missing = status();
+  assert.equal(missing.watch.deploymentSuccess, false);
+  assert.ok(missing.outstanding.includes("confirm-deployment"));
+  f.save(after);
+  assert.deepEqual(f.state().pulls, after.pulls);
+  assert.deepEqual(f.state().issues, after.issues);
+  assert.equal(f.state().events.filter(x => x.action === "watch").length, after.events.filter(x => x.action === "watch").length);
   assert.deepEqual(settled.issue, { url: ticket, state: "closed", result: "recorded" });
   assert.equal(settled.verdict, "PASS");
   assert.equal(settled.verifier, verify.task);
@@ -439,8 +528,9 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   assert.equal(f.git(workspace, "rev-parse", "--path-format=absolute", "--git-common-dir"),
     f.git(f.seed, "rev-parse", "--path-format=absolute", "--git-common-dir"));
   const comment = ["comment-pass", ticket, "--assignment", owner, "--workspace", workspace];
-  assert.equal(call(comment).role, "comment-sicko");
-  assert.equal(call(comment).status, "already-assigned");
+  const commentAction = call(comment);
+  assert.equal(commentAction.role, "comment-sicko");
+  assert.deepEqual(call(comment), { status: "already-assigned", ticket, reason: "reservation-exists", task: commentAction.task });
   f.input("owner/answer.txt", "failure fixture\n");
   assert.equal(call(["start", ticket, "--assignment", owner, "--workspace", workspace, "--pickup"]).workspace, workspace);
   assert.equal(readFileSync(join(workspace, "answer.txt"), "utf8"), "failure fixture\n");
@@ -449,6 +539,13 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   const opened = call([...submit, "--message", "First result", "--title", "Delayed PR", "--body-file", f.input("pr.md", "Evidence follows."), "--draft"]);
   assert.equal(opened.status, "opened");
   assert.equal(opened.pending, "draft-gate");
+  assert.equal(opened.target, f.base);
+  assert.equal(opened.draft, true);
+  assert.equal(f.state().pulls[1].draft, true);
+  const body = f.state().pulls[1].body;
+  assert.match(body, /^Evidence follows\.\n\n## Verification\n\n- Repository checks for `[^`]+` \(base `[^`]+`\): 1 selected, 1 passed/);
+  assert.ok(body.endsWith(`\n\nRefs ${ticket}\n`));
+  assert.ok(!body.includes(marker));
   const receive = ["receive", opened.pr, "--ticket", ticket, "--owner", owner, "--authorize"];
   const originalHandoff = f.state().issues[1].body;
   f.call(receive, /assignment environment/);
@@ -460,6 +557,12 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   const prepared = f.state();
   prepared.pulls[1].draft = false;
   f.save(prepared);
+  const requestedDraft = call([...submit, "--draft"]);
+  assert.equal(requestedDraft.status, "opened");
+  assert.equal(requestedDraft.pending, "draft-request-unmet");
+  assert.equal(requestedDraft.draft, false);
+  assert.equal(requestedDraft.readiness, undefined);
+  assert.equal(f.state().pulls[1].draft, false);
   assert.equal(call(submit).pending, "checks-pending");
   const green = f.state();
   green.pulls[1].checks = "SUCCESS";
@@ -468,6 +571,8 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   const ready = call(submit);
   assert.equal(ready.head, opened.head);
   assert.equal(ready.status, "ready");
+  assert.equal(ready.draft, false);
+  assert.equal(f.state().pulls[1].body, body);
   assert.equal(ready.checks[0].command, undefined);
   assert.ok(!JSON.stringify(ready).includes(marker));
   assert.equal(readFileSync(f.env.MMW_TEST_CHECKS, "utf8"), before);
@@ -486,6 +591,7 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   const view = inspect(retry, "verify-first");
   const publish = (task, view, outcome, error) => call(["verdict", opened.pr, "--assignment", task, "--head", view.head,
     "--workspace", view.workspace, "--outcome", outcome, "--body-file", f.input(`verdict-${outcome}.md`, "Observed delivery behavior.")], error);
+  publish(retry.task, view, "PASS+NOTES", /Complete independent checks/);
   const raw = readFileSync(ready.checkRecord, "utf8");
   const stale = JSON.parse(raw);
   stale.identity.head = f.git(f.seed, "rev-parse", f.base);
@@ -497,6 +603,9 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   } finally {
     writeFileSync(ready.checkRecord, raw);
   }
+  const incomplete = JSON.parse(f.shell(view.checks, "--evidence", f.input("invalid.json", "{}")));
+  assert.equal(incomplete.status, "incomplete");
+  publish(retry.task, view, "PASS", /Complete independent checks/);
   f.env.DELIVERY_TEST_SETTING = "fail";
   const failedChecks = JSON.parse(f.shell(view.checks));
   assert.equal(failedChecks.status, "failed");
@@ -506,6 +615,9 @@ test("packaged Cloud operations preserve delayed readiness, original agreement a
   assert.equal(failedChecks.results[0].log, undefined);
   assert.ok(!JSON.stringify(failedChecks).includes(marker));
   assert.ok(readFileSync(failedChecks.freshRecord, "utf8").includes(marker));
+  publish(retry.task, view, "PASS", /Resolve the failed independent checks/);
+  const failedRetry = JSON.parse(f.shell(view.checks, "--evidence", f.input("invalid-after-failure.json", "{}")));
+  assert.equal(failedRetry.status, "incomplete");
   publish(retry.task, view, "PASS", /Resolve the failed independent checks/);
   f.env.DELIVERY_TEST_SETTING = "verifier";
   const freshChecks = JSON.parse(f.shell(view.checks));
@@ -621,6 +733,7 @@ test("owner and verifier report a project script named only in the applicable pa
   const { launches: [{ task: owner }] } = f.call(["next", ticket, "--base", f.base, "--authorize", "--workspace", workspace]);
   f.git(f.seed, "worktree", "add", "-b", "feat/1-delivery", workspace, f.base);
   const started = f.call(["start", ticket, "--assignment", owner, "--workspace", workspace]);
+  assert.equal(started.origin.selection, "sections");
   assert.ok(started.requirements.includes(script));
   assert.ok(!started.requirements.includes(background));
   f.input("owner/answer.txt", "Delivered\n");
@@ -637,6 +750,7 @@ test("owner and verifier report a project script named only in the applicable pa
   assert.equal(resubmitted.checks[1].command, undefined);
   const reader = JSON.parse(f.shell(ready.receive, "--owner", owner, "--authorize"));
   const view = JSON.parse(f.shell(callerBrief(reader).split("\n")[0], "--workspace", join(f.path, "reader")));
+  assert.deepEqual(view.origin, started.origin);
   const verified = JSON.parse(f.shell(view.checks));
   assert.equal(verified.status, "passed");
   assert.equal(verified.results[0].source, "original");
@@ -688,6 +802,10 @@ test("standalone Shipping can prepare and publish independently with the origina
   const { publication } = f.call(["verdict", url, "--assignment", verifier.task, "--head", view.head,
     "--workspace", view.workspace, "--outcome", "PASS", "--body-file", f.input("verdict.md", "Reviewed the agreed behavior.")]);
   const land = ["land", url, "--verifier", verifier.task, "--publication", publication];
+  const publicationStatus = f.call(["status", url]);
+  assert.equal(publicationStatus.verification.publication, publication);
+  assert.equal(publicationStatus.verification.next, "confirm-native-sender");
+  assert.equal(publicationStatus.source, f.ticket(8));
   held(["receive", url, ...land.slice(2), "--authorize"]);
   held([...land, "--authorize"]);
   f.call(land, /requires the coordinator/);
@@ -706,6 +824,64 @@ test("standalone Shipping can prepare and publish independently with the origina
   assert.deepEqual(parents, [currentTarget, view.head]);
 });
 
+test("a repository without scripts/check gets native delivery guidance and no structured publish command", { timeout: 100_000 }, t => {
+  const f = fixture(t, { checkRunner: false });
+  const ticket = f.ticket(1);
+  const workspace = join(f.path, "owner");
+  const [{ task: owner }] = f.call(["next", ticket, "--base", f.base, "--authorize", "--workspace", workspace]).launches;
+  const branch = "feat/1-delivery";
+  f.git(f.seed, "worktree", "add", "-b", branch, workspace, f.base);
+  f.input("owner/answer.txt", "Native verification route\n");
+  f.git(workspace, "add", "answer.txt");
+  const original = f.git(workspace, "rev-parse", "HEAD");
+  const submit = f.call(["submit", ticket, "--assignment", owner, "--workspace", workspace,
+    "--message", "Native change", "--title", "Native change", "--body-file", f.input("native.md", "Native proof.")]);
+  assert.equal(submit.status, "unavailable");
+  assert.match(submit.reason, /scripts\/check.*native/i);
+  assert.equal(f.git(workspace, "rev-parse", "HEAD"), original);
+  assert.deepEqual(f.state().pulls, {});
+
+  f.git(workspace, "commit", "-m", "Native change");
+  f.git(workspace, "push", "-u", "origin", branch);
+  const url = execFileSync("gh", ["pr", "create", "--repo", "example/delivery", "--head", branch,
+    "--base", f.base, "--title", "Native change", "--body", "Refs #1"],
+  { cwd: workspace, env: f.env, encoding: "utf8" }).trim();
+  const verifier = f.call(["receive", url, "--source", ticket, "--authorize", "--confirmed-new"]);
+  const view = f.call(["inspect", url, "--assignment", verifier.task, "--workspace", join(f.path, "reader")]);
+  assert.equal(view.status, "unavailable");
+  assert.match(view.diff, /git.*diff/);
+  assert.match(view.requirements, /Deliver the selected change/);
+  assert.match(view.reason, /native checks.*direct publication/i);
+  assert.equal(view.publish, undefined);
+  const reader = [url, "--assignment", verifier.task, "--workspace", view.workspace];
+  assert.equal(f.call(["checks", ...reader]).status, "unavailable");
+  f.call(["verdict", ...reader, "--head", view.head, "--outcome", "PASS", "--body-file", f.input("proof.md", "Native findings.")],
+    /native checks.*direct publication/i);
+});
+
+test("zero selected repository checks report the scope of their evidence", { timeout: 100_000 }, t => {
+  const f = fixture(t);
+  const ticket = f.ticket(1);
+  const workspace = join(f.path, "owner");
+  const [{ task: owner }] = f.call(["next", ticket, "--base", f.base, "--authorize", "--workspace", workspace]).launches;
+  f.git(f.seed, "worktree", "add", "-b", "feat/1-delivery", workspace, f.base);
+  const hook = readFileSync(join(workspace, ".githooks/pre-commit"), "utf8");
+  f.input("owner/.githooks/pre-commit", `${hook}\n# Fixture edit to a path outside the check selection.\n`);
+  f.git(workspace, "add", ".githooks/pre-commit");
+  const ready = f.call(["submit", ticket, "--assignment", owner, "--workspace", workspace,
+    "--message", "Inert change", "--title", "Inert change", "--body-file", f.input("pr.md", "Review hook output.")]);
+  assert.equal(ready.status, "ready");
+  assert.equal(ready.checkSummary.selected, 0);
+  assert.match(ready.checkCoverage, /zero.*independent evidence/i);
+  const verifier = f.call(["receive", ready.pr, "--owner", owner, "--ticket", ticket, "--authorize"]);
+  const view = f.call(["inspect", ready.pr, "--assignment", verifier.task, "--workspace", join(f.path, "reader")]);
+  const checks = JSON.parse(f.shell(view.checks));
+  assert.equal(checks.status, "passed");
+  assert.equal(checks.selected, 0);
+  assert.deepEqual(checks.results, []);
+  assert.match(checks.checkCoverage, /zero.*independent evidence/i);
+});
+
 test("pre-existing delivery evidence binds its actual PR, ticket, head and merge", t => {
   const f = fixture(t);
   const gh = (...args) => execFileSync("gh", args, { cwd: f.seed, env: f.env, encoding: "utf8" }).trim();
@@ -719,6 +895,14 @@ test("pre-existing delivery evidence binds its actual PR, ticket, head and merge
     "--title", "Historical delivery", "--body", "Refs #1");
   const { sha } = JSON.parse(gh("api", "repos/example/delivery/pulls/1/merge", "--method", "PUT", "-f", `sha=${head}`, "-f", "merge_method=merge"));
   const state = f.state();
+  const check = ["status", pr, "--head", head, "--base", f.base, "--prepared-target", f.git(f.seed, "rev-parse", f.base)];
+  const candidate = f.call(check);
+  assert.equal(candidate.merge.status, "confirmed");
+  assert.equal(candidate.merge.commit, sha);
+  const mismatch = f.call([...check, "--expected-tree", "f".repeat(40)]);
+  assert.equal(mismatch.merge.status, "unconfirmed");
+  assert.equal(mismatch.merge.commit, sha);
+  assert.ok(mismatch.outstanding.includes("reconcile-actual-merge"));
   const publication = `${pr}#issuecomment-1`;
   state.issues[1].state = "closed";
   state.issues[1].body += `\n\n## Handoff\n[PR #1](${pr}) landed.\n\n## Result\n[PR #1](${pr}) merged into \`${f.base}\` at \`${sha}\`. [Independent verification](${publication}) covers \`${head}\`.`;
@@ -831,7 +1015,10 @@ test("accepted read-only completion releases its dependent without an issue writ
   assert.equal(f.call(dependent).launches.length, 0);
   closed.issues[3].stateReason = "COMPLETED";
   f.save(closed);
-  assert.match(f.call(dependent).launches[0].task, /^pr_owner_2_/);
+  assert.deepEqual(f.call(["next", f.ticket(3), "--authorize"]).complete, [f.ticket(3)]);
+  const delivery = f.call(dependent);
+  assert.equal(delivery.launches[0].ticket, f.ticket(2));
+  assert.match(delivery.launches[0].task, /^pr_owner_2_/);
   assert.equal(f.state().issues[3].body, closed.issues[3].body);
   assert.equal(Object.keys(f.state().pulls).length, 0);
 });

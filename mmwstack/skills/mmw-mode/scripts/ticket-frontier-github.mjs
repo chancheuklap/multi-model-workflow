@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { issueUrl, pullUrl } from "./ticket-frontier.mjs";
-import { issueRecord, oid } from "./delivery-github.mjs";
+import { issueRecord, oid, retainedHandoff } from "./delivery-github.mjs";
 import { branchTicket, isProjectBranch, projectTicketLink, ticketReferences } from "./pr-ticket-reference.mjs";
 
 const exec = promisify(execFile);
@@ -85,6 +85,30 @@ function recordedSections(body) {
   return { result: sections.Result, references, kind: /^Read-only(?:\s|$)/i.test(owner ?? "") ? "read-only" : undefined };
 }
 
+function deliveryRecords(url, body) {
+  let delivery;
+  let resultUnconfirmed = false;
+  let handoff;
+  let handoffUnconfirmed = false;
+  try {
+    delivery = issueRecord({ url, body }, "Result");
+  } catch {
+    resultUnconfirmed = true;
+  }
+  try {
+    handoff = issueRecord({ url, body }, "Handoff");
+  } catch {
+    handoffUnconfirmed = true;
+  }
+  if (["owner", "reader"].includes(handoff?.type) && typeof handoff.owner === "string" && handoff.owner) {
+    return { delivery, resultUnconfirmed, assignment: {
+      owner: handoff.owner, kind: handoff.type === "owner" ? "code" : "read-only", base: handoff.base,
+    } };
+  }
+  return { delivery, resultUnconfirmed,
+    handoffUnconfirmed: handoffUnconfirmed || retainedHandoff({ body }) };
+}
+
 function referencesTicket(pr, ticket) {
   const [, owner, repository] = pr.url.match(pullUrl);
   if (isProjectBranch(pr.baseRefName)) {
@@ -101,7 +125,7 @@ function referencesTicket(pr, ticket) {
 }
 
 async function historicalDelivery(request, issue, ticket, linkedPulls) {
-  if (!issue.result || issue.state !== "CLOSED" || issue.delivery) return issue.delivery;
+  if (!issue.result || issue.state !== "CLOSED" || issue.delivery || issue.resultUnconfirmed) return issue.delivery;
   const publications = [...new Set(issue.result.match(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/[1-9]\d*#issuecomment-[1-9]\d*/g) ?? [])];
   const confirmed = [];
   for (const publication of publications) {
@@ -213,6 +237,26 @@ async function readiness(request, url) {
   };
 }
 
+export function readinessBlocker(gate, url, target, head) {
+  if (!gate || gate.pr !== url || gate.head !== head || gate.state !== "OPEN" || gate.base !== target
+      || !oid(gate.targetTip) || gate.draft !== false) {
+    return { code: "draft-or-unconfirmed-PR", reason: "could not confirm the open PR at the prepared target and head" };
+  }
+  if (!gate.threads?.complete) return { code: "unresolved-review", reason: "could not confirm all review discussions" };
+  if (gate.threads.unresolved.length) return { code: "unresolved-review", reason: "unresolved review discussions" };
+  if (gate.review === "CHANGES_REQUESTED") return { code: "unresolved-review", reason: "changes requested" };
+  if (gate.review === "REVIEW_REQUIRED") return { code: "required-review", reason: "required approval is missing" };
+  if (gate.review !== null && gate.review !== "APPROVED") return { code: "unresolved-review", reason: "approval status unknown" };
+  if (gate.checks === undefined) return { code: "checks-unconfirmed", reason: "checks could not be confirmed for the prepared head" };
+  if (gate.checks !== null && !["SUCCESS", "NEUTRAL", "SKIPPED"].includes(gate.checks)) {
+    const status = gate.checks.toLowerCase();
+    return { code: "checks-" + status, reason: "checks are " + status };
+  }
+  if (gate.mergeable !== "MERGEABLE" || !["CLEAN", "HAS_HOOKS"].includes(gate.mergeState)) {
+    return { code: "merge-protection", reason: "GitHub merge protection or mergeability is unresolved" };
+  }
+}
+
 export function githubReader(request = gh) {
   return {
     deliveryFacts: jobs => deliveryFacts(request, jobs),
@@ -228,9 +272,9 @@ export function githubReader(request = gh) {
         const node = repo?.issue;
         const url = urls[index];
         if (node?.url?.toLowerCase() !== url || !["OPEN", "CLOSED"].includes(node.state)) return;
-        const record = recordedSections(node.body ?? "");
-        const delivery = issueRecord({url, body: node.body ?? ""}, "Result");
-        issues[url] = { delivery, state: node.state, kind: record.kind,
+        const body = node.body ?? "";
+        const record = recordedSections(body);
+        issues[url] = { ...deliveryRecords(url, body), state: node.state, kind: record.kind,
           readOnlyCompleted: node.state === "CLOSED" && node.stateReason === "COMPLETED" && record.kind === "read-only" && Boolean(record.result),
           result: node.stateReason === "NOT_PLANNED" ? undefined : record.result, refs: record.references };
         pending.push(...fields.map(field => ({ url, field, page: node[field], cursors: new Set() })));
@@ -274,6 +318,9 @@ export function githubReader(request = gh) {
         return [url, {
           state: issue.state,
           delivery: await historicalDelivery(request, issue, url, linkedPulls),
+          ...(issue.resultUnconfirmed && { resultUnconfirmed: true }),
+          ...(issue.assignment && { assignment: issue.assignment }),
+          ...(issue.handoffUnconfirmed && { handoffUnconfirmed: true }),
           kind: issue.kind,
           readOnlyCompleted: issue.readOnlyCompleted,
           result: Boolean(issue.result),

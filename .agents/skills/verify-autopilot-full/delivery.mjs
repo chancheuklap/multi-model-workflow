@@ -225,6 +225,8 @@ assert.equal(JSON.parse(readFileSync("settings.json")).notice, "Delivery complet
   assert.notEqual(verifier.task, owner.task);
   const view = JSON.parse(follow(brief(verifier)));
   assert.equal(view.head, ready.head);
+  assert.equal(started.assignedRevision, launch.base);
+  assert.deepEqual(view.origin, started.origin);
   assert.notEqual(view.workspace, started.workspace);
   assert.equal(common(view.workspace), common(seed));
   assert.notEqual(index(view.workspace), index(started.workspace));
@@ -264,6 +266,13 @@ assert.equal(JSON.parse(readFileSync("settings.json")).notice, "Delivery complet
   assert.deepEqual(interrupted.issue, resumed);
   assert.doesNotMatch(interrupted.issue.body, /^## Result$/m);
   assert.equal(baseTip(), interrupted.pr.merge_commit_sha);
+  const beforePickup = pullComments();
+  const mergeStatus = call("status", ready.pr, "--ticket", delivery, ...host);
+  assert.equal(mergeStatus.merge.status, "confirmed");
+  assert.equal(mergeStatus.merge.commit, interrupted.pr.merge_commit_sha);
+  assert.ok(mergeStatus.outstanding.includes("record-result"));
+  assert.deepEqual(api(issuePath), interrupted.issue);
+  assert.deepEqual(pullComments(), beforePickup);
   const recovered = JSON.parse(follow(verdict.land, land));
 
   const landed = api(prPath);
@@ -337,7 +346,7 @@ console.log(JSON.stringify({path,branch,head,released:true,usage:"inactive",pinn
   const cacheHit = JSON.parse(actions.at(-1)).stderr.split("\n").find(line => line.includes("autopilot.mjs") && line.includes("cache for") && line.includes("accepted"));
   assert.ok(cacheHit, "Expected the shared Node compile cache to survive worktree cleanup.");
 
-  write(join(proof, "delivery.json"), { build: launch.revision, criteria, parentRule, queued, pausedAdmission, interrupted, publication,
+  write(join(proof, "delivery.json"), { build: launch.revision, criteria, parentRule, queued, pausedAdmission, interrupted, mergeStatus, publication,
     acceptedHead: view.head, target, parents, mergedSettings, landed, saved, savedResult, watch, workflow, recovered,
     isolation, cleanup: { ownerRelease, verifierRemoved: true, activeWorktreePreserved: true, cacheHit } });
   console.log(`PASS: delivered ${delivery} at ${view.head}, recovered ${recovered.mergeCommit}, and released ${dependent}. Evidence: ${proof}`);

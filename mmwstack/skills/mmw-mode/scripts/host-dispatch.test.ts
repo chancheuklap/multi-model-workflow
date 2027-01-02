@@ -90,6 +90,7 @@ test("all relative markdown links and heading anchors resolve across maintained 
 		join(repoRoot, "AGENTS.md"),
 		join(repoRoot, "README.md"),
 		join(mmwstackRoot, "README.md"),
+		...walkMarkdownFiles(join(repoRoot, ".agents/skills")),
 		...walkMarkdownFiles(join(mmwstackRoot, "docs")),
 		...walkMarkdownFiles(join(mmwstackRoot, "skills")),
 		...walkMarkdownFiles(join(mmwstackRoot, "agents")),
@@ -188,4 +189,42 @@ test("the main chat sees the coding delegates' principle triggers and leaf links
 	const triggers = (text: string) => text.match(/^- \[principle-.*$/gm) ?? [];
 	expect(triggers(index).length).toBeGreaterThan(0);
 	expect(triggers(inline)).toEqual(triggers(index.replaceAll("(principles/", "(references/principles/")));
+});
+
+test("delivery roles can finish their work without reading coordinator playbooks", () => {
+	const mode = join(mmwstackRoot, "skills/mmw-mode");
+	const links = (path: string) => Array.from(
+		readFileSync(join(mode, path), "utf8").matchAll(/\]\(([^)#]+\.md)(?:#[^)]*)?\)/g),
+		([, target]) => resolve(mode, dirname(path), target),
+	);
+	for (const role of ["references/pr-verifier.md", "references/autopilot-owner.md", "playbooks/opening-a-pr.md"]) {
+		for (const coordinator of ["shipping", "autopilot-full"]) {
+			expect(links(role)).not.toContain(join(mode, "playbooks", coordinator + ".md"));
+		}
+	}
+	expect(links("references/autopilot-owner.md")).toContain(join(mode, "playbooks/opening-a-pr.md"));
+	expect(links("playbooks/autopilot-full.md").filter(path => path.endsWith("/shipping.md"))).toHaveLength(1);
+	expect(links("playbooks/shipping.md")).not.toContain(join(mode, "playbooks/autopilot-full.md"));
+});
+
+test("delivery readers do not route through retired manuals or the full check configuration", () => {
+	const retired = [
+		"original-requirements.md", "ticket-frontier.md", "verification-limits.md",
+		"post-merge-progress.md", "wayfinder/map-format.md", "opening-a-pr/visuals.md",
+		"autopilot-actions.md", "project-closeout.md", "formal-verify-contract.md",
+		"verification-record.md", "owner-fallback.md",
+	];
+	const mode = join(mmwstackRoot, "skills/mmw-mode");
+	const live = ["skills", "agents", "docs"].flatMap(dir => walkMarkdownFiles(join(mmwstackRoot, dir)));
+	live.push(...walkMarkdownFiles(join(repoRoot, ".agents/skills")), join(mmwstackRoot, "README.md"),
+		join(repoRoot, ".agents/checks.json"), join(repoRoot, "AGENTS.md"));
+	const files = live.map(file => [file, readFileSync(file, "utf8")] as const);
+	for (const name of retired) {
+		expect(existsSync(join(mode, "references", name))).toBe(false);
+		expect(files.filter(([, text]) => text.includes(name)).map(([file]) => file)).toEqual([]);
+	}
+	for (const role of ["autopilot-owner", "pr-verifier"]) {
+		const prompt = readFileSync(join(mode, "references", role + ".md"), "utf8");
+		expect(prompt).not.toContain("repo-checks/references/checks.md");
+	}
 });

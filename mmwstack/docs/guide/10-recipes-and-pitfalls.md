@@ -79,10 +79,10 @@ Each worker owns one package. The parent waits for every slice and returns one r
 ## Review a finished project branch
 
 ```text
-/mmw-mode code review project/<name>.
+/mmw-mode prepare project/<name> for shipping. stop for my approval of the checked summary PR.
 ```
 
-Runs [code-review](../../skills/code-review/SKILL.md) once across Standards, Spec, and Tests, repairs in-scope hard findings once, and stops for your merge decision.
+[Shipping](../../skills/mmw-mode/playbooks/shipping.md) runs [code-review](../../skills/code-review/SKILL.md) once across Standards, Spec, and Tests, repairs in-scope hard findings once, checks needed verification skill and glossary updates, and stops for your merge decision on the checked summary PR.
 
 ## Fix a bug through a failing test
 

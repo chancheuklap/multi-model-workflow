@@ -195,14 +195,14 @@ A comment claiming an obligation, such as preserving specific wording. Where the
 ### Code review
 
 **Code review**:
-One review of a project branch after the tickets of its spec have landed on it, on the Standards, Spec and Tests axes. It runs once. The [code-review](../../../skills/code-review/SKILL.md) skill reviews and reports read-only, while [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) step 4 orchestrates verified repair tickets, pre-merge upkeep PRs, and the summary PR. It differs from an ambiguity scan, which reads a draft before any code exists.
+One review of a project branch after the tickets of its spec have landed on it, on the Standards, Spec and Tests axes. It runs once. The [code-review](../../../skills/code-review/SKILL.md) skill reviews and reports read-only, while [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) orchestrates one in-scope repair ticket, pre-merge upkeep PRs, and the summary PR. It differs from an ambiguity scan, which reads a draft before any code exists.
 _Avoid_: review alone for any of these.
 
 **Review axis**:
 One of the three questions a **code review** asks, each answered by its own fresh reviewer. Standards compares the diff with the repository's documented standards and a fixed smell baseline. Spec compares it with the spec and the landed tickets, and tries to break it. Tests independently judges test quality and the evidence for the changed behavior. A stage belongs to an ambiguity scan, an axis to a **code review**.
 
 **Hard finding**:
-A documented-standard breach, a spec finding, or a test finding that the main chat kept after checking it against the reviewed commit. The **Code review** playbook repairs it when it is in scope. A smell from the baseline is a **judgement call**. It is reported under its axis and not repaired.
+A documented-standard breach, a spec finding, or a test finding that the main chat kept after checking it against the reviewed commit. [Shipping](../../../skills/mmw-mode/playbooks/shipping.md) assigns the repair when it is in scope. A smell from the baseline is a **judgement call**. It is reported under its axis and not repaired.
 
 ## Sources
 

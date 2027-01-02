@@ -1,15 +1,6 @@
-# Antigravity (AGY) lifecycle and runtime internals
+# Antigravity (AGY) lifecycle recovery
 
 Use the relevant section for uncertain close or resume, or to diagnose settlement, locking or the `Stop` hook.
-
-## AGY App and `agy` CLI runtime boundary
-
-- Keep default `--mode auto` with `scripts/agy-delegate`; reserve `--mode herdr` for active Herdr Core terminals.
-- `scripts/agy-delegate` launches `agy` CLI under `~/.gemini/antigravity-cli/`, separate from AGY App (`~/.gemini/antigravity/`) and AGY IDE (`~/.gemini/antigravity-ide/`).
-- Pass only `agy` CLI or `scripts/agy-delegate` conversation IDs to `--resume`, never AGY App or AGY IDE IDs.
-- When reporting `agy` CLI delegates inside AGY App, cite `transcript_path` instead of `conversation://<child-id>` links.
-- `agy` CLI stores authentication and settings separately from AGY App. If `scripts/agy-delegate` fails with an authentication error inside a logged-in AGY App session, report that `agy` CLI needs re-authentication rather than retrying as a network error.
-- When searching local AGY history (such as in `recall`), inspect both `~/.gemini/antigravity/` and `~/.gemini/antigravity-cli/` when present.
 
 ## Lifecycle and settlement
 
@@ -19,7 +10,7 @@ Herdr can auto-close settled one-shot children. The parent `Stop` hook can also 
 
 ## Live-terminal reuse on `--resume`
 
-Resume the CLI conversation through the adapter. A compatible settled child keeps its class unless overridden and returns only the new turn. If busy, unsettled, locked or unreadable, resolve the existing child before retrying. Never start a duplicate to bypass a refusal. Model changes and cold resumes require confirmed release, including prior Herdr ownership when a headless resume has a Herdr endpoint.
+Resume the CLI conversation through the adapter. If the conversation ID is uncertain, use the [AGY runtime records](agy-runtime.md). A compatible settled child keeps its class unless overridden and returns only the new turn. If busy, unsettled, locked or unreadable, resolve the existing child before retrying. Never start a duplicate to bypass a refusal. Model changes and cold resumes require confirmed release, including prior Herdr ownership when a headless resume has a Herdr endpoint.
 
 ## Confirm writer shutdown and release
 

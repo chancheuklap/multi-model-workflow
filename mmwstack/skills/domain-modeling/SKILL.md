@@ -41,6 +41,10 @@ If a `GLOSSARY-MAP.md` exists, the repo has multiple contexts. Count bounded con
 
 Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
 
+## Shipping glossary audit
+
+For a Shipping assignment, compare new, renamed, changed and retired domain terms in the scoped delivery against their glossary entries and usage in the code and docs. Return the corrections, any glossary map changes, and unresolved domain decisions to Shipping. Apply the inline update rules when assigned to write.
+
 ## During the session
 
 When you write a glossary entry or an ADR, use [technical-writing](../technical-writing/SKILL.md). A glossary entry is reference. An ADR is explanation.
@@ -67,7 +71,7 @@ When the user states how something works, check whether the code agrees. If you 
 
 ### Update GLOSSARY.md inline
 
-When a term is resolved, update `GLOSSARY.md` right there. Don't batch these up: capture them as they happen. Match the existing glossary format. When starting a glossary, use [glossary-format.md](references/glossary-format.md).
+When a term is resolved and you own glossary edits, update `GLOSSARY.md` right there. Don't batch these up: capture them as they happen. Match the existing glossary format. When starting a glossary, use [glossary-format.md](references/glossary-format.md).
 
 When you create or update a glossary or its map, check the repository's root `AGENTS.md` for an equivalent instruction. If it is missing, add the sentence below, creating `AGENTS.md` if needed. Use the project's name and the path relative to `AGENTS.md`. If there is no map, use `<project> glossary` as the link text and link directly to the glossary.
 

@@ -53,7 +53,7 @@ An experiment built to answer one design or behavior question. A timing script, 
 A single shareable HTML file for trying business rules or state transitions. Free-play actions and resettable walkthroughs show the relevant state after each action. [Logic prototype](../../../skills/mmw-mode/references/prototype/logic.md)
 
 **UI prototype**:
-A comparison of structurally different interfaces on one route. The operator can switch variants, revisit one by URL and choose elements from several. If the decision depends on the real app, the prototype uses its surrounding page in an isolated checkout. [UI prototype](../../../skills/mmw-mode/references/prototype/ui.md)
+A design the operator can try on a working route. When comparing structurally different interfaces on one route, the operator can switch variants, revisit one by URL and choose elements from several. If the decision depends on the real app, the prototype uses its surrounding page in an isolated checkout. [UI prototype](../../../skills/mmw-mode/references/prototype/ui.md)
 
 **Prototype variant**:
 One of the alternatives built for the same decision. For a visual comparison, each variant has a name and shares a switcher so a reviewer can try the alternatives and compare the tradeoffs. [Prototype playbook](../../../skills/mmw-mode/playbooks/prototype.md)

@@ -74,7 +74,7 @@ export function issueRecord(issue, title) {
   return values[0];
 }
 
-const transientLabels = new Set(["ready-for-agent", "ready-for-human", "needs-triage", "execution-paused"]);
+export const transientLabels = new Set(["ready-for-agent", "ready-for-human", "needs-triage", "execution-paused"]);
 
 export function saveIssueRecord(issue, title, value, line = "", close = false) {
   const current = readIssue(issue.url);

@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { queryFrontier } from "../../skills/mmw-mode/scripts/ticket-frontier.mjs";
 
 const issue = (number, repo = "fixture/work") => `https://github.com/${repo}/issues/${number}`;
@@ -14,6 +19,90 @@ const merged = (number, base = code.base) => ({
   url: pull(number), state: "MERGED", base, head: "a".repeat(40), mergeCommit: "b".repeat(40),
 });
 const record = number => ({ head: "a".repeat(40), mergeCommit: "b".repeat(40), verdict: "PASS" });
+
+test("the read-only URL query explains a blocker and keeps the stdin report contract", t => {
+  const path = mkdtempSync(join(tmpdir(), "ticket-frontier-"));
+  t.after(() => rmSync(path, { recursive: true, force: true }));
+  cpSync(fileURLToPath(new URL("./fixtures/gh", import.meta.url)), join(path, "gh"));
+  const forge = join(path, "forge.json");
+  const labels = ["mmw:ticket", "ready-for-agent"].map(name => ({ name }));
+  const [dependent, prerequisite, paused] = [1, 2, 3].map(number => issue(number));
+  writeFileSync(forge, JSON.stringify({ repository: "fixture/work", pulls: {}, events: [], issues: {
+    1: { html_url: dependent, state: "open", labels, body: "", blockers: [2] },
+    2: { html_url: prerequisite, state: "open", labels, body: "## Owner\n\nRead-only" },
+    3: { html_url: paused, state: "open", labels: [...labels, { name: "execution-paused" }], body: "" },
+  } }));
+  const cli = fileURLToPath(new URL("../../skills/mmw-mode/scripts/query-ticket-frontier.mjs", import.meta.url));
+  const run = (args, input) => {
+    const result = spawnSync(process.execPath, [cli, ...args], { input, encoding: "utf8", timeout: 5000,
+      env: { ...process.env, PATH: `${path}:${process.env.PATH}`, MMW_TEST_FORGE: forge } });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
+
+  const help = run(["--help"]);
+  assert.match(help, /<ticket-url>/);
+  for (const field of ["--github", "--previous", "--save", "tickets", "facts", "verification", "onBase"]) {
+    assert.ok(help.includes(field), field);
+  }
+  const blocked = JSON.parse(run([dependent])).changes[0];
+  assert.equal(blocked.status, "waiting");
+  assert.equal(blocked.reasons[0].ticket, prerequisite);
+  assert.match(blocked.reasons[0].message, /close.*prerequisite/i);
+  const pause = JSON.parse(run([paused])).changes[0];
+  assert.equal(pause.status, "excluded");
+  assert.match(pause.reasons[0].message, /pause/i);
+  const state = JSON.parse(readFileSync(forge, "utf8"));
+  Object.assign(state.issues[2], { state: "closed", stateReason: "COMPLETED",
+    body: "## Owner\n\nRead-only\n\n## Result\n\nConfirmed the expected result." });
+  writeFileSync(forge, JSON.stringify(state));
+  assert.equal(JSON.parse(run([dependent, "--base", code.base])).changes[0].status, "eligible");
+
+  const input = { tickets: { [dependent]: read }, facts: { [dependent]: ready() } };
+  const report = JSON.parse(run([], JSON.stringify(input)));
+  assert.deepEqual(report, { changes: [{ ticket: dependent, status: "eligible", action: "assign-read-only", reasons: [] }] });
+  const saved = JSON.parse(readFileSync(forge, "utf8"));
+  assert.ok(saved.events.length > 0);
+  assert.ok(saved.events.every(event => event.action === "read-issue"));
+});
+
+test("a general PASS cannot release a dependent that needs proof of the named deployment", async () => {
+  const [prerequisite, dependent] = [1, 2].map(number => issue(number));
+  const pr = merged(1);
+  const deployment = "Deploy integration";
+  const landing = {
+    ...record(), type: "landing", ticket: prerequisite, pr: pr.url, target: code.base,
+    watch: "PASS", watchRequired: true, deployment, deploymentSuccess: true,
+    publication: pr.url + "#issuecomment-3",
+  };
+  const run = async fields => (await queryFrontier({
+    tickets: { [prerequisite]: { ...code, authorized: false, deployment }, [dependent]: code },
+    verification: { [pr.url]: record() },
+    onBase: { [pr.url]: true },
+    facts: {
+      [prerequisite]: ready([], { state: "CLOSED", result: true, pulls: batch([pr]), delivery: { ...landing, ...fields } }),
+      [dependent]: ready([prerequisite]),
+    },
+  })).report.changes[0];
+
+  for (const fields of [
+    {},
+    { deploymentEvidence: pull(9) + "#issuecomment-42" },
+    { deployment: "Preview", deploymentEvidence: pr.url + "#issuecomment-42" },
+    { deploymentSuccess: undefined, deploymentEvidence: pr.url + "#issuecomment-42" },
+    { deploymentEvidence: landing.publication },
+  ]) {
+    const row = await run(fields);
+    assert.equal(row.status, "waiting", JSON.stringify(fields));
+    assert.equal(row.reasons[0].code, "deployment-pending");
+    assert.equal(row.reasons[0].ticket, prerequisite);
+    assert.equal(row.reasons[0].reference, pr.url);
+    assert.equal(row.reasons[0].deployment, deployment);
+    assert.equal(row.reasons[0].mergeCommit, pr.mergeCommit);
+  }
+  assert.equal((await run({ watch: "FAIL", deploymentEvidence: pr.url + "#issuecomment-42" })).status, "eligible");
+  assert.equal((await run({ watchRequired: null })).reasons[0].code, "deployment-requirement-unknown");
+});
 
 test("only a delivered correction with distinct source, owner and resolution releases dependents", async () => {
   const delivery = { ...record(1), type: "landing", verdict: "REPAIRED", pr: pull(1), ticket: issue(1), target: code.base,
@@ -98,6 +187,39 @@ test("the ticket frontier lists each eligible assignment and isolates incomplete
   assert.equal(requests.length, 2);
   assert.deepEqual(requests[1], [issue(11), outside]);
   t.diagnostic(JSON.stringify({ requests, modelOutput: result.report }));
+});
+
+test("native facts and confirmations use case-insensitive GitHub URL keys", async () => {
+  const [readOnly, human, delivered, dependent, assigned, unconfirmed] = [1, 2, 3, 4, 5, 6].map(number => issue(number));
+  const mixedCase = url => url.replace("/fixture/work/", "/Fixture/Work/");
+  const pr = merged(3);
+  const { report } = await queryFrontier({
+    tickets: {
+      [dependent]: code,
+      [assigned]: read,
+      [unconfirmed]: read,
+      [human]: { kind: "human", authorized: false },
+      [delivered]: { ...code, authorized: false },
+    },
+    facts: {
+      [mixedCase(readOnly)]: ready([], { kind: "read-only", state: "CLOSED", result: true, readOnlyCompleted: true }),
+      [mixedCase(human)]: ready([], { state: "CLOSED", result: true }),
+      [mixedCase(delivered)]: ready([], { state: "CLOSED", result: true, pulls: batch([pr]) }),
+      [mixedCase(dependent)]: ready([readOnly, human, delivered]),
+      [assigned]: ready(),
+      [unconfirmed]: ready([], { state: "CLOSED", result: true }),
+    },
+    completions: { [mixedCase(human)]: true },
+    assignments: { [mixedCase(assigned)]: "native-owner" },
+    verification: { [mixedCase(pr.url)]: record(3) },
+    onBase: { [mixedCase(pr.url)]: true },
+  });
+
+  assert.deepEqual(report.changes.map(row => [row.ticket, row.status, row.owner, row.reasons[0]?.code]), [
+    [dependent, "eligible", undefined, undefined],
+    [assigned, "assigned", "native-owner", undefined],
+    [unconfirmed, "waiting", undefined, "missing-recorded-result"],
+  ]);
 });
 
 test("duplicate and delayed events emit no rows, and a changed issue refreshes only its dependents", async t => {

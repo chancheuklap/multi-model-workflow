@@ -119,10 +119,10 @@ Sources include [create-verification-skill](../../../skills/create-verification-
 ### Verification skill maintenance
 
 **Source wave**:
-The read-only part of a feature-map audit. One source reader per feature returns the behavior, its source entry points, likely documentation drift, and a recipe for the live check.
+The read-only part of a feature-map audit. For each distinct feature path in scope, the source wave returns the behavior, its source entry points, likely documentation drift, and a recipe for the live check. Independent feature paths can be read in parallel.
 
 **Live pass**:
-The part of the audit in which one coordinator exercises every mapped feature in the running app. A long-lived app can share an instance across **drives**. A short-lived CLI uses fresh isolated sessions when its **verification skill** specifies them.
+The part of the audit in which one coordinator exercises each feature in scope that lacks reusable evidence in the running app. Shipping covers affected features and shared verification tools. An explicit whole-skill audit covers every mapped feature. A long-lived app can share an instance across **drives**. A short-lived CLI uses fresh isolated sessions when its **verification skill** specifies them.
 
 **Verified-unreachable**:
 The feature-level result `verified-unreachable`. The **verifier** records the route it attempted and the concrete prerequisite that prevented it from reaching the feature, such as an entitlement or an operating system.
@@ -137,6 +137,6 @@ Working product behavior the current harness cannot reach or exercise. A correct
 Broken behavior in the app itself. The audit records a product regression as a finding for the operator. Edits from the maintenance run cover the **verification skill**, its map, and its harness.
 
 **Maintenance outcome**:
-The result for the whole product-verification audit. `clean` means every feature received source and live coverage and there is nothing to ship. `changed` means one PR carries proven corrections. `blocked` means the audit could not complete coverage or ship a proven correction safely.
+The result for the agreed scope of the product-verification audit. `clean` means every feature in scope received source and live coverage and there is nothing to ship. `changed` means proven corrections are ready for delivery. `blocked` means the audit could not complete coverage or ship a proven correction safely.
 
 The feature-map audit and its outcomes come from [maintain-verification-skill](../../../skills/maintain-verification-skill/SKILL.md).

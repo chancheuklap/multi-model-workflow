@@ -20,20 +20,23 @@ When the host provides a built-in browser agent, keep a local browser harness fo
 4. For Electron/Chromium, enable a remote debugging port when supported.
 5. Select the correct page by stable app markers, not by tab order alone.
 6. Prefer accessibility roles, labels, and stable `data-*` selectors over coordinates.
+7. When saving proof, create this run's own artifact directory under `/tmp/mmw/verify/<claim-slug>/`. Pass its path as `MMW_VERIFY_DIR` to the examples. For a comparison, pass the corresponding `baseline/` or `treatment/` directory.
 
 ## Generic Web Harness
 
-Use the repo's installed browser tooling when possible. If the repo already has Playwright, a minimal one-off probe looks like:
+Use the repo's installed browser tooling when possible. If the repo already has Playwright, a minimal one-off probe looks like this. Choose a success marker that appears after the action.
 
 ```javascript
 import { chromium } from "playwright";
+import { join } from "node:path";
 
 const browser = await chromium.launch({ headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await page.goto("http://127.0.0.1:<port>");
   await page.getByRole("button", { name: /submit/i }).click();
-  await page.screenshot({ path: "/tmp/mmw/verify/ui-harness-after.png", fullPage: true });
+  await page.getByText("<success marker>", { exact: true }).waitFor({ timeout: 5000 });
+  await page.screenshot({ path: join(process.env.MMW_VERIFY_DIR, "ui-harness-after.png"), fullPage: true });
 } finally {
   await browser.close();
 }
@@ -47,27 +50,30 @@ For Electron or a Chromium app launched with `--remote-debugging-port=<port>`, c
 
 ```javascript
 import { chromium } from "playwright";
+import { join } from "node:path";
 
 const browser = await chromium.connectOverCDP("http://127.0.0.1:<debug-port>");
-const pages = browser.contexts().flatMap((context) => context.pages());
-let page;
-for (const candidate of pages) {
-  if (await candidate.locator("<app-root-selector>").count()) {
-    page = candidate;
-    break;
+try {
+  const pages = browser.contexts().flatMap((context) => context.pages());
+  let page;
+  for (const candidate of pages) {
+    if (await candidate.locator("<app-root-selector>").count()) {
+      page = candidate;
+      break;
+    }
   }
-}
 
-if (!page) {
-  console.log(await Promise.all(pages.map(async (p) => ({
-    title: await p.title(),
-    url: p.url(),
-  }))));
-  throw new Error("No matching app page found");
+  if (!page) {
+    console.log(await Promise.all(pages.map(async (p) => ({
+      title: await p.title(),
+      url: p.url(),
+    }))));
+    throw new Error("No matching app page found");
+  }
+  await page.screenshot({ path: join(process.env.MMW_VERIFY_DIR, "ui-harness-cdp.png"), fullPage: true });
+} finally {
+  await browser.close();
 }
-
-await page.screenshot({ path: "/tmp/mmw/verify/ui-harness-cdp.png", fullPage: true });
-await browser.close();
 ```
 
 Replace `<app-root-selector>` with a stable marker from the current repo, such as a root app node, landmark, or product-specific `data-*` attribute.
@@ -77,7 +83,7 @@ Replace `<app-root-selector>` with a stable marker from the current repo, such a
 1. Capture a page snapshot or screenshot before acting.
 2. Choose a target from the latest page structure.
 3. Perform exactly one structural action: click, type, keypress, drag, scroll, navigate, or resize.
-4. Capture a fresh snapshot/screenshot.
+4. Wait for the observable result by a defined deadline, then capture a fresh snapshot/screenshot.
 5. Verify the expected state change.
 6. Save artifacts for before/after comparisons when the user asked for proof.
 

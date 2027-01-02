@@ -70,7 +70,7 @@ From then on, "verify it in the app" is a step any agent can execute, in this re
 /mmw-mode repro this with /verify-<app>. if it repros on main, fix it and show me a video as proof.
 ```
 
-In Shipping and Autopilot the independent PR verifier uses `verify-<app>` to run the ticket's scenarios at the PR head and runs every matching project formal verification skill (`formal-verify-<area>` or a differently named skill covering that area) when `covered code` or guarded state changed, returning evidence for each.
+In Shipping and Autopilot the independent PR verifier uses `verify-<app>` to run the ticket's scenarios at the PR head where existing evidence does not already prove the changed runtime behavior and runs every matching project formal verification skill (`formal-verify-<area>` or a differently named skill covering that area) when `covered code` or guarded state changed, returning evidence for each.
 
 Treat the verification skill as infrastructure, not a one-off. Commit it, so every person and every agent on the team drives the app the same way. Then [principle-build-the-lever](../../skills/mmw-mode/references/principles/build-the-lever.md). When agents keep writing throwaway scripts to click through the app, ask for a small control CLI that the skill calls instead. Agents spend fewer tokens, and every run becomes repeatable. A CLI that agents use well has these traits:
 
@@ -85,13 +85,13 @@ While you're there, make the dev setup repeatable too: seeded data, test users, 
 
 ## Keep the verification skill honest
 
-Apps change, and feature maps go out of date. Run this at least once a day, ideally from a scheduled automation so nobody has to remember:
+Apps change, and feature maps go out of date. As part of final delivery, Shipping checks whether the changed user paths and shared verification tools need updates to the verification skill. For a full feature-map audit, run this at least once a day, ideally from a scheduled automation so nobody has to remember:
 
 ```text
 /maintain-verification-skill
 ```
 
-[maintain-verification-skill](../../skills/maintain-verification-skill/SKILL.md) audits the generated skill: one read-only source reader per feature in parallel, then one live pass that drives every mapped feature. It ends in exactly one of three outcomes. `clean` means full coverage and nothing to ship. `changed` means one PR of proven corrections, confined to the verification skill's own directory. `blocked` names the blocker. It never edits product code. If the live pass catches a product regression, it reports the regression instead of hiding it with a doc edit.
+[maintain-verification-skill](../../skills/maintain-verification-skill/SKILL.md) audits the generated skill: a read-only source wave for the feature paths in scope, then one live pass that drives each feature that needs fresh evidence. An explicit whole-skill audit covers every mapped feature. It ends in exactly one of three outcomes. `clean` means coverage of the agreed scope and nothing to ship. `changed` means proven corrections, confined to the verification skill's own directory. `blocked` names the blocker. It never edits product code. If the live pass catches a product regression, it reports the regression instead of hiding it with a doc edit.
 
 ## Prove a property with a formal verification skill
 
@@ -113,9 +113,9 @@ It verifies one property and shows that property failing on a broken variant of 
 
 It writes `formal-verify-<area>/SKILL.md` in the project's skills directory (or uses the project's chosen name) that tells the next agent whether a change touches the `covered code` or guarded state, how to run the check with one command, and how to tell a real bug from a modeling error. Before handing it over, the generator follows that skill once on a scratch change that breaks the property, and the check must catch it. The handoff says what was verified, with which tool and bounds, what the check found, and what it doesn't cover. A pass covers the model or the bound, not the whole system.
 
-The skill also records which code each check covers and the commit where the check last matched it. Merges and refactors that skip the skill can leave the check passing on a description of code that's gone. After them, run [maintain-formal-verification-skill](../../skills/maintain-formal-verification-skill/SKILL.md). It updates the verification from the code, reruns it, shows that each updated check can still fail, and tells you whether each failure is drift in the verification or a bug in the code.
+The skill also records which code each check covers and the commit where the check last matched it. Merges and refactors that skip the skill can leave the check passing on a description of code that's gone. Shipping checks for affected formal verification coverage. When the skill needs updating, run [maintain-formal-verification-skill](../../skills/maintain-formal-verification-skill/SKILL.md). It updates the verification from the code, reruns it, shows that each updated check can still fail, and tells you whether each failure is drift in the verification or a bug in the code. Advance the `sync commit` only after confirming matching coverage against a settled commit on the integration branch.
 
-A project formal verification skill sits alongside `verify-<app>` across daily delivery and independent PR verification. Whenever a change touches `covered code` or guarded state, invoke every matching project formal verification skill alongside `verify-<app>`, sync the model, formal verification harness, and coverage record in the PR without advancing `sync commit` pre-merge, prove broken-variant failure after model updates, and record the check command, result, bounds, assumptions, and [statechart](../../skills/statechart/SKILL.md) output in PR `## Verification`. During Autopilot and Shipping, the independent read-only PR verifier reruns matching formal verification skills at the PR head SHA and inspects the diff against the model, formal verification harness, and coverage record so stale checks or unapproved weakenings fail before merge.
+A project formal verification skill sits alongside `verify-<app>` across daily delivery and independent PR verification. Whenever a change touches `covered code` or guarded state, invoke every matching project formal verification skill alongside `verify-<app>`, sync the model, formal verification harness, and coverage record in the PR without advancing `sync commit` pre-merge, prove broken-variant failure after model or formal verification harness updates, and record the check command, result, bounds, assumptions, and [statechart](../../skills/statechart/SKILL.md) output for TLA+ models in PR `## Verification`. During Autopilot and Shipping, the independent read-only PR verifier reruns matching formal verification skills at the PR head SHA and inspects the diff against the model, formal verification harness, and coverage record so stale checks or unapproved weakenings fail before merge.
 
 ## Show the behavior as a statechart
 
@@ -133,23 +133,23 @@ A counterexample in model terms convinces you. The PM or designer who owns the b
 /mmw-mode open the pr. small ordered commits, evidence in the description.
 ```
 
-The [Opening a PR playbook](../../skills/mmw-mode/playbooks/opening-a-pr.md) works from a worktree, rebases the work into small landable commits, cleans the diff, writes a one-minute briefing as the body, and opens the PR ready. Its description opens with a small picture of the change, says whether the merge is a one-way or two-way door, and shows each claim before and after. Small independent PRs beat a growing branch.
+The [Opening a PR playbook](../../skills/mmw-mode/playbooks/opening-a-pr.md) works from a worktree, prepares the work in small landable commits, cleans the diff, writes a one-minute briefing as the body, and opens the PR ready unless the task calls for a draft. An open-only request ends with the confirmed PR and its status. Its description uses a small picture of the change when needed to explain the order, structure, ownership, or before/after differences. It says whether the merge is a one-way or two-way door, and shows each claim before and after. Small independent PRs beat a growing branch.
 
 ## Drive the PR to merge-ready with Babysit
 
-An open PR starts collecting blockers immediately. Checks fail, reviewers comment, trunk moves. Hand that churn to the [Babysit section of Opening a PR](../../skills/mmw-mode/playbooks/opening-a-pr.md#babysit):
+An open PR starts collecting blockers immediately. Checks fail, reviewers comment, trunk moves. Hand that churn to the [Babysit playbook](../../skills/mmw-mode/playbooks/babysit.md):
 
 ```text
 /mmw-mode babysit this pr. get it green.
 ```
 
-Babysit clears PR blockers in order: conflicts, review threads, then CI. On a standalone PR branch, it can perform a clean, conflict-free rebase onto `origin/<base>`; on conflicts or shared branches it reports the branch needing rebase and stops. When active GitHub PR workflows exist, it runs `gh pr checks --watch --fail-fast` (repositories with no PR workflows rely on local `scripts/check`). The comment triage is skeptical, because humans and bots file real catches and noise in the same list. A real finding gets a fix, noise gets dismissed with concrete disproof on the thread, and security, privacy, auth, billing, data, or ambiguous concerns escalate to you. When all you want is status, ask smaller and Babysit answers instantly without polling:
+Babysit clears PR blockers in order: conflicts, review threads, then CI. On a standalone PR branch, it can perform a clean, conflict-free rebase onto `origin/<base>`; on conflicts or shared branches it reports the required action to the authorized writer. When active GitHub PR workflows exist, it runs `gh pr checks --watch --fail-fast` (repositories with no PR workflows use the applicable local check record for that head and target). The comment triage is skeptical, because humans and bots file real catches and noise in the same list. A real finding gets a fix, noise gets dismissed with concrete disproof on the thread, and security, privacy, auth, billing, data, or ambiguous concerns escalate to you. You can ask Babysit to handle review threads only. When all you want is status, ask smaller and Babysit answers instantly without polling:
 
 ```text
 /mmw-mode check on pr 123. anything outstanding?
 ```
 
-Babysit stops at merge-ready. It never merges, even with everything green, because merging and post-merge CI/CD watching belong to Shipping.
+Babysit stops when the requested readiness work is complete or it can name what blocks further progress. It never merges, even with everything green, because merging and post-merge CI/CD watching belong to Autopilot-full for project child PRs and to Shipping for final delivery.
 
 ## Verify, merge, and watch deployments with Shipping
 
@@ -159,6 +159,12 @@ Green is not the same as safe. When you're ready to merge, say so in chat:
 /mmw-mode ship pr 123.
 ```
 
-The [Shipping playbook](../../skills/mmw-mode/playbooks/shipping.md) owns every PR merge and post-merge CI/CD watch. The coordinator requests the independent verifier. In Autopilot-full, the request follows the PR owner's readiness handoff. The coordinator reads the verifier’s direct PR publication. The independent verifier checks the settled revision against the original requirements. `scripts/check` chooses repository tests. The verifier replays that selection against the recorded results, even in a separate checkout. The verifier reports all findings once. The assigned writer fixes them together and sends the resolution straight to merge preparation. Shipping records the original finding and the correction separately. After authorization, Shipping merges the prepared revision with a merge commit. It records the ticket result, resumes the watch for that merge if interrupted, and releases only proven inactive eligible worktrees. Independent tickets can proceed while GitHub Actions runs are pending. For multi-PR programs on `project/<slug>`, [Project closeout](../../skills/mmw-mode/references/project-closeout.md) reviews the completed branch once and waits for your go on the checked summary PR.
+For **one PR**, the [Shipping playbook](../../skills/mmw-mode/playbooks/shipping.md) checks the upkeep needed for that change. The coordinator uses existing independent evidence or requests the independent verifier once. The coordinator reads the verifier’s direct PR publication. The independent verifier checks the settled revision against the original requirements. `scripts/check` chooses repository tests. The verifier replays that selection against the recorded results, even in a separate checkout. The verifier reports all findings once. The assigned writer fixes them together and sends the resolution straight to merge preparation. Shipping records the original finding and the correction separately. The corrected delivery is `REPAIRED`. After authorization, Shipping merges the prepared revision with a merge commit.
+
+For **a project**, [Autopilot-full](../../skills/mmw-mode/playbooks/autopilot-full.md) owns child PR merges and post-merge work. In Autopilot-full, the request for an independent verifier follows the PR owner's readiness handoff. Independent tickets can proceed while GitHub Actions runs are pending. A ticket that requires a deployment waits for its success. For multi-PR programs on `project/<slug>`, Shipping reviews the completed branch once and waits for your go on the checked summary PR. A change to either revision in the proposed merge requires checking the new combination and obtaining approval again.
+
+Shipping checks the app and formal verification skills and the project glossary for changes the delivery requires. For example, a new user path may need a reusable check, and two tickets may need to agree on the same business term. The coordinator reuses evidence that still applies and assigns only the upkeep needed for the changed scope.
+
+After an authorized merge, the coordinator confirms that the expected revisions landed and, for a summary PR, that GitHub merged the approved file contents. The coordinator records the ticket result, follows any required deployment, resumes the watch for that merge if interrupted, and releases only proven inactive eligible worktrees. [Session pickup](../../skills/mmw-mode/playbooks/session-pickup.md) recovers an interrupted delivery from the existing merge, result, and watch.
 
 Next: [Run work while you sleep](./07-overnight.md).

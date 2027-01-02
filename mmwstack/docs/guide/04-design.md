@@ -52,17 +52,17 @@ The main chat starts investigations with the [Investigation playbook](../../skil
 
 Suppose you're deciding how a desktop app should update while a job is running. The restart rule, the update prompt and recovery may each need a conversation. Ask the main chat to chart those questions with [Wayfinder](../../skills/mmw-mode/playbooks/wayfinder.md). It creates a map and a decision ticket for each question you can already state.
 
-In a new chat, ask `/mmw-mode` to continue Wayfinder with the prototype ticket for the restart rule. The chat follows it to the map, claims the question and gives you a demo to try. The ticket body records your choice and links the demo. If you step away before choosing, the ticket stays open. Once the map's questions are settled, give it to [to-spec](../../skills/to-spec/SKILL.md) to write the spec.
+In a new chat, ask `/mmw-mode` to continue Wayfinder with the prototype ticket for the restart rule. The chat follows it to the map. If the map and ticket are active and the ticket is unblocked and unclaimed, the chat claims the question and gives you a demo to try. The ticket body records your choice and links the demo. If you step away before choosing, the ticket stays open. Once the map's questions are settled, give it to [to-spec](../../skills/to-spec/SKILL.md) to write the spec.
 
 ## Prototype instead of debating
 
-Never take the first design. Ask for a few, and pick from evidence you can see:
+When comparing options can settle the design choice, ask for a few, and pick from evidence you can see:
 
 ```text
 /mmw-mode prototype a few options for the new dropdown menu. take screenshots or videos for me to compare.
 ```
 
-The [Prototype playbook](../../skills/mmw-mode/playbooks/prototype.md) builds throwaway sketches in a scratch directory, puts the variants behind one switcher, drives each one, and captures screenshots or timings. To try business rules, you can open a single HTML file and drive the state transitions yourself. To compare layouts against an existing page, switch between them on that route in an isolated worktree. If the question arose in a discussion, the same chat resumes it with the result. It also works for behavior and algorithms, not just UI. Prototypes are planning with code. They let the agent answer its own open questions by running something instead of asking you, and they leave room for an option you wouldn't have thought of.
+The [Prototype playbook](../../skills/mmw-mode/playbooks/prototype.md) builds throwaway sketches in a scratch directory, puts the variants behind one switcher when there is more than one, drives each design, and captures screenshots or timings. To try business rules, you can open a single HTML file and drive the state transitions yourself. To compare layouts against an existing page, switch between them on that route in an isolated worktree. If the question arose in a discussion, the same chat resumes it with the result. It also works for behavior and algorithms, not just UI. Prototypes are planning with code. They let the agent answer its own open questions by running something instead of asking you, and they leave room for an option you wouldn't have thought of.
 
 The same idea scales up to a real design. Pair [architect](../../skills/architect/SKILL.md) with prototypes and keep a review gate:
 

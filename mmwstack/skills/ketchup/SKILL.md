@@ -5,13 +5,9 @@ description: "Summarize chat changes since the operator last wrote with visuals 
 
 # Ketchup
 
-For manual `/ketchup`, catch the user up on what changed in this chat since the last message they wrote before that request, and help them understand each change, not only where it stands. For an automatic caller, use [Automatic progress updates](#automatic-progress-updates). Then lay out every call waiting on them so they can make it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.
+For manual `/ketchup`, catch the user up on what changed in this chat since the last message they wrote before that request, and help them understand each change, not only where it stands. Then lay out every call waiting on them so they can make it from your reply alone. Notifications and subagent results are not their messages. Assume the user remembers their last message and nothing after it.
 
 Use [bro](../bro/SKILL.md)'s voice, not its task: plain words, short sentences, like one person catching up another. Say what changed for the user, not how you did it. Say "the tests pass", not "CI is green". Leave out hashes, file paths, commands, build numbers, and test counts unless the user needs one to act.
-
-## Automatic progress updates
-
-Compare material facts from the affected work against the last progress update actually delivered to the operator, or the kickoff state before the first update. Use the received event and its confirmed receipts. Read a source only for a changed or contradictory fact or a specific gap the update needs to settle. If nothing material changed, send no update, even when a prior decision is still pending. When something changed, include only the new facts and outstanding decisions, with links needed to act. Advance the comparison point only after delivery.
 
 ## Gather what changed
 

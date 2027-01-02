@@ -9,22 +9,24 @@ Verification is not a recap. It proves or disproves a specific claim with repeat
 
 ## When To Use
 
+Use the project's `verify-<app>` when it covers the affected product surface. Use this fallback when no project skill covers the needed observation.
+
 - The user asks "verify this", "prove it works", "did this fix it", or "show me the evidence".
 - A bug fix needs a before/after repro.
 - A UI, CLI, API, performance, or memory claim needs measurement.
 - A test passes but the user-visible behavior still needs confirmation.
 
-Do not use this for vague claims like "the code is cleaner". Ask for a measurable claim first.
+Do not use this for vague claims like "the code is cleaner". Use the agreed claim or acceptance criteria when they already supply a measurable claim. Otherwise, ask for a measurable claim first. Ask the assigning agent or, in a direct invocation, the user. Continue any checks whose criteria are settled.
 
 ## Workflow
 
 1. Restate the claim in falsifiable form: condition and expected behavior, or metric and threshold for a measurable change.
 2. Pick the smallest local surface that can disprove it. If a failed operation could look successful, use [principle-name-the-silent-failure](../mmw-mode/references/principles/name-the-silent-failure.md) to choose the observation that distinguishes the two. For a performance claim, apply [principle-explain-the-number](../mmw-mode/references/principles/explain-the-number.md) before measuring.
-3. For a current-state claim, capture the observation, compare it with the stated expectation and continue at step 6. For a change, capture a baseline from the old state: merge base, parent commit, failing branch, or current broken repro.
+3. For a current-state claim, capture the observation, compare it with the stated expectation and continue at step 6. For a change, capture a baseline from the old state: merge base, parent commit, failing branch, or current broken repro. For behavior changed by a PR, compare the PR head with its merge base.
 4. Capture treatment from the changed state with the same command, data, warmup, and environment.
 5. Compare raw artifacts: numbers, screenshots, terminal transcripts, HTTP responses, profiles, heap snapshots, or test output.
 6. Tear down every ad-hoc server, background process, and disposable container spawned for the run (use `docker rm -f -v` for containers so anonymous volumes do not leak), leaving `/tmp/mmw/verify/<claim-slug>/` evidence intact.
-7. Return exactly one verdict: `VERIFIED`, `NOT VERIFIED`, or `INCONCLUSIVE`.
+7. Return exactly one verdict: `VERIFIED`, `NOT VERIFIED`, or `INCONCLUSIVE`. Return the claim verdict and evidence to the caller. A PR verifier uses `VERIFIED` to support the corresponding criterion, `NOT VERIFIED` as evidence of a failure, and `INCONCLUSIVE` to identify missing proof.
 
 ## Local Surfaces
 
@@ -37,10 +39,10 @@ Do not use this for vague claims like "the code is cleaner". Ask for a measurabl
 
 ## Artifact Layout
 
-When safe to write artifacts, use the comparison directories only for changes:
+Reuse native logs, receipts and captures where they preserve the necessary evidence. When safe to write artifacts, use a fresh directory per run unless the caller specified a location. Use the comparison directories only for changes:
 
 ```text
-/tmp/mmw/verify/<claim-slug>/
+/tmp/mmw/verify/<claim-slug>/<run-id>/
 ├── claim.md
 ├── timeline.md
 ├── baseline/

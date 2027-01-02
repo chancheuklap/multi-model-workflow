@@ -1,0 +1,3 @@
+# Prepare a launch from Codex Cloud skill resources
+
+Open `host-dispatch` and peer skills by name in the `mmwstack-cloud` catalog. Without a local plugin path, read resources through their owning skill. If the host exposes complete file contents through `skills.read` or an equivalent interface, copy the exact bytes of `scripts/prepare.mjs` from the `host-dispatch` skill to `<scratch>/skills/host-dispatch/scripts/prepare.mjs` and run the copy. Treat the scratch root as a resource layout. Resolve any missing peer files through their named skills before use. If exact script bytes or Node 24 are unavailable, report the missing prerequisite and follow [Not run](../SKILL.md#not-run).

@@ -1,10 +1,15 @@
 #!/usr/bin/env bash
 # Human-in-the-loop reproduction loop.
-# Copy this file, edit the steps below, and run it.
-# Have the user run the script and return the captured output.
+# Agent: copy this file, edit the example steps and output fields below,
+# check the working copy with bash -n, and run it with safe inputs in a
+# disposable environment before using it to reproduce the issue.
+# The agent runs the working copy when it can reach the target environment.
+# Otherwise, give the person who can reach it the checked working copy and
+# ask them to return the captured observations. The user only performs
+# actions that require a person. Do not ask them to run this template.
 #
 # Usage:
-#   bash hitl-loop.template.sh
+#   bash reproduce-issue.sh
 #
 # Two helpers:
 #   step "<instruction>"          → show instruction, wait for Enter
@@ -14,8 +19,15 @@
 #
 # `capture` prints its value back to the terminal, where the agent reads it,
 # so capture observations, and leave signing in to the user as a `step`.
+# Keep credentials, personal data and other sensitive values out of prompts,
+# captured responses and records.
 
 set -euo pipefail
+
+if [[ ${0##*/} == hitl-loop.template.sh ]]; then
+  printf '%s\n' 'Prepare and check a working copy before running this template.' >&2
+  exit 64
+fi
 
 step() {
   printf '\n>>> %s\n' "$1"
@@ -35,10 +47,10 @@ step "Open the app at http://localhost:3000 and sign in."
 
 capture ERRORED "Click the 'Export' button. Did it throw an error? (y/n)"
 
-capture ERROR_MSG "Paste the error message (or 'none'):"
+capture ERROR_KIND "Which safe outcome did you see? (timeout / other error / none)"
 
 # --- edit above ---------------------------------------------------------
 
 printf '\n--- Captured ---\n'
 printf 'ERRORED=%s\n' "$ERRORED"
-printf 'ERROR_MSG=%s\n' "$ERROR_MSG"
+printf 'ERROR_KIND=%s\n' "$ERROR_KIND"

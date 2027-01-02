@@ -1,19 +1,19 @@
 # UI Prototype
 
-Generate **several radically different UI variations** on a single route, switchable from a floating bottom bar. The user flips between variants in the browser and picks one (or steals bits from each).
+Use the number of designs chosen by Prototype. When comparing designs, generate **radically different UI variations** on a single route, switchable from a floating bottom bar. The user flips between variants in the browser and picks one (or steals bits from each).
 
 ## Two sub-shapes: default to sub-shape A
 
-A UI prototype is easiest to judge against the real app (header, sidebar, data, density), because an empty route hides layout and density problems. Both sub-shapes share the same floating bottom bar and `?variant=` search param:
+A UI prototype is easiest to judge against the real app (header, sidebar, data, density), because an empty route hides layout and density problems. When comparing designs, both sub-shapes share the same floating bottom bar and `?variant=` search param:
 
 - **Sub-shape A: existing page (default).** Render variants on the existing route gated by `?variant=`, keeping data fetching, params, and auth intact. This also covers a new section, card, or step that naturally lives inside an existing page.
 - **Sub-shape B: new throwaway route (last resort).** Use only when the surface genuinely has no existing page to live inside (e.g. a new top-level surface). Follow the project's routing convention and include `prototype` in the path or filename.
 
 ## Process
 
-### 1. State the question and pick N
+### 1. State the route and variant count
 
-Default to **2-3 variants** (cap at 5). State the route, variant count, and how to switch between variants alongside the prototype.
+State the route, variant count, and, when comparing designs, how to switch between variants alongside the prototype.
 
 > "Three variants of the settings page, switchable via `?variant=`, on the existing `/settings` route."
 
@@ -29,7 +29,7 @@ Three slightly-tweaked card grids isn't a UI prototype, it's wallpaper. If two d
 
 ### 3. Wire them together
 
-Create a single switcher component on the route:
+For a single design, give it a direct entry URL. When comparing designs, create a single switcher component on the route:
 
 ```tsx
 // pseudo-code, adapt to the project's framework
@@ -46,9 +46,9 @@ return (
 
 For sub-shape A (existing page): keep all the existing data fetching above the switcher; only the rendered subtree changes per variant.
 
-For sub-shape B (new page): the throwaway route (e.g. `/prototype/<name>`) mounts the same switcher.
+For sub-shape B (new page): the throwaway route (e.g. `/prototype/<name>`) mounts the same switcher when comparing designs.
 
-### 4. Build the floating switcher
+### 4. Build the floating switcher when comparing designs
 
 A small fixed-position bar at the bottom-centre of the screen with three pieces:
 
@@ -65,9 +65,9 @@ Behaviour:
 
 Put the switcher in a single shared component so both sub-shapes can reuse it. Locate it wherever shared UI lives in the project.
 
-## When the operator compares the variants
+## Handoff
 
-Before delivering, return to [Prototype](../../playbooks/prototype.md) step 5 to drive and screenshot each variant live on the matching surface. Then give the user a URL with the `?variant=` keys. The user will flip through whenever they get to it. The interesting feedback is usually **"I want the header from B with the sidebar from C"**, which is the actual design they want. Record which variant or combination they chose and why, with its `?variant=` links.
+Return the route and each design's entry URL to Prototype, with the switch controls when comparing designs.
 
 ## When implementation is authorized
 

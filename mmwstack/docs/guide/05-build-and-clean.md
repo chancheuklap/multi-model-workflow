@@ -56,7 +56,7 @@ In context, that's enough. [write-tests](../../skills/write-tests/SKILL.md) writ
 
 ## Clean before you commit
 
-The [Opening a PR playbook](../../skills/mmw-mode/playbooks/opening-a-pr.md) runs [deslop](../../skills/deslop/SKILL.md) on the diff before each commit. The [deslop](../../skills/deslop/SKILL.md) removes narrating comments, unsupported guards, dead compatibility paths, and unrelated edits.
+The [Opening a PR playbook](../../skills/mmw-mode/playbooks/opening-a-pr.md) runs [deslop](../../skills/deslop/SKILL.md) on the settled diff before the first review and reuses completed cleanup in the same scope. The [deslop](../../skills/deslop/SKILL.md) removes narrating comments, unsupported guards, dead compatibility paths, and unrelated edits.
 
 ## Strip the comments with [no-comments](../../skills/no-comments/SKILL.md)
 

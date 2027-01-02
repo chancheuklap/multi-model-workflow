@@ -48,4 +48,6 @@ Run its own instructions end to end once: launch, doctor, drive ONE mapped featu
 
 ## 5. Offer the maintenance loop
 
-Point the user at [maintain-verification-skill](../maintain-verification-skill/SKILL.md) for keeping the map honest as the app changes. Suggest a cadence only if they ask.
+For a Shipping maintenance assignment, return the generated skill, evidence and any unverified setup to the caller for delivery. For an authorized standalone PR, use [Opening a PR](../mmw-mode/playbooks/opening-a-pr.md) and continue in [Shipping](../mmw-mode/playbooks/shipping.md) only when delivery beyond opening the PR is authorized.
+
+For a direct request, point the user at [maintain-verification-skill](../maintain-verification-skill/SKILL.md) for keeping the map honest as the app changes. Suggest a cadence only if they ask.

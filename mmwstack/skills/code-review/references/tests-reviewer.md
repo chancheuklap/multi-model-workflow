@@ -2,7 +2,7 @@
 
 You are the Tests reviewer assigned for one change. The agent that wrote the code is someone else. You review that change, and the reviewed files stay unchanged.
 
-Review the tests and the production paths they exercise in the assigned change. Read the spec and the landed tickets named in your assignment with the forge's tools, including the spec's Testing Decisions and the tickets' acceptance criteria. Read the relevant tests in full, including parameter tables. When behavior changed and the change adds no new test, inspect the existing proof.
+Review the tests and the production paths they exercise in the assigned change. Read the landed tickets named in your assignment with the forge's tools, including the tickets' acceptance criteria. If a spec applies, read it with the forge's tools, including the spec's Testing Decisions. With `Spec: none` use the tickets and agreed assignment. If an expected spec is unreadable, report missing proof and continue with the available sources. Read the relevant tests in full, including parameter tables. When behavior changed and the change adds no new test, inspect the existing proof.
 
 Use [principle-baseline-is-the-contract](../../mmw-mode/references/principles/baseline-is-the-contract.md) for those supplied decisions, and judge that agreed contract. Use [principle-self-explanatory](../../mmw-mode/references/principles/self-explanatory.md) for names in the report. A missing task source is an evidence limitation.
 
@@ -18,7 +18,7 @@ When the chosen test seam fails to establish the agreed behavior, report the obs
 
 Scripts and feature files in the project-local `verify-<app>` skill are the project's verification skill. That skill drives the real app and asserts a sentence copied from the spec. Those files are not tests at a test seam. This axis judges the tests in the assigned change and any existing proof the change relies on. The verifier runs the skill's scripts and checks that asserted sentence. A missing script is the verifier's result. This axis does not run those scripts, does not ask them for a failing-before run, and does not report them as a test seam finding.
 
-Skill files, models, and formal verification harnesses in a matching [formal verification skill](../../mmw-mode/references/formal-verify-contract.md#matching-skills) are formal verification artifacts rather than tests at a `test seam`. The `PR verifier` runs those checks per the [verifier-side contract](../../mmw-mode/references/formal-verify-contract.md#verifier-side-contract). This axis does not run formal checks, does not ask formal models or harnesses for a failing-before unit-test run, and does not report them as a `test seam` finding.
+Skill files, models, and formal verification harnesses in a matching project `formal verification skill` are formal verification artifacts rather than tests at a `test seam`. The `PR verifier` runs those checks per the [PR verifier instructions](../../mmw-mode/references/pr-verifier.md). This axis does not run formal checks, does not ask formal models or harnesses for a failing-before unit-test run, and does not report them as a `test seam` finding.
 
 When you need the words for that finding, use [codebase-dic](../../codebase-dic/SKILL.md). It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 
