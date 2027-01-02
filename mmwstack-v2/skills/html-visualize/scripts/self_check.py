@@ -1364,6 +1364,17 @@ def check_text_fit(source: str, errors: list[str]) -> None:
         check_free_text_collisions(number, free_labels, rects, papers, errors)
 
 
+def has_inline_javascript(parser: DiagramParser) -> bool:
+    for script in parser.scripts:
+        attrs = script["attrs"]
+        kind = attrs.get("type", "").strip().lower()
+        if kind in {"", "module", "text/javascript", "application/javascript",
+                    "text/ecmascript", "application/ecmascript"} and "nomodule" not in attrs:
+            if "".join(script["body"]).strip():
+                return True
+    return False
+
+
 def check_scripts(parser: DiagramParser, errors: list[str]) -> None:
     for number, script in enumerate(parser.scripts, 1):
         if not script["closed"]:
@@ -1500,7 +1511,7 @@ def verify(path: Path) -> list[str]:
     check_viewbox(source, errors)
     check_text_fit(source, errors)
     check_scripts(parser, errors)
-    scripted = any("".join(script["body"]).strip() for script in parser.scripts)
+    scripted = has_inline_javascript(parser)
     if parser.explorations and not scripted:
         errors.append("exploration needs an inline script")
     for graph in parser.explorations:

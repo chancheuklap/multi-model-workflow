@@ -60,7 +60,6 @@ Watch the smallest cell hardest: it is the one that grid snapping and gutters di
 
 ## Anti-patterns
 
-- More than 8 cells without an "Other" bucket (unlabelable slivers).
 - A stated total the cells contradict by more than display rounding — or rounding that is never disclosed. Rounded parts that miss the total by a hair are honest once the source line says so; silently printing figures that don't reconcile is not.
 - Stripe layout instead of squarified — defeats area comparison.
 - Rainbow fills: one hue per cell destroys the rank reading and the one-accent rule.
@@ -83,7 +82,7 @@ Not for: a one-way split (that is the parent treemap, and a marimekko with one s
 - **Column width is category share** of the whole, over the sum of column widths. Column edges snap to the 4px grid, so the gutters do; keep the gutter constant — a widened gap reads as a narrower column.
 - **Every column is the full plot height**, and its segments tile it top to bottom with no gaps and no gutters, separated by the hairline stroke alone. **Segment height is the series' share within its column**, so the same height means the same within-category share whatever the column's width. Segment boundaries are data and land on whole pixels, exempt from the 4px grid as the waterfall's bar tops are.
 - **One series order, top to bottom, in every column** — the order of the series' overall totals, largest at the top. A series absent from a category is omitted from that column, never drawn at zero height; the rows do not align across columns and are not meant to, which is why every segment prints its own share.
-- **Column and series budgets:** 3–8 columns, 2–5 series. Widths under ~24px cannot hold a label in either direction and take the treemap's information mark instead.
+- Widths under ~24px cannot hold a label in either direction and take the treemap's information mark instead.
 - **Labels sit inside the segment**, top-left, 16px in, in the treemap's tiers by height: 56px and above takes the name in the `node-name` role 12px 600 with the amount and within-column share in the `sublabel` role 9px on the next line (`2,140 min · 68%`); 32–55px takes the same pair at 11px/9px on a tighter pitch; below that, the mark or nothing. The focal segment may add what its share is *of* (`83% of mobile`) because that is the one number a reader is most likely to misread as a share of the whole. Never shrink or widen a segment to fit a label.
 - **Column captions** print the column's name and its share of the whole (`web · 31%`), so the width can be read as a number without a ruler.
 - **Hold the 760px canvas on narrow screens.** The SVG keeps `min-width: 760px` so its 9px labels stay readable, and sits inside a local `overflow-x: auto` wrapper (`.diagram-container`) so a phone scrolls the chart, not the page. `python3 <repo-root>/scripts/lint-render.py --all` (repository checkout) renders every marimekko at 390px and fails on page-level overflow, a shrunken canvas, or a missing local scroller.
@@ -124,7 +123,6 @@ Every segment is one `<rect>` (over its paper mask, as in the parent) carrying t
 - One hue per series instead of the ink ramp plus a single accent; a legend that names the ramp by tone instead of by series.
 - A column widened, or a segment padded, to fit its label.
 - A category or series silently dropped from the grid.
-- More than 5 series or 8 categories without an "Other".
 - A stated total the segments contradict by more than display rounding.
 
 ## Examples

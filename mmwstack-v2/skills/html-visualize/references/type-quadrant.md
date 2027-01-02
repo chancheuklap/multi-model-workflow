@@ -8,7 +8,6 @@
 - Never label at the midpoint.
 - Items: small labeled dots (`r=4`) positioned in the quadrants. Labels 8–10px away; don't let labels cross axis lines.
 - Coral on the "do first" item (typically top-right).
-- Limit to ~12 items; cluster or split beyond that.
 
 ## Anti-patterns
 - Four filled quadrants in different colors — position + label does the work; color noise weakens it.

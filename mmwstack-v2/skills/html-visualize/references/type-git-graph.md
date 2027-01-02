@@ -51,10 +51,9 @@ dark: false
 
 Rules:
 
-- `lanes` contains 2–5 entries. Main/trunk is first and draws on top. One lane is a timeline; more than five is two diagrams.
-- `commits` contains 4–16 entries on a shared column grid. Fewer than four cannot show a branch-off and a merge; more than sixteen needs an overview plus a zoom.
+- Main/trunk is first and draws on top. One lane is a timeline.
 - A merge commit declares exactly two parents. Both parents sit on earlier columns and on different lanes. A merge drawn as a plain line with no merge commit is a different (wrong) grammar.
-- At most two commits are `focal: true`. Typical focals are the hotfix and the tagged release.
+- Typical focals are the hotfix and the tagged release.
 - `tag` is optional and names an existing commit. Tags are small outlined labels above that commit, not a fifth lane.
 
 ---
@@ -137,10 +136,10 @@ If the title already names the tagged release and the coral dots are obvious, dr
 ## 5. Reproducibility checklist
 
 1. Main on top, rails at least 96px apart, every rail inside the canvas (140px pitch for 2–3 lanes, 96px from y=216 for 4–5).
-2. Commit count is 4–16. Every dot sits on its lane `y` and on the shared column grid. Two commits do not share a lane and a column. Unused column indices keep the same pitch.
+2. Every dot sits on its lane `y` and on the shared column grid. Two commits do not share a lane and a column. Unused column indices keep the same pitch.
 3. Every merge commit has exactly two incoming connectors from earlier columns on different lanes.
 4. A branch is the whole parent-column-then-child-lane elbow. A merge is the whole source-lane-then-merge-column elbow. No second `M`, no later diagonal, no extra corners. No segment runs along a lane it is not drawing. Two connectors do not share a run. No connector runs right-to-left. Elbows are orthogonal, never a marked diagonal.
-5. Tags attach to an existing commit. At most two commits wear coral, including fills set by `style` or inherited from an ancestor.
+5. Tags attach to an existing commit.
 6. Most commits are unlabelled. Lanes are not rainbow-coloured.
 7. The SVG uses the accessible SVG contract and the wrapper owns horizontal scrolling.
 

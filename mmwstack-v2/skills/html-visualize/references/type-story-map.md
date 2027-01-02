@@ -28,7 +28,6 @@ Exactly 2 accent elements: the release cut line with its `RELEASE CUT` label (co
 - **Columns ordered by priority instead of narrative sequence.** The backbone is a story, left to right, in the order the user experiences it — not a ranked list.
 - **Story cards that are features, not user-visible outcomes.** "Add a chart" is a story; "Refactor the charting service" is not — it belongs in a backlog ticket, not the map.
 - **Slices named by date instead of by outcome.** `MVP` / `RELEASE 2` / `LATER` describe scope; `Q3` / `Q4` describe a calendar and drift the moment the schedule slips.
-- **More than 3 slices.** Beyond MVP, next, and later, nobody believes the ordering — collapse the tail into "Later."
 - **Mixing two personas in one map.** One map per persona, same as user journey.
 - **Adding state columns.** That turns it into a kanban board — this type has no state.
 - **Adding a sentiment curve.** That turns it into a user journey — this type has no feelings axis.

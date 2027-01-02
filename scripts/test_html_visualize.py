@@ -50,6 +50,18 @@ class HtmlVisualize(unittest.TestCase):
         self.check(template.replace('</svg>', '</svg>' + SVG, 1))
         self.check(template.replace('data-from="', 'data-from="unknown-', 1), error="unknown data-from")
 
+    def test_explorer_accepts_a_leading_icon_and_requires_executable_controls(self):
+        template = (ASSETS / "template-explore.html").read_text()
+        root = '<main data-explore-root>'
+        icon = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></svg>'
+        page = template.replace(root, root + icon)
+        self.check(page)
+        self.check(page.replace('<script data-diagram-explore>', '<script type="module">'))
+        start = page.index('<script data-diagram-explore>')
+        end = page.index('</script>', start)
+        self.check(page[:start] + '<script type="application/json">{}' + page[end:],
+                   error="exploration needs an inline script")
+
     def test_diagonal_connectors_are_allowed_but_overlaps_still_fail(self):
         self.check(SVG, "verify_geometry")
         self.check(SVG.replace('x="130" y="110"', 'x="70" y="35"'), "verify_geometry", "overlap")
@@ -75,6 +87,16 @@ class HtmlVisualize(unittest.TestCase):
             self.assertIn("Step1 inflow 1 outflow 2", output)
             self.assertNotIn("split into", output)
             self.assertNotIn("budget:", output)
+
+    def test_import_preserves_unaccounted_flow(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "minutes.mmd"
+            path.write_text("sankey-beta\nRecorded,Run,5200\nRun,Documented,4400\n")
+            output = subprocess.check_output(
+                [sys.executable, str(TOOLS / "mermaid_extract.py"), str(path)], text=True)
+            self.assertIn("Run inflow 5200 outflow 4400", output)
+            self.assertIn("print both, do not rebalance", output)
+            self.assertIn("flows: 2", output)
 
     def test_waterfall_totals_must_reconcile(self):
         page = (ASSETS / "example-waterfall.html").read_text()

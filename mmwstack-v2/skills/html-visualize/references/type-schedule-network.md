@@ -8,8 +8,7 @@ and cycles. A schedule network's box grid carries computed timings, not fan-in.
 
 ## Input and calculation
 
-The initial contract is a connected DAG of 2–8 tasks, at most 12 directed links
-and five precedence ranks. Durations are positive decimals, with at most nine
+The initial contract is a connected DAG of tasks. Durations are positive decimals, with at most nine
 integer digits and six fractional digits; one lowercase unit of 1–8 letters is
 explicit. No calendars, resource constraints, deadlines, lag/lead, probabilistic
 PERT estimates or zero-duration milestones. Reject these rather than guessing.

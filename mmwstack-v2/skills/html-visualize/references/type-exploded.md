@@ -66,7 +66,7 @@ Three levels at most: the form (the rounded prism), insets on its top face (a sc
 
 ### Focal part
 
-One part at most wears the accent, under the SKILL.md rule of 1 to 2 focal elements. The other parts stay neutral; do not fade them with opacity, because a translucent part shows the edges behind it.
+One part at most wears the accent, in this example. The other parts stay neutral; do not fade them with opacity, because a translucent part shows the edges behind it.
 
 ## Optional motion
 

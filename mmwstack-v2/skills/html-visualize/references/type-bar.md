@@ -29,7 +29,6 @@ Focal bar: replace fill with `accent @ 0.12`, stroke with `accent`, label fill w
 
 ## Anti-patterns
 
-- More than 8 bars without grouping (illegible at normal scale).
 - Truncated y-axis (not starting at 0) — distorts the magnitude comparison.
 - Accent on more than 1 bar ("everything is important" = nothing is).
 - 3-D bar extrusion — no shadows, no depth.

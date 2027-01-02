@@ -38,7 +38,6 @@ Not for: a node with many parents that need rank rows (that is the parent depend
 #### Layout conventions
 
 - **One rail, left to right.** Nodes are `r=6` dots on a shared baseline at `y=400` inside `0 0 1000 500`, equally spaced (the shipped example uses a 140px pitch from `x=80`). Labels sit under the dots, `text-anchor="middle"`.
-- **Node count: 4–9.** Below 4 there is no rail to skip along; above 9 split an overview from a cluster.
 - **Rising semicircles only.** Each import is `M x1,y A r,r 0 0 1 x2,y` with `fill="none"`. Sweep 1 rises in SVG coordinates; sweep 0 would draw the import under the seats. `r` is half the endpoint distance, so height equals span × pitch / 2 — a neighbour cannot wear a skip's arc.
 - **Span is the seat count.** `data-span` is `|i−j|` on the rail. A five-seat skip is five times a neighbour, not a decorative taller curve.
 - **Paint back to front:** longer arcs first, neighbours next, the focal skip last so it is the stroke the eye hits.

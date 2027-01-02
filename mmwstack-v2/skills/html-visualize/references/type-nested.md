@@ -11,7 +11,6 @@
 - Italic `callout`-role asides (see `references/primitive-annotation.md`) — 1–2 max.
 
 ## Anti-patterns
-- More than 6 levels (information disappears inward).
 - Irregular padding between levels — unaligned nesting looks accidental.
 - Content inside rings that isn't part of the hierarchy — use a sibling diagram.
 - Coral on multiple levels — hierarchy collapses.

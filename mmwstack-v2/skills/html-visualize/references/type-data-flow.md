@@ -13,13 +13,13 @@ This type is **parametric** — the inputs schema in §1 drives every coordinate
 ## 1. Inputs — the parameter contract
 
 ```yaml
-lanes:                              # 1..4 horizontal swimlanes (top to bottom)
+lanes:                              # horizontal swimlanes (top to bottom)
   - { name: ["DATA", "ADMINS"],     key: "ADM" }
   - { name: ["DATA", "ENGINEERS"],  key: "ENG" }
   - { name: ["DATA", "SCIENTISTS"], key: "SCI" }
   - { name: ["DATA", "CONSUMERS"],  key: "CON" }
 
-steps:                              # 1..6 columns (left to right)
+steps:                              # columns (left to right)
   - { number: "01", label: "COLLECT" }
   - { number: "02", label: "STORE" }
   - { number: "03", label: "TRANSFORM" }
@@ -231,7 +231,6 @@ Replaces the lane stripe tint with `rgba(C, 0.04)` (only for odd-indexed lanes t
 
 - **Never on focal nodes / focal steps.** The accent already carries that signal. A `color` on a focal element is ignored.
 - **Never on arrows.** Arrows are topology-driven. If you want a colored edge, pick a different `style` from §3, not a color override.
-- **Cap at 3 custom-colored elements** per diagram (nodes + lanes + steps combined), in addition to the focal pair (focal node + focal step header). Above 3 the visual signal starts to fragment — if you need more, split the diagram or rethink whether each color carries distinct meaning.
 - **Subtitles and tool labels stay muted.** Only the primary identity (border + role chip + title + icon) carries the color signal.
 
 ### 4.5 Semantic palette (recommended)
@@ -252,8 +251,6 @@ The data-flow diagram is built around **one cross-role handoff** that defines it
 - **One focal step** (`steps[j].focal: true`) — typically the analytical pivot (Analyze, Model, …). Header chip and legend chip both render in accent.
 - **One focal node** (`nodes[i].focal: true`) — the node that *receives* the focal handoff. Accent border + accent role chip + ink title.
 - **One focal arrow** (`arrows[i].style: "accent"`) — the cross-role handoff into the focal node. Solid accent stroke + labeled with a short payload descriptor (e.g., `anon data`).
-
-If zero or >1 of any focal slot are declared, halt and ask the user.
 
 ---
 
@@ -294,7 +291,7 @@ Before emitting SVG, verify **every** item:
 8. All other arrows unlabelled.
 9. All arrows emitted before any node rect (z-order rule).
 10. Single-bend routing by default. Q-bezier `r=8` at each bend.
-11. Custom component colors ≤ 3 (in addition to the focal pair). Arrows never recolored by component `color`.
+11. Arrows never recolored by component `color`.
 12. Subtitle and tool labels stay muted regardless of any component `color`.
 
 ---

@@ -11,7 +11,7 @@ This type is **parametric** — the inputs schema in §1 drives every coordinate
 ## 1. Inputs — the parameter contract
 
 ```yaml
-lanes:                              # 1..6 horizontal swimlanes (top to bottom)
+lanes:                              # horizontal swimlanes (top to bottom)
   - { name: ["RD&E"],                 key: "RDE" }
   - { name: ["IT"],                   key: "IT"  }
   - { name: ["FIELD", "SERVICES"],    key: "FLD" }
@@ -19,7 +19,7 @@ lanes:                              # 1..6 horizontal swimlanes (top to bottom)
   - { name: ["HOUSEHOLD", "UNIT"],    key: "HHU" }
   - { name: ["COMMS &", "MARKETING"], key: "CMM" }
 
-steps:                              # 1..12 vertical step columns (left to right)
+steps:                              # vertical step columns (left to right)
   - { number: "1",  label: "Design"   }
   - { number: "2",  label: "Build"    }
   - { number: "3",  label: "Test", focal: true }       # focal step header chip — accent fill
@@ -255,7 +255,6 @@ Replaces the lane stripe tint with `rgba(C, 0.04)` and the lane label text fill 
 
 - **Never on focal nodes / focal steps.** The accent already carries that signal. A `color` on a focal element is ignored.
 - **Never on arrows.** Arrows are topology-driven. If you want a colored edge, pick a different `style` from §3, not a color override.
-- **Cap at 3 custom-colored elements** per diagram (nodes + lanes + steps combined), in addition to the focal pair (focal node + focal step header). Above 3 the visual signal starts to fragment.
 - **Subtitle and tool labels stay muted** regardless of any component `color`.
 
 ### 4.5 Semantic palette (recommended)
@@ -276,8 +275,6 @@ The process diagram has three focal slots, exactly one entry each:
 - **One focal step** (`steps[j].focal: true`) — typically the analytical or decision pivot (Test, Approve, Validate). Header chip and legend chip render in accent.
 - **One focal node** (`nodes[i].focal: true`) — the node that *receives* the critical handoff. Accent border + accent role chip + ink title (title text stays ink so it's still readable; only the border + role chip carry the accent).
 - **One focal arrow set** (`style: focal-in` and `focal-out`) — edges into and out of the focal node. Accent solid strokes.
-
-If zero or >1 of any focal slot are declared, halt and ask the user.
 
 ---
 
@@ -314,7 +311,7 @@ Before emitting SVG, verify **every** item:
 8. All other arrows `style: normal` (muted solid) or `style: trigger` (muted dashed). Unlabelled by default.
 9. All arrows emitted before any node rect (z-order rule).
 10. Single-bend right-angle routing by default — exit right, enter top/bottom. Q-bezier `r=8` at each bend.
-11. Custom component colors ≤ 3 (in addition to the focal pair). Arrows never recolored by component `color`.
+11. Arrows never recolored by component `color`.
 12. Subtitle and tool labels stay muted regardless of any component `color`. Input chip skipped on first step's nodes, output chip skipped on last step's nodes.
 
 ---
@@ -366,7 +363,6 @@ Each row introduced by a category label at `x = label_col_w + 4` (= 144). The de
 - **Custom-colored arrows** — connectors are topology-driven; `color` on a node never spreads to its edges.
 - **Lane tints over-applied** — a tint on every lane reads as decoration, not signal. Apply to ≤1 lane.
 - **Data-type chips in a double-line-name node** — skip the chips or shorten the name to one line.
-- **More than 12 steps without splitting** — use an overview + detail pair.
 
 ---
 
@@ -460,7 +456,7 @@ To document a different process, change only the value of these inputs:
 - **Lanes**: rename `lanes[k].name` to your team names; update each `nodes[i].lane` to match. Up to 6 lanes.
 - **Steps**: rename `steps[j].label`, move `focal: true` to the step that defines the diagram's central claim. Up to 12 steps.
 - **Nodes**: write one entry per `(lane, step)` cell that has work. Leave cells empty (no entry) to render nothing.
-- **Colors**: choose `color: "#hex"` on at most 3 nodes (§4 cap). Stick to the recommended palette unless brand demands otherwise.
+- **Colors**: choose `color: "#hex"`. Stick to the recommended palette unless brand demands otherwise.
 - **Arrows**: declare every edge explicitly with `style: normal | focal-in | focal-out | trigger`. The routing rule (§3.1) fills in the geometry.
 
 Everything else — viewBox sizing, chip positions, legend layout, dark-mode token swap — is derivable. The YAML is the **source of truth**; the SVG is one of many possible renderings of it (light/dark/full all derive from the same inputs with different style tokens).

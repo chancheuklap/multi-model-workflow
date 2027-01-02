@@ -35,7 +35,7 @@ margin: 64
 dark: false
 ```
 
-**Budget (hard):** **5–8 stations plus exactly one hub.** Above 8 stations, split the subject into an overview Loop and one or more detail diagrams. Exactly one hub — a loop with two hubs is two diagrams. At most one station may set `focal: true`; zero is allowed when no editorial gate deserves emphasis.
+Exactly one hub — a loop with two hubs is two diagrams. At most one station may set `focal: true`; zero is allowed when no editorial gate deserves emphasis.
 
 Station order is semantic. `stations[0]` is the top station, then entries proceed clockwise. The last station always connects back to station 0; if that return would be false, use a Flowchart instead.
 
@@ -189,7 +189,7 @@ The semantic relationship stays unchanged in dark mode: one `ink`-filled hub, on
 
 ## 6. Reproducibility checklist
 
-1. Station count is 5–8 and hub count is exactly one.
+1. Hub count is exactly one.
 2. Station 0 is at `-90deg`; all others use equal `360/N` steps clockwise.
 3. Every solid ring arrow connects adjacent stations with `A R R 0 0 1`, using the same `R`; the last returns to the first.
 4. Every ring marker lands on a station edge, not its center.
@@ -211,7 +211,6 @@ The semantic relationship stays unchanged in dark mode: one `ink`-filled hub, on
 | Mixed arc + orthogonal ring segments | The ring becomes a rounded rectangle. Every segment must be a circular arc of the same radius so the ring reads as one continuous circle. |
 | Connectors crossing the hub | Flow becomes confused with state. Route the ring outside or enlarge the radius. |
 | Accent on multiple stations | The editorial gate disappears. Keep one focal station at most. |
-| More than 8 stations | Labels and spokes crowd the hub. Split into overview + detail. |
 | A cycle that never actually returns | That is a Flowchart arranged in a circle. Use Flowchart and show the real endpoint. |
 
 ---

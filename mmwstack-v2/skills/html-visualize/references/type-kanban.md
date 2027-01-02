@@ -29,7 +29,6 @@ When a column's card count `n` exceeds its stated `limit`, the WIP chip's stroke
 ## Anti-patterns
 
 - **Drawing arrows between cards.** A board shows state, not flow — if the flow itself needs to be visible, use swimlane or process instead.
-- **More than 4 cards in a column.** Aggregate into a count card; don't let a column scroll off the canvas.
 - **One card per person.** That's an org chart wearing a kanban skin.
 - **In-process columns without WIP limits.** The limit is half the point of the type — a column work flows *through* with no stated limit can't show that it's over budget. The entry queue and the terminal column are the exception: nothing is constrained by holding more done work, so they show a bare count.
 - **Accenting every blocked card.** One or two blocked cards read as signal; a column full of accent reads as noise and erases the focal rule.

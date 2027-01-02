@@ -206,7 +206,7 @@ src_gap            = 16
 src_row_top(k)     = src_first_top_y + k * (src_node_h + src_gap)
 ```
 
-Same role-badge / icon / name / subtitle pattern as cluster nodes (icon at `src_node_x+54, row_top(k)+6`; name centered at `src_node_x+src_node_w/2, row_top(k)+42`; subtitle one line below). Role badge text: `EXT`. Caps at 4 sources; for more, split into a separate diagram.
+Same role-badge / icon / name / subtitle pattern as cluster nodes (icon at `src_node_x+54, row_top(k)+6`; name centered at `src_node_x+src_node_w/2, row_top(k)+42`; subtitle one line below). Role badge text: `EXT`.
 
 ### 2.9 Right strip — vertical chevrons
 
@@ -306,7 +306,6 @@ The subtitle stays muted because it's parenthetical metadata — only the primar
 
 - **Never on the focal node.** The focal node is already colored with the accent (§2.7). A `color` on the focal node is ignored — accent wins.
 - **Never on source nodes.** Sources live outside the cluster and stay neutral.
-- **Cap at 2 custom-colored components** per diagram (in addition to the focal). Three or more colored things erases the signal — the same reason §1 limits accent to 1–2 elements.
 - **No color on connectors.** If you find yourself wanting a colored edge, the right move is to pick a different `style` from §3, not to override.
 
 **Semantic uses** (recommended):
@@ -340,10 +339,6 @@ trunk_x  = x_boundaries[index(source.chevron) + 1] + 4   # 4 px past the chevron
 ```
 
 Path per target: `M exit_x,source_cy → H trunk_x → V target_cy → H target.left`.
-
-### 4.3 Fan-out cap
-
-**Max 3 outgoing edges per node.** Above 3, introduce a hub (usually the `focal` node). The chevron banner is the legend; if a node is fanning out to four downstream targets, it's secretly the hub — make it explicit.
 
 ### 4.4 Bar drops (Airflow → N nodes)
 
@@ -434,12 +429,10 @@ Before emitting SVG, verify **every** item. If any fails, fix it — don't ship.
 5. Every edge whose endpoint is the focal node uses `style: primary` (accent stroke + `arrow-accent` marker).
 6. Every edge originating from a `kind: bar` component uses `style: trigger` (dashed + `arrow-sm`).
 7. The cross-cutting bar (if any) emits **no** edges.
-8. No node has > 3 outgoing edges, or if it does, it is the declared `focal` / hub.
 9. All `<path>` and `<line>` connectors are emitted **before** any node `<rect>` (z-order).
 10. Each vertical chevron pairs **1:1** with exactly one `bar` or `cross-cutting` component (§5 pairing rule). `len(verticals) == len(bars) + len(crosscuts)`.
 11. `viewBox_h = max(540, strip_y_bot + 112)` — grow the canvas when multiple crosscuts are declared so the legend still fits.
-12. Custom component colors (§3.4) apply only to container + icon + name; connectors stay topology-driven. Cap at 2 custom-colored components in addition to the focal.
-13. The diagram passes SKILL.md §9 (4-px grid; ≤ 2 accent elements; mono only for technical content; hairlines; no shadows; no `rounded-2xl`).
+12. Custom component colors (§3.4) apply only to container + icon + name; connectors stay topology-driven.
 
 ---
 
@@ -453,7 +446,6 @@ Before emitting SVG, verify **every** item. If any fails, fix it — don't ship.
 - Identity bar inside the cluster boundary — it applies to all components and must span the full canvas width.
 - Vertical chevron without a paired bar/cross-cutting component — see §5 pairing rule.
 - Bar-component edges drawn solid — orchestration triggers must be dashed.
-- Source fanning out to >3 components without a hub.
 
 ---
 

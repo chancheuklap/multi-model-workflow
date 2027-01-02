@@ -14,7 +14,7 @@ This type is **parametric** — the inputs schema in §1 drives every coordinate
 title:    "Five-Tier Medallion Architecture"
 subtitle: "Quarterly survey through Raw → Anonymized → Staging → Aggregated → Archive"
 
-tiers:                                # 3..6 tier columns, ordered left → right
+tiers:                                # tier columns, ordered left → right
   - { name: "Raw",        bucket: "raw-bucket",        style: "outer",
       fields: { tool: "NiFi · raw write",          format: "CSV · Parquet · JSON", writer: "Data Engineer",
                 example: ["Q1 dump · w/ PII", "verbatim CAPI export"] } }
@@ -39,7 +39,7 @@ promotions:                           # adjacent-tier arrows; len = n_tiers - 1
   - { from: 2, to: 3, label: "AGGREGATE",     style: "focal"     }    # auto-accent because target is focal
   - { from: 3, to: 4, label: "LIFECYCLE",     style: "lifecycle" }    # dashed
 
-paths:                                # 0..2 write-method cards at the bottom (optional)
+paths:                                # write-method cards at the bottom (optional)
   - { tag: "SQL PATH",      title: "Trino INSERT INTO … SELECT",
       sub: "filter · reshape · join · aggregate — set-based transforms" }
   - { tag: "NOTEBOOK PATH", title: "DuckDB + Python/R in JupyterHub",
@@ -266,7 +266,6 @@ Replaces the path card's stroke with `rgba(C, 0.45)` and the tag chip stroke wit
 
 - **Never on focal tiers.** The accent already carries that signal — a `color` on the focal tier is ignored.
 - **Never on the `cold` tier in addition to its dashed treatment.** Pick either dashed-cold or a custom color, not both.
-- **Cap at 2 custom-colored elements** per diagram (tier or path), in addition to the focal tier.
 - **Promotion arrows inherit the target tier's color** (§3 auto-style rule). A `color: "#c9a23a"` on the Staging tier means the CLEAN+WEIGHT arc landing in Staging is also rendered in yellow — connector, label, and arrowhead match. This keeps visual coherence: the colored tier and its incoming flow read as a single "concern" group. Arrows do **not** inherit color from the source tier — only the target — so the arc *out of* a colored tier reverts to muted (or to the next target's color/style).
 
 ### 4.4 Semantic palette (recommended)
@@ -290,8 +289,6 @@ The focal tier:
 - Renders bucket text and example-value lines in accent.
 - Has its **incoming** promotion arrow auto-promoted to `style: focal` (accent).
 - Has its **outgoing** promotion arrow (if any) — typically into the cold archive — kept at the user-declared style (usually `lifecycle` dashed).
-
-If zero or >1 tiers carry `focal: true`, halt and ask the user.
 
 ---
 
@@ -324,7 +321,7 @@ Before emitting SVG, verify **every** item:
 4. Exactly **one** focal tier; its incoming arc auto-styled to `focal`.
 5. Promotion arcs render as cubic Béziers over the top of adjacent tiers; anchors at `(tier_cx(i), 80)` → `(tier_cx(i+1), 80)`, controls at y=0. Label inside the arc at `(arc_peak_x, 50)`, no mask.
 6. Bottom path row only present when `len(paths) > 0`. Cards at `y=476`, height 56.
-7. Custom component colors ≤ 2 in addition to the focal tier. Never on arrows.
+7. Never use custom component colors on arrows.
 8. All promotion arrows + label masks emitted **before** any tier rect (z-order rule — cards mask the line ends inside the cards).
 9. The focal tier's bucket text and example values render in accent; the rest stay muted.
 10. `rx=6` on every tier and path card; `rx=2` on tag chips.

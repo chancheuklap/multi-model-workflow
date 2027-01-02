@@ -78,8 +78,6 @@ Dark mode: the roles invert with the skin, so only the frame fill changes, to `i
 - ≥24px between consecutive message y-levels inside a region (4px grid).
 - Guard sits in the first ~20px under the tab; first message in that region is ≥24px below the guard baseline.
 - Divider y on the 4px grid; ≥16px clear of messages above and below.
-- Nested fragments: **max 1 level**. Prefer two separate diagrams over deep nesting.
-- Default: **one** fragment per diagram. A second only if both stay under the complexity budget.
 - Coral stays on **one** headline success message across the whole diagram (usually the happy-path return inside the first `alt` region, or the final success outside a loop). Do not coral both `alt` branches.
 
 ### Out of scope (do not invent)
@@ -104,7 +102,6 @@ Dark mode: the roles invert with the skin, so only the frame fill changes, to `i
 - Labels sitting over another lifeline — shorten or shift y into a gap.
 - Swimlane-style lanes instead of lifelines (different grammar).
 - Drawing `if/else` as two free-floating arrow clusters with **no** fragment frame.
-- Nested `alt` inside `alt` (split into two diagrams).
 - Fragment operator label in the `node-name` sans family — must be mono (`eyebrow`): `ALT` / `OPT` / `LOOP`.
 - Coral on both `alt` branches.
 - Frame that covers actors with no messages inside the fragment.

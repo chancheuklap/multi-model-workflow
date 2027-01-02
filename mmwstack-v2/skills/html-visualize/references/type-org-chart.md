@@ -7,7 +7,7 @@ Use **Org Chart** instead of **Tree** when the nodes are people, agents, teams, 
 ## Layout conventions
 - Root owner or front door at top center. Use one coral focal node for the person/team/agent that receives ambiguous work.
 - Tier 1 nodes are departments, pods, queues, or primary routing buckets. Keep them horizontally aligned.
-- Tier 2 nodes are responsible owners or specialists. If there are more than 8 specialists, group them under pod nodes instead of making one giant row.
+- Tier 2 nodes are responsible owners or specialists.
 - Use orthogonal connectors: vertical drop from parent → horizontal bus → vertical drops to children. No diagonal lines.
 - Each node should answer three questions when space allows:
   1. **Name** — human-readable role/person/agent in the `node-name` role.

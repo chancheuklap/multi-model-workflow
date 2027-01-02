@@ -11,7 +11,7 @@ This type is **parametric** — like `type-high-level.md`, every coord is derive
 ## 1. Inputs — the parameter contract
 
 ```yaml
-sources:                            # left column, 0..6 nodes
+sources:                            # left column, nodes
   - { name: "Databases",  type: "db",        subtitle: "SQL · MariaDB",
       connects_to: [{to: "NiFi", label: "JDBC"},
                     {to: "Trino", label: "FEDERATE", style: "federated"}] }
@@ -35,7 +35,7 @@ platform:
     - { kind: bar, name: "Apache Airflow", icon: airflow,
         subtitle: "scheduler · DAG triggers · backfill", role: "DAG" }
 
-consumers:                          # right column, 0..6 nodes
+consumers:                          # right column, nodes
   - { name: "Desktop apps",   type: "monitor", subtitle: "SPSS · SAS · Stata",
       connects_from: [{from: "Trino", label: "ODBC"}] }
   - { name: "BI & reports",   type: "chart",   subtitle: "Tableau · Power BI",
@@ -283,7 +283,6 @@ Any source, consumer, platform component (node or bar), or footer node accepts a
 
 - **Never on focal components.** `focal_accent` always wins — a `color` on a focal component is ignored.
 - **Never on connectors.** If you want a colored edge, pick a different `style` from §3, not a color override.
-- **Cap at 2 custom-colored components** per diagram (in addition to the focal pair).
 
 **Semantic palette** (use these unless brand demands otherwise):
 - `#b85450` rust-red — Security / Identity (AD, Keycloak, Vault)
@@ -295,13 +294,12 @@ Any source, consumer, platform component (node or bar), or footer node accepts a
 
 ## 5. Focal rule
 
-**Exactly two focal components.** Default: the storage hub (MinIO / S3 / similar) and the federation engine (Trino / Dremio / similar). These two surfaces distinguish a "platform" from a pile of tools. Everything else (NiFi, Jupyter, Airflow, AD, all sources, all consumers) stays ink / muted.
+Default: the storage hub (MinIO / S3 / similar) and the federation engine (Trino / Dremio / similar). These two surfaces distinguish a "platform" from a pile of tools. Everything else (NiFi, Jupyter, Airflow, AD, all sources, all consumers) stays ink / muted.
 
 - Mark with `focal: true` on the component entry.
 - A focal `kind: bar` uses `bar_h_focal=56` (taller) and accent styling.
 - A focal `kind: row` node keeps `row_h=72` but uses accent styling.
 - The **Trino → all consumers** edges are always `primary` (accent), regardless of focal flag on each consumer — this is the serve-flow rule.
-- If fewer than 2 or more than 2 components are marked `focal: true`, halt and ask the user.
 
 ---
 
@@ -333,11 +331,10 @@ Before emitting SVG, verify **every** item:
 4. Source / consumer rows top at `y=92`, stride 88 px.
 5. `platform.rows` entries stack inside zone via the §2.1 cursor algorithm; total y-span ≤ `zone_h`.
 6. Inside each `kind: row`, node x-centers are evenly spaced across zone width (§2.2).
-7. **Exactly 2** focal components (`focal: true`).
 8. Every edge originating from a `kind: bar` component uses `style: trigger` (dashed, unlabelled).
 9. Every Trino → consumer edge uses `style: primary` (the serve-flow rule).
 10. Footer nodes connect only to the zone bottom edge via `auth` style. **No** edge from a footer to a specific component.
-11. Custom component colors ≤ 2 (in addition to the focal pair). Connectors never recolored by component `color`.
+11. Connectors never recolored by component `color`.
 12. All connectors emitted before any node rect (z-order rule).
 
 ---
@@ -389,7 +386,6 @@ When this gets unwieldy:
 - **Sources or consumers as a single collapsed node** when ≥3 distinct items exist — defeats the whole point of this type. Use Architecture or High-level if you want collapsing.
 - **One bus arrow from "sources" to "the platform"** — every wire is labeled with its protocol; this is how integration teams read the diagram.
 - **Per-tool color coding** (teal-NiFi, magenta-MinIO, yellow-Jupyter) inside the zone — collapses hierarchy; only the two focal accents earn coral, plus up to 2 custom colors on cross-cutting components (§4 cap).
-- **More than 2 focal components** — focal exists to distinguish "platform" from "pile of tools"; >2 erases the signal (same rule as SKILL.md §1).
 - **`color` override on a focal component** — ignored. Focal_accent always wins.
 - **Footer wired to one specific tool** (e.g., AD → Airflow only) — wrong unless that service truly only protects one tool. The default is the layer-wide connection.
 - **Footer or identity inside the zone** — identity gates the layer from outside. Drawing it inside misrepresents the trust model.

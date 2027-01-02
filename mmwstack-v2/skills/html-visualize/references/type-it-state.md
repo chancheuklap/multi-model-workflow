@@ -17,9 +17,9 @@ eyebrow:  "NatStat · Before the platform"
 
 orientation: horizontal      # horizontal (default, zones L→R) | vertical (zones T→B)
 
-zones:                       # 2..4 zones, ordered along the orientation axis
+zones:                       # zones, ordered along the orientation axis
   - name: "COLLECTION"
-    components:              # 1..5 components per zone
+    components:              # components per zone
       - id: survey-solutions
         name: "Survey Solutions"
         sub:  "CAPI · PostgreSQL"
@@ -48,7 +48,7 @@ connectors:                   # ordered list; each links two component ids
   - { from: legacy-portal,    to: natstat-website, label: "WEB",                 style: neutral }
   - { from: natstat-website,  to: ministry,        label: "CSV DL", icon: csv,   style: link, dashed: true }
 
-footer:                       # 0..3 optional full-canvas-width bars (cross-cutting concerns)
+footer:                       # optional full-canvas-width bars (cross-cutting concerns)
   - { name: "Identity Manager", sub: "Active Directory · LDAP · SSO", icon: active-directory }
   - { name: "Observability",    sub: "logs · metrics · alerts",       icon: monitoring }
 
@@ -311,7 +311,6 @@ Per-component, same shape as every other parametric type in this skill.
 **Rules:**
 - **Never on focal components.** `kind: focal` always renders accent; `color` is silently ignored.
 - **Never on connectors.** Connector style is topology-driven; if you want a colored edge, pick `style: accent` / `link` / `neutral`, not a component color.
-- **Cap: ≤ 3 custom-colored components per diagram** (in addition to focal components). Above 3 the visual signal fragments.
 
 **Recommended cross-type palette** (same as `type-medallion.md` / `type-process.md` / `type-dp-integration.md` / `type-dp-security-matrix.md`):
 
@@ -325,12 +324,9 @@ Per-component, same shape as every other parametric type in this skill.
 
 ## 5. Focal rule
 
-- `kind: focal` components: **≤ 2 per diagram** (zero is also valid for diagrams without a single dominant pain-point).
 - Auto-styling: accent stroke 1.4, accent-tinted fill 7 %, ink-bold `node-name`, accent line-1 `sublabel`.
 - Any connector with a focal endpoint automatically renders in `style: accent`; the YAML `style:` is ignored.
 - Custom `color: "#hex"` on a focal component is silently ignored — accent always wins.
-
-If your diagram needs more than 2 focal components, you've collapsed two narratives. Split: one "collection pain-points" diagram + one "dissemination pain-points" diagram.
 
 ---
 
@@ -362,13 +358,12 @@ If your diagram needs more than 2 focal components, you've collapsed two narrati
 Before emitting SVG, verify **every** item:
 
 1. Eyebrow + title + subtitle present at canonical y-positions (24 / 36 / 52); body padding 32 px.
-2. 2..4 zones; each has its uppercase label at the top-left of its zone box, on a paper-masked break in the border.
+2. Each zone has its uppercase label at the top-left of its zone box, on a paper-masked break in the border.
 3. Every component has `id`, `name`. `sub`, `icon`, `kind`, `color` are optional.
-4. ≤ 2 components with `kind: focal`; focal styling auto-applied (accent fill 7 %, accent stroke 1.4, italic line-1 sub).
+4. Focal styling auto-applied (accent fill 7 %, accent stroke 1.4, italic line-1 sub).
 5. Every connector exits the right (or bottom) of source and enters the top (or left) of destination; rounded right-angle Q-bezier `r=8` at every bend; marker triangle visibly touches the destination rectangle edge.
 6. Connector labels sit at the **start** of the connector (not mid-segment) and are offset **perpendicular** to the line (5 px gap above for horizontal segments, 6 px gap to the right for vertical segments) — never overlapping the stroke. Paper-fill mask kept behind text; icon (when `icon:` is set) sits left of text inside the same mask.
-7. ≤ 3 custom-colored components; none on focal.
-8. ≤ 3 footer bars; each spans `viewBox_w − 2*left_pad`; no connectors emerge from any footer.
+8. Each footer bar spans `viewBox_w − 2*left_pad`; no connectors emerge from any footer.
 9. Legend at bottom: hairline separator + one swatch per style actually used.
 10. `arrow-label` for connector labels, `eyebrow` for the page eyebrow and zone labels, `title` for the page title, `node-name` for the subtitle and component names, and `sublabel` for technical sub-labels.
 11. Markers `#arrow` / `#arrow-link` / `#arrow-accent` defined once in `<defs>`; no inline marker definitions.
@@ -385,9 +380,7 @@ Before emitting SVG, verify **every** item:
 - **Tiny text badges as icons.** The source uses 7-px `DB` / `APP` / `EXT` badges; this type uses real 24-px catalog icons. Text badges are only acceptable as the label text, not as the component "icon."
 - **Custom color on a focal component.** Focal always wins; user-set `color` silently ignored on `kind: focal`.
 - **Footer bar wired to one component.** Footer = cross-cutting layer-wide concern; a connector from a footer to a specific component is a category error (use `type-dp-integration.md`'s AUTH-line pattern only when the footer service truly authenticates *all* components, and even then the line lands at the zone bottom edge, not at a specific tool).
-- **> 16 total components or > 5 per zone.** Density cap; split into two diagrams.
 - **Mixing orientations within one diagram.** Pick one — `horizontal` or `vertical` — and apply it to every zone.
-- **Using `kind: focal` to flag every painful thing.** Focal exists for ≤ 2 narrative pain-points; for "this is bad but not headline-bad", use `color: "#b85450"` rust-red instead.
 
 ---
 

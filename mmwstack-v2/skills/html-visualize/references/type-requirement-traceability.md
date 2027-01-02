@@ -28,7 +28,7 @@ Relationships use `data-trace-rel`, `data-trace-from`, and `data-trace-to`. A mi
 
 ## Example layout
 
-- At most 6 requirement rows, each with one primary design link and one primary verification link in this overview. Split complex many-to-many trace data into an overview and a detail or use a table.
+- Each requirement row has one primary design link and one primary verification link in this overview. Split complex many-to-many trace data into an overview and a detail or use a table.
 - At most one focal row. Do not shrink text to fit more rows.
 
 ## Anti-patterns

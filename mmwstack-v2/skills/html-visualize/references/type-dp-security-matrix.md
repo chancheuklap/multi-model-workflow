@@ -14,13 +14,13 @@ This type is **parametric** — the inputs schema in §1 drives every coordinate
 title:    "Platform Access Matrix"
 subtitle: "Four canonical groups × platform components"
 
-roles:                                  # 2..6 columns, ordered left → right
+roles:                                  # columns, ordered left → right
   - { name: "Data Administrators", code: "DL-DataAdmins"      }
   - { name: "Data Engineers",      code: "DL-DataEngineers"   }
   - { name: "Data Scientists",     code: "DL-DataScientists"  }
   - { name: "Data Consumers",      code: "DL-DataConsumers"   }
 
-components:                             # 2..14 rows, ordered top → bottom
+components:                             # rows, ordered top → bottom
   - { name: "Keycloak",                          hint: "SSO" }   # `hint` = right-aligned aside in label cell
   - { name: "MinIO · raw bucket" }
   - { name: "MinIO · anon · staging · agg" }
@@ -86,8 +86,8 @@ row_h            = 36
 row_stride       = 40
 
 # Counts
-n_roles          = len(roles)        # 2..6
-n_components     = len(components)   # 2..14
+n_roles          = len(roles)
+n_components     = len(components)
 
 # Canvas
 viewBox_w        = left_pad + comp_col_w + comp_role_gap
@@ -214,7 +214,6 @@ If you pick a mid-luminance hex (e.g., yellow `#c9a23a`), the text auto-flips to
 - **Focal cell wins.** A focal cell ignores `color` overrides — accent always.
 - **Per-cell `color` overrides `level` styling** for that one cell.
 - **Per-component / per-role overrides are scoped:** component → row label only; role → banner only. They do **not** spread into the matrix body. To flag a specific intersection, use per-cell.
-- **Cap:** keep total custom-colored entities ≤ 5 per diagram (combining cells + components + roles). Above 5, the matrix reads as colored noise — split into multiple diagrams or rethink which color carries which concern.
 
 ### 4.5 Recommended palette (same as the other parametric types)
 
@@ -232,8 +231,6 @@ Exactly **one** focal cell per diagram (or zero). The focal cell:
 - Uses focal styling (accent fill + accent stroke 1.4 + accent text bold)
 - May carry a 2-line content: primary `value` at `y = row_y(k) + 18`, `sub` at `y = row_y(k) + 30`
 - Calls out the diagram's central security claim — the *one* access rule that distinguishes this platform's posture from a generic permissions table
-
-If zero or >1 `focal: true` cells are declared, halt and ask the user.
 
 ---
 
@@ -269,7 +266,6 @@ Before emitting SVG, verify **every** item:
 5. Every value cell `rx=4`, stroke `ink @ 0.12` 0.6, fill + text matching §2.4 for its `level`.
 6. Exactly **one** focal cell (or zero). Focal cell stroke `accent` width 1.4. Primary value at `y = row_y(k) + 18`; `sub` (if present) at `y = row_y(k) + 30`.
 7. Cells omitted from `cells:` render as `level: "none"` with `none_label` text (default `"No access"`).
-8. Custom-colored cells ≤ 2 (in addition to the focal cell).
 9. No connector elements anywhere in the SVG.
 10. Legend strip at `legend_y_top`, one swatch per `level` actually used, hairline separator above.
 11. `viewBox_h` grows with `n_components`; `viewBox_w` grows with `n_roles`.
@@ -283,7 +279,6 @@ Before emitting SVG, verify **every** item:
 - **Freeform `level` values** — closed vocabulary is `full | rw | read | none`. Use `value` for free-form displayed text + `color` override for arbitrary tinting.
 - **Per-row or per-column color tints** — apply `color` per cell only. Whole-row or whole-column highlighting tends to over-emphasize and collapses the matrix into a list.
 - **Using `none_label` as a placeholder for "TBD"** — `none` means *no access*. If the permission is unknown, leave the cell empty in inputs but document it elsewhere; don't render an ambiguous state.
-- **More than 14 components** — split by domain (storage / compute / observability / governance) before exceeding 14 rows.
 - **Using the matrix to document *how* permissions are granted** — that belongs in a process or sequence diagram. The matrix shows *what* each role can do, not the grant flow.
 
 ---
